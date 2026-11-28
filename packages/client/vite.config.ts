@@ -9,7 +9,7 @@ import compression from 'compression';
 // stays right. The server runs one port up (packages/server/dev.ts).
 const port = Number(process.env.BICA_PORT || 3142);
 
-// The phone loads the dev server over a slow link (docs/deploy.md), and Vite
+// The phone loads the dev server over a slow link (docs/running.md), and Vite
 // dev sends everything uncompressed. Added before Vite's own middlewares.
 function compress(): Plugin {
   return {
@@ -47,7 +47,7 @@ export default defineConfig({
   server: {
     port,
     strictPort: true,
-    // Reached from the phone through `tailscale serve` (docs/deploy.md).
+    // Reached from the phone through `tailscale serve` (docs/running.md).
     allowedHosts: ['.ts.net'],
     proxy: {
       '/ws': { target: `ws://127.0.0.1:${port + 1}`, ws: true },

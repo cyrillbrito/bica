@@ -26,8 +26,6 @@ export default function Document(props: ParentProps) {
           content="#1c1c20"
         />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.webmanifest" />
         <meta name="color-scheme" content="light dark" />
         {/* SomaFM refuses streams to a localhost referrer, see docs/voice.md. */}
         <meta name="referrer" content="no-referrer" />

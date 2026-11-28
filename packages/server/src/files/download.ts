@@ -6,7 +6,7 @@ import type { WorkspaceRef } from '@bica/shared/protocol';
 import { inside, open } from '../projects/workspace';
 
 // Files reach the browser as plain HTTP, so a big PDF or video needn't fit
-// in a socket message. There is no login (docs/deploy.md), so a file is only
+// in a socket message. There is no login (docs/running.md), so a file is only
 // served through a link the socket handed out: an unguessable token keeps
 // other websites, including DNS rebinding ones, from reading the disk.
 const PREFIX = '/download/';

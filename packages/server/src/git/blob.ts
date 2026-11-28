@@ -7,7 +7,7 @@ import { readBlob } from './workspace';
 // Diffs read each side by its git blob hash from status, over plain HTTP:
 // a hash always means the same bytes, so the browser keeps them for good
 // and reopening a diff, or staging what you saw, fetches nothing. The
-// socket has no login either (docs/deploy.md), so this opens no new door.
+// socket has no login either (docs/running.md), so this opens no new door.
 const KEEP = 'private, max-age=31536000, immutable';
 function notFound() {
   return new Response(null, { status: 404 });

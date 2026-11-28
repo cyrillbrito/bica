@@ -71,7 +71,7 @@ The right end of a row shows a live clock while it runs, in one unit like `3m` (
 
 A run that ends without an answer says why at the end of the transcript (`pi.live.runFailure`), such as a step that crashed Bica too often in a row, or a model that's gone. A new prompt runs again. Work is stuck when its code is gone from Bica, such as a removed extension's tool: Pi Durable can't run it, so a strip above the composer says so, and Stop ends it.
 
-Read state lives on the server, so opening a session on the phone marks it read on the laptop too. A chime plays when a session stops, different for done, asking, and failed. The installed app's icon shows a badge with the sessions that need you (`packages/client/src/sessions/alerts.ts`).
+Read state lives on the server, so opening a session on the phone marks it read on the laptop too. A chime plays when a session stops, different for done, asking, and failed (`packages/client/src/sessions/alerts.ts`).
 
 ## Session actions
 

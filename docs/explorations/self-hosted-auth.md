@@ -1,10 +1,10 @@
 # Self-hosted auth
 
-A lock for Bica's socket that doesn't depend on the network. None is built. Today the network is the lock: the server listens on localhost, and the phone reaches it through `tailscale serve` ([deploy.md](../deploy.md)). Anyone who reaches the socket has a shell on the machine.
+A lock for Bica's socket that doesn't depend on the network. None is built. Today the network is the lock: the server listens on localhost, and the phone reaches it through `tailscale serve` ([running.md](../running.md)). Anyone who reaches the socket has a shell on the machine.
 
 ## What protects it today
 
-The socket accepts a handshake when the `Origin` host equals the `Host` header, and the socket and the diff blobs refuse a `Host` that isn't localhost, an IP address, or `.ts.net` ([deploy.md](../deploy.md)). Downloads and prompt images need no check: their URLs hold a random token or a hash of the bytes, which a page can't guess. The `Host` check stops DNS rebinding, where a page on `evil.example` points its own name at `127.0.0.1` so both headers say `evil.example`. Transmission had a code execution bug of exactly this kind in 2018. Anyone on the network Bica is served to still gets in, which is what the token is for.
+The socket accepts a handshake when the `Origin` host equals the `Host` header, and the socket and the diff blobs refuse a `Host` that isn't localhost, an IP address, or `.ts.net` ([running.md](../running.md)). Downloads and prompt images need no check: their URLs hold a random token or a hash of the bytes, which a page can't guess. The `Host` check stops DNS rebinding, where a page on `evil.example` points its own name at `127.0.0.1` so both headers say `evil.example`. Transmission had a code execution bug of exactly this kind in 2018. Anyone on the network Bica is served to still gets in, which is what the token is for.
 
 ## The design: one token, a pairing link, a cookie
 
@@ -25,14 +25,14 @@ A random token needs no rate limiter and has no first-visit race, where whoever 
 - Browsers send cookies on cross-site WebSocket handshakes, so the `Origin` check stays.
 - Any new HTTP route that changes state, such as a login endpoint, checks `Origin` too.
 - Cookies ignore ports, so the dev and built servers share one, and so would other tools on the host without a unique name.
-- On iOS, a home screen app has its own cookie jar. Safari copies cookies into it only when the app is added, so pair in Safari first, then add to the home screen. The paste box covers the rest.
+- The iPhone app's web view has its own cookie jar, apart from Safari's, so it pairs on its own. The paste box covers it.
 - Whether iOS keeps a cookie set on the WebSocket's 101 response needs a test. If not, a small `POST /auth` route does the job.
 
 ## Not taken
 
 - A password you choose: weak passwords need a rate limiter, and it means typing on the phone.
 - One session per device with revoke (T3 Code): a session store and a management page, a lot for two or three devices.
-- HTTP basic auth (OpenCode): breaks installed apps, has no logout, and isn't reliably sent on WebSocket handshakes.
+- HTTP basic auth (OpenCode): breaks in app web views, has no logout, and isn't reliably sent on WebSocket handshakes.
 
 ## Sources
 

@@ -200,6 +200,12 @@ export async function status(cwd: string): Promise<RepoStatus> {
   return result;
 }
 
+/** Whether tracked files have uncommitted changes, staged or not. */
+export async function hasTrackedChanges(cwd: string) {
+  const out = await run(cwd, ['status', '--porcelain', '--untracked-files=no']);
+  return out.trim() !== '';
+}
+
 /** Changed paths as `status --porcelain` lists them, a new folder as one. */
 export async function changedPaths(cwd: string) {
   return split(await run(cwd, ['status', '--porcelain']), '\n');
@@ -496,6 +502,14 @@ export function hasBranch(cwd: string, name: string) {
 
 export async function deleteBranch(cwd: string, name: string) {
   await run(cwd, ['branch', '-D', name]);
+}
+
+/** How many commits HEAD has that `hash` lacks; null when `hash` is unknown. */
+export function commitsSince(cwd: string, hash: string) {
+  return run(cwd, ['rev-list', '--count', `${hash}..HEAD`]).then(
+    (out) => Number(out.trim()),
+    () => null,
+  );
 }
 
 /** Whether `ancestor` is in `of`'s history; false when either is unknown. */

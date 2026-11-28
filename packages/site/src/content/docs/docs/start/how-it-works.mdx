@@ -1,13 +1,13 @@
 ---
 title: How Bica works
-description: What runs where, why sessions keep going when you close the tab or restart, how every browser sees the same sessions, and where your data lives.
+description: What runs where, why sessions keep going when you close the window or restart, how every device sees the same sessions, and where your data lives.
 ---
 
-Bica is a server on your dev machine and a web app in your browser. The server does the work: it runs the agents, reads and writes your files, runs git and the shells, and keeps the data. The browser shows what the server sends, so your laptop and your phone see the same thing.
+Bica is a server on your dev machine and the windows that show it: the Mac app, the iPhone app, or a browser. The Mac app starts the server and leaves it running in the background. The server does the work: it runs the agents, reads and writes your files, runs git and the shells, and keeps the data. Each window shows what the server sends, so your Mac and your phone see the same thing.
 
 ```d2 title="Everything runs on your machine except the model"
 direction: down
-browser: "Browser\nlaptop, phone" {class: browser}
+browser: "Mac app, iPhone app,\nor a browser" {class: browser}
 machine: Your dev machine {
   label.near: bottom-center
   bica: bica {class: focus}
@@ -27,7 +27,7 @@ The agent's tools run on your machine, as your user, in the session's folder. On
 
 A session is one conversation with an agent, working in one folder. When you send a prompt, the agent works through a run: it asks the model, runs the tools the model asks for, and repeats until it replies. The [glossary](/docs/reference/glossary/) has the other words you'll meet.
 
-The run happens on the server, so closing the tab, putting the phone away, or losing signal doesn't stop it. Bica's agent engine, Pi Durable, saves every step before you see it. If Bica stops in the middle of a run, because you quit it, it crashed, or you updated it, the run continues from the last saved step the next time `bica` starts:
+The run happens on the server, so closing the tab, putting the phone away, or losing signal doesn't stop it. Bica's agent engine, Pi Durable, saves every step before you see it. If Bica stops in the middle of a run, because you quit it, it crashed, or you updated it, the run continues from the last saved step the next time the server starts:
 
 - A reply the model was writing is asked for again, after a short pause.
 - A command, edit, or file write that was cut off doesn't run twice. The agent is told it was interrupted, sees the output so far, and decides what to do.
@@ -62,4 +62,4 @@ Everything is in plain files on your dev machine. Nothing is kept in the cloud.
 - Your code stays in your repos. Projects, worktrees, and branches are plain git, so a worktree you make in a terminal shows up in Bica too.
 - Each browser keeps only what belongs to that device, such as the theme and your unsent drafts, plus a copy of what it last showed.
 
-Only one Bica can use a data folder at a time, and a second one refuses to start. To keep the data somewhere else, see `BICA_DATA_DIR` in the [CLI reference](/docs/reference/cli/). To back it up or remove it, see [update and uninstall](/docs/setup/update-uninstall/).
+Only one Bica can use a data folder at a time, and a second one refuses to start. To keep the data somewhere else, see `BICA_DATA_DIR` in [the server reference](/docs/reference/server/). To back it up or remove it, see [update and uninstall](/docs/setup/update-uninstall/).

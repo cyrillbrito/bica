@@ -111,6 +111,8 @@ import {
   completeMcpSignIn,
 } from './mcp/manager';
 
+import { serverInfo } from './server-info';
+
 type Sink = {
   snapshot: (value: unknown, kept?: number) => void;
   changes: (ops: readonly Op[]) => void;
@@ -239,6 +241,7 @@ const calls: Handlers = {
   'terminal.restart': async ({ id }) => restartTerminal(id),
   'terminal.detach': async ({ id }) => detachTerminal(id),
   'terminal.remove': async ({ id }) => removeTerminal(id),
+  'server.info': async () => serverInfo(),
 };
 
 // A request re-sent after a reconnect (its reply was lost) gets the first
@@ -259,6 +262,7 @@ const REPEATABLE = new Set<Call>([
   'git.show',
   'git.suggest',
   'terminal.resize',
+  'server.info',
 ]);
 const answered = new Map<string, Promise<unknown>>();
 
@@ -312,7 +316,7 @@ type Socket = ServerWebSocket<{ connection?: Connection; origin?: string }>;
 
 /** Turns a request for the socket's URL into the socket. */
 export function upgrade(req: Request, server: Server<Socket['data']>) {
-  // There is no login (docs/deploy.md), so at least keep other websites from
+  // There is no login (docs/running.md), so at least keep other websites from
   // driving the agent: browsers always send Origin on WebSocket handshakes.
   const origin = req.headers.get('origin');
   if (origin && hostOf(origin) !== req.headers.get('host'))

@@ -65,7 +65,7 @@ Some folders aren't features. In the client, `app/` is the frame around pages (s
 
 Features call each other directly, by relative path to the file they need, with no `index.ts` in between. Only `routes/` and `App.tsx` import `app/`, and `router.ts` is open to all. No package has import cycles, and lint fails on one. The session tools start sessions, and sessions need the tools, so nothing in `sessions/` imports `orchestration/`: `serve.ts` installs them through `agents/extensions.ts` before the harness opens, and sessions find them by name in Pi Durable's registry.
 
-The app renders only in the browser. In development, `bun run dev` runs two processes: Vite serves the pages on 3142 and forwards the socket and the server's HTTP routes (`packages/server/src/serve.ts`) to the server one port up. `bun run start` and the `bica` binary run one server that serves the built app too. The server doesn't hot-reload: it runs as it started until Bica restarts. Page edits still reload.
+The app renders only in the browser. In development, `bun run dev` runs two processes: Vite serves the pages on 3142 and forwards the socket and the server's HTTP routes (`packages/server/src/serve.ts`) to the server one port up. `bun run start` and the `bica` binary, which the Mac app runs, are one server that serves the built app too ([running.md](./running.md)). The server doesn't hot-reload: it runs as it started until Bica restarts. Page edits still reload.
 
 ## How a prompt travels
 
@@ -78,7 +78,7 @@ A restart resumes unfinished runs, and a dropped phone reconnects to fresh data.
 
 ## Where data lives
 
-Bica's data sits in the repo's `.data/`. The browser keeps small preferences per device, such as the theme, and a cache of what it last showed.
+Bica's data sits in a data folder: `~/.bica/data` for the Mac app, `bica`, and `bun run start`, and the repo's `.data/` for `bun run dev`. `BICA_DATA_DIR` moves it. The paths below are inside it. The browser keeps small preferences per device, such as the theme, and a cache of what it last showed.
 
 | What | Where |
 | --- | --- |
@@ -106,4 +106,4 @@ Your own files for Bica live in `~/.bica/`: an `AGENTS.md` and skills for every 
 
 ## Safety
 
-There is no login. Bica is reached on localhost or over Tailscale, and that network is the security boundary. The socket refuses other websites, by its `Origin` and its `Host`, and every file or git request must stay inside its workspace. See [deploy.md](./deploy.md).
+There is no login. Bica is reached on localhost or over Tailscale, and that network is the security boundary. The socket refuses other websites, by its `Origin` and its `Host`, and every file or git request must stay inside its workspace. See [running.md](./running.md).

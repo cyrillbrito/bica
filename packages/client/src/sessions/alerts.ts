@@ -1,25 +1,10 @@
-// What tells you a session moved while you look elsewhere: the app icon's
-// badge and a chime. Both run once, in the sidebar.
+// The chime that tells you a session moved while you look elsewhere. It runs
+// once, in the sidebar.
 import { createEffect, type Accessor } from 'solid-js';
 
 import type { SessionStatus, SessionSummary } from '@bica/shared/protocol';
-import { isBusy, needsYou } from '@bica/shared/status';
+import { isBusy } from '@bica/shared/status';
 import { play, soundOn, type Chime } from '../ui/sound';
-
-/** Keeps the icon's badge on the number of sessions that need you. */
-export function useBadge(sessions: Accessor<SessionSummary[]>) {
-  createEffect(
-    () => sessions().filter((s) => !s.archivedAt && needsYou(s.status)).length,
-    (count) => {
-      if ('setAppBadge' in navigator)
-        (count
-          ? navigator.setAppBadge(count)
-          : navigator.clearAppBadge()
-        ).catch(() => {});
-    },
-    { name: 'appBadge' },
-  );
-}
 
 function chimeFor(s: SessionStatus): Chime | undefined {
   if (s === 'waiting') return 'waiting';

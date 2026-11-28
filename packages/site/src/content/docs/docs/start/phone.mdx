@@ -1,6 +1,6 @@
 ---
 title: Use it from your phone
-description: Reach Bica from your phone or another computer through Tailscale, and install it as an app.
+description: Reach Bica from your phone or another computer through Tailscale, in the iPhone app or a browser.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
@@ -12,9 +12,9 @@ Bica only listens on the machine it runs on. To follow your sessions from your p
 ```d2 title="The phone reaches bica through Tailscale, which passes it on to localhost"
 direction: down
 phone: Phone {class: browser}
-machine: Your dev machine {
+machine: Your Mac {
   ts: tailscale serve
-  bica: bica {class: focus}
+  bica: Bica's server {class: focus}
   ts -> bica: "localhost:3141"
 }
 phone -> machine.ts: "HTTPS, inside your tailnet"
@@ -24,9 +24,9 @@ Only devices signed in to your Tailscale account can reach that address. Nothing
 
 <Steps>
 
-1. Install Tailscale on the machine that runs `bica` and on your phone, and sign in to the same account on both.
+1. Install Tailscale on the Mac that runs Bica and on your phone, and sign in to the same account on both.
 
-2. On the machine that runs `bica`, give Bica an HTTPS address:
+2. On the Mac, give Bica an HTTPS address:
 
    ```sh
    tailscale serve --bg --https=3141 http://localhost:3141
@@ -42,25 +42,19 @@ Only devices signed in to your Tailscale account can reach that address. Nothing
 
    It looks like `https://<machine>.<tailnet>.ts.net:3141`.
 
-4. Open that address on your phone. You see the same sessions as on the laptop, updating live.
+4. Open that address on your phone, in the iPhone app below or in Safari. You see the same sessions as on the Mac, updating live.
 
    <Image src={sessionPhone} style={{ maxWidth: '16rem' }} alt="A session on a phone: the transcript fills the screen, with the composer at the bottom and buttons for the sidebar and side panel in the top bar" />
 
 </Steps>
 
-Tailscale keeps this setting across reboots, so from then on only `bica` has to be running. If you start `bica` with `--port`, use that port in both places.
+Tailscale keeps this setting across reboots, and the Mac app keeps the server running, so the address keeps working after a restart. [Voice calls](/docs/features/voice/) need this HTTPS address too, since they use the microphone.
 
-## Install it as an app
+## The iPhone app
 
-Bica can sit on your home screen or Dock with its own icon and window. The icon shows a badge with the number of sessions that need you.
+The iPhone app is Bica in its own window, with links that open in Safari. It asks for the address from step 3 once and remembers it. It only accepts a Tailscale HTTPS address, so it can't be pointed anywhere else by mistake.
 
-- On an iPhone or iPad, open the address in Safari, tap Share, then Add to Home Screen.
-- On Android, open it in Chrome, then pick Add to Home screen or Install app in the ⋮ menu.
-- On a computer, use the install icon in the address bar of Chrome or another Chromium browser, or File → Add to Dock in Safari on a Mac.
-
-The app needs the HTTPS address from `tailscale serve`, and so do [voice calls](/docs/features/voice/), which use the microphone. Installing on the phone still has rough edges.
-
-There are also native Mac and iPhone apps. They show the same pages from your machine, and the Mac one keeps `bica` running in the background after you quit it. There are no downloads yet, so you build them from the repo, as [the native apps guide](https://github.com/cyrillbrito/bica/blob/main/docs/native.md) explains.
+There is no download, so you build it from the repo and install it on a phone connected to the Mac. That needs Xcode and an Apple developer account; [the native apps guide](https://github.com/cyrillbrito/bica/blob/main/docs/native.md#building) has the steps. Without it, Safari works just as well.
 
 ## Keep it private
 

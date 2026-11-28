@@ -12,8 +12,9 @@ import { startHousekeeping } from './sessions/housekeeping';
 import { startSchedules } from './schedules/schedules';
 import { upgrade, websocket } from './socket';
 import { closeMcp } from './mcp/manager';
+import { setServerInfo, type BuildInfo } from './server-info';
 
-// There is no login (docs/deploy.md), and a page on any website can point its
+// There is no login (docs/running.md), and a page on any website can point its
 // own name at 127.0.0.1 (DNS rebinding): the browser then treats Bica as that
 // site, so the socket's Origin check passes. The `Host` header still says the
 // site's name. Only the routes a page could use get the check: a download's
@@ -35,11 +36,12 @@ function forbidden() {
  * dev, Vite serves the app and forwards the rest here, and anything else is
  * a 404. GET routes answer HEAD too, and other methods get a 404. Bica's
  * background work starts only once the port is taken, so a port in use
- * fails before any run resumes.
+ * fails before any run resumes. `build` is absent in dev.
  */
 export function serve(
   port: number,
   fallback?: (req: Request) => Response | Promise<Response>,
+  build?: BuildInfo,
 ) {
   const server = Bun.serve({
     hostname: '127.0.0.1',
@@ -62,6 +64,7 @@ export function serve(
     fetch: fallback,
     websocket,
   });
+  setServerInfo(port, build);
   // Before the harness opens: it finds the agents' extensions by name.
   installAgents();
   process.once('SIGTERM', () => {

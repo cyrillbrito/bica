@@ -10,6 +10,7 @@ import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
 import ModelFavorites from '../models/ModelFavorites';
 import ModelPicker from '../models/ModelPicker';
+import ServerCard from '../app/ServerCard';
 import TopBar from '../app/TopBar';
 import { Segmented, segmentClass } from '../ui/Segmented';
 import {
@@ -221,6 +222,10 @@ export default function Settings() {
               onChange={(on) => void updateSettings({ stageOnView: on })}
             />
           </Card>
+
+          <div id="server">
+            <ServerCard />
+          </div>
 
           <Show when={import.meta.env.DEV}>
             <Card

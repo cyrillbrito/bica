@@ -30,7 +30,7 @@ OpenClaw first woke its agent in the main chat every 30 minutes, and one idle ag
 
 Bica's schedules only fire on time. Bica already uses Composio, whose [triggers](https://docs.composio.dev/docs/triggers) turn an event in a connected app into a payload: Gmail, Slack, Calendar, and Notion push at once, and Drive and Sheets are polled every two minutes. A trigger could fire a schedule's prompt as a new session, which replies "Nothing new" when the event doesn't matter. Delivery is the hard part. Composio posts to one public webhook URL, which a dev machine lacks without something like Tailscale Funnel, or streams to a running process with `subscribe()`, which its docs call fit only for prototyping. Busy sources would need a script gate, since every event starts a run.
 
-The bots reach the phone through Telegram, WhatsApp, iMessage, or their own app. Bica would install as an app on the phone and send its own notifications.
+The bots reach the phone through Telegram, WhatsApp, iMessage, or their own app. Bica has its own iPhone app, which could send its own notifications.
 
 ## Memory
 
@@ -64,7 +64,7 @@ Users of all six complain most about cost, then about bots claiming work they di
 ## What it could look like in Bica
 
 1. Schedules: Composio triggers as a second way to fire, a script gate, quiet hours by default, a daily cap on unasked messages, backoff on failure, and a pause after days unopened.
-2. Phone notifications: Web Push from a service worker for what a bot decides you should hear, opening its session. The manifest, icons, and HTTPS through Tailscale Serve exist, and iPhone allows push only for apps on the home screen.
+2. Phone notifications: push to the iPhone app for what a bot decides you should hear, opening its session. Native code acts on its own and server pages never call it ([native.md](../native.md#native-boundary)), so the app would get them from the server, not from the page.
 3. Connected apps: a deny list per app, masked secrets, and a throwaway reader for inbound mail, plus a small "about me" file every bot reads.
 4. Memory, as [agent-memory.md](./agent-memory.md) describes.
 5. A first run that asks for the bot's name and job in its chat.

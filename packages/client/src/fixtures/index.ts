@@ -286,7 +286,12 @@ export function testing() {
 
 // Reads that change nothing go through when the test data has no answer;
 // everything else is refused on test data.
-const READS: ReadonlySet<Call> = new Set(['fs.dirs', 'file.read', 'git.diff']);
+const READS: ReadonlySet<Call> = new Set([
+  'fs.dirs',
+  'file.read',
+  'git.diff',
+  'server.info',
+]);
 
 function text(t: string | undefined): FileText {
   return t === undefined ? { text: null, reason: 'missing' } : { text: t };

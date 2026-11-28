@@ -21,9 +21,9 @@ The agent runs on [Pi Durable](https://github.com/earendil-works/pi/tree/main/pa
 
 ## For users
 
-Bica is early. Grab the `bica` binary for your system from [Releases](https://github.com/cyrillbrito/bica/releases) and run it. It opens on `http://localhost:3141`. Add a provider in Settings, add a project folder, and start a session.
+Bica is early, and there are no downloads. On a Mac, build the app from the repo: `bun install && bun run build:bica && bun run build:native`, then copy `Bica.app` from `packages/native/src-tauri/target/release/bundle/macos` into `/Applications`. It starts its own server and keeps it running. Add a provider in Settings, add a project folder, and start a session. On another machine, run the server alone, as [docs/running.md](docs/running.md) describes.
 
-Bica has no login, so keep it on localhost or a private network. [docs/deploy.md](docs/deploy.md) covers reaching it from the phone over Tailscale.
+Bica has no login, so keep it on localhost or a private network. [docs/running.md](docs/running.md) covers reaching it from the phone over Tailscale, and [docs/native.md](docs/native.md) the Mac and iPhone apps.
 
 ## For developers
 
@@ -40,7 +40,8 @@ bun run dev   # http://localhost:3142, data in .data/
 | `bun run checks` | Types, lint, format, and Bun tests: run before each commit |
 | `bun run test` | Bun tests only; `bun test <path>` runs one file |
 | `bun run dev:site` | The website and docs, on port 3144 |
-| `bun run build:bica` | Compile the binary into `dist/bica/bica` |
+| `bun run build:bica` | Compile the server into `dist/bica/bica` |
+| `bun run build:native` | Build the Mac app, which needs `build:bica` first |
 | `bun run build` / `start` | Production build, served on port 3141 |
 
 Built with Bun, [Solid 2](https://v2.solidjs.com), Tailwind v4, Pi Durable, and [Pierre](https://diffs.com). Commits follow [Conventional Commits](https://www.conventionalcommits.org/). Start with [AGENTS.md](AGENTS.md) and [docs/architecture.md](docs/architecture.md).

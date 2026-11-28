@@ -243,7 +243,6 @@ export async function startCall(session: string | Promise<string>) {
     void request('voice.log', { trace, event, data }).catch(() => {});
   log('start', {
     userAgent: navigator.userAgent,
-    standalone: matchMedia('(display-mode: standalone)').matches,
     visibility: document.visibilityState,
   });
   setCall({

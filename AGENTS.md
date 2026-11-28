@@ -1,6 +1,6 @@
 # Bica
 
-Bica is a fast web UI for Pi agents, built on Pi Durable. It runs on the dev machine and works from any browser, on desktop or phone.
+Bica is a fast web UI for Pi agents, built on Pi Durable. It runs on the dev machine as a Mac app, and works from the iPhone app or any browser.
 
 The name is Bica, a Lisbon espresso, everywhere: the UI, docs, code, the binary, env vars, the data folder, the GitHub repo, and the package name. The domain is `bica.sh`. There is no second name ([naming record](docs/records/naming.md)).
 
@@ -20,7 +20,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 
 ## Goals
 
-- Remote first. The server runs on the dev machine, and the UI works in any browser and installs as an app on the phone.
+- Remote first. The server runs on the dev machine, the Mac app starts it, and the iPhone app or any browser reaches it from elsewhere.
 - Fast and polished. Interactions feel instant, output streams, and nothing jumps. Design quality counts as a feature.
 - Many sessions at once. You can watch them stream, steer or queue prompts while the agent works, and reconnect or join late without losing anything.
 - Reviewing the agent's work in full-size files and diffs.
@@ -57,10 +57,10 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - `bun run dev` is the dev server: Vite on port 3142, forwarding the socket to the server on 3143. It usually runs already, see Verifying UI below.
 - `bun run dev:site`, `bun run build:site`, and `bun run deploy:site` run, build, and deploy the website.
 - `bun run dev:native` and `bun run build:native` run and build the Mac app. In `packages/native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
-- `bun run build` and `bun run start` run a built copy, see [docs/deploy.md](docs/deploy.md).
-- `bun run build:bica` compiles the `bica` binary into `dist/bica/bica`, and the `release` workflow publishes it as a draft GitHub release, see the same doc.
+- `bun run build` and `bun run start` run a built copy, see [docs/running.md](docs/running.md).
+- `bun run build:bica` compiles the server into the `bica` binary, `dist/bica/bica`, which the Mac app bundles, see the same doc.
 - `bunx skills add <owner/repo> -a codex -y` adds a skill for agents working on this repo. `-a codex` keeps it in `.agents/skills` alone, with no `.claude/` link. The CLI also records it in `skills-lock.json`, so commit both.
-- Ports: 3141 for `bica` and `bun run start`, 3142 for Vite in dev, 3143 for the dev server, 3144 for the website. `BICA_PORT` moves the dev pair.
+- Ports: 3141 for the Mac app's server, `bica`, and `bun run start`, 3142 for Vite in dev, 3143 for the dev server, 3144 for the website. `BICA_PORT` moves the dev pair.
 
 ## Next
 
@@ -111,8 +111,8 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [connectors.md](docs/connectors.md): connected apps through Composio, their tools in code mode, the apps line in the prompt, and approval cards. Read before changing them.
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.
-- [deploy.md](docs/deploy.md): running Bica, Tailscale, the `bica` binary, releases.
-- [native.md](docs/native.md): the Mac and iPhone apps: how they load Bica, the Mac's background server, building them, and what native code may do. Read before changing `packages/native/`.
+- [running.md](docs/running.md): the ways to run Bica (the Mac app, the server alone, dev), the `bica` binary, ports, data folders, and Tailscale.
+- [native.md](docs/native.md): the Mac and iPhone apps: how they load Bica, the Mac's background server, building and installing them, and what native code may do. Read before changing `packages/native/`.
 - [UI.md](docs/UI.md): design rules, tokens, components, test data. Read before any UI work.
 - [website.md](docs/website.md): the home page, the user docs at bica.sh, how to write them, and the Cloudflare deploy. Read before changing the site, and update its pages when a feature changes.
 - [testing.md](docs/testing.md): what gets a test, how to write one, and the test server. Read before adding or changing a test.
@@ -125,7 +125,6 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [rich-replies.md](docs/explorations/rich-replies.md): cards and forms in the middle of a reply.
 - [agent-memory.md](docs/explorations/agent-memory.md): how bots remember: what other bots do, dreaming, search over past sessions, and a capped core. Read before changing bot memory.
 - [bots.md](docs/explorations/bots.md): what other bot products do that Bica's bots don't yet: waking on events, notifications, and finer limits on connected apps.
-- [distribution.md](docs/explorations/distribution.md): installing and updating `bica`.
 - [session-progress.md](docs/explorations/session-progress.md): agent to-do lists, the removed Recap tab, and what could show a session's progress instead.
 - [self-hosted-auth.md](docs/explorations/self-hosted-auth.md): a token for the socket, so the network isn't the only lock.
 - [themes.md](docs/explorations/themes.md): editor color themes.

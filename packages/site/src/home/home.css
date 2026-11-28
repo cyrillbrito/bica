@@ -526,15 +526,8 @@ figure {
 .term-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 8px 8px 0;
-}
-.os {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 8px;
-  background: #ffffff10;
 }
 .term button {
   height: 28px;
@@ -547,10 +540,6 @@ figure {
   cursor: pointer;
 }
 .term button:hover {
-  color: var(--grounds-fg);
-}
-.os button[aria-pressed='true'] {
-  background: #ffffff1c;
   color: var(--grounds-fg);
 }
 .term pre {

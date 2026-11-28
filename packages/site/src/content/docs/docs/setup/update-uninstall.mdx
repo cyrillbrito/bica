@@ -1,70 +1,76 @@
 ---
 title: Update and uninstall
-description: Replace the bica binary to update, back up the ~/.bica folder, and what to delete to remove Bica.
+description: Rebuild the Mac app to update Bica, back up the ~/.bica folder, and what to delete to remove Bica.
 sidebar:
   order: 3
 ---
 
-import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
-Bica has no built-in updater. You update it by replacing the `bica` file with a newer one, and you remove it by deleting that file and the `~/.bica` folder.
+Bica has no updater. You update it by pulling the repo and building the Mac app again, and you remove it by deleting the Mac app, its background server, and the `~/.bica` folder.
 
 ## Update
 
 <Steps>
 
-1. Stop Bica: press `q` in its terminal.
+1. In your copy of the repo, get the new code and build the Mac app again:
 
-2. Download the new version over the old one:
+   ```sh
+   git pull
+   bun install
+   bun run build:bica
+   bun run build:native
+   ```
 
-   <Tabs syncKey="os">
-     <TabItem label="macOS">
-       ```sh
-       url=https://github.com/cyrillbrito/bica/releases/latest/download
-       curl -fsSL $url/bica-darwin-arm64.tar.gz | tar -xz -C ~/.local/bin
-       ```
-     </TabItem>
-     <TabItem label="Linux">
-       ```sh
-       url=https://github.com/cyrillbrito/bica/releases/latest/download
-       curl -fsSL $url/bica-linux-x64.tar.gz | tar -xz -C ~/.local/bin
-       ```
-     </TabItem>
-   </Tabs>
+2. Replace the Mac app in Applications:
 
-   Use the file for your machine, as in [Install](/docs/start/install/).
+   ```sh
+   rm -rf /Applications/Bica.app
+   cp -R packages/native/src-tauri/target/release/bundle/macos/Bica.app /Applications/
+   ```
 
-3. Start it again with `bica`.
+3. Restart the server, which still runs the old version until it starts again:
 
-4. Reload every open Bica tab and installed app, so each one gets the new version of the page.
+   ```sh
+   launchctl kickstart -k gui/$(id -u)/sh.bica.server
+   ```
+
+4. Reload every open Bica window, so each one gets the new version of the page. Settings → Server shows the commit the server runs.
 
 </Steps>
 
-Your sessions, projects, and sign-ins stay as they were, and runs that were going when you stopped Bica continue.
+Your sessions, projects, and sign-ins stay as they were, and runs that were going when the server restarted continue. If you run the server yourself instead of the Mac app, rebuild it with `bun run build:bica` and start it again.
 
 ## Back up
 
-Everything Bica keeps is in `~/.bica`: your sessions, projects, settings, and sign-ins in `~/.bica/data`, and your own `AGENTS.md`, skills, and chat folders next to it. To back it up, stop Bica and copy `~/.bica` somewhere safe. Your repos and their worktrees aren't in it; they stay where they are on your disk.
+Everything Bica keeps is in `~/.bica`: your sessions, projects, settings, and sign-ins in `~/.bica/data`, and your own `AGENTS.md`, skills, and chat folders next to it. To back it up, stop the server with `launchctl bootout gui/$(id -u)/sh.bica.server` and copy `~/.bica` somewhere safe. Opening the Mac app starts the server again. Your repos and their worktrees aren't in it; they stay where they are on your disk.
 
-If you set `BICA_DATA_DIR`, copy that folder too. [The data folder](/docs/reference/cli/#the-data-folder) lists every file.
+If you set `BICA_DATA_DIR`, copy that folder too. [The data folder](/docs/reference/server/#the-data-folder) lists every file.
 
 ## Uninstall
 
 <Steps>
 
-1. Stop Bica, and delete the binary:
+1. Stop the background server, and remove it so it doesn't start at login:
 
    ```sh
-   rm ~/.local/bin/bica
+   launchctl bootout gui/$(id -u)/sh.bica.server
+   rm ~/Library/LaunchAgents/sh.bica.server.plist
    ```
 
-2. If you set up [Tailscale](/docs/start/phone/), remove Bica's address:
+2. Delete the Mac app and its logs:
+
+   ```sh
+   rm -rf /Applications/Bica.app ~/Library/Logs/Bica
+   ```
+
+3. If you set up [Tailscale](/docs/start/phone/), remove Bica's address:
 
    ```sh
    tailscale serve --https=3141 off
    ```
 
-3. Delete the data, once you've saved anything you want from it, such as your `AGENTS.md`, your skills, or files the agents wrote in chats:
+4. Delete the data, once you've saved anything you want from it, such as your `AGENTS.md`, your skills, or files the agents wrote in chats:
 
    ```sh
    rm -rf ~/.bica

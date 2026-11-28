@@ -17,7 +17,7 @@ Tauri won because one codebase gives both apps, and WebKit is what Safari on the
 
 ## Decisions and why
 
-- **The UI comes from the server, not from the app.** Bundling the client would make every app/server pair a version to keep compatible, and need the socket to accept other origins. Loading it from the server keeps the rule from [distribution](../explorations/distribution.md): a client always loads its UI from the server it talks to. Home Assistant's companion app works the same way. The cost is that the app shows nothing until a server answers.
+- **The UI comes from the server, not from the app.** Bundling the client would make every app/server pair a version to keep compatible, and need the socket to accept other origins. Loading it from the server keeps the rule that a client always loads its UI from the server it talks to. Home Assistant's companion app works the same way. The cost is that the app shows nothing until a server answers.
 - **Server pages get no native access.** Anything the Bica window could call, every server it connects to and every artifact or agent-made page could call too. So only the bundled picker has commands, each checks it is called from there, and link handling runs in Rust on navigation events instead of a JavaScript bridge. Future native features, such as notifications, have to keep this line: native code acts on its own, it isn't called by server pages.
 - **Links:** same origin stays, HTTP and HTTPS elsewhere open in the default browser, other schemes are refused. WebKit applies the navigation callback to iframes too, which is why same-origin artifact frames are allowed through.
 - **The server outlives the app.** A trial stopped the server on quit, which ended agent runs and cut off the phone. Now the app attaches to a server on port 3141 when one answers, and otherwise loads a launchd agent that runs the bundled binary on `~/.bica/data`. It uses the real data folder so the app and the browser share sessions and sign-ins; a copy would drift, and two servers refreshing one OAuth token can sign each other out.
@@ -34,6 +34,10 @@ Tauri won because one codebase gives both apps, and WebKit is what Safari on the
 ## Left open
 
 Push notifications, a menu to switch servers or stop the background server, signing and notarizing, releases and TestFlight, Android (code and config exist, never built), and a login so an app can reach a server outside the tailnet.
+
+## Since
+
+The Mac app became the main way to run Bica, so the parts that did its job another way went: the `bica` command's keys and Chrome app window, the web app manifest and icon badge, the install guide for the binary, and its release workflow. `bica` stays as the server the app runs, and the way to run Bica on a machine without the app.
 
 ## Sources
 

@@ -9,25 +9,29 @@ Find the symptom, apply the fix, and follow the link if you need more.
 
 ## Installing and starting
 
-### The shell says command not found
+### The build fails
 
-The folder you put `bica` in isn't on your `PATH`. Open a new terminal, or add `~/.local/bin` to your `PATH` as [Install](/docs/start/install/) shows.
+Run `bun run --cwd packages/native doctor` in the repo. It checks Rust, Xcode's tools, and the server build the Mac app needs, and prints the fix for each missing piece.
 
-### macOS says bica cannot be opened
+### macOS says Bica can't be opened
 
-A browser download is quarantined, and Bica isn't notarized by Apple. Run `xattr -d com.apple.quarantine ~/.local/bin/bica`, or download with `curl` as [Install](/docs/start/install/) does.
+The Mac app isn't signed by Apple. Right-click it in Applications and pick Open, once.
 
-### Linux says cannot execute binary file
+### The Mac app stays on Starting Bica…
 
-You downloaded the build for the other processor. `uname -m` prints `x86_64` for `bica-linux-x64` and `aarch64` for `bica-linux-arm64`.
+The server didn't come up. Its log, `~/Library/Logs/Bica/sh.bica.server.log`, says why. A common cause is another program holding port 3141: `lsof -i :3141` shows which. Stop it and open the Mac app again.
+
+### The Mac app shows an older version
+
+The server outlives the Mac app, so a rebuilt app still talks to the old server. Settings → Server shows which commit it runs. Restart it as [Update](/docs/setup/update-uninstall/#update) shows.
 
 ### It says Port 3141 is in use
 
-Another program has the port. Start on another one with `bica --port 3150` and open that port instead. `lsof -i :3141` shows what holds it.
+When you run `bica` yourself, another program has the port. Start on another one with `bica --port 3150` and open that port instead. `lsof -i :3141` shows what holds it.
 
 ### It says Another Bica server uses the data folder
 
-A Bica is already running on `~/.bica/data`, and the message gives its process id. Use that one, or quit it first. To run two on purpose, see [the data folder](/docs/reference/cli/#the-data-folder).
+A Bica is already running on `~/.bica/data`, and the message gives its process id. Use that one, or stop it first. To run two on purpose, see [the data folder](/docs/reference/server/#the-data-folder).
 
 ### Bica stops at start with Invalid format
 
@@ -39,27 +43,27 @@ A file in the data folder is damaged, and the message names it. Fix its JSON, or
 
 ### The page doesn't load
 
-Check that `bica` is still running and that the port in the address matches. From another device, the machine's IP address never works, because Bica listens only on your own machine. Use Tailscale, below.
+Check that the server is still running, in Settings → Server on another window or with `lsof -i :3141`, and that the port in the address matches. From another device, the machine's IP address never works, because Bica listens only on your own machine. Use Tailscale, below.
 
 ## Reaching it from another device
 
 ### The phone can't reach the Tailscale address
 
 - Both devices are on the same tailnet, and Tailscale is on on the phone.
-- `tailscale serve status` on the dev machine lists a forward to the port `bica` uses.
+- `tailscale serve status` on the dev machine lists a forward to the server's port, 3141.
 - HTTPS certificates are turned on for the tailnet.
 
 See [Use it from your phone](/docs/start/phone/).
 
-### The app won't install, or the microphone doesn't work
+### The microphone doesn't work
 
-Both need a secure address: `localhost` on the dev machine, or the Tailscale HTTPS address everywhere else.
+It needs a secure address: `localhost` on the dev machine, or the Tailscale HTTPS address everywhere else.
 
 ## Providers and models
 
 ### A plan sign-in fails or never finishes
 
-From a phone or another computer, the provider gives you a code to copy back; if it offers no other way, sign in on the machine that runs `bica`. The provider may also refuse plan sign-ins from Bica, and an API key always works. See [Providers and models](/docs/setup/providers/).
+From a phone or another computer, the provider gives you a code to copy back; if it offers no other way, sign in on the Mac that runs Bica. The provider may also refuse plan sign-ins from Bica, and an API key always works. See [Providers and models](/docs/setup/providers/).
 
 ### Settings says the default model's provider isn't connected
 
@@ -105,8 +109,8 @@ Bica runs git without a terminal, so git can't ask for a password. Use an SSH re
 
 ### Open in editor does nothing
 
-Set `VISUAL` or `EDITOR` in the shell that starts `bica`, such as `export EDITOR=code`, and restart it. Only GUI editors work.
+Set `VISUAL` or `EDITOR` in your shell's login profile, such as `export EDITOR=code` in `~/.zprofile`. The Mac app passes it to the server when it starts the server, so stop the server as in [Update and uninstall](/docs/setup/update-uninstall/#uninstall) step 1 and open the Mac app again. When you run `bica` yourself, set it in that shell. Only GUI editors work.
 
 ### Terminals are gone after a restart
 
-Quitting `bica` ends every shell. Open a new one with ⌃\`, or ask the agent to start its dev server again.
+Restarting the server ends every shell. Open a new one with ⌃\`, or ask the agent to start its dev server again.

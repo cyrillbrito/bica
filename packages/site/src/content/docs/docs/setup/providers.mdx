@@ -14,7 +14,7 @@ A provider is where models come from, such as Anthropic or OpenAI. Bica needs at
 
 Press Add provider and pick one of two ways:
 
-- Sign in with a plan uses a subscription such as Claude Max or ChatGPT Plus. A sign-in page opens. On the machine that runs `bica` it comes back by itself; from a phone or another computer, the provider gives you a code to copy or type instead.
+- Sign in with a plan uses a subscription such as Claude Max or ChatGPT Plus. A sign-in page opens. On the Mac that runs Bica it comes back by itself; from a phone or another computer, the provider gives you a code to copy or type instead.
 - Add an API key takes a key you paste, and you pay per request.
 
 <Image src={providers} style={{ maxWidth: '16rem' }} alt="Settings → Providers on a phone, with the Add provider menu open: Sign in with a plan, Add an API key, and More with Exa" />
@@ -48,7 +48,7 @@ Settings → Models picks two models:
 - New sessions is the model and effort every new session starts with. You can switch one session in its [model picker](/docs/basics/composer/).
 - Fast model is a small, cheap model that titles sessions and writes [commit messages](/docs/basics/git/). Without one, a title is the prompt's first words and you write commit messages yourself.
 
-If you set `PI_MODEL` or `PI_FAST_MODEL` before starting `bica`, they fill in until you pick in Settings. See [CLI](/docs/reference/cli/#environment-variables).
+If you run `bica` yourself with `PI_MODEL` or `PI_FAST_MODEL` set, they fill in until you pick in Settings. See [The server](/docs/reference/server/#environment-variables).
 
 The Model picker card below Models narrows which models the picker in each session offers. With none chosen, it offers them all.
 

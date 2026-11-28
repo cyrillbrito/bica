@@ -27,7 +27,7 @@ Keep MDX comments on one line, and don't run oxfmt on `.mdx` files: `.oxfmtrc.js
 
 ## Commands
 
-All run in `packages/site/`, or from the root with `bun run --cwd site <script>`.
+All run in `packages/site/`, or from the root with `bun run --cwd packages/site <script>`.
 
 - `bun run dev` serves it on port 3144, and `bun run build` writes `packages/site/dist`.
 - `bun run links` checks every internal link and anchor in `packages/site/dist` after a build.

@@ -120,6 +120,36 @@ export interface Settings extends ModelChoice {
 /** What the Settings page changes; the rest stays as saved. */
 export type SettingsChange = Partial<Omit<Settings, 'fromEnv'>>;
 
+/** A git commit the server's code came from. */
+export interface BuildCommit {
+  hash: string;
+  subject: string;
+  /** Commit time, in ms. */
+  date: number;
+  /** Uncommitted changes to tracked files were in the code too. */
+  dirty: boolean;
+}
+
+/** Which server a page talks to, for Settings → Server. */
+export interface ServerInfo {
+  /** `bun run dev`, `bun run start`, or the `bica` binary. */
+  runs: 'dev' | 'start' | 'binary';
+  /**
+   * Where the code came from: read when the binary was built, and at start
+   * otherwise, since a running server doesn't pick up new code.
+   */
+  commit?: BuildCommit;
+  /** Commits the repo gained since `commit`, when the repo is on this machine. */
+  behind?: number;
+  /** The launchd job that runs it, such as the Mac app's `sh.bica.server`. */
+  launchd?: string;
+  port: number;
+  pid: number;
+  dataDir: string;
+  /** In ms. */
+  startedAt: number;
+}
+
 /** The providers with a key on the server, and the models they reach. */
 export interface ModelCatalog {
   // `source`: how it's connected, e.g. OAuth.
@@ -616,6 +646,7 @@ export interface Calls {
   };
   // Absent path: the home folder.
   'fs.dirs': { args: { path?: string }; result: DirListing };
+  'server.info': { args: Record<string, never>; result: ServerInfo };
   'session.submit': {
     args: {
       id: string;

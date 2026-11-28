@@ -1,16 +1,30 @@
 # Native apps
 
-The Mac and iPhone apps are thin Tauri 2 shells around the web app. Each window loads the Solid UI from the server it connects to, the same pages a browser gets, so the UI and the socket protocol always come from one build. The app itself holds only the window, a small server picker in `packages/native/launcher`, link handling, and on the Mac, starting the server. Updating Bica on a machine updates every app that connects to it; an app needs a rebuild only when the shell changes. The browser stays a full way in, with nothing native required.
+The Mac app is how Bica runs: it starts the server and shows it in its own window. The iPhone app connects to that server from the phone. Both are thin Tauri 2 shells that load the UI from the server, the same pages a browser gets, so the UI and the socket protocol always come from one build. A browser still works as a way in, with nothing native required.
+
+The app itself holds only the window, a small server picker in `packages/native/launcher`, link handling, and on the Mac, starting the server. A change to the UI reaches every app without a rebuild, once its server runs the new code.
 
 `packages/native/` is a Bun workspace package with the Rust side in `packages/native/src-tauri`. Desktop and phone share one entry, `src-tauri/src/lib.rs`, with `cfg(desktop)` and `cfg(mobile)` where they differ.
 
 ## Mac
 
-The app opens straight into Bica on `http://127.0.0.1:3141`, the same server and data as `bica` in the browser, so sessions, projects, and sign-ins are shared. While the server starts, the picker shows "Starting Bica…" and then closes.
+The app opens Bica on `http://127.0.0.1:3141`. While the server starts, the picker shows "Starting Bica…" and then closes.
 
-- If a server already answers on that port, the app attaches to it.
-- Otherwise it writes the launchd agent `~/Library/LaunchAgents/sh.bica.server.plist` and loads it. The agent runs the `bica` binary bundled in the app on `~/.bica/data`, with the login shell's `PATH` so agents find `git`, `bun`, and the rest. Its output goes to `~/Library/Logs/Bica/sh.bica.server.log`.
-- If the data folder's `server.pid` names a live server on another port, the app says so and starts nothing, since one data folder takes one server.
+```mermaid
+flowchart TD
+  Open["The app opens"] --> Answers{"Something answers on 3141?"}
+  Answers -->|yes| Attach["Show that server"]
+  Answers -->|no| Pid{"server.pid names a live server on another port?"}
+  Pid -->|yes| Refuse["Say so and start nothing"]
+  Pid -->|no| Launchd["Load the launchd agent, which runs the bundled bica"]
+  Launchd --> Attach
+```
+
+- The server it attaches to can be any of them: its own, `bun run start`, or `bica` started by hand. They all use `~/.bica/data`, so sessions, projects, and sign-ins are the same in each.
+- The launchd agent, `~/Library/LaunchAgents/sh.bica.server.plist`, runs the `bica` binary bundled in the app with the login shell's `PATH`, `VISUAL`, and `EDITOR`, so agents find `git`, `bun`, and the rest, and Open in editor finds the editor. Its output goes to `~/Library/Logs/Bica/sh.bica.server.log`.
+- One data folder takes one server, which is why the app refuses to start a second one ([running.md](running.md#the-server-alone)).
+
+Settings → Server shows which server a window talks to, the commit its code came from, and whether launchd runs it.
 
 The server outlives the app: quitting leaves agent runs, schedules, and phone access going. launchd starts it again after a crash and at login. To stop it for good:
 
@@ -19,13 +33,17 @@ launchctl bootout gui/$(id -u)/sh.bica.server
 rm ~/Library/LaunchAgents/sh.bica.server.plist
 ```
 
-The agent points at the binary inside the app, so moving the app breaks it until the app's next start rewrites it. Starting a server is built for macOS only; elsewhere, run `bica` and the app attaches.
+The agent points at the binary inside the app, so moving the app breaks it until the app's next start rewrites it. A rebuilt app replaces the binary but not the running server. To restart it on the new one:
+
+```sh
+launchctl kickstart -k gui/$(id -u)/sh.bica.server
+```
 
 `BICA_DATA_DIR` and `BICA_APP_PORT` move the data folder and port, for testing. Another port gets its own agent, `sh.bica.server.<port>`, so a test never replaces the real one.
 
 ## iPhone
 
-The phone runs no server. The picker asks once for the dev machine's address and remembers it, then opens Bica from there. Use the HTTPS address from `tailscale serve`, as [deploy.md](deploy.md#remote-access) describes, with the Tailscale app on the phone. The picker accepts HTTPS `.ts.net` addresses and loopback ones, the hosts Bica's server already trusts, and nothing else.
+The phone runs no server, since iOS can't run Bun or child processes. The picker asks once for the dev machine's address and remembers it, then opens Bica from there. Use the HTTPS address from `tailscale serve`, as [running.md](running.md#remote-access) describes, with the Tailscale app on the phone. The picker accepts HTTPS `.ts.net` addresses and loopback ones, the hosts Bica's server already trusts, and nothing else.
 
 There is no login: anyone who reaches the address can run commands on the dev machine. Keep it inside the tailnet, never `tailscale funnel`.
 
@@ -33,7 +51,7 @@ Android shares the code and config (`tauri.android.conf.json`) but hasn't been b
 
 ## Building
 
-`bun run --cwd native doctor` checks what the Mac build needs, and `doctor -- --ios` adds the iPhone's needs; each missing piece prints its fix. In short:
+`bun run --cwd packages/native doctor` checks what the Mac build needs, and `doctor -- --ios` adds the iPhone's needs; each missing piece prints its fix. In short:
 
 - Rust through `rustup` in its default place, `~/.cargo`: Xcode's build step looks only there.
 - `dist/bica/bica`, from `bun run build:bica`. `prepare.ts` copies it into the app, so build it on the architecture the app is for.
@@ -42,16 +60,16 @@ Android shares the code and config (`tauri.android.conf.json`) but hasn't been b
 Commands, from the repo root:
 
 - `bun run dev:native` runs the Mac app from source.
-- `bun run build:native` makes `Bica.app` in `packages/native/src-tauri/target/release/bundle/macos`, unsigned and not notarized. Add `-- --debug --bundles app` for a quicker debug build in `target/debug`.
-- `bun run --cwd native ios` builds the iPhone app and installs and opens it on the connected phone (`BICA_IOS_DEVICE` picks one by name or UDID). It runs `tauri ios init` the first time and registers a new phone or app ID with the team when the build asks for it.
-- `bun run --cwd native test` runs the Rust tests. `bun run checks` doesn't, since it doesn't need Rust.
-- `bun run --cwd native icons` regenerates `src-tauri/icons` from `icon.svg` (the favicon on the macOS icon grid) and `icon-ios.svg` (full square, as phones round it themselves).
+- `bun run build:native` makes `Bica.app` in `packages/native/src-tauri/target/release/bundle/macos`, unsigned and not notarized. Copy it into `/Applications` to open it like any other app. Add `-- --debug --bundles app` for a quicker debug build in `target/debug`.
+- `bun run --cwd packages/native ios` builds the iPhone app and installs and opens it on the connected phone (`BICA_IOS_DEVICE` picks one by name or UDID). It runs `tauri ios init` the first time and registers a new phone or app ID with the team when the build asks for it.
+- `bun run --cwd packages/native test` runs the Rust tests. `bun run checks` doesn't, since it doesn't need Rust.
+- `bun run --cwd packages/native icons` regenerates `src-tauri/icons` from `icon.svg` (the favicon on the macOS icon grid) and `icon-ios.svg` (full square, as phones round it themselves).
 
-Set `CI=true` for Tauri commands run without a terminal that answers prompts. `src-tauri/gen` is generated by `tauri ios init` and ignored; delete it after changing the identifier or the iOS config, and the next `ios` run makes it again.
+Set `CI=true` for Tauri commands run without a terminal that answers prompts. Tauri rejects `CI=1`, which some shells set, so override it there too. `src-tauri/gen` is generated by `tauri ios init` and ignored; delete it after changing the identifier or the iOS config, and the next `ios` run makes it again.
 
 ### iPhone builds
 
-`tauri ios dev` loads the picker from the Mac over Wi-Fi, so on a phone it fails without Local Network access, and the app stops working away from that network. `ios.ts` builds with `tauri ios build --debug --export-method debugging` instead, which puts the picker inside the app, and installs with `xcrun devicectl`. On the Simulator, `bun run --cwd native tauri ios dev "<simulator name>"` works, since the Simulator shares the Mac's network.
+`tauri ios dev` loads the picker from the Mac over Wi-Fi, so on a phone it fails without Local Network access, and the app stops working away from that network. `ios.ts` builds with `tauri ios build --debug --export-method debugging` instead, which puts the picker inside the app, and installs with `xcrun devicectl`. On the Simulator, `bun run --cwd packages/native tauri ios dev "<simulator name>"` works, since the Simulator shares the Mac's network.
 
 Problems met the first time, and their fixes, which `doctor` repeats:
 
@@ -68,8 +86,6 @@ Only the bundled picker has native commands, through the `launcher` capability i
 Link handling runs in Rust, so server pages never call into the app. Same-origin navigation stays in the window. Other HTTP and HTTPS links, including `target="_blank"` and `window.open`, open in the default browser. Every other scheme is refused. WebKit applies these rules to iframes too, so artifacts stay in their sandboxed frames. `cargo test --lib` in `packages/native/src-tauri` covers the rules and the accepted server addresses.
 
 `Info.plist` and `Info.ios.plist` hold the microphone description, which WebKit needs before it exposes `navigator.mediaDevices`; without it calls and dictation fail. The system asks for access the first time.
-
-Not built yet: push notifications, a menu to stop the server or switch servers, automatic updates, signing, and releases.
 
 ## Changing it
 

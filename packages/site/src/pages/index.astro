@@ -15,7 +15,6 @@ import phoneLight from '../assets/home/phone-light.png';
 import phoneDark from '../assets/home/phone-dark.png';
 
 const repo = 'https://github.com/cyrillbrito/bica';
-const download = `${repo}/releases/latest/download`;
 // The same phrases the app's working line picks from (packages/client/src/sessions/Working.tsx).
 const phrases = [
   'Pulling a shot',
@@ -195,29 +194,22 @@ const phrases = [
           <div class="copy">
             <h2>Install</h2>
             <p>
-              Bica is one file, <code>bica</code>. It needs <code>git</code>, and no Bun, Node,
-              or Docker. Download it, run it, and open the address it prints.
+              Bica is a Mac app you build from the repo with Bun and Rust. It starts its own
+              server and keeps it running, and your phone connects to it.
             </p>
             <p>
-              <a class="link" href="/docs/start/install/">Full install steps</a>, with Intel
-              Macs, arm64 Linux, and checksums.
+              <a class="link" href="/docs/start/install/">Full install steps</a>, with what to
+              install first and how to run the server alone on Linux.
             </p>
           </div>
           <div class="term">
             <div class="term-bar">
-              <div class="os" role="group" aria-label="System">
-                <button type="button" aria-pressed="true" data-file="bica-darwin-arm64">macOS</button>
-                <button type="button" aria-pressed="false" data-file="bica-linux-x64">Linux</button>
-              </div>
               <button class="copy-btn" type="button">Copy</button>
             </div>
-            <pre><code><span class="cmd">mkdir -p ~/.local/bin</span>
-<span class="cmd">curl -fsSL {download}/<span class="file">bica-darwin-arm64</span>.tar.gz \
-  | tar -xz -C ~/.local/bin</span>
-<span class="cmd">bica</span>
-<span class="out">  Bica 0.1.0 running
-
-  Local:  http://localhost:3141</span></code></pre>
+            <pre><code><span class="cmd">git clone {repo}.git && cd bica</span>
+<span class="cmd">bun install && bun run build:bica && bun run build:native</span>
+<span class="cmd">cp -R packages/native/src-tauri/target/release/bundle/macos/Bica.app /Applications/</span>
+<span class="cmd">open -a Bica</span></code></pre>
           </div>
         </div>
       </section>
@@ -241,13 +233,6 @@ const phrases = [
       });
 
       const term = document.querySelector('.term');
-      const file = term?.querySelector('.file');
-      term?.querySelectorAll<HTMLButtonElement>('.os button').forEach((button, _, all) => {
-        button.addEventListener('click', () => {
-          all.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
-          if (file) file.textContent = button.dataset.file ?? '';
-        });
-      });
       const copy = term?.querySelector<HTMLButtonElement>('.copy-btn');
       copy?.addEventListener('click', async () => {
         const lines = [...term!.querySelectorAll('.cmd')].map((el) => el.textContent);

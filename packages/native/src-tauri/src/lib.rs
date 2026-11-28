@@ -216,15 +216,29 @@ fn launch_backend(app: &tauri::AppHandle) -> Result<String, String> {
     let logs = home.join("Library/Logs/Bica");
     std::fs::create_dir_all(&logs).map_err(|e| e.to_string())?;
     let log = logs.join(format!("{}.log", setup.label));
-    // launchd starts with a bare PATH; agents need the git, bun and tools the login shell finds.
+    // launchd starts with a bare environment; agents need the git, bun and tools the
+    // login shell finds, and Open in editor needs its editor.
     let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/zsh".into());
-    let path = Command::new(&shell)
-        .args(["-lc", "printf %s \"$PATH\""])
-        .output()
-        .ok()
-        .and_then(|out| String::from_utf8(out.stdout).ok())
-        .filter(|path| !path.is_empty())
-        .unwrap_or_else(|| "/usr/bin:/bin:/usr/sbin:/sbin".into());
+    let login_var = |name: &str| {
+        Command::new(&shell)
+            .args(["-lc", &format!("printf %s \"${name}\"")])
+            .output()
+            .ok()
+            .and_then(|out| String::from_utf8(out.stdout).ok())
+            .filter(|value| !value.is_empty())
+    };
+    let path = login_var("PATH").unwrap_or_else(|| "/usr/bin:/bin:/usr/sbin:/sbin".into());
+    let editors: String = ["VISUAL", "EDITOR"]
+        .iter()
+        .filter_map(|name| {
+            login_var(name).map(|value| {
+                format!(
+                    "\n    <key>{name}</key><string>{}</string>",
+                    escape_xml(&value)
+                )
+            })
+        })
+        .collect();
     let plist = format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -236,7 +250,7 @@ fn launch_backend(app: &tauri::AppHandle) -> Result<String, String> {
   <key>EnvironmentVariables</key>
   <dict>
     <key>BICA_DATA_DIR</key><string>{data}</string>
-    <key>PATH</key><string>{path}</string>
+    <key>PATH</key><string>{path}</string>{editors}
   </dict>
   <key>WorkingDirectory</key><string>{home}</string>
   <key>RunAtLoad</key><true/>

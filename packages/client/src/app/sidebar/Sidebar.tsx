@@ -17,7 +17,7 @@ import BotRows, { groupsByBot } from '../../bots/BotRows';
 import { useBots } from '../../bots/bots';
 import { useSessions } from '../../sessions/sessions';
 import { useTerminals } from '../../terminals/terminals';
-import { useBadge, useChimes } from '../../sessions/alerts';
+import { useChimes } from '../../sessions/alerts';
 import { IconButton } from '../../ui/Button';
 import { contextMenu, openContextMenu } from '../../ui/ContextMenu';
 import Divider, { dividerClass } from '../../ui/Divider';
@@ -70,7 +70,6 @@ const [parkedOpen, setParkedOpen] = stored('parkedOpen', true);
 export default function Sidebar() {
   const sessions = useSessions();
   useChimes(sessions);
-  useBadge(sessions);
   const projects = useProjects();
   const terminals = useTerminals();
   const navigate = useNavigate();

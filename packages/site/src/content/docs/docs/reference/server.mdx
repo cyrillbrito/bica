@@ -1,0 +1,98 @@
+---
+title: 'The server'
+description: 'How the Mac app runs Bica''s server, running bica yourself, its flags, environment variables, port, and the ~/.bica folder.'
+sidebar:
+  order: 1
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+Bica's server does the work: it runs the agents, the shells, and git, and keeps your data. Every window, from the Mac app to a phone, shows what one server sends. Settings → Server shows which server a window is talking to.
+
+```d2 title="The Mac app starts the server once; every window connects to it"
+direction: down
+app: Mac app {class: browser}
+phone: "iPhone app\nor a browser" {class: browser}
+machine: Your Mac {
+  launchd: launchd
+  bica: bica {class: focus}
+  data: "~/.bica/data" {class: store}
+  launchd -> bica: keeps it running
+  bica -> data
+}
+app -> machine.launchd: "starts it,\nif nothing answers"
+app -> machine.bica: "localhost:3141"
+phone -> machine.bica: "through Tailscale"
+```
+
+## In the Mac app
+
+When the Mac app opens and nothing answers on port 3141, it hands the server it carries to launchd, macOS's service manager. From then on the server runs without the Mac app: quitting the Mac app leaves it running, and it starts again at login and after a crash. Its log is `~/Library/Logs/Bica/sh.bica.server.log`.
+
+If a server already runs on 3141, the Mac app uses that one instead and starts nothing.
+
+To restart the server, for example after you rebuilt the Mac app:
+
+```sh
+launchctl kickstart -k gui/$(id -u)/sh.bica.server
+```
+
+## Running it yourself
+
+On a machine without the Mac app, start the `bica` file that `bun run build:bica` writes to `dist/bica/bica`. It logs to the terminal and runs until you stop it with Ctrl-C. Runs that were going continue the next time it starts, but its [terminals](/docs/basics/terminals/) end with it.
+
+| Flag | What it does | Default |
+| --- | --- | --- |
+| `--port <port>` | Listens on another port. If the port is taken, `bica` stops instead of picking another. | `3141` |
+| `-h`, `--help` | Prints the usage and exits. | |
+
+## Environment variables
+
+Set them in the shell that starts `bica`, such as `PI_FAST_MODEL=anthropic/claude-haiku-5-5 bica`. The Mac app's server gets only `PATH`, `VISUAL`, and `EDITOR` from your login shell, so with the Mac app, pick models in Settings instead.
+
+| Variable | What it does | Default |
+| --- | --- | --- |
+| `BICA_DATA_DIR` | The folder Bica keeps its data in. | `~/.bica/data` |
+| `PI_MODEL` | The model new sessions start with, as `provider/model`, until you pick one in Settings → Models. | `anthropic/claude-sonnet-5` |
+| `PI_FAST_MODEL` | The fast model, as `provider/model`, until you pick one in Settings → Models. | None |
+| `SHELL` | The shell each [terminal](/docs/basics/terminals/) runs. | `/bin/bash` |
+| `VISUAL`, `EDITOR` | The editor Open in editor starts. Only GUI editors such as VS Code or Sublime work. | |
+
+A model picked in Settings always wins over `PI_MODEL` and `PI_FAST_MODEL`. They pick a model, never a key: its provider still has to be connected in [Settings → Providers](/docs/setup/providers/).
+
+## The port
+
+The server listens on port 3141, and only on your own machine, so other devices can't reach it directly. To use it from a phone, forward the port with Tailscale: see [Use it from your phone](/docs/start/phone/).
+
+## The data folder
+
+Bica keeps everything in `~/.bica`. Your own files sit at the top, and Bica's state sits in `data/`. `BICA_DATA_DIR` moves only `data/`.
+
+<FileTree>
+
+- ~/.bica/
+  - AGENTS.md your instructions for every session
+  - skills/ your skills for every session
+  - chats/ one folder per chat, a session with no project
+  - data/
+    - harness.sqlite every session: transcripts, queues, and spend
+    - projects.json the projects you added
+    - settings.json settings shared by every device
+    - auth.json keys and sign-ins, readable only by you
+    - accounts.json plan accounts and their order
+    - plan-usage.json plan limits for the usage meters
+    - attachments/ images sent with prompts
+    - server.pid the running server, so a second one won't start
+
+</FileTree>
+
+- Your `AGENTS.md` and skills go into every session. See [Instructions](/docs/features/instructions/).
+- Your code isn't here. Projects, worktrees, and branches are plain git in their own folders.
+- Each window keeps its own appearance settings, composer drafts, and a copy of what it last showed. Clearing it loses nothing that matters.
+
+Only one server can use a data folder at a time, since two would run the same sessions twice. A second one stops at start and says which process holds the folder. To run two, give the second its own `BICA_DATA_DIR` and `--port`.
+
+## Next
+
+- [Troubleshooting](/docs/reference/troubleshooting/): a busy port, a server that won't start, and more.
+- [Update and uninstall](/docs/setup/update-uninstall/): rebuild the Mac app, or remove it and its data.

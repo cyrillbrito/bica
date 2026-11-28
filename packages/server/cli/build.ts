@@ -1,15 +1,15 @@
 // Builds the `bica` binary into dist/bica/bica: the server and cli/bica.ts,
 // with Vite's build of the client and codemode's wasm embedded as files.
 // Each `--target bun-<os>-<arch>` builds dist/bica/<os>-<arch>/bica instead.
-// BICA_VERSION sets the version `bica --version` prints.
 import { $, Glob } from 'bun';
 import { dirname, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { readCommit } from '../src/server-info.ts';
+
 const { values } = parseArgs({
   options: { target: { type: 'string', multiple: true } },
 });
-const version = process.env.BICA_VERSION || '0.0.0-dev';
 
 const server = join(import.meta.dir, '..');
 const root = join(server, '../..');
@@ -44,7 +44,9 @@ await Bun.write(
 import { run } from ${JSON.stringify(join(server, 'cli/bica.ts'))};
 
 await run({
-  version: ${JSON.stringify(version)},
+  runs: 'binary',
+  commit: ${JSON.stringify(await readCommit(root))},
+  source: ${JSON.stringify(root)},
   load: () => import(${JSON.stringify(join(server, 'src/serve.ts'))}),
   client: { ${client.join(', ')} },
   wasm: ${wasm},
