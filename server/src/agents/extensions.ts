@@ -5,12 +5,14 @@ import {
   type Extension,
   type PromptInput,
 } from '@earendil-works/pi-durable';
+import { createFitImagesExtension } from '@earendil-works/pi-durable/images/fit';
 import { AskTool } from '../tools/ask';
 import { Codemode, codemodeWithMcp } from '../tools/codemode';
 import { installMcp } from '../mcp/manager';
 import { announceRuns } from '../tools/tool-ran';
 import { timeTools } from '../tools/tool-time';
 import { CodingTools } from '../tools/coding';
+import { bunImages } from '../tools/fit-image';
 import { ToolSummary } from '../tools/summary';
 import { createWebTools } from '../tools/web';
 import { exaKey } from '../models/exa';
@@ -108,6 +110,8 @@ const BY_NAME: Record<string, Extension> = {
   codemode: Codemode,
   'bica-replies': BicaContext,
   'bica-tool-summary': ToolSummary,
+  // Shrinks images any tool returns, such as code mode's image(), as read does.
+  'fit-images': createFitImagesExtension(bunImages),
 };
 
 function extensionsOf(a: Agent) {

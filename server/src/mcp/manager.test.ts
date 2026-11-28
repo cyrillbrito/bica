@@ -294,7 +294,7 @@ test('environment variables fill in configured values and server instructions re
   });
   expect((await workspace()).label).toBe('from-environment');
   expect(
-    mcpNamespaces.find((ns) => ns.name === 'mcp__fixture')?.instructions,
+    mcpNamespaces.find((ns) => ns.name === 'fixture')?.instructions,
   ).toContain('Use echo for fixture checks');
   await saveMcp('missing', {
     ...stdioConfig,

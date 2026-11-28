@@ -7,7 +7,6 @@ import {
   limitMcpContent,
   McpClient,
   McpSessionExpiredError,
-  mcpNamespace,
   normalizeMcpInputSchema,
   StdioTransport,
   StreamableHttpTransport,
@@ -60,7 +59,6 @@ interface Connection {
 
 export const mcpNamespaces: Array<{
   name: string;
-  prefix: string;
   description?: string;
   instructions?: string;
 }> = [];
@@ -232,34 +230,12 @@ function refreshRegistry() {
         (slot) => slot.name === name && slot.instructions,
       );
       return {
-        name: mcpNamespace(name),
-        prefix: `${mcpNamespace(name)}__`,
+        name,
         description: config.description ?? `Tools from the ${name} MCP server`,
-        instructions: [
-          own?.instructions,
-          'Scripts receive {content, structuredContent?, isError?}; check isError before treating a result as successful.',
-        ]
-          .filter(Boolean)
-          .join('\n\n'),
+        instructions: own?.instructions,
       };
     });
-  // Exact prefixes keep a server named a__b distinct from a tool b__c on server a.
-  mcpNamespaces.splice(
-    0,
-    mcpNamespaces.length,
-    ...namespaces,
-    ...[...schemas].flatMap(([server, tools]) => {
-      const namespace = namespaces.find(
-        (ns) => ns.name === mcpNamespace(server),
-      );
-      return namespace
-        ? tools.map((tool) => ({
-            ...namespace,
-            prefix: toolName(server, tool.name),
-          }))
-        : [];
-    }),
-  );
+  mcpNamespaces.splice(0, mcpNamespaces.length, ...namespaces);
   publish(registrations());
 }
 

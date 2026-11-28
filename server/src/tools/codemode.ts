@@ -8,7 +8,6 @@ import { getHarness } from '../harness';
 // and survive a restart. Only `ask` sets `callers: ['model']`: it ends the
 // run, which a script can't do.
 const core = createCodemodeExtension({
-  namespaces: mcpNamespaces,
   sandbox: new CodemodeSandbox({
     // A runaway script must not grow to wasm32's 4 GiB inside the server process.
     memoryLimitBytes: 256 * 1024 * 1024,
@@ -21,9 +20,28 @@ const core = createCodemodeExtension({
 });
 
 // Keep the stored extension name: old Coding and Bot sessions already select it.
+// Durable gives each extension one namespace, and MCP tools live in this one,
+// so every server shares `mcp`, with each server's instructions inside it.
 export function codemodeWithMcp(tools: ToolRegistration[] = []): Extension {
+  const servers = mcpNamespaces.filter(
+    (server, index) =>
+      mcpNamespaces.findIndex((other) => other.name === server.name) === index,
+  );
   return {
     ...core,
+    ...(servers.length > 0 && {
+      namespace: {
+        name: 'mcp',
+        description: `Tools from MCP servers: ${servers.map((server) => server.name).join(', ')}`,
+        instructions: servers
+          .map((server) =>
+            [`## ${server.name}`, server.description, server.instructions]
+              .filter(Boolean)
+              .join('\n'),
+          )
+          .join('\n\n'),
+      },
+    }),
     tools: [
       ...(core.tools ?? []).map((tool) =>
         tool.name !== 'codemode'
@@ -70,21 +88,16 @@ export function codemodeWithMcp(tools: ToolRegistration[] = []): Extension {
           },
           context,
         );
-        const servers = mcpNamespaces
-          .filter(
-            (server, index) =>
-              mcpNamespaces.findIndex((other) => other.name === server.name) ===
-              index,
-          )
+        const list = servers
           .map(
             (server) =>
-              `- ${server.name}: ${server.description}. Find its tools with searchTools() and describeNamespace().`,
+              `- ${server.name}: ${server.description}. Find its tools with searchTools("${server.name}"); describeNamespace("mcp") has every server's instructions.`,
           )
           .join('\n');
         return [
           text,
-          servers &&
-            `MCP servers (tools not listed):\n${servers}\nMCP tools run without approval cards; Composio approvals do not apply. Scripts receive {content, structuredContent?, isError?}; check isError before treating a result as successful. Servers connect in the background; if a newly enabled server has no tools yet, retry discovery in a later code mode call once. If still empty, check its status in Settings rather than retrying indefinitely; a connected server can also have no tools.`,
+          list &&
+            `MCP servers (tools not listed):\n${list}\nMCP tools run without approval cards; Composio approvals do not apply. Scripts receive {content, structuredContent?, isError?}; check isError before treating a result as successful. Servers connect in the background; if a newly enabled server has no tools yet, retry discovery in a later code mode call once. If still empty, check its status in Settings rather than retrying indefinitely; a connected server can also have no tools.`,
         ]
           .filter(Boolean)
           .join('\n\n');
