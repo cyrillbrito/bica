@@ -1,8 +1,0 @@
-{
-  // The server, which runs in Bun: no DOM types.
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "types": ["bun"]
-  },
-  "include": ["src", "cli", "scripts", "dev.ts", "start.ts"]
-}

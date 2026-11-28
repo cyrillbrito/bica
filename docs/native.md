@@ -1,8 +1,8 @@
 # Native apps
 
-The Mac and iPhone apps are thin Tauri 2 shells around the web app. Each window loads the Solid UI from the server it connects to, the same pages a browser gets, so the UI and the socket protocol always come from one build. The app itself holds only the window, a small server picker in `native/launcher`, link handling, and on the Mac, starting the server. Updating Bica on a machine updates every app that connects to it; an app needs a rebuild only when the shell changes. The browser stays a full way in, with nothing native required.
+The Mac and iPhone apps are thin Tauri 2 shells around the web app. Each window loads the Solid UI from the server it connects to, the same pages a browser gets, so the UI and the socket protocol always come from one build. The app itself holds only the window, a small server picker in `packages/native/launcher`, link handling, and on the Mac, starting the server. Updating Bica on a machine updates every app that connects to it; an app needs a rebuild only when the shell changes. The browser stays a full way in, with nothing native required.
 
-`native/` is a Bun workspace package with the Rust side in `native/src-tauri`. Desktop and phone share one entry, `src-tauri/src/lib.rs`, with `cfg(desktop)` and `cfg(mobile)` where they differ.
+`packages/native/` is a Bun workspace package with the Rust side in `packages/native/src-tauri`. Desktop and phone share one entry, `src-tauri/src/lib.rs`, with `cfg(desktop)` and `cfg(mobile)` where they differ.
 
 ## Mac
 
@@ -42,7 +42,7 @@ Android shares the code and config (`tauri.android.conf.json`) but hasn't been b
 Commands, from the repo root:
 
 - `bun run dev:native` runs the Mac app from source.
-- `bun run build:native` makes `Bica.app` in `native/src-tauri/target/release/bundle/macos`, unsigned and not notarized. Add `-- --debug --bundles app` for a quicker debug build in `target/debug`.
+- `bun run build:native` makes `Bica.app` in `packages/native/src-tauri/target/release/bundle/macos`, unsigned and not notarized. Add `-- --debug --bundles app` for a quicker debug build in `target/debug`.
 - `bun run --cwd native ios` builds the iPhone app and installs and opens it on the connected phone (`BICA_IOS_DEVICE` picks one by name or UDID). It runs `tauri ios init` the first time and registers a new phone or app ID with the team when the build asks for it.
 - `bun run --cwd native test` runs the Rust tests. `bun run checks` doesn't, since it doesn't need Rust.
 - `bun run --cwd native icons` regenerates `src-tauri/icons` from `icon.svg` (the favicon on the macOS icon grid) and `icon-ios.svg` (full square, as phones round it themselves).
@@ -65,7 +65,7 @@ Problems met the first time, and their fixes, which `doctor` repeats:
 
 Only the bundled picker has native commands, through the `launcher` capability in `tauri.conf.json`. The Bica window and its frames have no capabilities: no opener, files, or processes. Each command also checks that the calling window is the picker on its bundled origin. No remote URLs get capabilities, and the server keeps its origin and host checks.
 
-Link handling runs in Rust, so server pages never call into the app. Same-origin navigation stays in the window. Other HTTP and HTTPS links, including `target="_blank"` and `window.open`, open in the default browser. Every other scheme is refused. WebKit applies these rules to iframes too, so artifacts stay in their sandboxed frames. `cargo test --lib` in `native/src-tauri` covers the rules and the accepted server addresses.
+Link handling runs in Rust, so server pages never call into the app. Same-origin navigation stays in the window. Other HTTP and HTTPS links, including `target="_blank"` and `window.open`, open in the default browser. Every other scheme is refused. WebKit applies these rules to iframes too, so artifacts stay in their sandboxed frames. `cargo test --lib` in `packages/native/src-tauri` covers the rules and the accepted server addresses.
 
 `Info.plist` and `Info.ios.plist` hold the microphone description, which WebKit needs before it exposes `navigator.mediaDevices`; without it calls and dictation fail. The system asks for access the first time.
 
@@ -73,7 +73,7 @@ Not built yet: push notifications, a menu to stop the server or switch servers, 
 
 ## Changing it
 
-- The picker page: `native/launcher`, plain HTML and JavaScript with no build step, since it is the one page with native commands.
+- The picker page: `packages/native/launcher`, plain HTML and JavaScript with no build step, since it is the one page with native commands.
 - Window, links, starting the server, and the commands: `src-tauri/src/lib.rs`. A new command needs its name in `build.rs` and in the `launcher` capability in `tauri.conf.json`; never give a capability to the Bica window.
 - Name, identifier, windows, and the content security policy of the picker: `tauri.conf.json`. Changing the identifier gives the phone a new app with its own saved server, and needs `src-tauri/gen` made again.
 - Microphone and other permission texts: `Info.plist` for the Mac, `Info.ios.plist` for the phone.

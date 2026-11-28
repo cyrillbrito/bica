@@ -1,0 +1,31 @@
+{
+  "name": "@bica/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "typecheck": "bun check",
+    "pdf": "astro build && bun scripts/pdf.ts",
+    "links": "bun scripts/check-links.mjs",
+    "deploy": "astro build && bun scripts/check-links.mjs && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@bica/shared": "workspace:*",
+    "@solidjs/vite-plugin": "catalog:",
+    "@solidjs/web": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "astro": "^7.4.13",
+    "astro-d2": "^0.14.1",
+    "satteri": "0.11.7",
+    "solid-js": "catalog:",
+    "tailwindcss": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "pdf-lib": "^1.17.1",
+    "playwright": "1.65.1",
+    "wrangler": "^4.169.0"
+  }
+}

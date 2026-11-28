@@ -27,26 +27,28 @@ Bica is a Bun server on the dev machine and a web app that talks to it over one 
 
 ## Packages
 
-The repo is three Bun workspace packages, one per side, so each runs and type-checks on its own:
+Every package lives in `packages/`, each with its own `package.json`. Three of them make up Bica, one per side, so each runs and type-checks on its own:
 
 - `client`: the Solid app, built by Vite, which runs in the browser. Its types have the DOM and no Bun or Node. `vite.config.ts` runs in Node, so `tsconfig.node.json` checks it apart, with Node's types.
 - `server`: plain Bun, with the socket, the agents, git, and the shells. Its types have Bun and no DOM. It reaches for Bun's own APIs before Node's: git runs only through `git/commands.ts`, one typed function per git command, with network ones under a timeout and never prompting (lint fails on raw git elsewhere), other commands through `Bun.spawn` (which has `timeout` and `maxBuffer`), timed jobs through `Bun.cron`, and outside calls through Bun's `WebSocket`, which takes headers. Paths, files, and logs stay on `node:fs` and `node:path`, where Bun has nothing better.
 - `shared`: the code both run, imported as `@bica/shared/...`: the message types, the agents' names, what a session's status means (`status.ts`), and the transcript projection.
 
-The client can't import the server, because its `package.json` doesn't list it.
+The client can't import the server, because its `package.json` doesn't list it. Bun installs each package's dependencies apart, so a package sees only what it lists.
+
+Dependencies that several packages share, such as Solid, Tailwind, and Pi Durable, take their version from the catalog in the root `package.json` and list it as `"catalog:"`, so they move together. `bunfig.toml` skips versions published less than a day ago.
 
 `native` holds the Mac and iPhone apps, a Tauri shell that imports neither: it loads the client from a server, see [native.md](native.md). `site` is the website.
 
 ## Feature folders
 
-Inside the client and the server, code is grouped by feature, and a feature has the same folder name on both sides: terminals is `client/src/terminals` and `server/src/terminals`. A feature gets a folder on a side once it has two files there. A single file joins the feature it builds on: the stuck strip sits in `client/src/sessions`, and housekeeping in `server/src/sessions`.
+Inside the client and the server, code is grouped by feature, and a feature has the same folder name on both sides: terminals is `packages/client/src/terminals` and `packages/server/src/terminals`. A feature gets a folder on a side once it has two files there. A single file joins the feature it builds on: the stuck strip sits in `packages/client/src/sessions`, and housekeeping in `packages/server/src/sessions`.
 
 - `sessions/`: the transcript, the composer, prompts and the queue, notes from Bica, archive, and housekeeping ([sessions.md](./sessions.md)).
 - `orchestration/`: sessions working with other sessions, built on `sessions/`: the session tools, parents and child sessions, Detach, watching, and the notes when a run ends ([orchestration.md](./orchestration.md)). Bots build on it from their own folder.
 - `agents/` (server): Coding, the shared prompt sections, the registry that lists every agent, and `extensions.ts`, which installs the extensions behind the names agents pick into Pi Durable's registry at startup ([agents.md](./agents.md), [system-prompt.md](./system-prompt.md)). `tools/` holds the agent's general tools, and `harness.ts` opens Pi Durable ([tools.md](./tools.md)).
 - `models/`: models, keys, sign-ins, and plan accounts ([models.md](./models.md)). The rest of the folder works the same for every provider: what Bica knows about particular ones sits in `known-providers.ts`, and Exa's key in `exa.ts`.
 - `projects/`: projects, worktrees, chats, pull requests, and the workspace the current page is about ([projects.md](./projects.md)). On the server, `worktrees.ts` makes and removes worktrees, and `workspace.ts` checks a workspace ref before file or git code touches its folder.
-- `files/` and `git/`: file and diff views, reading files, the file list, and kept files; status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read file contents through `server/src/files/files.ts`, so what counts as text, media, or too large is decided once.
+- `files/` and `git/`: file and diff views, reading files, the file list, and kept files; status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read file contents through `packages/server/src/files/files.ts`, so what counts as text, media, or too large is decided once.
 - `markdown/` (client): rendered Markdown for replies, notes, and file previews, with code highlighting, links to paths, and a streaming reply typing in ([sessions.md](./sessions.md#the-transcript)).
 - `connectors/`: connected apps through Composio, its tools, and approvals ([connectors.md](./connectors.md)).
 - `mcp/`: native MCP client connections, workspace-scoped processes, private configuration and OAuth, and Settings ([mcp.md](./mcp.md)). MCP tools join the existing code mode extension, so stored Coding and Bot selections discover them without a session migration.
@@ -55,7 +57,7 @@ Inside the client and the server, code is grouped by feature, and a feature has 
 - `bots/`: the bots you make, their store in `bots.json`, the Bot agent, the Watching strip, the dialog, and sidebar rows ([bots.md](./bots.md)). Each bot's workspace is listed as a project by `projects/`, which reads the store and nothing else of `bots/`.
 - `terminals/`, `voice/`, `schedules/`, `context-usage/`: one feature each, with its doc. Bots define their agent in their own folder.
 
-A file goes to the feature that owns it, not the one that uses it first. Features import each other freely, with no layering between them. The pieces every feature touches stay in one place each: `shared/src/protocol.ts`, the socket's table of calls in `server/src/socket.ts`, the sidebar in `client/src/app/sidebar/`, and ⌘K in `client/src/app/palette/`. A piece of one moves into its feature only when it owns state there, as terminal and kept-file rows did.
+A file goes to the feature that owns it, not the one that uses it first. Features import each other freely, with no layering between them. The pieces every feature touches stay in one place each: `packages/shared/src/protocol.ts`, the socket's table of calls in `packages/server/src/socket.ts`, the sidebar in `packages/client/src/app/sidebar/`, and ⌘K in `packages/client/src/app/palette/`. A piece of one moves into its feature only when it owns state there, as terminal and kept-file rows did.
 
 A client feature folder mixes components (`PascalCase.tsx`) with stores and helpers (`kebab-case.ts`). The file named after the feature, such as `sessions/sessions.ts`, holds its state and its requests to the server. The `shared` package stays flat: `protocol.ts` holds every call and topic in one file.
 
@@ -63,7 +65,7 @@ Some folders aren't features. In the client, `app/` is the frame around pages (s
 
 Features call each other directly, by relative path to the file they need, with no `index.ts` in between. Only `routes/` and `App.tsx` import `app/`, and `router.ts` is open to all. No package has import cycles, and lint fails on one. The session tools start sessions, and sessions need the tools, so nothing in `sessions/` imports `orchestration/`: `serve.ts` installs them through `agents/extensions.ts` before the harness opens, and sessions find them by name in Pi Durable's registry.
 
-The app renders only in the browser. In development, `bun run dev` runs two processes: Vite serves the pages on 3142 and forwards the socket and the server's HTTP routes (`server/src/serve.ts`) to the server one port up. `bun run start` and the `bica` binary run one server that serves the built app too. The server doesn't hot-reload: it runs as it started until Bica restarts. Page edits still reload.
+The app renders only in the browser. In development, `bun run dev` runs two processes: Vite serves the pages on 3142 and forwards the socket and the server's HTTP routes (`packages/server/src/serve.ts`) to the server one port up. `bun run start` and the `bica` binary run one server that serves the built app too. The server doesn't hot-reload: it runs as it started until Bica restarts. Page edits still reload.
 
 ## How a prompt travels
 
@@ -96,7 +98,7 @@ Bica's data sits in the repo's `.data/`. The browser keeps small preferences per
 | Skills that ship with Bica, written at each start | `bundled-skills/` |
 | Worktrees, branches, files | git and the disk |
 
-`server/src/storage.ts` is the one way to these files: it knows where `.data` is, keeps keys private, saves through a temporary file so a crash never leaves half a file, and refuses to overwrite a file it can't read. In `harness.sqlite`, each session has Pi Durable's documents (`pi.agent`, `pi.live`, `pi.inbox`, and more) and Bica's own, `bica.session`, with its title, project, archive, and what the features around it keep. Code reads and changes it through `sessionMeta` and `editSession` in `server/src/sessions/store.ts`.
+`packages/server/src/storage.ts` is the one way to these files: it knows where `.data` is, keeps keys private, saves through a temporary file so a crash never leaves half a file, and refuses to overwrite a file it can't read. In `harness.sqlite`, each session has Pi Durable's documents (`pi.agent`, `pi.live`, `pi.inbox`, and more) and Bica's own, `bica.session`, with its title, project, archive, and what the features around it keep. Code reads and changes it through `sessionMeta` and `editSession` in `packages/server/src/sessions/store.ts`.
 
 Settings are the same on every device, and the server sends them as their own topic. Preferences of one device, like the theme, stay in its browser.
 

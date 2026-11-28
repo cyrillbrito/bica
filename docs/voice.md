@@ -26,7 +26,7 @@ GPT-Live is only the voice. It listens, talks, can be interrupted, and decides w
 
 ## What the voice is told
 
-The voice module, `server/src/voice/`, is only the call, and knows nothing about bots or projects:
+The voice module, `packages/server/src/voice/`, is only the call, and knows nothing about bots or projects:
 
 - `openai.ts` is the wire: the sign-in, the WebRTC offer, the sideband socket, and context sent in pieces under the size cap.
 - `prompt.ts` holds every word GPT-Live is told, laid out as OpenAI's [GPT-Live prompting guide](https://developers.openai.com/api/docs/guides/live-prompting) suggests: who it is, then its backchannel, interruption, and delegation policies, kept short since the guide finds overlapping rules do harm.

@@ -36,7 +36,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 
 - Bun 1.4.3 or newer runs the server, installs packages, type-checks, and runs the tests. Vite runs on Node, its tested runtime, and `bun run` falls back to Bun when Node isn't installed.
 - Server, scripts, and tests use Bun's own APIs before Node's or a package: `Bun.spawn`, `Bun.sleep`, `Bun.file`, `Bun.serve`, `bun:sqlite`, and so on. The client runs in the browser, so it has none of them.
-- Three Bun workspace packages: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
+- Bun workspace packages in `packages/`, with shared versions in the root `package.json`'s catalog. Three make up Bica: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
 - `native` is the Mac and iPhone apps: a Tauri 2 shell in Rust that loads the web app from a server, see [native.md](docs/native.md).
 - `site` is the website at bica.sh: an Astro home page plus the user docs at `/docs` in Starlight, with D2 diagrams through `astro-d2`, deployed to Cloudflare. See [website.md](docs/website.md).
 - Solid 2 through `@solidjs/vite-plugin` in client start mode: the app renders only in the browser, with no server-side rendering. This is not SolidStart.
@@ -56,7 +56,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - `bun run test` runs the behavior tests with `bun test`, each file in its own process. `bun test <path>` runs one file. See [docs/testing.md](docs/testing.md) before writing a test.
 - `bun run dev` is the dev server: Vite on port 3142, forwarding the socket to the server on 3143. It usually runs already, see Verifying UI below.
 - `bun run dev:site`, `bun run build:site`, and `bun run deploy:site` run, build, and deploy the website.
-- `bun run dev:native` and `bun run build:native` run and build the Mac app. In `native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
+- `bun run dev:native` and `bun run build:native` run and build the Mac app. In `packages/native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
 - `bun run build` and `bun run start` run a built copy, see [docs/deploy.md](docs/deploy.md).
 - `bun run build:bica` compiles the `bica` binary into `dist/bica/bica`, and the `release` workflow publishes it as a draft GitHub release, see the same doc.
 - `bunx skills add <owner/repo> -a codex -y` adds a skill for agents working on this repo. `-a codex` keeps it in `.agents/skills` alone, with no `.claude/` link. The CLI also records it in `skills-lock.json`, so commit both.
@@ -77,12 +77,12 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 Pi Durable, Solid 2, and Pierre are new and change often, and the web may describe a newer version than the one installed. Read the installed copy first.
 
 - Bun: https://bun.com/llms.txt indexes the docs, one Markdown page each. Look there before reaching for a Node API or a package.
-- Pi Durable: `server/node_modules/@earendil-works/pi-durable/README.md` and `CHANGELOG.md`, plus the READMEs of `pi-ai` and `chord` next to it. Examples: https://github.com/earendil-works/pi/tree/main/packages/durable.
+- Pi Durable: `packages/server/node_modules/@earendil-works/pi-durable/README.md` and `CHANGELOG.md`, plus the READMEs of `pi-ai` and `chord` next to it. Examples: https://github.com/earendil-works/pi/tree/main/packages/durable.
 - Pi packages as inspiration: https://github.com/earendil-works/pi/tree/main/packages. Before building or changing an agent tool, prompt, or session feature, look at how Pi does it, mostly `coding-agent` (its tools in `src/core/tools`, and `examples`), `agent`, and `ai`. Bica never runs that code, but the APIs are close, so borrow the ideas and adapt them to Pi Durable.
-- Solid 2: `client/node_modules/solid-js/CHEATSHEET.md` and the skills under SolidJS 2 below. Full docs for agents: https://v2.solidjs.com/llms.txt
-- Markdown: the skills in `client/node_modules/@tanstack/markdown/skills/` (the React ones don't apply).
+- Solid 2: `packages/client/node_modules/solid-js/CHEATSHEET.md` and the skills under SolidJS 2 below. Full docs for agents: https://v2.solidjs.com/llms.txt
+- Markdown: the skills in `packages/client/node_modules/@tanstack/markdown/skills/` (the React ones don't apply).
 - Pierre: https://diffs.com/llms.txt and https://trees.software/llms.txt.
-- Vite: https://vite.dev/guide/ and `client/node_modules/@solidjs/vite-plugin/README.md` for start mode.
+- Vite: https://vite.dev/guide/ and `packages/client/node_modules/@solidjs/vite-plugin/README.md` for start mode.
 
 ## Docs
 
@@ -112,7 +112,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.
 - [deploy.md](docs/deploy.md): running Bica, Tailscale, the `bica` binary, releases.
-- [native.md](docs/native.md): the Mac and iPhone apps: how they load Bica, the Mac's background server, building them, and what native code may do. Read before changing `native/`.
+- [native.md](docs/native.md): the Mac and iPhone apps: how they load Bica, the Mac's background server, building them, and what native code may do. Read before changing `packages/native/`.
 - [UI.md](docs/UI.md): design rules, tokens, components, test data. Read before any UI work.
 - [website.md](docs/website.md): the home page, the user docs at bica.sh, how to write them, and the Cloudflare deploy. Read before changing the site, and update its pages when a feature changes.
 - [testing.md](docs/testing.md): what gets a test, how to write one, and the test server. Read before adding or changing a test.
@@ -158,9 +158,9 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 
 After UI changes, check them in a real browser with [`agent-browser`](https://github.com/vercel-labs/agent-browser), a browser CLI for agents. Its skill explains how to use it. These are the facts for this repo:
 
-- The dev server (`bun run dev`: Vite on 3142, the server on 3143) may host the Bica session you are running in. Don't restart or stop it. It has no live updates (`server.ws: false`), so reload the page to see page edits, but server code (`server/src`) runs as it started until Bica restarts: test server changes on your own dev server on another port, such as `BICA_PORT=3199 BICA_DATA_DIR=/tmp/bica-test bun run dev`, which puts its server on 3200. Always give it its own `BICA_DATA_DIR`: the server refuses to start on a data folder another one uses. Another dev server may run on a different port; inspect running terminals before starting one.
+- The dev server (`bun run dev`: Vite on 3142, the server on 3143) may host the Bica session you are running in. Don't restart or stop it. It has no live updates (`server.ws: false`), so reload the page to see page edits, but server code (`packages/server/src`) runs as it started until Bica restarts: test server changes on your own dev server on another port, such as `BICA_PORT=3199 BICA_DATA_DIR=/tmp/bica-test bun run dev`, which puts its server on 3200. Always give it its own `BICA_DATA_DIR`: the server refuses to start on a data folder another one uses. Another dev server may run on a different port; inspect running terminals before starting one.
 - Open `http://localhost:3142`, then check `errors` and `console` for Solid warnings and socket errors.
-- For a change to a building block in `client/src/ui/`, open `http://localhost:3142/ui`: the playground shows every one in light and dark side by side.
+- For a change to a building block in `packages/client/src/ui/`, open `http://localhost:3142/ui`: the playground shows every one in light and dark side by side.
 - For the phone layout, run `set viewport 390 844` and check again.
 - For worst-case data, open the page with `?data=worst`. See Test data in `docs/UI.md`.
 - The data is real. Don't create, send to, or delete sessions, and don't commit, unless that is what you are testing.
@@ -169,14 +169,14 @@ After UI changes, check them in a real browser with [`agent-browser`](https://gi
 
 This project uses SolidJS 2. Solid is not React. Components run once and never re-render. Updates flow through signals to exactly the parts that read them, and effects and memos follow Solid's own rules. Don't bring React patterns over.
 
-Read `client/node_modules/solid-js/CHEATSHEET.md` before writing Solid code. It matches the installed version, and it ends with the corrections for habits from Solid 1 and React.
+Read `packages/client/node_modules/solid-js/CHEATSHEET.md` before writing Solid code. It matches the installed version, and it ends with the corrections for habits from Solid 1 and React.
 
 ### Skills that ship with the installed packages
 
 Read these when you need them. They match the installed versions.
 
-- `client/node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` maps every dev-mode warning code, such as `REACTIVE_WRITE_IN_OWNED_SCOPE` or `STRICT_READ_UNTRACKED`, to its fix. Read it whenever one of those codes shows up in test output or the browser console.
-- `client/node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md` explains how to record which parts re-ran and why, find wasted work, and set limits on it, in tests and on live pages.
+- `packages/client/node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` maps every dev-mode warning code, such as `REACTIVE_WRITE_IN_OWNED_SCOPE` or `STRICT_READ_UNTRACKED`, to its fix. Read it whenever one of those codes shows up in test output or the browser console.
+- `packages/client/node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md` explains how to record which parts re-ran and why, find wasted work, and set limits on it, in tests and on live pages.
 
 ### Debugging updates
 

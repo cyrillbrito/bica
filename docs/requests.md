@@ -20,7 +20,7 @@ Only you answer. Requests the agent can't make itself, such as approvals, come f
 
 ## Adding a kind
 
-A tool keeps its request in its result's details under `request`, with a `kind`, and ends the run with `control: { terminate: true }`. The browser draws the card from it; the frame every card shares is in `client/src/requests/RequestCard.tsx`. A kind whose answer needs the server registers a handler with `onAnswer` in `server/src/sessions/requests.ts`, which returns the text the model reads. The answer is stored as a `bica.answer` entry with the call, the value, and its label.
+A tool keeps its request in its result's details under `request`, with a `kind`, and ends the run with `control: { terminate: true }`. The browser draws the card from it; the frame every card shares is in `packages/client/src/requests/RequestCard.tsx`. A kind whose answer needs the server registers a handler with `onAnswer` in `packages/server/src/sessions/requests.ts`, which returns the text the model reads. The answer is stored as a `bica.answer` entry with the call, the value, and its label.
 
 The tool result itself tells the model to end its turn and that the answer comes in the next message, so the model knows what it waits for.
 

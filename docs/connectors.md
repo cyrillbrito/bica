@@ -46,7 +46,7 @@ The prompt also says to send only when you named what to send and to whom. "Hand
 
 Nothing waits in memory, so a card survives a restart and can be answered hours later. Approving starts the call over instead of resuming Composio's held one, since Composio's `request_state` may expire, as MCP asks of it. The card's new questions get your answer if they ask about the same calls; otherwise nothing runs and the agent is told to call again.
 
-The code is in `server/src/connectors/` and `client/src/connectors/`. The connected apps line is taken where the memory index is ([system-prompt.md](./system-prompt.md)).
+The code is in `packages/server/src/connectors/` and `packages/client/src/connectors/`. The connected apps line is taken where the memory index is ([system-prompt.md](./system-prompt.md)).
 
 ## Sources
 

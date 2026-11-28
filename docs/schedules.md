@@ -26,7 +26,7 @@ Bica checks at least once a minute, and wakes for the soonest schedule, with no 
 
 A sleeping machine runs nothing. Keep it awake while plugged in, or run Bica as a background service on a machine that stays on ([deploy.md](./deploy.md)). For a reminder that must reach you anyway, ask the agent to also add a Google Calendar event, whose alert reaches the phone with Bica off.
 
-The code is in `server/src/schedules/` and `client/src/schedules/`; schedules are kept in `.data/schedules.json`.
+The code is in `packages/server/src/schedules/` and `packages/client/src/schedules/`; schedules are kept in `.data/schedules.json`.
 
 ## Sources
 

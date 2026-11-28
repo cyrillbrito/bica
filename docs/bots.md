@@ -12,7 +12,7 @@ New bot, in the sidebar's app menu after Add project or in ⌘K, opens a dialog.
 
 Edit bot, in its session's ⋯ menu, its sidebar row, or ⌘K, opens the same dialog with its three files below the fields: Instructions (`AGENTS.md`), Soul (`SOUL.md`), and About you (`USER.md`). Only the files you changed are saved. A file the bot changed since the dialog opened is refused, so your save never erases its edits: close and open again to see its version. Heavy edits go to your editor.
 
-Bots live in `bots.json` in the data folder, in sidebar order, read every time, so a hand edit applies at once (`server/src/bots/`).
+Bots live in `bots.json` in the data folder, in sidebar order, read every time, so a hand edit applies at once (`packages/server/src/bots/`).
 
 ## Its session
 

@@ -43,7 +43,7 @@ An HTTP server without an `Authorization` header signs in with OAuth when it ans
 
 `oauth` takes `clientId`, `clientSecret`, `scope`, `clientRegistration`, and `authServerMetadataUrl` for services that need them. `callbackUrl` and `callbackPort` are ignored, since Bica chooses the callback. A registered client must allow the Settings URL.
 
-The code is in `server/src/mcp/` and `client/src/mcp/`.
+The code is in `packages/server/src/mcp/` and `packages/client/src/mcp/`.
 
 ## Sources
 

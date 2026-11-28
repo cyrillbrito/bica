@@ -12,7 +12,7 @@ An agent holds nothing else. What Bica does around a session is a feature of its
 
 Nobody picks an agent: Bica sets Bot itself, and every other session runs as Coding. A [scheduled](./schedules.md) run is a Coding session whose prompt says nobody watches it.
 
-Each agent is one file, a plain object that names its extensions: Coding in `server/src/agents/`, Bot in its feature's folder, all listed in `server/src/agents/registry.ts`. `server/src/agents/extensions.ts` installs the extensions behind the names at startup, and a session picks its agent's from Pi Durable's registry by name. Its system prompt fills the shared prompt sections ([system-prompt.md](./system-prompt.md)). The browser's half, each agent's label and description, is `shared/src/agents.ts`.
+Each agent is one file, a plain object that names its extensions: Coding in `packages/server/src/agents/`, Bot in its feature's folder, all listed in `packages/server/src/agents/registry.ts`. `packages/server/src/agents/extensions.ts` installs the extensions behind the names at startup, and a session picks its agent's from Pi Durable's registry by name. Its system prompt fills the shared prompt sections ([system-prompt.md](./system-prompt.md)). The browser's half, each agent's label and description, is `packages/shared/src/agents.ts`.
 
 ## Sources
 

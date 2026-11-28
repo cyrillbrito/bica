@@ -1,0 +1,935 @@
+@import 'tailwindcss';
+
+/* Two voices: Atkinson Hyperlegible Next for the app (built for legibility,
+   narrow enough for dense rows), Libron (a book face) for what the agent
+   writes. Code is Atkinson Hyperlegible Mono, the same family, so it looks
+   the same on every device. Self-hosted so the app works offline and over
+   Tailscale. */
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/AtkinsonHyperlegibleNext-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Next';
+  src: url('/fonts/AtkinsonHyperlegibleNext-latin-ext.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  src: url('/fonts/AtkinsonHyperlegibleMono-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Atkinson Hyperlegible Mono';
+  src: url('/fonts/AtkinsonHyperlegibleMono-latin-ext.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Libron';
+  src: url('/fonts/Libron-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libron';
+  src: url('/fonts/Libron-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libron';
+  src: url('/fonts/Libron-Bold.woff2') format('woff2');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Libron';
+  src: url('/fonts/Libron-BoldItalic.woff2') format('woff2');
+  font-weight: 500 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  /* Colors: only these exist, since Tailwind's palette is removed and the
+     `bica/color-tokens` lint rule fails on it and on raw values (see
+     docs/UI.md, Color). Light colors are picked in OKLCH: warm greys on hue
+     80 with a trace of chroma, and status colors that share a lightness and
+     differ in hue. Written as hex, since the terminal reads them back
+     through a canvas. The OKLCH value is in each comment. */
+  --color-*: initial;
+
+  /* Layers. The canvas is where you read; chrome recedes a step darker;
+     raised things are white; wells sink a step into whatever holds them. */
+  --color-bg: light-dark(#fcfaf6, #1c1c20); /* 0.986 0.006 85 */
+  /* Solid, for what must hide what's behind it: the sidebar, the side
+     panel, toolbars, and the tray of a floating menu or dialog. */
+  --color-panel: light-dark(#f5f2ed, #232327); /* 0.962 0.007 81 */
+  --color-surface: light-dark(#ffffff, #2a2a2f);
+  /* A wash, so it reads as one step in on any layer: code blocks, inline
+     code, table heads, the trays of cards and questions in the page. */
+  --color-well: light-dark(#201c1809, #ffffff08);
+  /* Behind a dialog or the command palette. */
+  --color-backdrop: light-dark(#201c1866, #00000080);
+  /* A page that brings its own colors, like an HTML preview. */
+  --color-paper: #ffffff;
+
+  /* Washes of `fg`, so fills and lines stay warm over any grey. */
+  --color-hover: light-dark(#201c180b, #ffffff0d);
+  --color-active: light-dark(#201c1814, #ffffff17);
+  --color-line: light-dark(#201c181c, #ffffff14);
+  --color-line-strong: light-dark(#201c1836, #ffffff33);
+  --color-fg: light-dark(#201c18, #e4e4e8); /* 0.23 0.01 67 */
+  --color-muted: light-dark(#6e6860, #96969f); /* 0.52 0.014 75 */
+  --color-accent: light-dark(#ba5702, #fb923c); /* 0.57 0.15 50 */
+  --color-running: light-dark(#25984d, #4ade80); /* 0.6 0.15 150 */
+  --color-warn: light-dark(#cb9317, #facc15); /* 0.7 0.14 80 */
+  --color-danger: light-dark(#d03833, #f87171); /* 0.57 0.19 27 */
+  --color-merged: light-dark(#8451c9, #a78bfa); /* 0.55 0.18 300 */
+  /* Small colored text on a tint of its color (a tag, a running clock):
+     darker in light mode, so 12px text keeps AA contrast. */
+  --color-accent-ink: light-dark(#904100, #fb923c); /* 0.47 0.125 50 */
+  --color-running-ink: light-dark(#196632, #4ade80); /* 0.45 0.11 150 */
+  --color-warn-ink: light-dark(#785214, #facc15); /* 0.47 0.09 75 */
+  --color-danger-ink: light-dark(#a92321, #f87171); /* 0.48 0.17 27 */
+  --color-merged-ink: light-dark(#6938a7, #a78bfa); /* 0.46 0.17 300 */
+  /* Diff lines: blue and orange instead of green and red, which many
+     colorblind people can't tell apart (GitHub's colorblind palette). */
+  --color-added: light-dark(#0969da, #58a6ff);
+  --color-removed: light-dark(#bc4c00, #f0883e);
+  /* The raised thumb of a segmented control, on an `active` tray: white in
+     light, a lighter veil in dark so it always reads above the tray. */
+  --color-thumb: light-dark(#ffffff, #ffffff1a);
+  /* A bot's color, picked by the user (packages/shared/src/bots.ts). Identity, not
+     status, so only its mark wears it. Equal lightness, so no bot shouts;
+     white letters keep AA on each in both themes. */
+  --color-bot-blue: light-dark(#3a6aa7, #3f70ad); /* 0.52|0.54 0.11 255 */
+  --color-bot-teal: light-dark(#007c7c, #008282); /* 0.52|0.54 0.11 195 */
+  --color-bot-green: light-dark(#317a45, #38804b); /* 0.52|0.54 0.11 150 */
+  --color-bot-olive: light-dark(#677014, #6d761c); /* 0.52|0.54 0.11 115 */
+  --color-bot-amber: light-dark(#935a11, #9a5f1a); /* 0.52|0.54 0.11 65 */
+  --color-bot-rose: light-dark(#9d4b5a, #a45160); /* 0.52|0.54 0.11 10 */
+  --color-bot-plum: light-dark(#855290, #8b5896); /* 0.52|0.54 0.11 320 */
+  --color-bot-slate: light-dark(#5f6a7b, #656f81); /* 0.52|0.54 0.03 260 */
+
+  /* Radius: only these exist (see docs/UI.md). Controls by height (sm, md,
+     lg), then surfaces by role. Nested corners are concentric: inner radius =
+     outer radius minus the padding between them (a card with p-1 holds
+     rounded-md rows). */
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  /* Cards, menus, popovers, dialogs, code blocks. */
+  --radius-card: 10px;
+  /* The big soft shapes: composer, your prompts, bottom-sheet tops. */
+  --radius-sheet: 16px;
+  /* A tray holding a sheet-round card with p-1 (a question, the composer
+     with queued prompts): 16 + 4. */
+  --radius-tray: 20px;
+  /* The smallest pieces of a meter: cells of the context field, segments
+     of a bar or a sparkline. */
+  --radius-cell: 2px;
+
+  /* Shadows: only these exist. Dark mode needs much darker shadows to show
+     at all, plus a faint light top edge so a floating surface separates from
+     what's behind it. */
+  --shadow-*: initial;
+  /* Resting on the page: the composer. */
+  --shadow-raised:
+    0 1px 2px light-dark(#0000000d, #00000033),
+    0 8px 24px -12px light-dark(#00000026, #00000080);
+  /* Menus and popovers: close to the page, tight. */
+  --shadow-menu:
+    inset 0 1px 0 light-dark(#0000, #ffffff0f),
+    0 1px 2px light-dark(#0000000f, #0000004d),
+    0 6px 16px -4px light-dark(#0000001f, #00000066);
+  /* The thumb of a segmented control: a hairline and a short drop, so the
+     picked option sits raised in its tray. */
+  --shadow-thumb:
+    0 0 0 0.5px light-dark(#00000014, #ffffff0f),
+    0 1px 2px light-dark(#00000014, #00000066),
+    0 2px 6px -2px light-dark(#0000000f, #0000004d);
+  /* Dialogs, sheets, drawers: lifted well above the page. */
+  --shadow-sheet:
+    inset 0 1px 0 light-dark(#0000, #ffffff0f),
+    0 2px 6px light-dark(#00000014, #0000004d),
+    0 24px 48px -12px light-dark(#00000040, #000000b3);
+
+  /* Strong curves; the built-in ones are too weak to feel intentional. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A little overshoot: things that spring back where they were (a toast
+     swiped too short). */
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+
+  /* Type: only these exist. Tailwind's own sizes and families are removed, so
+     `text-sm` or `font-serif` does nothing. Pick by role, not by size. */
+  --font-*: initial;
+  --font-ui:
+    'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-reading: 'Libron', Charter, Georgia, serif;
+  --font-mono:
+    'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --default-font-family: var(--font-ui);
+  --default-mono-font-family: var(--font-mono);
+
+  --text-*: initial;
+  /* Times, counts, hints, labels on small controls. The floor: nothing smaller. */
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  /* Everything you click or scan: rows, buttons, menus, panels. */
+  --text-ui: 14px;
+  --text-ui--line-height: 20px;
+  /* Code blocks, tool output, diffs, terminals. */
+  --text-code: 13px;
+  --text-code--line-height: 1.6;
+  /* The conversation (agent replies, your prompts, the composer) and touch
+     inputs, which must be 16px or iOS zooms. */
+  --text-read: 16px;
+  --text-read--line-height: 1.65;
+  /* One big number or one page title per screen. */
+  --text-display: 22px;
+  --text-display--line-height: 1.25;
+  /* The greeting over the new session composer, big enough to balance its
+     full-width box. */
+  --text-greeting: 32px;
+  --text-greeting--line-height: 1.2;
+
+  /* A halo swelling and fading around a dot that waits on you (a session
+     asking a question), after affectUI's Agent Inbox. */
+  --animate-breathe: breathe 2s ease-in-out infinite;
+
+  @keyframes breathe {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0
+        color-mix(in oklab, var(--color-accent) 40%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 3px transparent;
+    }
+  }
+
+  /* A shake every few seconds: the context chip of a huge session. */
+  --animate-nudge: nudge 6s ease-in-out infinite;
+
+  @keyframes nudge {
+    0%,
+    8%,
+    100% {
+      rotate: 0deg;
+    }
+    2%,
+    6% {
+      rotate: -6deg;
+    }
+    4% {
+      rotate: 6deg;
+    }
+  }
+
+  /* The eight rays of the thinking pill, lit one after another. */
+  --animate-ray: ray 800ms linear infinite;
+
+  @keyframes ray {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.18;
+    }
+  }
+
+  /* The steam over the brewing cup: each wisp rises and fades. */
+  --animate-steam: steam 900ms ease-out infinite;
+
+  @keyframes steam {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Coffee filling the pouring cup from the bottom, then starting over. */
+  --animate-fill: fill 2.4s var(--ease-out) infinite;
+
+  @keyframes fill {
+    from {
+      opacity: 0.35;
+      transform: scaleY(0);
+    }
+    80% {
+      opacity: 0.35;
+      transform: scaleY(1);
+    }
+    to {
+      opacity: 0;
+      transform: scaleY(1);
+    }
+  }
+
+  /* A filter chip arriving: fades and grows in a little. */
+  --animate-chip-in: chip-in 200ms var(--ease-out) backwards;
+
+  @keyframes chip-in {
+    from {
+      opacity: 0;
+      scale: 0.95;
+    }
+  }
+
+  --animate-shimmer: shimmer 2s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+}
+
+/* Touch: 44px hit areas, and 16px inputs so iOS doesn't zoom on focus. */
+@custom-variant touch (@media (pointer: coarse));
+
+/* Motion follows Settings → Appearance (ui/motion.ts): `data-motion` on
+   <html> wins over the system's reduced-motion setting. */
+@custom-variant motion-safe {
+  &:where([data-motion='full'] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+@custom-variant motion-reduce {
+  &:where([data-motion='reduced'] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  /* Scrollbars that stay visible (a mouse, or macOS set to always show
+     them) get a thin thumb and no track, so a panel doesn't grow a grey
+     gutter. Chrome and Firefox read the standard properties; Safari the
+     ::-webkit ones. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-fg) 20%, transparent)
+      transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: color-mix(in oklab, var(--color-fg) 20%, transparent);
+  }
+  /* A forced theme from Settings (ui/theme.ts). */
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  /* Pierre's shadow roots set their own `light dark` on :host; outer rules win. */
+  file-tree-container,
+  diffs-container {
+    color-scheme: inherit;
+  }
+  /* The theme's near black would sit like a hole in the dark page. */
+  diffs-container {
+    --diffs-dark-bg: var(--color-bg);
+  }
+
+  body {
+    @apply bg-bg font-ui text-ui text-fg antialiased;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 28%, transparent);
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  /* Tailwind v4 leaves buttons with the arrow; anything clickable gets the hand. */
+  :is(
+    button,
+    select,
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='option']
+  ):not(:disabled),
+  label:has(> input:is([type='checkbox'], [type='radio'])),
+  input:is([type='checkbox'], [type='radio']):not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Rows with a context menu: no iOS callout or selection when long-pressed.
+   While held, the row sinks and darkens so the hold reads as "something is
+   coming"; it waits 120ms so a tap or scroll doesn't flash. Ends at the
+   450ms the menu opens (LONG_PRESS_MS). Kept under reduced motion: it's
+   feedback, not decoration. */
+@utility context-target {
+  -webkit-touch-callout: none;
+  @media (pointer: coarse) {
+    -webkit-user-select: none;
+    user-select: none;
+    & * {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    &[data-pressing] {
+      animation: context-press 330ms ease-out 120ms both;
+    }
+    &[data-menu-open] {
+      background-color: var(--color-active);
+    }
+  }
+}
+
+@keyframes context-press {
+  to {
+    scale: 0.97;
+    background-color: var(--color-active);
+  }
+}
+
+/* Work in progress: a highlight sweeps across the text. Kept under reduced
+   motion on purpose; it's the only sign the agent is still working. */
+@utility shimmer {
+  background: linear-gradient(
+      90deg,
+      var(--color-muted) 35%,
+      var(--color-fg) 50%,
+      var(--color-muted) 65%
+    )
+    0 0 / 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+
+/* Motion (docs/UI.md). Entrances only: closing is instant, which reads as
+   fast. Fades stay under reduced motion (they don't move anything); scale
+   and slide are `motion-safe`. */
+
+/* Menus, popovers, dialogs: grow in from where they open. Set
+   transform-origin on the element; modals keep the centre. */
+@utility pop {
+  transition-property: opacity, scale;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      scale: 0.96;
+    }
+  }
+  &::backdrop {
+    transition: opacity 150ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Bottom sheets on the phone: slide up from the edge. */
+@utility sheet {
+  transition-property: opacity, translate;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-drawer);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      opacity: 1;
+      translate: 0 100%;
+    }
+  }
+  &::backdrop {
+    transition: opacity 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Things that turn up on their own (a question, a queued prompt, a
+   warning): fade in and settle, so they don't just blink into place. */
+@utility appear {
+  transition-property: opacity, translate;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      translate: 0 4px;
+    }
+  }
+}
+
+/* Rows of a summary arriving one after another on first view (after
+   affectUI's Change Summary, shortened: 60ms, then 40ms per row up to the
+   eighth, so a long list doesn't keep arriving for seconds). Set --i to the
+   row's place, 0 for rows that turn up later. Fades only under reduced
+   motion. */
+@utility rise-in {
+  animation: rise-in-fade 240ms var(--ease-out)
+    calc(60ms + min(var(--i, 0), 8) * 40ms) backwards;
+  @variant motion-safe {
+    animation-name: rise-in;
+    animation-duration: 300ms;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@keyframes rise-in-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* An icon replacing another in place (a spinner becoming the done icon):
+   it blurs and grows in, so the swap reads as one thing changing. */
+@utility swap-in {
+  display: inline-flex;
+  transition-property: opacity, scale, filter;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      scale: 0.25;
+      filter: blur(4px);
+    }
+  }
+}
+
+/* A character or label rolling in where another was: a number ticking
+   (RollingNumber) or a phase label (ThinkingLoader). It comes from below
+   when the value grows and from above when it shrinks: set --roll-from to
+   a negative percentage for that. Instant under reduced motion. */
+@utility roll-in {
+  display: inline-block;
+  @variant motion-safe {
+    animation: roll-in 280ms var(--ease-out) backwards;
+  }
+}
+
+/* The one leaving as the next rolls in. Absolute, so the box sizes to the
+   incoming text; removed on animationend (or right away when reduced). */
+@utility roll-out {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  animation: roll-out 200ms var(--ease-out) forwards;
+  @variant motion-reduce {
+    animation-duration: 1ms;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--roll-from, 60%);
+    filter: blur(2px);
+  }
+}
+@keyframes roll-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--roll-from, 60%) * -1);
+    filter: blur(2px);
+  }
+}
+
+/* A box whose width JS sets to its content's (a rolling number, a phase
+   label): it glides to the new size instead of snapping. */
+@utility morph {
+  @variant motion-safe {
+    transition: width 240ms var(--ease-out);
+  }
+}
+
+/* The segmented thumb gliding between options. Left and right move apart:
+   the edge facing the target leads, so it stretches a little and settles.
+   JS sets left, right and data-dir. */
+@utility glide {
+  @variant motion-safe {
+    transition-property: left, right, scale;
+    transition-duration: 220ms, 220ms, 150ms;
+    transition-timing-function: var(--ease-out);
+    &[data-dir='right'] {
+      transition-duration: 280ms, 180ms, 150ms;
+    }
+    &[data-dir='left'] {
+      transition-duration: 180ms, 280ms, 150ms;
+    }
+  }
+}
+
+/* Busy content, text and icons alike: dimmed, with a band of light sweeping
+   across it (a loading Button). A mask, so the control's own fill stays.
+   Kept under reduced motion: it is a progress signal. */
+@utility shine {
+  mask-image: linear-gradient(90deg, #0000008c 38%, #000 50%, #0000008c 62%);
+  mask-size: 300% 100%;
+  animation: shine 1.6s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+
+/* An SVG stroke drawing itself in (the check of a finished toast or
+   thinking pill). Give the path pathLength="1". Drawn at once when reduced. */
+@utility draw {
+  stroke-dasharray: 1;
+  @variant motion-safe {
+    animation: draw 320ms var(--ease-out) 120ms backwards;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A block of a reply arriving while it streams: its elements fade in (and
+   unblur when motion is on), so text grows in instead of popping. Laid out
+   like `contents`. */
+@utility stream-in {
+  display: contents;
+  & > * {
+    animation: stream-in 240ms var(--ease-out) backwards;
+  }
+  @variant motion-safe {
+    & > * {
+      animation-name: stream-in-blur;
+    }
+  }
+}
+
+@keyframes stream-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes stream-in-blur {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+/* A cell of a field or a segment of a meter (the context window). A new
+   fill sweeps through cell by cell (--i is its index), so a compaction
+   clears from the end instead of blinking. While a part is being compacted
+   or cleaned its cells breathe in a wave; that's a progress signal, so
+   under reduced motion they still fade, without shrinking. */
+@utility cell {
+  border-radius: var(--radius-cell);
+  transition:
+    background-color 380ms var(--ease-out) calc(var(--i, 0) * 2ms),
+    opacity 220ms var(--ease-out),
+    scale 300ms var(--ease-out);
+  &[data-busy] {
+    animation: cell-wave 900ms ease-in-out calc(var(--i, 0) * 15ms) infinite;
+  }
+  @variant motion-safe {
+    &[data-busy] {
+      animation-name: cell-wave-shrink;
+    }
+  }
+}
+
+@keyframes cell-wave {
+  50% {
+    opacity: 0.28;
+  }
+}
+@keyframes cell-wave-shrink {
+  50% {
+    opacity: 0.28;
+    scale: 0.72;
+  }
+}
+
+/* A part unfolding in place: the rows inside get room as it opens, and it
+   fades in. Wrap the content in one child. Closing is instant. Set `inert`
+   while closed. */
+@utility fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  &[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: opacity 200ms var(--ease-out) 40ms;
+  }
+  @variant motion-safe {
+    &[data-open] {
+      transition:
+        grid-template-rows 240ms var(--ease-out),
+        opacity 200ms var(--ease-out) 40ms;
+    }
+  }
+}
+
+/* A <details> that opens smoothly instead of snapping. Height moves, so
+   motion-safe only. Browsers without ::details-content just snap. */
+@utility expand {
+  @variant motion-safe {
+    interpolate-size: allow-keywords;
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      transition:
+        block-size 180ms var(--ease-out),
+        content-visibility 180ms allow-discrete;
+    }
+    &[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* Registered, so they can glide with the panels (set on main, App.tsx). */
+@property --sidebar-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+@property --panel-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@utility chat-column {
+  @apply mx-auto w-full max-w-180 px-3 md:px-6;
+  /* Opening or closing a panel moves the column half as far as re-centring
+     would: it is pulled back toward the window's centre by half the
+     difference of the panels, never past the free space around it. Panels
+     are columns from md (left) and xl (right). */
+  --l: 0px;
+  --r: 0px;
+  @media (width >= 48rem) {
+    --l: var(--sidebar-w);
+  }
+  @media (width >= 80rem) {
+    --r: var(--panel-w);
+  }
+  --room: max(0px, (100cqw - 45rem) / 2);
+  translate: clamp(-1 * var(--room), (var(--r) - var(--l)) / 4, var(--room)) 0;
+}
+
+/* Rendered Markdown (markdown/Markdown.tsx). Blocks are flex items,
+   so spacing is the gap, not margins. */
+@layer components {
+  /* Read for minutes at a time: book face, 16px, generous leading. Headings
+     scale in em so they follow the body. */
+  .markdown {
+    /* `pretty` avoids a lone word on the last line. Not on phones: Safari
+       evens out every line, which leaves a wide ragged gap in a narrow column. */
+    @apply flex min-w-0 flex-col gap-3.5 font-reading text-read break-words md:text-pretty;
+
+    & :is(h1, h2, h3, h4, h5, h6) {
+      @apply mt-2 leading-snug font-bold text-balance;
+    }
+    /* A note right before tool calls is narration, not the answer: in the book
+       face, one short line between tool cards reads like a heading. */
+    [data-kind='text']:has(+ [data-kind='activity']) > & {
+      @apply font-ui text-ui;
+    }
+    & h1 {
+      @apply text-[1.375em];
+    }
+    & h2 {
+      @apply text-[1.2em];
+    }
+    & h3 {
+      @apply text-[1.05em];
+    }
+    & a {
+      @apply text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent;
+    }
+    /* Obsidian links Bica can't open: the link color, no underline. */
+    & .wikilink {
+      @apply text-accent;
+    }
+    & :not(pre) > code {
+      @apply rounded-sm bg-well px-1 py-px font-mono text-[0.85em];
+    }
+    & pre {
+      @apply overflow-x-auto overscroll-x-contain rounded-card border border-line bg-well px-3.5 py-3 font-mono text-code [scrollbar-width:thin];
+    }
+    & :is(ul, ol) {
+      @apply flex flex-col gap-1 pl-5;
+    }
+    & ul {
+      @apply list-disc;
+    }
+    & ol {
+      @apply list-decimal;
+    }
+    & li > :is(ul, ol) {
+      @apply mt-1;
+    }
+    & li:has(> input[type='checkbox']) {
+      @apply -ml-5 list-none;
+    }
+    & input[type='checkbox'] {
+      @apply mr-1.5 align-[-2px] accent-accent;
+    }
+    & blockquote {
+      @apply flex flex-col gap-3 border-l-2 border-line-strong pl-3 text-muted;
+    }
+    & hr {
+      @apply border-line;
+    }
+    & table {
+      /* Data, not prose: the app face keeps columns tidy. */
+      @apply block w-max max-w-full overflow-x-auto overscroll-x-contain border-collapse font-ui text-ui;
+    }
+    & :is(th, td) {
+      @apply border border-line px-2.5 py-1.5;
+    }
+    & th {
+      @apply bg-well text-left font-semibold;
+    }
+    & img {
+      @apply max-w-full rounded-card;
+    }
+  }
+}
+
+/* Pierre trees and diffs live in shadow roots; they read these variables. */
+.file-tree {
+  /* Opaque: sticky folder rows paint it over the rows scrolling under them. */
+  --trees-bg-override: var(--color-panel);
+  --trees-fg-override: var(--color-fg);
+  --trees-fg-muted-override: var(--color-muted);
+  --trees-selected-bg-override: var(--color-active);
+  --trees-border-color-override: var(--color-line);
+  --trees-search-bg-override: var(--color-surface);
+  --trees-font-family-override: var(--font-ui);
+  --trees-font-size-override: var(--text-ui);
+  /* Same gutters as the Git tab: boxes 8px in, row icons at 14px. */
+  --trees-padding-inline-override: 8px;
+  --trees-item-padding-x-override: 6px;
+  --trees-git-added-color-override: var(--color-running);
+  --trees-git-untracked-color-override: var(--color-running);
+  --trees-git-modified-color-override: var(--color-accent);
+  --trees-git-renamed-color-override: var(--color-accent);
+  --trees-git-deleted-color-override: var(--color-danger);
+}
+
+.code-view {
+  --diffs-font-family: var(--font-mono);
+  --diffs-font-size: var(--text-code);
+  --diffs-line-height: var(--text-code--line-height);
+  /* Overrides, since the Shiki theme sets the plain variables. */
+  --diffs-addition-color-override: var(--color-added);
+  --diffs-deletion-color-override: var(--color-removed);
+  /* CodeView hides Pierre's scrollbars for its own .code-scrollbar. */
+  --diffs-scrollbar-gutter-override: 0px;
+}
+
+/* Styled so macOS overlay scrollbars don't hide it until you scroll. */
+.code-scrollbar {
+  /* Chrome ignores ::-webkit-scrollbar once these are set. */
+  @supports (-moz-appearance: none) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in lab, var(--color-fg) 22%, transparent)
+      transparent;
+  }
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 4px;
+    background-color: color-mix(in lab, var(--color-fg) 22%, transparent);
+  }
+  @media (pointer: coarse) {
+    display: none;
+  }
+}

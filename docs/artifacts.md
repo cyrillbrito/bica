@@ -10,7 +10,7 @@ Each artifact is one `<name>.html` file in the data folder's `artifacts/`, and i
 
 There is no artifact tool. The agent writes the page with `write` and changes it with `edit`, so an update costs a diff, not the whole page. Agents that read skills (Coding and Bot) get one line in the system prompt naming the folder and saying to read the `artifacts` skill first ([system-prompt.md](./system-prompt.md)). To update "the sales report", the agent greps the titles in the folder and edits that file.
 
-The skill ships with Bica, in `server/src/artifacts/SKILL.md`. It teaches the contract below: the include line, the token names, Tailwind, no colors or fonts of its own, ECharts, page patterns (summary first, sections, tables over prose, SVG diagrams), and scripts last. There are no templates. Each start writes the skill to the data folder's `bundled-skills/`, since the `bica` binary holds it only in memory and the agent reads skills from disk. A skill named `artifacts` in the workspace or home folders replaces it.
+The skill ships with Bica, in `packages/server/src/artifacts/SKILL.md`. It teaches the contract below: the include line, the token names, Tailwind, no colors or fonts of its own, ECharts, page patterns (summary first, sections, tables over prose, SVG diagrams), and scripts last. There are no templates. Each start writes the skill to the data folder's `bundled-skills/`, since the `bica` binary holds it only in memory and the agent reads skills from disk. A skill named `artifacts` in the workspace or home folders replaces it.
 
 ## The kit
 
@@ -32,7 +32,7 @@ Fonts are the app's own self-hosted files, served under `/artifact-kit/fonts/`.
 
 ## Themes
 
-Three themes, each with a light and a dark side: Bica, the app's own look; Paper, a book face on cream for calm reading; and Dashboard, a cool canvas with vivid chart colors and heavy headings. A theme is one CSS file in `server/src/artifacts/kit/themes/` that sets every token under its `data-theme`, plus its line in `themes.ts`.
+Three themes, each with a light and a dark side: Bica, the app's own look; Paper, a book face on cream for calm reading; and Dashboard, a cool canvas with vivid chart colors and heavy headings. A theme is one CSS file in `packages/server/src/artifacts/kit/themes/` that sets every token under its `data-theme`, plus its line in `themes.ts`.
 
 The viewer's pick wins, then the page's own `data-theme`, then Bica. Light and dark is Match Bica (Bica's own appearance, forced or not), Light, or Dark. Both picks are kept per device. The page runs on an opaque origin, so Bica can't reach into it: the viewer passes the picks in the URL when it loads the page and by `postMessage` after, and the kit applies them.
 

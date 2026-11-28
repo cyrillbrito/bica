@@ -1,6 +1,6 @@
 import { definePlugin, defineRule } from '@oxlint/plugins';
 
-// The type scale lives in client/src/App.css (@theme). Tailwind's own sizes and
+// The type scale lives in packages/client/src/App.css (@theme). Tailwind's own sizes and
 // families are removed there, so they would silently do nothing; raw sizes
 // would bypass the scale. Both fail here. See docs/UI.md, Tokens.
 const REMOVED =
@@ -40,7 +40,7 @@ const typeTokens = defineRule({
   },
 });
 
-// Radii are trimmed the same way (client/src/App.css @theme): Tailwind's other sizes
+// Radii are trimmed the same way (packages/client/src/App.css @theme): Tailwind's other sizes
 // do nothing, and raw ones break the set.
 const RADIUS =
   /(?:^|[\s:'"`])(rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-([\w[\].%-]+))?)(?=$|[\s'"`])/g;
@@ -80,7 +80,7 @@ const radiusTokens = defineRule({
   },
 });
 
-// Colors are trimmed too (client/src/App.css @theme): Tailwind's palette does
+// Colors are trimmed too (packages/client/src/App.css @theme): Tailwind's palette does
 // nothing there, and a raw value skips the tokens and their dark mode.
 const COLOR_UTILITY =
   '(?:bg|text|border(?:-[trblxyse])?|fill|stroke|ring|ring-offset|outline|decoration|divide|caret|accent|shadow|from|via|to|placeholder)';
@@ -111,7 +111,7 @@ const colorTokens = defineRule({
   },
 });
 
-// The server runs git only from server/src/git/commands.ts, so every git
+// The server runs git only from packages/server/src/git/commands.ts, so every git
 // command reads in one place, typed. Tests set up their repos with raw git.
 const gitCommands = defineRule({
   meta: {

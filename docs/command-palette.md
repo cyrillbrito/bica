@@ -31,7 +31,7 @@ Every row shows its shortcut, so the palette teaches them. Only actions you take
 
 Each [bot](./bots.md) has an entry in Bots that opens its session, found by its name or "bot". New bot makes one, a bot's session adds Edit bot under This bot, and New session in… offers each bot's workspace. They have no shortcut, since bots sit at the top of the sidebar.
 
-The palette lives in `client/src/app/palette/`: `CommandPalette.tsx` draws it, `pages.tsx` lists what it offers, shortcuts included, and `commands.ts` holds the search.
+The palette lives in `packages/client/src/app/palette/`: `CommandPalette.tsx` draws it, `pages.tsx` lists what it offers, shortcuts included, and `commands.ts` holds the search.
 
 ## Sources
 

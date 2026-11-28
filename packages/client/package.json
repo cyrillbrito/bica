@@ -1,0 +1,38 @@
+{
+  "name": "@bica/client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "typecheck": "bun check && bun check -p tsconfig.node.json"
+  },
+  "dependencies": {
+    "@bica/shared": "workspace:*",
+    "@dnd-kit/dom": "^0.5.3",
+    "@earendil-works/chord": "catalog:",
+    "@earendil-works/pi-ai": "catalog:",
+    "@earendil-works/pi-durable": "catalog:",
+    "@pierre/diffs": "1.7.2",
+    "@pierre/trees": "1.0.0",
+    "@solidjs/meta": "^2.0.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "catalog:",
+    "@tanstack/markdown": "^1.2.1",
+    "ghostty-web": "^0.4.0",
+    "lucide": "^1.80.0",
+    "mermaid": "^12.4.0",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@solidjs/diagnostics": "^2.0.4",
+    "@solidjs/vite-plugin": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@types/compression": "^1.8.1",
+    "@types/node": "^26.6.11",
+    "compression": "^1.8.2",
+    "filesystem-routing": "0.5.0",
+    "tailwindcss": "catalog:",
+    "vite": "^8.4.0"
+  }
+}

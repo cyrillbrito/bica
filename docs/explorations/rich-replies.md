@@ -20,7 +20,7 @@ Cards and forms go through a tool, not a fenced block:
 - A form needs your answer back as data. With a wait option, `show` ends the run like `ask` does, and submitting the form answers it. `ask` could become the simple case of it.
 - The text before and after the call still reads around the card. pi-ai parses tool arguments while they stream, so the card can fill in live.
 
-The catalog would be A2UI's basic one drawn with `client/src/ui/` parts, so it looks native in both themes, plus a few Bica components that point at data: a file slice, a diff, a session card. Pointing costs a path instead of the content, and Bica draws the real thing. Using A2UI's message shape instead of an invented one gives a written spec, nesting rules, and Express for free. Models don't know A2UI yet, so a skill teaches the catalog when the agent first needs it, as `read_me` does.
+The catalog would be A2UI's basic one drawn with `packages/client/src/ui/` parts, so it looks native in both themes, plus a few Bica components that point at data: a file slice, a diff, a session card. Pointing costs a path instead of the content, and Bica draws the real thing. Using A2UI's message shape instead of an invented one gives a written spec, nesting rules, and Express for free. Models don't know A2UI yet, so a skill teaches the catalog when the agent first needs it, as `read_me` does.
 
 Mermaid stays a fenced block. Models write it reliably, it streams with the text at no extra cost, and a tool call would add a model request per diagram. A diagram that fails to parse already shows as code with the reason. If that turns out to be common, Mermaid can become a second content type of `show`.
 

@@ -12,93 +12,104 @@
         "oxlint-tsgolint": "^7.0.2009",
       },
     },
-    "client": {
+    "packages/client": {
       "name": "@bica/client",
       "dependencies": {
         "@bica/shared": "workspace:*",
         "@dnd-kit/dom": "^0.5.3",
-        "@earendil-works/chord": "^1.7.0",
-        "@earendil-works/pi-ai": "^1.7.0",
-        "@earendil-works/pi-durable": "^1.7.0",
+        "@earendil-works/chord": "catalog:",
+        "@earendil-works/pi-ai": "catalog:",
+        "@earendil-works/pi-durable": "catalog:",
         "@pierre/diffs": "1.7.2",
         "@pierre/trees": "1.0.0",
         "@solidjs/meta": "^2.0.0",
         "@solidjs/router": "^2.0.1",
-        "@solidjs/web": "^2.0.4",
+        "@solidjs/web": "catalog:",
         "@tanstack/markdown": "^1.2.1",
         "ghostty-web": "^0.4.0",
         "lucide": "^1.80.0",
         "mermaid": "^12.4.0",
-        "solid-js": "^2.0.4",
+        "solid-js": "catalog:",
       },
       "devDependencies": {
         "@solidjs/diagnostics": "^2.0.4",
-        "@solidjs/vite-plugin": "^3.0.1",
-        "@tailwindcss/vite": "^4.3.5",
+        "@solidjs/vite-plugin": "catalog:",
+        "@tailwindcss/vite": "catalog:",
         "@types/compression": "^1.8.1",
         "@types/node": "^26.6.11",
         "compression": "^1.8.2",
         "filesystem-routing": "0.5.0",
-        "tailwindcss": "^4.3.5",
+        "tailwindcss": "catalog:",
         "vite": "^8.4.0",
       },
     },
-    "native": {
+    "packages/native": {
       "name": "@bica/native",
       "version": "0.0.0",
       "devDependencies": {
         "@tauri-apps/cli": "^2.10.0",
-        "@types/bun": "^1.4.4",
+        "@types/bun": "catalog:",
       },
     },
-    "server": {
+    "packages/server": {
       "name": "@bica/server",
       "dependencies": {
         "@bica/shared": "workspace:*",
-        "@earendil-works/chord": "^1.7.0",
-        "@earendil-works/pi-ai": "^1.7.0",
+        "@earendil-works/chord": "catalog:",
+        "@earendil-works/pi-ai": "catalog:",
         "@earendil-works/pi-codemode": "^1.7.0",
-        "@earendil-works/pi-durable": "^1.7.0",
+        "@earendil-works/pi-durable": "catalog:",
         "@earendil-works/pi-mcp": "^1.7.0",
         "@earendil-works/pi-schema": "^1.7.0",
         "@tailwindcss/browser": "^4.3.5",
         "echarts": "^6.1.0",
-        "tailwindcss": "^4.3.5",
+        "tailwindcss": "catalog:",
         "valibot": "^1.5.0",
       },
       "devDependencies": {
-        "@types/bun": "^1.4.5",
+        "@types/bun": "catalog:",
       },
     },
-    "shared": {
+    "packages/shared": {
       "name": "@bica/shared",
       "dependencies": {
-        "@earendil-works/chord": "^1.7.0",
-        "@earendil-works/pi-ai": "^1.7.0",
-        "@earendil-works/pi-durable": "^1.7.0",
+        "@earendil-works/chord": "catalog:",
+        "@earendil-works/pi-ai": "catalog:",
+        "@earendil-works/pi-durable": "catalog:",
       },
     },
-    "site": {
+    "packages/site": {
       "name": "@bica/site",
       "dependencies": {
         "@astrojs/starlight": "^0.43.2",
         "@bica/shared": "workspace:*",
-        "@solidjs/vite-plugin": "^3.0.1",
-        "@solidjs/web": "^2.0.4",
-        "@tailwindcss/vite": "^4.3.5",
+        "@solidjs/vite-plugin": "catalog:",
+        "@solidjs/web": "catalog:",
+        "@tailwindcss/vite": "catalog:",
         "astro": "^7.4.13",
         "astro-d2": "^0.14.1",
         "satteri": "0.11.7",
-        "solid-js": "^2.0.4",
-        "tailwindcss": "^4.3.5",
+        "solid-js": "catalog:",
+        "tailwindcss": "catalog:",
       },
       "devDependencies": {
-        "@types/bun": "^1.4.5",
+        "@types/bun": "catalog:",
         "pdf-lib": "^1.17.1",
         "playwright": "1.65.1",
         "wrangler": "^4.169.0",
       },
     },
+  },
+  "catalog": {
+    "@earendil-works/chord": "^1.7.0",
+    "@earendil-works/pi-ai": "^1.7.0",
+    "@earendil-works/pi-durable": "^1.7.0",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.4",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/bun": "^1.4.5",
+    "solid-js": "^2.0.4",
+    "tailwindcss": "^4.3.5",
   },
   "packages": {
     "@ampproject/remapping": ["@ampproject/remapping@2.3.0", "", { "dependencies": { "@jridgewell/gen-mapping": "^0.3.5", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw=="],
@@ -197,15 +208,15 @@
 
     "@babel/types": ["@babel/types@7.29.15", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.15", "@babel/helper-validator-identifier": "^7.29.7" } }, "sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ=="],
 
-    "@bica/client": ["@bica/client@workspace:client"],
+    "@bica/client": ["@bica/client@workspace:packages/client"],
 
-    "@bica/native": ["@bica/native@workspace:native"],
+    "@bica/native": ["@bica/native@workspace:packages/native"],
 
-    "@bica/server": ["@bica/server@workspace:server"],
+    "@bica/server": ["@bica/server@workspace:packages/server"],
 
-    "@bica/shared": ["@bica/shared@workspace:shared"],
+    "@bica/shared": ["@bica/shared@workspace:packages/shared"],
 
-    "@bica/site": ["@bica/site@workspace:site"],
+    "@bica/site": ["@bica/site@workspace:packages/site"],
 
     "@braintree/sanitize-url": ["@braintree/sanitize-url@7.1.2", "", {}, "sha512-jigsZK+sMF/cuiB7sERuo9V7N9jx+dhmHHnQyDSVdpZwVutaBu7WvNYqMDLSgFgfB30n452TP3vjDAvFC973mA=="],
 
