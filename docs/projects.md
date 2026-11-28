@@ -19,7 +19,7 @@ Edit project, in a project's menu in the sidebar or on its name, renames it. The
 
 ## Where a session starts
 
-Under the home page's composer, the project menu lists projects, the ones used last first, then a new chat and adding a project. Beside it, a switch picks Main folder or New worktree, and each visit starts on Main folder. To continue in a worktree that exists, start from its + in the sidebar, or ⌘K's New session in…: it shows as a third choice in the switch. Pages that show a workspace offer a new session there too.
+Under the home page's composer, the project menu lists projects, the ones used last first, then a new chat and adding a project. Beside it, the workspace picker searches Main folder, existing worktrees, and New worktree. Each visit starts on Main folder. To continue in an existing worktree, you can also use its + in the sidebar or ⌘K's New session in…. Pages that show a workspace offer a new session there too.
 
 ## Worktrees
 
@@ -47,7 +47,7 @@ The sidebar starts with your [bots](./bots.md), each with the sessions in its wo
 - Every header is one line. A project whose only workspace is its main folder on `main` shares that line; otherwise each branch gets its own line under the project's name, at the same indent, with its sessions on a guide line below it.
 - Drag a project's header to reorder projects.
 - Branch names drop their prefix, and a leading ticket key becomes a small tag that opens the ticket when the project has a tickets link.
-- Workspaces with nothing open drop into Parked, so a worktree waiting on review stays out of the way. Pin project keeps a main folder listed.
+- Main folders with nothing open drop into Parked. Pin project keeps a main folder listed; worktrees stay under their project.
 - Archived sessions sit in a collapsed section at the bottom.
 
 ## Safety

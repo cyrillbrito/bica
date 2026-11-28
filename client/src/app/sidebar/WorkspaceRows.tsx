@@ -199,6 +199,20 @@ export function WorkspaceHeader(props: { group: Group; project?: string }) {
           </Show>
         </div>
       </a>
+      <Show
+        when={
+          g().worktree &&
+          (g().pr?.state === 'merged' || g().pr?.state === 'closed')
+        }
+      >
+        <IconButton
+          size="sm"
+          title="Remove worktree: delete the folder and local branch"
+          onClick={() => void rows.removeWorkspace(g())}
+        >
+          <DeleteIcon />
+        </IconButton>
+      </Show>
       <NewSessionButton group={g()} />
     </div>
   );

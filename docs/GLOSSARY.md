@@ -18,7 +18,7 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Chat**: A session with no project, in its own new folder. _Avoid_: scratch session
 
-**Parked**: The sidebar section for workspaces with nothing open. A pinned project's main folder never parks. _Avoid_: hidden, inactive
+**Parked**: The sidebar section for main folders with nothing open. A pinned project's main folder never parks. _Avoid_: hidden, inactive
 
 ## Sessions
 

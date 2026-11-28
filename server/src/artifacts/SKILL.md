@@ -17,7 +17,7 @@ An artifact is one HTML file in Bica's artifacts folder (the system prompt names
 
 - Each file is `<name>.html`. Pick a short kebab-case name for what the page is about, such as `q3-sales.html`, and don't reuse one that exists unless you are updating it.
 - To update "the sales report", list the folder and grep the titles (`rg -i '<title>' <folder>`), then `edit` that file. Don't make a second copy.
-- After writing, put the file's full path in your reply: it's a link that opens the artifact.
+- After writing, put the file's full path in inline code in your reply. Bica opens it in the artifact viewer; don't construct a Markdown link or viewer URL.
 
 ## The contract
 

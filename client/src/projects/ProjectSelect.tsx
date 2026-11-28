@@ -36,7 +36,7 @@ let nextId = 0;
 /**
  * Which project a new session starts in: projects only, the ones used last
  * first, then a chat and adding a project. Where in the project it starts is
- * the switch beside it.
+ * the workspace picker beside it.
  */
 export default function ProjectSelect(props: {
   project: Project;

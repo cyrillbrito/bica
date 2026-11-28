@@ -87,11 +87,13 @@ export default function Sidebar() {
     { name: 'sidebarGroups' },
   );
 
-  // Workspaces with nothing open (often a PR waiting on review) shrink to one
-  // line in Parked, so the list above is only what's in progress.
-  // Bot workspaces list under their bots, so they never park.
+  // Empty main folders can park; worktrees stay with their project.
   const isParked = (g: Group) =>
-    !g.pinned && !g.sessions.length && !g.terminals.length && !g.files.length;
+    !g.worktree &&
+    !g.pinned &&
+    !g.sessions.length &&
+    !g.terminals.length &&
+    !g.files.length;
   const active = createMemo(
     () => groups().filter((g) => !g.bot && !isParked(g)),
     { name: 'activeGroups' },

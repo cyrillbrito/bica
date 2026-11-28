@@ -1,5 +1,6 @@
 dist
 .data
+*.bun-build
 
 # Environment
 .env

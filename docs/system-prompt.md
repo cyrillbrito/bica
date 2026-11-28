@@ -8,17 +8,13 @@ The system prompt is built from named prompt sections that every [agent](./agent
 4. Project instructions: your `~/.bica/AGENTS.md`, then the `AGENTS.md` or `CLAUDE.md` of each folder down to the workspace, then a bot's memory index and project list, the skills, a line on where [artifacts](./artifacts.md) live for agents with skills, and the workspace's path. A [bot](./bots.md) gets only your `~/.bica/AGENTS.md`, then its own `AGENTS.md`, `SOUL.md`, and `USER.md` from its home, read live.
 5. Rules shared by kind: a bot's delegation rules for child sessions, and a bot's rules for keeping memory in a session that lasts months.
 6. The agent's own role, such as a bot's.
-7. How to reply, below.
+7. Shared reply rules and the agent's own reply guidance.
 
 ## Skills
 
 Skills are Agent Skills folders, each with a `SKILL.md`. Only their names and descriptions go into the system prompt, and the agent reads a skill when it fits. Bica looks in the workspace's `.agents/skills`, `.claude/skills`, and `.bica/skills`, then the same folders in your home, then the skills Bica ships, such as `artifacts` ([artifacts.md](./artifacts.md)). On a name clash the workspace wins, and Bica's own lose to any other.
 
 This repo's own skills are installed with the [skills](https://skills.sh) CLI: `bunx skills add <owner/repo> -s <skill> -a pi`, and `bunx skills update -p` refreshes them.
-
-## Short replies
-
-The system prompt ends with rules for replies, since you run many sessions and skim each reply. They give the reason as a fact about you, because a preference like "be concise" gets traded away and a fact doesn't. They set limits in numbers, since without them replies to long dictated prompts doubled. A check before sending asks whether the first and last lines alone say what happened and what to do next. The rules sit last, where they weigh the most.
 
 ## Sources
 

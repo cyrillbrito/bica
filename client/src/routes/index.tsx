@@ -2,15 +2,13 @@ import { Show, createMemo, onCleanup } from 'solid-js';
 
 import { openProjectPicker } from '../projects/ProjectPicker';
 import ProjectSelect from '../projects/ProjectSelect';
+import WorkspaceSelect from '../projects/WorkspaceSelect';
 import StartComposer from '../sessions/StartComposer';
 import TopBar from '../app/TopBar';
 import { Button } from '../ui/Button';
-import { BranchIcon, PlusIcon } from '../ui/icons';
-import { Segmented, segmentClass } from '../ui/Segmented';
 import {
   CHATS_ID,
   currentTarget,
-  folderName,
   resolveTarget,
   setCurrentTarget,
   useProjects,
@@ -65,16 +63,7 @@ export default function Home() {
           }
         >
           {(t) => {
-            const main = () =>
-              t().project.workspaces.find((w) => w.main) ?? t().workspace;
             const chat = () => t().project.id === CHATS_ID;
-            const choose = (place: 'main' | 'new') =>
-              setCurrentTarget({
-                projectId: t().project.id,
-                worktree: place === 'new' || undefined,
-              });
-            const existing = () =>
-              !t().worktree && !t().workspace.main ? t().workspace : undefined;
             return (
               <div class="flex flex-col gap-2">
                 <StartComposer
@@ -93,47 +82,12 @@ export default function Home() {
                   />
                   {/* A bot's workspace holds many repos: no worktrees. */}
                   <Show when={t().project.git && !chat() && !t().project.bot}>
-                    <Segmented class="min-w-0">
-                      <button
-                        type="button"
-                        class={segmentClass}
-                        data-on={(!t().worktree && !existing()) || undefined}
-                        aria-pressed={
-                          !t().worktree && !existing() ? 'true' : 'false'
-                        }
-                        title={`${main().path}${main().branch ? `, on ${main().branch}` : ''}`}
-                        onClick={() => choose('main')}
-                      >
-                        Main folder
-                      </button>
-                      <button
-                        type="button"
-                        class={segmentClass}
-                        data-on={t().worktree || undefined}
-                        aria-pressed={t().worktree ? 'true' : 'false'}
-                        title="A new worktree and branch from the default branch, named after the session"
-                        onClick={() => choose('new')}
-                      >
-                        <PlusIcon />
-                        New worktree
-                      </button>
-                      <Show when={existing()}>
-                        {(w) => (
-                          <button
-                            type="button"
-                            class={[segmentClass, 'min-w-0']}
-                            data-on
-                            aria-pressed="true"
-                            title={w().path}
-                          >
-                            <BranchIcon />
-                            <span class="truncate font-mono">
-                              {w().branch ?? folderName(w().path)}
-                            </span>
-                          </button>
-                        )}
-                      </Show>
-                    </Segmented>
+                    <WorkspaceSelect
+                      project={t().project}
+                      workspace={t().workspace}
+                      worktree={t().worktree}
+                      onChange={setCurrentTarget}
+                    />
                   </Show>
                 </div>
               </div>
