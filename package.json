@@ -13,6 +13,8 @@
   "scripts": {
     "dev": "bun run --parallel --filter @bica/server --filter @bica/client dev",
     "dev:site": "bun run --cwd site dev",
+    "dev:native": "bun run --cwd native dev",
+    "build:native": "bun run --cwd native build",
     "build": "bun run --cwd client build",
     "build:site": "bun run --cwd site build",
     "deploy:site": "bun run --cwd site deploy",

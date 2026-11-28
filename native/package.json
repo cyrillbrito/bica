@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "bun run prepare.ts && tauri dev",
     "build": "bun run prepare.ts && tauri build",
+    "ios": "bun ios.ts",
+    "doctor": "bun doctor.ts",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml --lib",
     "icons": "bun icons.ts",
     "tauri": "tauri",
     "typecheck": "bun check"

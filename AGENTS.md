@@ -56,6 +56,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - `bun run test` runs the behavior tests with `bun test`, each file in its own process. `bun test <path>` runs one file. See [docs/testing.md](docs/testing.md) before writing a test.
 - `bun run dev` is the dev server: Vite on port 3142, forwarding the socket to the server on 3143. It usually runs already, see Verifying UI below.
 - `bun run dev:site`, `bun run build:site`, and `bun run deploy:site` run, build, and deploy the website.
+- `bun run dev:native` and `bun run build:native` run and build the Mac app. In `native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
 - `bun run build` and `bun run start` run a built copy, see [docs/deploy.md](docs/deploy.md).
 - `bun run build:bica` compiles the `bica` binary into `dist/bica/bica`, and the `release` workflow publishes it as a draft GitHub release, see the same doc.
 - `bunx skills add <owner/repo> -a codex -y` adds a skill for agents working on this repo. `-a codex` keeps it in `.agents/skills` alone, with no `.claude/` link. The CLI also records it in `skills-lock.json`, so commit both.
@@ -136,6 +137,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 
 - [extensibility.md](docs/records/extensibility.md): why features aren't extensions.
 - [naming.md](docs/records/naming.md): why the name is Bica and the domain is bica.sh.
+- [native-apps.md](docs/records/native-apps.md): why the Mac and iPhone apps are Tauri shells that load the web app from a server, and what they may never do.
 
 `docs/inspiration/` holds screenshots of other agent UIs, as ideas, not specs.
 
