@@ -882,6 +882,31 @@
   }
 }
 
+/* Pele paints diagrams from these, so a theme change needs no redraw. */
+.mermaid {
+  --pele-bg: var(--color-bg);
+  --pele-fg: var(--color-fg);
+  --pele-muted: var(--color-muted);
+  --pele-line: var(--color-muted);
+  --pele-surface: var(--color-surface);
+  --pele-surface-alt: var(--color-panel);
+  --pele-border: var(--color-line-strong);
+  --pele-accent: var(--color-accent);
+  --pele-critical: var(--color-danger);
+  --pele-error: var(--color-danger);
+  --pele-font: var(--font-ui);
+  --pele-font-mono: var(--font-mono);
+  --pele-radius: var(--radius-md);
+  --pele-series-1: var(--color-bot-blue);
+  --pele-series-2: var(--color-accent);
+  --pele-series-3: var(--color-bot-teal);
+  --pele-series-4: var(--color-merged);
+  --pele-series-5: var(--color-bot-green);
+  --pele-series-6: var(--color-bot-rose);
+  --pele-series-7: var(--color-warn);
+  --pele-series-8: var(--color-bot-olive);
+}
+
 /* Pierre trees and diffs live in shadow roots; they read these variables. */
 .file-tree {
   /* Opaque: sticky folder rows paint it over the rows scrolling under them. */

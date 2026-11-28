@@ -34,6 +34,14 @@ const REPLY = `The sidebar now keeps its width between **220px** and the window 
 const max = () => Math.min(480, innerWidth - 400);
 \`\`\`
 
+\`\`\`mermaid
+flowchart TD
+  A[Drag] --> B{"Inside [220, max]?"}
+  B -->|yes| C[Set the width]
+  B -->|no| D[Clamp to the nearest bound]
+  D --> C
+\`\`\`
+
 | Check | Result |
 | --- | --- |
 | \`bun run check\` | passes |

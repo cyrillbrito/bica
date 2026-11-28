@@ -21,7 +21,7 @@
     "@tanstack/markdown": "^1.2.1",
     "ghostty-web": "^0.4.0",
     "lucide": "^1.80.0",
-    "mermaid": "^12.4.0",
+    "pele": "^1.13.0",
     "solid-js": "catalog:"
   },
   "devDependencies": {
