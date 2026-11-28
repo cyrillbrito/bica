@@ -35,6 +35,8 @@ The repo is three Bun workspace packages, one per side, so each runs and type-ch
 
 The client can't import the server, because its `package.json` doesn't list it.
 
+`native` holds the Mac and iPhone apps, a Tauri shell that imports neither: it loads the client from a server, see [native.md](native.md). `site` is the website.
+
 ## Feature folders
 
 Inside the client and the server, code is grouped by feature, and a feature has the same folder name on both sides: terminals is `client/src/terminals` and `server/src/terminals`. A feature gets a folder on a side once it has two files there. A single file joins the feature it builds on: the stuck strip sits in `client/src/sessions`, and housekeeping in `server/src/sessions`.

@@ -25,6 +25,8 @@ It gives HTTPS with a real certificate, which the installed app and the micropho
 
 Bica installs as an app with its own window and Dock icon. In Chromium browsers, use the install icon in the address bar. In Safari, use File → Add to Dock. The app keeps the extensions of the browser profile it was installed from, so install it from a profile without extensions to run it clean.
 
+The [Mac and iPhone apps](native.md) are another way: a window of their own, with the Mac's server kept running in the background.
+
 ## A built copy
 
 `bun run build` and `bun run start` run a built copy on port 3141, which serves the app's text files gzipped. The build is only the browser app, in `client/dist/client`; the server runs from source and serves it. It starts through the same entry as the `bica` binary below, so it takes the same `--port` flag and keys. `BICA_PORT` picks another port for a second dev server, and its server takes the port above it.

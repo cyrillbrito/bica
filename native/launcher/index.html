@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Bica</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="launcher.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Bica</h1>
+      <form hidden>
+        <p>
+          Connect to Bica on your dev machine. Only use a server you trust: it
+          can run commands on that machine.
+        </p>
+        <label for="server">Server address</label
+        ><input
+          id="server"
+          type="url"
+          required
+          placeholder="https://machine.tailnet.ts.net"
+        /><button>Connect</button>
+      </form>
+      <p id="status" role="status"></p>
+    </main>
+  </body>
+</html>

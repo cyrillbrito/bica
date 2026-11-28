@@ -29,7 +29,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 
 - The Pi coding agent itself. Bica runs its own agent on Pi Durable. The coding agent's code and extensions are a good source of ideas, since the APIs are close, but Bica never runs them.
 - A full IDE. Heavy editing opens your editor.
-- Native mobile or desktop apps. The web app is the app.
+- A native UI. The Mac and iPhone apps are thin shells that load the web app from a server ([native.md](docs/native.md)); features are built in the web app.
 - A plugin system. Features are plain code in their own folders, and agent behavior uses Pi Durable's extensions where that's simple ([extensibility record](docs/records/extensibility.md)).
 
 ## Stack
@@ -37,6 +37,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 - Bun 1.4.3 or newer runs the server, installs packages, type-checks, and runs the tests. Vite runs on Node, its tested runtime, and `bun run` falls back to Bun when Node isn't installed.
 - Server, scripts, and tests use Bun's own APIs before Node's or a package: `Bun.spawn`, `Bun.sleep`, `Bun.file`, `Bun.serve`, `bun:sqlite`, and so on. The client runs in the browser, so it has none of them.
 - Three Bun workspace packages: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
+- `native` is the Mac and iPhone apps: a Tauri 2 shell in Rust that loads the web app from a server, see [native.md](docs/native.md).
 - `site` is the website at bica.sh: an Astro home page plus the user docs at `/docs` in Starlight, with D2 diagrams through `astro-d2`, deployed to Cloudflare. See [website.md](docs/website.md).
 - Solid 2 through `@solidjs/vite-plugin` in client start mode: the app renders only in the browser, with no server-side rendering. This is not SolidStart.
 - Pi Durable, with `pi-ai` for models, runs the agent and stores it in SQLite.
@@ -64,7 +65,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 
 - Quick edits in Pierre's edit mode.
 - Opening pull requests, and comparing a worktree against its branch base.
-- Installing as an app on the phone.
+- Push notifications and a server switcher in the native apps.
 - A file watcher instead of polling.
 - Live data in artifacts, and clicks inside one that send a prompt.
 - A file mode in the command palette: `/` searches the workspace's files, and ⌘P opens straight into it.
@@ -109,6 +110,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.
 - [deploy.md](docs/deploy.md): running Bica, Tailscale, the `bica` binary, releases.
+- [native.md](docs/native.md): the Mac and iPhone apps: how they load Bica, the Mac's background server, building them, and what native code may do. Read before changing `native/`.
 - [UI.md](docs/UI.md): design rules, tokens, components, test data. Read before any UI work.
 - [website.md](docs/website.md): the home page, the user docs at bica.sh, how to write them, and the Cloudflare deploy. Read before changing the site, and update its pages when a feature changes.
 - [testing.md](docs/testing.md): what gets a test, how to write one, and the test server. Read before adding or changing a test.
