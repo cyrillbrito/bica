@@ -540,6 +540,33 @@ export interface QueuedPrompt {
 
 /** One-off requests: args in, one reply out. */
 export interface Calls {
+  'mcp.list': {
+    args: Record<string, never>;
+    result: {
+      servers: Array<{
+        name: string;
+        enabled: boolean;
+        config: Record<string, unknown>;
+        status: string;
+        toolCount: number;
+        error?: string;
+      }>;
+    };
+  };
+  'mcp.save': {
+    args: { name: string; config: Record<string, unknown> };
+    result: null;
+  };
+  'mcp.enable': { args: { name: string; enabled: boolean }; result: null };
+  'mcp.remove': { args: { name: string }; result: null };
+  'mcp.reconnect': { args: { name: string }; result: null };
+  'mcp.signIn': {
+    args: { name: string; redirectUrl: string };
+    result:
+      | { kind: 'authorized' }
+      | { kind: 'redirect'; authorizationUrl: string };
+  };
+  'mcp.completeSignIn': { args: { name: string; url: string }; result: null };
   'session.create': {
     args: {
       projectId: string;

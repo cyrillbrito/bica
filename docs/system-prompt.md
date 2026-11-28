@@ -4,7 +4,7 @@ The system prompt is built from named prompt sections that every [agent](./agent
 
 1. What Bica is and what this session does.
 2. The tools the session has, one line each, with their rules, such as git staying read-only unless asked. A session without a tool gets neither its line nor its rules.
-3. The connected apps and how to reach them ([connectors.md](./connectors.md)), then the declarations of the tools code mode scripts can call.
+3. The connected apps and how to reach them ([connectors.md](./connectors.md)), then the declarations of the tools code mode scripts can call. Enabled [MCP servers](./mcp.md) appear as short namespace descriptions, with discovery instructions rather than their tool schemas. Their configuration and credentials stay out of the prompt.
 4. Project instructions: your `~/.bica/AGENTS.md`, then the `AGENTS.md` or `CLAUDE.md` of each folder down to the workspace, then a bot's memory index and project list, the skills, a line on where [artifacts](./artifacts.md) live for agents with skills, and the workspace's path. A [bot](./bots.md) gets only your `~/.bica/AGENTS.md`, then its own `AGENTS.md`, `SOUL.md`, and `USER.md` from its home, read live.
 5. Rules shared by kind: a bot's delegation rules for child sessions, and a bot's rules for keeping memory in a session that lasts months.
 6. The agent's own role, such as a bot's.

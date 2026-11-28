@@ -2,6 +2,8 @@
 
 Connected apps let the agent read and act on your own apps, such as Gmail, Slack, GitHub, or Strava. [Composio](https://composio.dev) handles the sign-ins and tokens, and Bica never sees them. Every session that has code mode can use them once a Composio key is saved.
 
+For local programs or services reached through native MCP, see [MCP servers](./mcp.md). Their tool calls do not use Composio's approvals.
+
 ## Setting it up
 
 Settings → Connected apps starts with a field for a Composio project API key. Composio isn't a model provider, so its key lives here rather than in Providers, though it's saved with their keys in `auth.json`. Save checks the key with Composio first. The key comes from a developer project on [Composio's platform](https://platform.composio.dev), under the project's Settings → API Keys, and starts with `ak_`. Composio's free plan is enough for one person. Its consumer product, Composio Connect, uses other keys and only works over MCP, and apps connected there don't show in Bica: Composio keeps projects apart.

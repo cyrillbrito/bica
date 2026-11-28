@@ -47,6 +47,7 @@ Inside the client and the server, code is grouped by feature, and a feature has 
 - `files/` and `git/`: file and diff views, reading files, the file list, and kept files; status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read file contents through `server/src/files/files.ts`, so what counts as text, media, or too large is decided once.
 - `markdown/` (client): rendered Markdown for replies, notes, and file previews, with code highlighting, links to paths, and a streaming reply typing in ([sessions.md](./sessions.md#the-transcript)).
 - `connectors/`: connected apps through Composio, its tools, and approvals ([connectors.md](./connectors.md)).
+- `mcp/`: native MCP client connections, workspace-scoped processes, private configuration and OAuth, and Settings ([mcp.md](./mcp.md)). MCP tools join the existing code mode extension, so stored Coding and Bot selections discover them without a session migration.
 - `artifacts/`: the HTML report pages agents build, with the kit, its themes, and the artifacts skill on the server, and the list and viewer in the client ([artifacts.md](./artifacts.md)). The kit's own code runs in the artifact's page, so it is plain JavaScript the server serves as text.
 - `requests/` (client): the frame of the cards a session waits on you with, questions and approvals; the server answers them from `sessions/requests.ts` ([requests.md](./requests.md)).
 - `bots/`: the bots you make, their store in `bots.json`, the Bot agent, the Watching strip, the dialog, and sidebar rows ([bots.md](./bots.md)). Each bot's workspace is listed as a project by `projects/`, which reads the store and nothing else of `bots/`.
@@ -87,6 +88,7 @@ Bica's data sits in the repo's `.data/`. The browser keeps small preferences per
 | Plan accounts' emails and order | `accounts.json` |
 | Plan limits for the meters | `plan-usage.json` |
 | Composio's user and session ids | `composio.json` |
+| MCP server configuration, cached tool schemas, and OAuth state, readable only by you | `mcp.json`, `mcp-catalog.json`, `mcp-auth.json` |
 | Images sent with prompts, by content hash: copies of what `harness.sqlite` holds | `attachments/` |
 | Artifacts, one HTML file each ([artifacts.md](./artifacts.md)) | `artifacts/` |
 | Skills that ship with Bica, written at each start | `bundled-skills/` |

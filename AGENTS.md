@@ -105,6 +105,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [command-palette.md](docs/command-palette.md): ⌘K and every keyboard shortcut. Read before adding a shortcut.
 - [terminals.md](docs/terminals.md): shared shells and the agent's terminal tools.
 - [requests.md](docs/requests.md): requests, the cards a session waits on you with: questions and approvals, how they wait without running, and how an answer comes back. Read before adding a kind or changing how one is answered.
+- [mcp.md](docs/mcp.md): native MCP servers, trust, configuration, and HTTP OAuth. Read before changing MCP settings or tools.
 - [connectors.md](docs/connectors.md): connected apps through Composio, their tools in code mode, the apps line in the prompt, and approval cards. Read before changing them.
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.

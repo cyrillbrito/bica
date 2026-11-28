@@ -76,6 +76,7 @@ export default defineConfig({
             'docs/features/instructions',
             'docs/features/context',
             'docs/features/connected-apps',
+            'docs/features/mcp',
             'docs/features/artifacts',
             'docs/features/orchestration',
             'docs/features/schedules',

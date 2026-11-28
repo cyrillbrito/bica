@@ -12,11 +12,42 @@ let connections = 0;
 
 export function wsLogger() {
   const c = ++connections;
-  return (dir: 'in' | 'out', text: string) => {
+  const privateReplies = new Set<string | number>();
+  return (
+    dir: 'in' | 'out',
+    text: string,
+    decoded?: { type: string; id?: string | number; call?: string },
+  ) => {
     const now = Date.now();
     if (now - checked > 1000) {
       checked = now;
       on = existsSync(WS_LOG);
+    }
+    try {
+      const message = decoded ?? JSON.parse(text);
+      if (
+        dir === 'in' &&
+        message.type === 'request' &&
+        typeof message.call === 'string' &&
+        message.call.startsWith('mcp.')
+      ) {
+        if (message.id !== undefined) privateReplies.add(message.id);
+        text = JSON.stringify({ ...message, args: '[redacted]' });
+      } else if (
+        dir === 'out' &&
+        message.type === 'reply' &&
+        message.id !== undefined &&
+        privateReplies.delete(message.id)
+      ) {
+        text = JSON.stringify({
+          type: message.type,
+          id: message.id,
+          ok: message.ok,
+          value: '[redacted]',
+        });
+      }
+    } catch {
+      return;
     }
     if (!on) return;
     const line = `{"t":${now},"c":${c},"dir":"${dir}","bytes":${Buffer.byteLength(text)},"msg":${text}}\n`;

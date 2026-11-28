@@ -101,6 +101,15 @@ import {
 } from './git/workspace';
 import { readText, watchFiles } from './files/files';
 import { watchArtifacts } from './artifacts/artifacts';
+import {
+  enableMcp,
+  listMcp,
+  reconnectMcp,
+  removeMcp,
+  saveMcp,
+  signInMcp,
+  completeMcpSignIn,
+} from './mcp/manager';
 
 type Sink = {
   snapshot: (value: unknown, kept?: number) => void;
@@ -118,6 +127,17 @@ type Handlers = {
 
 // The browser is our own typed client, so args arrive as protocol.ts says.
 const calls: Handlers = {
+  'mcp.list': async () => listMcp(),
+  'mcp.save': async ({ name, config }) => saveMcp(name, config),
+  'mcp.enable': async ({ name, enabled }) => {
+    if (typeof enabled !== 'boolean')
+      throw new Error('enabled must be a boolean');
+    await enableMcp(name, enabled);
+  },
+  'mcp.remove': async ({ name }) => removeMcp(name),
+  'mcp.reconnect': async ({ name }) => reconnectMcp(name),
+  'mcp.signIn': async ({ name, redirectUrl }) => signInMcp(name, redirectUrl),
+  'mcp.completeSignIn': async ({ name, url }) => completeMcpSignIn(name, url),
   'session.create': async (args) =>
     createSession({ ...args, prompt: args.prompt.trim() }),
   'schedule.create': async (args) => createFromComposer(args),
@@ -288,7 +308,7 @@ function ref({ projectId, cwd }: WorkspaceRef): WorkspaceRef {
 }
 
 type Connection = ReturnType<typeof connect>;
-type Socket = ServerWebSocket<{ connection?: Connection }>;
+type Socket = ServerWebSocket<{ connection?: Connection; origin?: string }>;
 
 /** Turns a request for the socket's URL into the socket. */
 export function upgrade(req: Request, server: Server<Socket['data']>) {
@@ -297,7 +317,7 @@ export function upgrade(req: Request, server: Server<Socket['data']>) {
   const origin = req.headers.get('origin');
   if (origin && hostOf(origin) !== req.headers.get('host'))
     return new Response('Forbidden', { status: 403 });
-  if (server.upgrade(req, { data: {} })) return;
+  if (server.upgrade(req, { data: { origin: origin ?? undefined } })) return;
   return new Response('Expected a WebSocket', { status: 426 });
 }
 
@@ -322,7 +342,7 @@ function connect(ws: Socket) {
   const send = (message: ServerMessage) => {
     if (ws.readyState !== WebSocket.OPEN) return;
     const text = JSON.stringify(message);
-    log('out', text);
+    log('out', text, message);
     ws.send(text);
   };
 
@@ -332,6 +352,16 @@ function connect(ws: Socket) {
     args,
   }: Extract<ClientMessage, { type: 'request' }>) {
     try {
+      if (call === 'mcp.signIn') {
+        const redirectUrl = (args as Calls['mcp.signIn']['args']).redirectUrl;
+        if (
+          !ws.data.origin ||
+          new URL(redirectUrl).origin !== new URL(ws.data.origin).origin
+        )
+          throw new Error(
+            'MCP sign-in callback must use this browser’s Bica origin',
+          );
+      }
       const value = (await run(String(id), call, args ?? {})) ?? null;
       send({ type: 'reply', id, ok: true, value });
     } catch (error) {
@@ -399,7 +429,7 @@ function connect(ws: Socket) {
       let message: ClientMessage;
       try {
         message = JSON.parse(text);
-        log('in', text);
+        log('in', text, message);
       } catch {
         ws.close(1003, 'Bad message');
         return;

@@ -1,0 +1,406 @@
+import { For, Show, createEffect, createSignal, untrack } from 'solid-js';
+
+import { request } from '../socket/socket';
+import Alert from '../ui/Alert';
+import { Button } from '../ui/Button';
+import { Card } from '../ui/Card';
+import { errorText } from '../ui/errors';
+import Input from '../ui/Input';
+import TextArea from '../ui/TextArea';
+
+type Server = {
+  name: string;
+  enabled: boolean;
+  config: Record<string, unknown>;
+  status: string;
+  toolCount: number;
+  error?: string;
+};
+
+const EXAMPLE = JSON.stringify(
+  { command: 'npx', args: ['-y', '<package>'], env: {} },
+  null,
+  2,
+);
+
+export default function McpServers() {
+  const [servers, setServers] = createSignal<Server[]>([], {
+    name: 'mcpServers',
+  });
+  const [loaded, setLoaded] = createSignal(false, { name: 'mcpLoaded' });
+  const [failed, setFailed] = createSignal<string | null>(null, {
+    name: 'mcpError',
+  });
+  const [busy, setBusy] = createSignal<string | null>(null, {
+    name: 'mcpBusy',
+  });
+  const [editing, setEditing] = createSignal(false, { name: 'mcpEditing' });
+  const [original, setOriginal] = createSignal<string | null>(null, {
+    name: 'mcpOriginal',
+  });
+  const [name, setName] = createSignal('', { name: 'mcpName' });
+  const [config, setConfig] = createSignal(EXAMPLE, { name: 'mcpConfig' });
+  const [confirm, setConfirm] = createSignal<{
+    name: string;
+    action: 'enable' | 'remove';
+  } | null>(null, { name: 'mcpConfirm' });
+
+  const [signIn, setSignIn] = createSignal<{
+    name: string;
+    authorizationUrl: string;
+  } | null>(null, { name: 'mcpSignIn' });
+  const [callback, setCallback] = createSignal('', { name: 'mcpCallback' });
+
+  const refresh = async () => {
+    const result = await request('mcp.list', {});
+    setServers(result.servers);
+    setLoaded(true);
+  };
+  const run = async (key: string, action: () => Promise<unknown>) => {
+    if (busy()) return;
+    setBusy(key);
+    setFailed(null);
+    try {
+      await action();
+      if (key !== 'refresh') await refresh();
+    } catch (error) {
+      setFailed(errorText(error));
+    } finally {
+      setBusy(null);
+    }
+  };
+  createEffect(
+    () => true,
+    () => {
+      void untrack(() => run('refresh', refresh));
+    },
+    { name: 'mcpInitialLoad' },
+  );
+
+  const edit = (server?: Server) => {
+    setOriginal(server?.name ?? null);
+    setName(server?.name ?? '');
+    setConfig(server ? JSON.stringify(server.config, null, 2) : EXAMPLE);
+    setConfirm(null);
+    setFailed(null);
+    setEditing(true);
+  };
+  const save = (event: SubmitEvent) => {
+    event.preventDefault();
+    const json = config();
+    const serverName = name().trim();
+    void run('save', async () => {
+      const parsed: unknown = JSON.parse(json);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Configuration must be a JSON object.');
+      }
+      await request('mcp.save', {
+        name: serverName,
+        config: parsed as Record<string, unknown>,
+      });
+      setEditing(false);
+      setConfig(EXAMPLE);
+    });
+  };
+
+  return (
+    <Card
+      title="MCP servers"
+      description="Tools from local programs or remote MCP servers. Enable only servers you trust."
+      aside={
+        <Button
+          size="sm"
+          loading={busy() === 'refresh'}
+          disabled={!!busy() && busy() !== 'refresh'}
+          onClick={() => void run('refresh', refresh)}
+        >
+          Refresh
+        </Button>
+      }
+      footer="MCP calls have no per-call approvals. Composio's connected-app approvals do not apply."
+    >
+      <Show when={loaded() && servers().length === 0}>
+        <p class="px-3.5 py-3 text-muted">No MCP servers configured.</p>
+      </Show>
+      <For each={servers()}>
+        {(server) => (
+          <div class="flex flex-col gap-2 px-3.5 py-3">
+            <div class="flex min-w-0 flex-col gap-0.5">
+              <span class="truncate font-medium" title={server.name}>
+                {server.name}
+              </span>
+              <span class="text-meta text-muted">
+                {server.enabled ? server.status : 'Disabled'} ·{' '}
+                {server.toolCount} tools
+              </span>
+              <Show when={server.error}>
+                {(message) => (
+                  <p class="break-words text-meta text-danger-ink">
+                    {message()}
+                  </p>
+                )}
+              </Show>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <Button
+                size="sm"
+                disabled={!!busy()}
+                onClick={() => edit(server)}
+              >
+                Edit
+              </Button>
+              <Button
+                size="sm"
+                loading={busy() === `enable:${server.name}`}
+                disabled={!!busy() && busy() !== `enable:${server.name}`}
+                onClick={() => {
+                  if (!server.enabled)
+                    setConfirm({ name: server.name, action: 'enable' });
+                  else
+                    void run(`enable:${server.name}`, () =>
+                      request('mcp.enable', {
+                        name: server.name,
+                        enabled: false,
+                      }),
+                    );
+                }}
+              >
+                {server.enabled ? 'Disable' : 'Enable'}
+              </Button>
+              <Show when={server.enabled}>
+                <Button
+                  size="sm"
+                  loading={busy() === `reconnect:${server.name}`}
+                  disabled={!!busy() && busy() !== `reconnect:${server.name}`}
+                  onClick={() =>
+                    void run(`reconnect:${server.name}`, () =>
+                      request('mcp.reconnect', { name: server.name }),
+                    )
+                  }
+                >
+                  Reconnect
+                </Button>
+              </Show>
+              <Show
+                when={
+                  server.enabled &&
+                  typeof server.config.url === 'string' &&
+                  !Object.keys(
+                    (server.config.headers as object | undefined) ?? {},
+                  ).some((h) => h.toLowerCase() === 'authorization')
+                }
+              >
+                <Button
+                  size="sm"
+                  loading={busy() === `signin:${server.name}`}
+                  disabled={!!busy() && busy() !== `signin:${server.name}`}
+                  onClick={() =>
+                    void run(`signin:${server.name}`, async () => {
+                      const result = await request('mcp.signIn', {
+                        name: server.name,
+                        redirectUrl: `${location.origin}/settings`,
+                      });
+                      if (result.kind === 'redirect') {
+                        setSignIn({
+                          name: server.name,
+                          authorizationUrl: result.authorizationUrl,
+                        });
+                        setCallback('');
+                      } else setSignIn(null);
+                    })
+                  }
+                >
+                  Sign in
+                </Button>
+              </Show>
+              <Button
+                size="sm"
+                disabled={!!busy()}
+                onClick={() =>
+                  setConfirm({ name: server.name, action: 'remove' })
+                }
+              >
+                Remove
+              </Button>
+            </div>
+            <Show when={signIn()?.name === server.name}>
+              <form
+                class="flex min-w-0 flex-col gap-2 rounded-lg bg-well p-3"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void run(`complete:${server.name}`, async () => {
+                    await request('mcp.completeSignIn', {
+                      name: server.name,
+                      url: callback().trim(),
+                    });
+                    setSignIn(null);
+                    setCallback('');
+                  });
+                }}
+              >
+                <a
+                  class="text-meta underline"
+                  href={signIn()?.authorizationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open the sign-in page
+                </a>
+                <label class="flex min-w-0 flex-col gap-1 text-meta">
+                  After signing in, paste the full URL of the page you land on.
+                  <Input
+                    class="h-8"
+                    type="url"
+                    required
+                    value={callback()}
+                    autocomplete="off"
+                    onInput={(event) => setCallback(event.currentTarget.value)}
+                  />
+                </label>
+                <div class="flex flex-wrap gap-1">
+                  <Button
+                    size="sm"
+                    type="submit"
+                    loading={busy() === `complete:${server.name}`}
+                    disabled={
+                      !callback().trim() ||
+                      (!!busy() && busy() !== `complete:${server.name}`)
+                    }
+                  >
+                    Complete sign-in
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={!!busy()}
+                    onClick={() => {
+                      setSignIn(null);
+                      setCallback('');
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Show>
+            <Show when={confirm()?.name === server.name}>
+              <div class="flex flex-col gap-2 rounded-lg bg-well p-3">
+                <p class="text-meta">
+                  {confirm()?.action === 'enable'
+                    ? 'Enabling trusts this server with host access for local programs, any configured credentials, and tool calls without asking you each time.'
+                    : 'Remove this server and its saved configuration? This cannot be undone.'}
+                </p>
+                <div class="flex flex-wrap gap-1">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    loading={busy() === `confirm:${server.name}`}
+                    disabled={!!busy() && busy() !== `confirm:${server.name}`}
+                    onClick={() => {
+                      const action = confirm()?.action;
+                      void run(`confirm:${server.name}`, async () => {
+                        if (action === 'enable')
+                          await request('mcp.enable', {
+                            name: server.name,
+                            enabled: true,
+                          });
+                        else await request('mcp.remove', { name: server.name });
+                        setConfirm(null);
+                      });
+                    }}
+                  >
+                    {confirm()?.action === 'enable'
+                      ? 'Trust and enable'
+                      : 'Remove server'}
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={!!busy()}
+                    onClick={() => setConfirm(null)}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            </Show>
+          </div>
+        )}
+      </For>
+      <Show
+        when={editing()}
+        fallback={
+          <div class="px-3.5 py-3">
+            <Button
+              size="sm"
+              variant="soft"
+              disabled={!!busy()}
+              onClick={() => edit()}
+            >
+              Add server
+            </Button>
+          </div>
+        }
+      >
+        <form class="flex flex-col gap-3 px-3.5 py-3" onSubmit={save}>
+          <label class="flex flex-col gap-1 text-meta">
+            Name
+            <Input
+              class="h-8"
+              value={name()}
+              required
+              disabled={original() !== null || !!busy()}
+              onInput={(event) => setName(event.currentTarget.value)}
+              autocomplete="off"
+            />
+          </label>
+          <label class="flex min-w-0 flex-col gap-1 text-meta">
+            Configuration (JSON)
+            <TextArea
+              framed
+              class="min-h-40 max-h-96 w-full p-2 font-mono text-code"
+              value={config()}
+              required
+              disabled={!!busy()}
+              spellcheck={false}
+              onInput={(event) => setConfig(event.currentTarget.value)}
+            />
+          </label>
+          <p class="text-meta text-muted">
+            The mcpServers entry other clients use: command, args, env, and cwd
+            for a local program; url and headers for HTTP. Write secrets as $
+            {'{'}VARIABLE{'}'} to read them from Bica's environment. Saving
+            disables the server until you enable it again. Keep &lt;redacted&gt;
+            values to preserve saved secrets.
+          </p>
+          <div class="flex flex-wrap gap-1">
+            <Button
+              size="sm"
+              type="submit"
+              variant="soft"
+              loading={busy() === 'save'}
+              disabled={!name().trim() || (!!busy() && busy() !== 'save')}
+            >
+              Save
+            </Button>
+            <Button
+              size="sm"
+              disabled={!!busy()}
+              onClick={() => {
+                setEditing(false);
+                setConfig(EXAMPLE);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      </Show>
+      <Show when={failed()}>
+        {(message) => (
+          <div class="p-2">
+            <Alert>{message()}</Alert>
+          </div>
+        )}
+      </Show>
+    </Card>
+  );
+}

@@ -4,6 +4,7 @@ import { For, Show, createEffect } from 'solid-js';
 
 import Accounts from '../models/Accounts';
 import ConnectedApps from '../connectors/ConnectedApps';
+import McpServers from '../mcp/McpServers';
 import { Card, Setting, Toggle } from '../ui/Card';
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
@@ -129,6 +130,10 @@ export default function Settings() {
 
           <div id="connectors">
             <ConnectedApps />
+          </div>
+
+          <div id="mcp">
+            <McpServers />
           </div>
 
           <Card title="Models">

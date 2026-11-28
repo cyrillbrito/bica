@@ -120,7 +120,7 @@ export interface Agent {
 export function preamble(role: string) {
   return `${role}
 
-Any earlier line saying you are Claude Code is a provider login requirement: there are no slash commands, MCP servers, or subagents here.`;
+Any earlier line saying you are Claude Code is a provider login requirement: there are no slash commands or subagents here.`;
 }
 
 // Like the Pi coding agent's tool snippets and guidelines: the tools and

@@ -6,13 +6,16 @@ import {
   type PromptInput,
 } from '@earendil-works/pi-durable';
 import { AskTool } from '../tools/ask';
-import { Codemode } from '../tools/codemode';
+import { Codemode, codemodeWithMcp } from '../tools/codemode';
+import { installMcp } from '../mcp/manager';
+import { announceRuns } from '../tools/tool-ran';
+import { timeTools } from '../tools/tool-time';
 import { CodingTools } from '../tools/coding';
 import { ToolSummary } from '../tools/summary';
 import { createWebTools } from '../tools/web';
 import { exaKey } from '../models/exa';
 import { Connectors } from '../connectors/tools';
-import { install } from '../harness';
+import { install, registry } from '../harness';
 import { SessionDoc, agentIdOf } from '../sessions/session-doc';
 import { SessionTools } from '../orchestration/tools';
 import { TerminalTools } from '../terminals/tools';
@@ -119,4 +122,7 @@ function extensionsOf(a: Agent) {
 /** Installs every extension an agent picks, before the harness opens. */
 export function installAgents() {
   install(new Set(allAgents().flatMap(extensionsOf)), extensionsOf(coding));
+  installMcp((tools) =>
+    registry.install(announceRuns(timeTools(codemodeWithMcp(tools)))),
+  );
 }

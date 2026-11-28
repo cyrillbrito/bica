@@ -11,6 +11,7 @@ import { serveAttachment } from './sessions/attachments';
 import { startHousekeeping } from './sessions/housekeeping';
 import { startSchedules } from './schedules/schedules';
 import { upgrade, websocket } from './socket';
+import { closeMcp } from './mcp/manager';
 
 // There is no login (docs/deploy.md), and a page on any website can point its
 // own name at 127.0.0.1 (DNS rebinding): the browser then treats Bica as that
@@ -63,6 +64,12 @@ export function serve(
   });
   // Before the harness opens: it finds the agents' extensions by name.
   installAgents();
+  process.once('SIGTERM', () => {
+    void closeMcp().finally(() => process.exit(0));
+  });
+  process.once('SIGINT', () => {
+    void closeMcp().finally(() => process.exit(0));
+  });
   void installBundledSkills().catch((error) =>
     console.error('[skills]', error),
   );
