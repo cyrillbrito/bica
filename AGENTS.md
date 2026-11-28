@@ -119,8 +119,8 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [fast-loading.md](docs/explorations/fast-loading.md): opening, switching, and reconnecting faster on the phone.
 - [artifacts.md](docs/explorations/artifacts.md): live data in artifacts, and clicks inside one that send a prompt.
 - [rich-replies.md](docs/explorations/rich-replies.md): cards and forms in the middle of a reply.
-- [agent-memory.md](docs/explorations/agent-memory.md): dreaming, a pass that checks and tidies a bot's memory files.
-- [bots.md](docs/explorations/bots.md): what other bot products do that Bica's bots don't yet: schedules, notifications, connectors, and better memory.
+- [agent-memory.md](docs/explorations/agent-memory.md): how bots remember: what other bots do, dreaming, search over past sessions, and a capped core. Read before changing bot memory.
+- [bots.md](docs/explorations/bots.md): what other bot products do that Bica's bots don't yet: waking on events, notifications, and finer limits on connected apps.
 - [distribution.md](docs/explorations/distribution.md): installing and updating `bica`.
 - [mcp.md](docs/explorations/mcp.md): the proposed native MCP client, global server settings, and code mode discovery. Read before building MCP support.
 - [session-progress.md](docs/explorations/session-progress.md): agent to-do lists, the removed Recap tab, and what could show a session's progress instead.
