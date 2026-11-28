@@ -17,11 +17,18 @@ export function allAgents() {
 
 /**
  * An agent's extensions by name, in a fixed order: the prompt, the agent's
- * tools, then the folder's files and the reply rules, which come last.
+ * tools, then the folder's files and the reply rules. Image fitting comes
+ * last, since hooks before it see tools' images unfitted.
  * agents/extensions.ts holds the extensions behind the names.
  */
 export function extensionNames(a: Agent) {
-  return ['bica-prompt', ...a.extensions, 'bica-replies', 'bica-tool-summary'];
+  return [
+    'bica-prompt',
+    ...a.extensions,
+    'bica-replies',
+    'bica-tool-summary',
+    'fit-images',
+  ];
 }
 
 function sameNames(a: string[], b: string[]) {

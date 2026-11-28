@@ -1,10 +1,15 @@
 import { expect, test } from 'bun:test';
+import {
+  fauxAssistantMessage,
+  fauxToolCall,
+} from '@earendil-works/pi-ai/providers/faux';
 import { DEFAULT_IMAGE_LIMITS as limits } from '@earendil-works/pi-durable/tools';
 
+import { shows, startBica } from '../testing/bica';
 import { bunImages } from './fit-image';
 
 // A noisy 24-bit BMP: Bun decodes BMP, and noise defeats PNG compression.
-function bmp(width: number, height: number) {
+function bmp(width: number, height: number, noise = true) {
   const row = Math.ceil((width * 3) / 4) * 4;
   const bytes = new Uint8Array(54 + row * height);
   const view = new DataView(bytes.buffer);
@@ -16,7 +21,7 @@ function bmp(width: number, height: number) {
   view.setInt32(22, height, true);
   view.setUint16(26, 1, true);
   view.setUint16(28, 24, true);
-  for (let i = 54; i < bytes.length; i += 65536)
+  for (let i = 54; noise && i < bytes.length; i += 65536)
     crypto.getRandomValues(
       bytes.subarray(i, Math.min(i + 65536, bytes.length)),
     );
@@ -27,6 +32,49 @@ test('an image the model already takes reaches it unchanged', async () => {
   const png = await new Bun.Image(bmp(100, 80)).png().bytes();
   const kept = await bunImages.prepare(png, 'image/png', limits);
   expect(kept?.data).toBe(Buffer.from(png).toString('base64'));
+});
+
+test('an image a code mode script shows reaches the model shrunk to fit', async () => {
+  const bica = await startBica();
+  try {
+    const tab = await bica.connect();
+    // Blank, so the script stays small while the image is too wide.
+    const png = await new Bun.Image(bmp(3000, 200, false)).png().bytes();
+    const wide = Buffer.from(png).toString('base64');
+    let seen: { type: string; data?: string }[] = [];
+    bica.reply(
+      fauxAssistantMessage(
+        fauxToolCall('codemode', {
+          summary: 'Show the screenshot',
+          code: `image('data:image/png;base64,${wide}');`,
+        }),
+        { stopReason: 'toolUse' },
+      ),
+      (context) => {
+        const result = context.messages.findLast(
+          (m) => m.role === 'toolResult',
+        );
+        seen = (result?.content ?? []) as typeof seen;
+        return fauxAssistantMessage('looked at it');
+      },
+    );
+    const { projectId } = await bica.project(tab);
+    const { id } = await tab.request('session.create', {
+      projectId,
+      prompt: 'Look at the screenshot',
+      requestId: crypto.randomUUID(),
+    });
+    await tab
+      .watch('conversation', { id })
+      .until((c) => shows(c, 'looked at it'));
+    const image = seen.find((b) => b.type === 'image');
+    const size = await new Bun.Image(
+      Buffer.from(image!.data!, 'base64'),
+    ).metadata();
+    expect(size.width).toBeLessThanOrEqual(limits.maxWidth);
+  } finally {
+    await bica.stop();
+  }
 });
 
 test('a huge photo in a format models refuse is converted and shrunk to fit', async () => {

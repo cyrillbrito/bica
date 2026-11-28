@@ -7,7 +7,8 @@ function bytesOf(base64Bytes: number) {
 }
 
 /**
- * `read`'s image processor on Bun.Image, so the binary needs no Photon wasm:
+ * The image processor for `read` and every other tool's images
+ * (agents/extensions.ts), on Bun.Image, so the binary needs no Photon wasm:
  * an image that fits goes as is, else a smaller PNG, or a JPEG if that is
  * still too big. Other formats, like BMP, become PNG.
  */
