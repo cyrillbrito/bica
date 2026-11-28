@@ -38,7 +38,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 - Server, scripts, and tests use Bun's own APIs before Node's or a package: `Bun.spawn`, `Bun.sleep`, `Bun.file`, `Bun.serve`, `bun:sqlite`, and so on. The client runs in the browser, so it has none of them.
 - Three Bun workspace packages: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
 - `site` is the website at bica.sh: an Astro home page plus the user docs at `/docs` in Starlight, with D2 diagrams through `astro-d2`, deployed to Cloudflare. See [website.md](docs/website.md).
-- Solid 2 (release candidate) through `@solidjs/vite-plugin` in client start mode: the app renders only in the browser, with no server-side rendering. This is not SolidStart.
+- Solid 2 through `@solidjs/vite-plugin` in client start mode: the app renders only in the browser, with no server-side rendering. This is not SolidStart.
 - Pi Durable, with `pi-ai` for models, runs the agent and stores it in SQLite.
 - Tailwind v4 with no component library, see [docs/UI.md](docs/UI.md).
 - Pierre for diffs, file views, and the file tree, through their plain JavaScript entries, not the React ones.
@@ -122,6 +122,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [agent-memory.md](docs/explorations/agent-memory.md): dreaming, a pass that checks and tidies a bot's memory files.
 - [bots.md](docs/explorations/bots.md): what other bot products do that Bica's bots don't yet: schedules, notifications, connectors, and better memory.
 - [distribution.md](docs/explorations/distribution.md): installing and updating `bica`.
+- [mcp.md](docs/explorations/mcp.md): the proposed native MCP client, global server settings, and code mode discovery. Read before building MCP support.
 - [session-progress.md](docs/explorations/session-progress.md): agent to-do lists, the removed Recap tab, and what could show a session's progress instead.
 - [self-hosted-auth.md](docs/explorations/self-hosted-auth.md): a token for the socket, so the network isn't the only lock.
 - [themes.md](docs/explorations/themes.md): editor color themes.
