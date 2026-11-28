@@ -6,7 +6,8 @@
     "client",
     "server",
     "shared",
-    "site"
+    "site",
+    "native"
   ],
   "type": "module",
   "scripts": {

@@ -65,6 +65,39 @@ function headers(token: string, id?: string) {
 }
 
 /**
+ * A short sentence for a refused request. ChatGPT answers with JSON such as
+ * `{ error: { type: 'usage_limit_reached', resets_at } }`, which shouldn't
+ * reach the composer raw.
+ */
+export function refusal(
+  what: string,
+  status: number,
+  body: string,
+  now = Date.now(),
+) {
+  let error: { type?: string; message?: string; resets_at?: number } = {};
+  try {
+    const parsed = JSON.parse(body);
+    error = parsed?.error ?? parsed?.detail ?? {};
+    if (typeof error !== 'object') error = { message: String(error) };
+  } catch {}
+  if (status === 429 || error.type === 'usage_limit_reached') {
+    const minutes = error.resets_at
+      ? Math.max(1, Math.ceil((error.resets_at * 1000 - now) / 60_000))
+      : undefined;
+    const wait = !minutes
+      ? ''
+      : minutes < 60
+        ? ` It resets in ${minutes} min.`
+        : ` It resets in ${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}.`;
+    return `${what} hit the ChatGPT plan's usage limit.${wait}`;
+  }
+  const detail =
+    error.message ?? body.replace(/\s+/g, ' ').trim().slice(0, 200);
+  return `${what} failed (${status})${detail ? `: ${detail}` : ''}`;
+}
+
+/**
  * Dictation, on the endpoint Codex Desktop dictates with. ChatGPT keeps the
  * recording for 30 days.
  */
@@ -83,10 +116,7 @@ export async function transcribe(audio: string, mimeType: string) {
   });
   if (!response.ok)
     throw new Error(
-      `Dictation failed: ${response.status} ${await response.text()}`.slice(
-        0,
-        300,
-      ),
+      refusal('Dictation', response.status, await response.text()),
     );
   const { text } = (await response.json()) as { text?: string };
   return { text: text?.trim() ?? '' };
@@ -122,9 +152,7 @@ export async function connect(
   const answer = await response.text();
   if (!response.ok) {
     log('refused', { status: response.status, body: answer.slice(0, 1000) });
-    throw new Error(
-      `Voice call refused (${response.status}): ${answer.slice(0, 300)}`,
-    );
+    throw new Error(refusal('Voice', response.status, answer));
   }
   const callId = response.headers
     .get('location')

@@ -82,3 +82,21 @@ test('a handoff whose run ends on a question says it waits for the user', async 
   const { waits } = await (await voiceSession(id)).ask('Merge it');
   expect(waits).toEqual(['Question: Which branch? (main / dev)']);
 });
+
+test('a refused call reads as a sentence, with when the usage limit resets', async () => {
+  const { refusal } = await import('./openai');
+  const now = Date.UTC(2026, 0, 1);
+  const body = JSON.stringify({
+    error: {
+      type: 'usage_limit_reached',
+      message: 'The usage limit has been reached',
+      resets_at: now / 1000 + 3 * 3600 + 12 * 60,
+    },
+  });
+  expect(refusal('Voice', 429, body, now)).toBe(
+    "Voice hit the ChatGPT plan's usage limit. It resets in 3 h 12 min.",
+  );
+  expect(
+    refusal('Dictation', 500, '{"error":{"message":"Server busy"}}', now),
+  ).toBe('Dictation failed (500): Server busy');
+});

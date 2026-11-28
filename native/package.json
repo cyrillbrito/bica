@@ -1,0 +1,17 @@
+{
+  "name": "@bica/native",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run prepare.ts && tauri dev",
+    "build": "bun run prepare.ts && tauri build",
+    "icons": "bun icons.ts",
+    "tauri": "tauri",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.10.0",
+    "@types/bun": "^1.4.4"
+  }
+}

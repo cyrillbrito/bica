@@ -227,3 +227,13 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 **Action**: Something the command palette can do, as opposed to a place it can go.
 
 **Second page**: The list an action ending in "…" opens inside the palette. _Avoid_: submenu
+
+## Native apps
+
+[native.md](./native.md)
+
+**Native app**: The Mac or iPhone app, a Tauri shell whose window loads Bica from a server. _Avoid_: desktop client, wrapper; "app" alone means a connected app
+
+**Background server**: The server the Mac app keeps running through launchd, which outlives the app. _Avoid_: daemon, service (in the UI)
+
+**Server picker**: The app's own small page that starts or chooses the server; the only page with native commands. _Avoid_: launcher (in the UI), connect screen
