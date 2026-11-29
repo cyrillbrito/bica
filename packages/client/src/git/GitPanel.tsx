@@ -36,6 +36,7 @@ import {
   DeleteIcon,
   DiscardIcon,
 } from '../ui/icons';
+import { confirmAction } from '../ui/Confirm';
 import { errorText } from '../ui/errors';
 
 function plural(n: number, word: string) {
@@ -43,7 +44,7 @@ function plural(n: number, word: string) {
 }
 
 /** Asks before throwing changes away; new files get deleted. */
-export function confirmDiscard(changes: GitChange[]) {
+export async function confirmDiscard(changes: GitChange[]) {
   if (!changes.length) return false;
   const untracked = changes.filter((c) => c.status === 'U').length;
   const question =
@@ -55,7 +56,11 @@ export function confirmDiscard(changes: GitChange[]) {
         (untracked
           ? ` ${plural(untracked, 'untracked file')} will be deleted.`
           : '');
-  return confirm(`${question} This can't be undone.`);
+  return confirmAction({
+    title: untracked ? 'Delete files?' : 'Discard changes?',
+    message: `${question} This can't be undone.`,
+    action: untracked ? 'Delete' : 'Discard',
+  });
 }
 
 /**
@@ -187,8 +192,8 @@ function Repo(props: {
       view === 'staged' ? unstage(ref, paths, repo) : stage(ref, paths, repo),
     );
 
-  const onDiscard = (changes: GitChange[]) => {
-    if (!confirmDiscard(changes)) return;
+  const onDiscard = async (changes: GitChange[]) => {
+    if (!(await confirmDiscard(changes))) return;
     const paths = changes.map((c) => c.path);
     void run('discard', (ref, repo) => discard(ref, paths, repo));
   };
@@ -394,7 +399,7 @@ function Repo(props: {
                 disabled:
                   changes.some((c) => c.status === '!') &&
                   'Resolve the conflict first',
-                onSelect: () => onDiscard(changes),
+                onSelect: () => void onDiscard(changes),
               },
             ]),
       ];
@@ -423,7 +428,7 @@ function Repo(props: {
                     icon: <DiscardIcon />,
                     danger: true,
                     onSelect: () =>
-                      onDiscard(p.changes.filter((c) => c.status !== '!')),
+                      void onDiscard(p.changes.filter((c) => c.status !== '!')),
                   },
                 ]),
           ]}

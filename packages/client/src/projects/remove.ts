@@ -1,5 +1,6 @@
 import type { WorkspaceRef } from '@bica/shared/protocol';
 import { request } from '../socket/socket';
+import { confirmAction } from '../ui/Confirm';
 import { toast } from '../ui/Toast';
 
 /** Removes a worktree; without force, what that would lose instead. */
@@ -18,8 +19,12 @@ export async function removeWorktreeAsking(
 ) {
   const risk = await removeWorktree(projectId, cwd);
   if (!risk) return true;
-  if (!confirm(`${label} has ${risk}. Delete it anyway? They are lost.`))
-    return false;
+  const yes = await confirmAction({
+    title: `Delete ${label}?`,
+    message: `${label} has ${risk}. Deleting it loses them.`,
+    action: 'Delete anyway',
+  });
+  if (!yes) return false;
   await removeWorktree(projectId, cwd, true);
   return true;
 }

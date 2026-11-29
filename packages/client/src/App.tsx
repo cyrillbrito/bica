@@ -6,6 +6,7 @@ import { Errored, Loading, Show, createMemo, onSettled } from 'solid-js';
 import { HoldMusic } from './voice/CallBar';
 import CommandPalette from './app/palette/CommandPalette';
 import ContextMenu from './ui/ContextMenu';
+import Confirm from './ui/Confirm';
 import DataToggle from './app/DataToggle';
 import Toaster from './ui/Toast';
 import Failed from './ui/Failed';
@@ -188,6 +189,7 @@ export default function App() {
           <ArchiveDialog />
           <CommandPalette />
           <ContextMenu />
+          <Confirm />
           <Toaster />
           {import.meta.env.DEV && <DataToggle />}
 

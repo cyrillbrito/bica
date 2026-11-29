@@ -29,6 +29,7 @@ import {
 } from '../../ui/icons';
 import { closeDrawer } from '../../ui/layout';
 import { setTheme, theme } from '../../ui/theme';
+import { confirmAction } from '../../ui/Confirm';
 import { toast } from '../../ui/Toast';
 import { nameOf, type Group } from './groups';
 
@@ -53,9 +54,12 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
     const done = g.pr?.state === 'merged' || g.pr?.state === 'closed';
     if (
       !done &&
-      !confirm(
-        `Remove ${label}? Its folder and local branch are deleted, and its sessions archived.`,
-      )
+      !(await confirmAction({
+        title: `Remove ${label}?`,
+        message:
+          'Its folder and local branch are deleted, and its sessions archived.',
+        action: 'Remove',
+      }))
     )
       return;
     try {
