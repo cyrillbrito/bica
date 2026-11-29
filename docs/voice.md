@@ -4,6 +4,10 @@ A voice call lets you talk to a session. The sound-wave button in the send spot 
 
 During the call, the composer becomes the call panel: a level meter, what you are saying, the model picker, mute, and a red end button. Your words stay in the panel until their line is saved, as a typed prompt stays in the composer until sent. The voice's replies show in the transcript as they are spoken, under a Voice call heading, while the panel says "Speaking".
 
+The call goes on when you leave its session's page. Every other page's top bar then shows the call pill: the level meter, the session's title, mute, and end. The pill opens the session, and on a phone it drops the title. A call that fails while you are away shows its error there until you close it.
+
+A call has the mic, so other sessions can't start a second call or dictate while it connects or runs. Their call and dictate buttons stay in place, faded, and a tap says to end the call first. Starting there doesn't hang up the first call, since that would end a conversation with one stray tap, and the pill is always one tap from ending it.
+
 ## How it works
 
 ```
@@ -72,7 +76,7 @@ If the mic sends pure silence from the start, without even room noise, the call 
 
 ## Limits
 
-- One call at a time per browser tab.
+- One call at a time per browser tab, and no dictation while it runs.
 - The mic needs a secure page: localhost or the Tailscale HTTPS address.
 - On iOS, the mic keeps working with the phone locked in Safari and Chrome, but not in web apps added to the home screen ([WebKit bug 226620](https://bugs.webkit.org/show_bug.cgi?id=226620)).
 

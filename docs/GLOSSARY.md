@@ -176,6 +176,8 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Voice call**: Talking to a session through the voice, in the composer's place. _Avoid_: live session, realtime session
 
+**Call pill**: The call in the top bar of every page but its session's, to go back to it, mute, or end it. _Avoid_: voice mode, floating call
+
 **The voice**: GPT-Live, which listens, talks, and decides when something needs the agent. It does no work. _Avoid_: voice agent
 
 **Handoff**: Passing work on to an agent, as OpenAI's Agents SDK names it: the voice passing your words to the session, or a session starting a child session with a prompt that stands alone. _Avoid_: hand-off, request, delegation

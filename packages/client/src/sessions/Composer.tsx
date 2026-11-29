@@ -10,7 +10,7 @@ import {
 
 import { Meter } from '../voice/CallBar';
 import { createDictation } from '../voice/dictation';
-import { useVoiceReady } from '../voice/voice';
+import { micInCall, micTakenNotice, useVoiceReady } from '../voice/voice';
 import { imageUrl, toPromptImage } from './images';
 import type { PromptImage } from '@bica/shared/protocol';
 import { imageMarker, imageMarkers } from '@bica/shared/images';
@@ -132,6 +132,10 @@ export default function Composer(props: {
   const canCall = () => !!props.onCall && voiceReady();
   // Idle with nothing typed: the send button starts a voice call instead.
   const callHere = () => canCall() && !props.busy && empty();
+  // A call on another session has the mic: call and dictate stay where they
+  // are but faded, and a tap says why, rather than hanging that call up.
+  const micTaken = () => voiceReady() && micInCall();
+  const call = () => (micTaken() ? micTakenNotice() : props.onCall?.());
   // More than one way to send: send grows a menu. With an alternate it
   // stays split while empty, unless a call holds the spot, so typing only
   // wakes it instead of changing its shape.
@@ -243,6 +247,7 @@ export default function Composer(props: {
   });
   const dictating = () => dictation.phase() !== 'idle';
   const dictate = () => {
+    if (dictation.phase() === 'idle' && micTaken()) return micTakenNotice();
     setProblem('');
     dictation.toggle()?.catch((error) => setProblem(errorText(error)));
   };
@@ -633,6 +638,8 @@ export default function Composer(props: {
             size="md"
             round
             hidden={!touch || !voiceReady()}
+            class={micTaken() && !dictating() ? 'opacity-40' : undefined}
+            aria-disabled={micTaken() && !dictating() ? 'true' : undefined}
             variant={dictation.phase() === 'recording' ? 'primary' : undefined}
             title={
               dictation.phase() === 'recording'
@@ -654,7 +661,9 @@ export default function Composer(props: {
             size="md"
             title="Voice call"
             hidden={!callAside() || dictating()}
-            onClick={() => props.onCall?.()}
+            class={micTaken() ? 'opacity-40' : undefined}
+            aria-disabled={micTaken() ? 'true' : undefined}
+            onClick={call}
           >
             <VoiceIcon />
           </IconButton>
@@ -673,7 +682,10 @@ export default function Composer(props: {
             // while the chevron shrinks.
             class={[
               'ml-1 flex overflow-hidden rounded-full transition-[opacity,scale] duration-150 ease-out',
-              empty() && !stopHere() && !callHere() && 'opacity-30',
+              empty() &&
+                !stopHere() &&
+                (!callHere() || micTaken()) &&
+                'opacity-30',
             ]}
             style={{ 'anchor-name': `--${sendMenuId}` }}
           >
@@ -693,11 +705,13 @@ export default function Composer(props: {
               }
               loading={stopHere() ? stopping() : uploading() > 0}
               aria-disabled={
-                empty() && !stopHere() && !callHere() ? 'true' : undefined
+                empty() && !stopHere() && (!callHere() || micTaken())
+                  ? 'true'
+                  : undefined
               }
               onClick={() => {
                 if (stopHere()) void stop();
-                else if (callHere()) props.onCall?.();
+                else if (callHere()) call();
               }}
             >
               {/* Every icon stays, stacked, and they crossfade. */}

@@ -4,6 +4,7 @@ import { request, useTopicWhenReady } from '../socket/socket';
 import { toPromptImage } from '../sessions/images';
 import { soundOn } from '../ui/sound';
 import { errorText } from '../ui/errors';
+import { toast } from '../ui/Toast';
 import { stored } from '../ui/stored';
 import type { Message } from '@bica/shared/transcript';
 
@@ -175,6 +176,20 @@ const [call, setCall] = createSignal<CallState | undefined>(undefined, {
   name: 'voiceCall',
 });
 export { call };
+
+/**
+ * A call holds the mic, connecting or live; a failed one doesn't. One mic at
+ * a time: while it does, other sessions can't start a call or dictate.
+ */
+export function micInCall() {
+  const c = call();
+  return !!c && c.phase !== 'error';
+}
+
+/** Says why the mic is taken, for a tap on a call or dictate button. */
+export function micTakenNotice() {
+  toast.info('A voice call has the mic. End it first, from the top bar.');
+}
 
 /**
  * The transcript with what the voice is saying right now at its end, so its

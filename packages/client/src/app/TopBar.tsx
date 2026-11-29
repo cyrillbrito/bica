@@ -5,6 +5,7 @@ import { Show } from 'solid-js';
 import { noPanels, toggleSidePanel, toggleSidebar } from '../ui/layout';
 import { IconButton } from '../ui/Button';
 import { SidePanelIcon, SidebarIcon } from '../ui/icons';
+import CallPill from '../voice/CallPill';
 
 export default function TopBar(props: {
   children?: JSX.Element;
@@ -19,6 +20,7 @@ export default function TopBar(props: {
       <div class="flex min-w-0 flex-1 items-center gap-2 px-1">
         {props.children}
       </div>
+      <CallPill />
       {props.actions}
       <Show when={!noPanels()}>
         <IconButton
