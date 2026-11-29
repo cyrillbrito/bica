@@ -1,0 +1,25 @@
+{
+  // BoardUI's React app, its twin stories, and the comparison, which runs
+  // in Node and Bun: apart from the lab's Solid code.
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    // A project of its own, referenced by the lab's tsconfig, so the
+    // checker and the linter type React files as React. Nothing is emitted.
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "rootDir": "..",
+    "outDir": "../node_modules/.cache/reference-types",
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "bun"],
+    "paths": { "@/*": ["./boardui/*"] }
+  },
+  "include": [
+    ".",
+    "../stories/**/*.reference.tsx",
+    "../stories/**/*.parts.ts",
+    "../compare"
+  ]
+}

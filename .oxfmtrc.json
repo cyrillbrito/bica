@@ -5,7 +5,8 @@
     "file-routes.d.ts",
     ".agents/skills",
     "docs/explorations/*.html",
-    "packages/site/src/content/**/*.mdx"
+    "packages/site/src/content/**/*.mdx",
+    "packages/ui/playground/reference/boardui"
   ],
   "overrides": [
     {

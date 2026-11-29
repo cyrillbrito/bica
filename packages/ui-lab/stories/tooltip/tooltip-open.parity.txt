@@ -1,0 +1,3 @@
+# tooltip-open: what differs from BoardUI, apart from what parts.ts accepts.
+# 8 accepted. Sheets: light-desktop 0.0%, dark-desktop 0.0%, in screenshots/parity/tooltip-open/.
+

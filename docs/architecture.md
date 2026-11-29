@@ -39,6 +39,8 @@ Dependencies that several packages share, such as Solid, Tailwind, and Pi Durabl
 
 `native` holds the Mac and iPhone apps, a Tauri shell that imports neither: it loads the client from a server, see [native.md](native.md). `site` is the website.
 
+`ui` is a component kit on trial, BoardUI's look on UI SDK's behavior, which the client doesn't use yet. It imports nothing from Bica. `ui-lab` imports `ui` and judges it: the stories, a playground, BoardUI's real React components to compare against, and the browser test suites. React is a dependency of the lab alone, so it never reaches the kit or the app. See [packages/ui/AGENTS.md](../packages/ui/AGENTS.md) and [packages/ui-lab/AGENTS.md](../packages/ui-lab/AGENTS.md).
+
 ## Feature folders
 
 Inside the client and the server, code is grouped by feature, and a feature has the same folder name on both sides: terminals is `packages/client/src/terminals` and `packages/server/src/terminals`. A feature gets a folder on a side once it has two files there. A single file joins the feature it builds on: the stuck strip sits in `packages/client/src/sessions`, and housekeeping in `packages/server/src/sessions`.

@@ -1,0 +1,483 @@
+/* BoardUI's look (https://www.boardui.com, MIT, see ../LICENSE-boardui)
+   under Bica's token names (docs/UI.md, Tokens), so the components in this
+   package lint and read like the rest of Bica. Values come from BoardUI's
+   theme.css: Tailwind's neutral ramp with their four overrides, a blue
+   accent, Inter, and soft one-pixel shadows. Import it after
+   `@import 'tailwindcss'`. */
+@import '@fontsource-variable/inter';
+
+@theme {
+  --color-*: initial;
+  /* Layers. bg is BoardUI's background-full, panel their secondary,
+     surface their primary (white cards and menus). */
+  --color-bg: light-dark(#ffffff, #121212); /* white | neutral-925 */
+  --color-panel: light-dark(#f7f7f7, #171717); /* neutral-100 | 900 */
+  --color-surface: light-dark(#ffffff, #262626); /* white | neutral-800 */
+  --color-well: light-dark(#0a0a0a08, #ffffff0a);
+  --color-backdrop: light-dark(#0a0a0a52, #00000080);
+  /* BoardUI's modal and drawer backdrops: black/70 and black/40. */
+  --color-backdrop-modal: #000000b3;
+  --color-backdrop-drawer: #00000066;
+  /* separator-border: a divider's hairline and the edge of a modal or
+     drawer panel. */
+  --color-separator: light-dark(#ebebeb, #262626);
+  /* notification-error-background and -foreground: a danger icon circle. */
+  --color-danger-tint: light-dark(#ffe4e6, #a3003680);
+  --color-danger-tint-ink: light-dark(#ec003f, #ffa1ad);
+
+  /* background-primary-hover and -active: a row or a white button under the
+     pointer and pressed. Dark's hover is translucent, as BoardUI's. */
+  --color-hover: light-dark(#f7f7f7, #40404099);
+  --color-active: light-dark(#ebebeb, #262626);
+  /* background-primary-disabled: a disabled white button. */
+  --color-disabled: light-dark(#f7f7f7, #262626);
+  /* background-tertiary: the fill of inputs, switch tracks, and close
+     buttons. */
+  --color-field: light-dark(#ebebeb, #262626);
+  /* A disabled input: input-disabled-background, -text, and -foreground. */
+  --color-field-disabled: light-dark(#f7f7f7, #2626264d);
+  --color-field-disabled-ink: light-dark(#d4d4d4, #73737366);
+  --color-field-disabled-icon: light-dark(#d4d4d4, #525252);
+  /* An invalid input: background-tertiary-error, foreground-icon-error, and
+     text-error-placeholder. */
+  --color-field-error: light-dark(#ffe2e2, #46080999);
+  --color-field-error-icon: light-dark(#e7000b, #ff6467);
+  --color-field-error-placeholder: #ff6467;
+  --color-line: light-dark(#ebebeb, #404040); /* border-button-default */
+  --color-line-strong: light-dark(#d4d4d4, #737373); /* -hover */
+  --color-line-active: light-dark(#a1a1a1, #525252); /* -active */
+  /* border-checkbox-default and -hover: the edge of a checkbox or radio. */
+  --color-control-line: light-dark(#d4d4d4, #404040);
+  --color-control-line-hover: light-dark(#a1a1a1, #737373);
+
+  --color-fg: light-dark(#0a0a0a, #fafafa); /* neutral-950 | 50 */
+  /* BoardUI's text-secondary, neutral-500 in both themes. */
+  --color-muted: #737373;
+  /* text-tertiary: disabled labels, exempt from contrast rules. */
+  --color-faint: light-dark(#a1a1a1, #525252);
+  /* text-disabled: a disabled row in a menu or select. */
+  --color-disabled-ink: light-dark(#d4d4d4, #262626);
+  /* foreground-icon-primary: icons on a white button. */
+  --color-icon: light-dark(#0a0a0a, #fafafa);
+  /* foreground-icon-secondary: a close button's x. */
+  --color-icon-secondary: #737373;
+  /* icon-button-disabled-foreground. */
+  --color-icon-disabled: light-dark(#d4d4d4, #737373);
+
+  /* BoardUI's accent ramp is blue: 500 for fills and rings, their 400
+     override in dark. Text takes 700, as on their tinted ghost button, so
+     it keeps AA on a tint of the accent too. */
+  /* accent is blue 500 in both themes, as BoardUI's focus ring and checks.
+     accent-hover is its 400, the top of a hovered gradient. */
+  --color-accent: #2b7fff;
+  --color-accent-hover: #3392ff;
+  --color-accent-ink: light-dark(#1447e6, #8ec5ff);
+  --color-danger: light-dark(#fb2c36, #ff6467);
+  /* BoardUI's lime and yellow status pairs, under Bica's names. */
+  --color-running: light-dark(#5ea500, #7ccf00);
+  --color-running-ink: light-dark(#3d6300, #9ae600);
+  --color-warn: light-dark(#f0b100, #f0b100);
+  --color-warn-ink: light-dark(#894b00, #fdc700);
+  /* Blue and red 600: the bottom of a check's, a switch's, and a button's
+     gradient, and solid fills like the toast's countdown. */
+  --color-accent-fill: #155dfc;
+  --color-danger-fill: #e7000b;
+  --color-on-fill: #ffffff;
+  /* The primary and danger buttons' faces, top and bottom of a gradient for
+     rest, hover, and pressed: BoardUI's button gradients, blue and red 500
+     to 600, 400 to 500, and 600 to 700. White text on the top half sits
+     under AA's 4.5:1, an accepted exception (docs/design.md). */
+  --color-primary-from: #2b7fff;
+  --color-primary-to: #155dfc;
+  --color-primary-hover-from: #3392ff;
+  --color-primary-hover-to: #2b7fff;
+  --color-primary-active-from: #155dfc;
+  --color-primary-active-to: #1447e6;
+  --color-danger-from: #fb2c36;
+  --color-danger-to: #e7000b;
+  --color-danger-hover-from: #ff6467;
+  --color-danger-hover-to: #fb2c36;
+  --color-danger-active-from: #e7000b;
+  --color-danger-active-to: #c10007;
+  /* A disabled primary or danger button: BoardUI's grey and pale red
+     gradients, and the text on them. */
+  --color-fill-disabled-from: light-dark(#ebebeb, #404040);
+  --color-fill-disabled-to: light-dark(#d4d4d4, #262626);
+  --color-on-fill-disabled: light-dark(#a1a1a1, #737373);
+  --color-danger-disabled-from: light-dark(#ffe2e2, #82181a);
+  --color-danger-disabled-to: light-dark(#ffc9c9, #460809);
+  --color-on-danger-disabled: light-dark(#ffa2a2, #ff6467);
+  /* BoardUI's ghost button, the soft one here: a blue tint by state. */
+  --color-tint: light-dark(#dbeafe, #1c398e);
+  --color-tint-hover: light-dark(#bedbff, #193cb8);
+  --color-tint-active: light-dark(#8ec5ff, #1447e6);
+  --color-tint-disabled: light-dark(#eff6ff, #262626);
+  --color-tint-ink-disabled: light-dark(#8ec5ff, #525252);
+  --color-thumb: light-dark(#ffffff, #404040);
+  /* notification-*-background and -foreground: a notification's status
+     icon and the circle behind it. */
+  --color-notice-info: light-dark(#dbeafe, #1a3cb780);
+  --color-notice-info-ink: light-dark(#155dfc, #8ec5ff);
+  --color-notice-success: light-dark(#ecfcca, #3c620080);
+  --color-notice-success-ink: light-dark(#5ea500, #bbf451);
+  --color-notice-error: light-dark(#ffe4e6, #a3003680);
+  --color-notice-error-ink: light-dark(#ec003f, #ffa1ad);
+  /* status-*-background and -text: a chip's tint and its text. */
+  --color-status-orange: light-dark(#ffd6a8, #44120799);
+  --color-status-orange-ink: light-dark(#9f2d00, #ff6900);
+  --color-status-lime: light-dark(#d8f999, #192f0399);
+  --color-status-lime-ink: light-dark(#3c6300, #7ccf00);
+  --color-status-rose: light-dark(#ffccd3, #4d021799);
+  --color-status-rose-ink: light-dark(#a50036, #ff2056);
+  --color-status-yellow: light-dark(#fff085, #43200399);
+  --color-status-yellow-ink: light-dark(#894b00, #f0b100);
+  --color-status-cyan: light-dark(#a2f4fd, #05344499);
+  --color-status-cyan-ink: light-dark(#005f78, #00d3f3);
+  --color-status-blue: light-dark(#bedbff, #16255799);
+  --color-status-blue-ink: light-dark(#193cb8, #8ec5ff);
+  --color-status-purple: light-dark(#f3e8ff, #5a168b80);
+  --color-status-purple-ink: light-dark(#9810fa, #dab2ff);
+  /* BoardUI's kbd-background, and kbd-subtle-background on a white surface. */
+  --color-kbd: light-dark(#d4d4d4, #404040);
+  --color-kbd-subtle: light-dark(#ebebeb, #404040);
+  /* BoardUI's kbd-foreground, neutral-500 | 400. */
+  --color-kbd-ink: light-dark(#737373, #a1a1a1);
+  /* segmented-control-background: the tray behind a segmented control. */
+  --color-segmented: light-dark(#f7f7f7, #121212);
+  /* control-indicator-background-subtle: the foot of a switch thumb's gradient. */
+  --color-thumb-subtle: #f7f7f7;
+  /* switch-off-chip-start and -end, and switch-on-chip-start and -end. */
+  --color-switch-chip-from: light-dark(#ffffff, #262626);
+  --color-switch-chip-to: light-dark(#f7f7f7, #262626);
+  --color-switch-chip-on-from: color-mix(
+    in oklab,
+    oklch(62.3% 0.214 259.815) 63%,
+    oklch(54.6% 0.245 262.881)
+  );
+  --color-switch-chip-on-to: color-mix(
+    in oklab,
+    oklch(54.6% 0.245 262.881) 16%,
+    oklch(48.8% 0.243 264.376)
+  );
+
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-card: 10px;
+  --radius-sheet: 16px;
+  --radius-tray: 20px;
+  --radius-cell: 2px;
+
+  /* BoardUI's card and dropdown shadows: a contact line and a soft drop,
+     darker in dark mode, where white-on-black alphas vanish. */
+  --shadow-*: initial;
+  --shadow-raised: 0 1px 1px 0 light-dark(#0000000d, #00000024);
+  --shadow-menu:
+    0 1px 1px 0 light-dark(#0000000a, #00000024),
+    0 4px 4px 0 light-dark(#00000005, #0000001a);
+  --shadow-thumb: 0 1px 2px 0 light-dark(#0000000d, #0000002e);
+  /* BoardUI's shadow-2xs: a one-pixel line under a segmented control's thumb. */
+  --shadow-2xs: 0 1px 0 0 light-dark(#0000000d, #00000029);
+  /* BoardUI's shadow-xs, under an unchecked box or an input. */
+  --shadow-control: 0 1px 2px 0 light-dark(#0000000d, #0000002e);
+  /* shadow-checkbox-selected: a top highlight and a blue inner edge. */
+  --shadow-checked:
+    inset 0 2px 0 0 #ffffff40, inset 0 0 0 1px var(--color-accent);
+  --shadow-sheet:
+    0 10px 10px -5px light-dark(#0000000a, #00000014),
+    0 20px 25px -5px light-dark(#0000001a, #00000033);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* BoardUI's check-draw curve, for a stroke drawing itself in. */
+  --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* BoardUI's check-draw: the tick strokes itself in. */
+  --animate-check-draw: check-draw 200ms var(--ease-draw) both;
+  @keyframes check-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* BoardUI's indeterminate progress: a band sweeping across the track. */
+  --animate-sweep: sweep 1.6s var(--ease-draw) infinite;
+  @keyframes sweep {
+    from {
+      translate: -100%;
+    }
+    to {
+      translate: 250%;
+    }
+  }
+  /* BoardUI's notification countdown: a bar shrinking to nothing. The
+     toast sets its own animation-duration. */
+  --animate-countdown: countdown 5s linear forwards;
+  @keyframes countdown {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+
+  --font-*: initial;
+  --font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --default-font-family: var(--font-ui);
+  --default-mono-font-family: var(--font-mono);
+
+  /* BoardUI's type ramp (its typography item): each utility sets the size,
+     line height, tracking, and weight together. Only the steps the
+     components use are here; add one from BoardUI's ramp when needed. */
+  --text-*: initial;
+  --text-title-2-medium: 20px;
+  --text-title-2-medium--line-height: 26px;
+  --text-title-2-medium--font-weight: 500;
+  --text-headline-semibold: 16px;
+  --text-headline-semibold--line-height: 22px;
+  --text-headline-semibold--font-weight: 600;
+  --text-body-regular: 14px;
+  --text-body-regular--line-height: 20px;
+  --text-body-regular--font-weight: 400;
+  --text-body-medium: 14px;
+  --text-body-medium--line-height: 20px;
+  --text-body-medium--font-weight: 500;
+  --text-body-2-regular: 13px;
+  --text-body-2-regular--line-height: 18px;
+  --text-body-2-regular--font-weight: 400;
+  --text-body-2-medium: 13px;
+  --text-body-2-medium--line-height: 18px;
+  --text-body-2-medium--font-weight: 500;
+  --text-caption-1-regular: 12px;
+  --text-caption-1-regular--line-height: 16px;
+  --text-caption-1-regular--letter-spacing: 0.15px;
+  --text-caption-1-regular--font-weight: 400;
+  --text-caption-1-medium: 12px;
+  --text-caption-1-medium--line-height: 16px;
+  --text-caption-1-medium--letter-spacing: 0.15px;
+  --text-caption-1-medium--font-weight: 500;
+  --text-caption-1-semibold: 12px;
+  --text-caption-1-semibold--line-height: 16px;
+  --text-caption-1-semibold--letter-spacing: 0.15px;
+  --text-caption-1-semibold--font-weight: 600;
+  /* Bica's roles, kept for the playground and for text BoardUI has no
+     step for. */
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-ui: 14px;
+  --text-ui--line-height: 20px;
+  --text-code: 13px;
+  --text-code--line-height: 1.6;
+  --text-read: 16px;
+  --text-read--line-height: 1.65;
+}
+
+/* The same switches as packages/client/src/App.css, so a class means the
+   same in both places. */
+@custom-variant touch (@media (pointer: coarse));
+
+/* A story forces a state with `data-force` on an element or an ancestor
+   (`<Force state="hover">` in the playground), so the playground and the
+   screenshots show every state at once. The app never sets it. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &:is([data-force~='hover'], [data-force~='hover'] *) {
+    @slot;
+  }
+}
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &:is([data-force~='active'], [data-force~='active'] *) {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &:is([data-force~='focus'], [data-force~='focus'] *) {
+    @slot;
+  }
+}
+@custom-variant motion-safe {
+  &:where([data-motion='full'] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  -webkit-font-smoothing: antialiased;
+  font-variant-ligatures: contextual;
+  font-kerning: normal;
+}
+button,
+[role='option'] {
+  cursor: pointer;
+}
+
+/* BoardUI's button-press-motion: colors change fast, and a pressed button
+   shrinks a little, slower on the way back. */
+@utility button-press-motion {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease,
+    transform 420ms cubic-bezier(0.4, 0, 0.2, 1);
+  &:is(:active, [data-force~='active'], [data-force~='active'] *):not(
+      :disabled
+    ):not([aria-disabled='true']) {
+    transform: scale(0.98);
+    transition-duration: 150ms, 150ms, 150ms, 150ms, 220ms;
+  }
+  &:disabled,
+  &[aria-disabled='true'] {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* BoardUI's bg-button-primary and bg-button-danger. A background image
+   can't transition, so the hover gradient lies on a ::before that fades in
+   over the rest gradient; pressed and disabled swap at once. A busy button
+   is aria-disabled but keeps its face. */
+@utility bg-button-primary {
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(
+    180deg,
+    var(--color-primary-from) 0%,
+    var(--color-primary-to) 100%
+  );
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: linear-gradient(
+      180deg,
+      var(--color-primary-hover-from) 0%,
+      var(--color-primary-hover-to) 100%
+    );
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  &:is(:hover, [data-force~='hover'], [data-force~='hover'] *):not(
+      :disabled,
+      [aria-disabled='true']
+    )::before {
+    opacity: 1;
+  }
+  &:is(:active, [data-force~='active'], [data-force~='active'] *):not(
+      :disabled,
+      [aria-disabled='true']
+    ) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-primary-active-from) 0%,
+      var(--color-primary-active-to) 100%
+    );
+    &::before {
+      opacity: 0;
+    }
+  }
+  &:disabled,
+  &[aria-disabled='true']:not([aria-busy='true']) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-fill-disabled-from) 0%,
+      var(--color-fill-disabled-to) 100%
+    );
+    &::before {
+      display: none;
+    }
+  }
+}
+@utility bg-button-danger {
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(
+    180deg,
+    var(--color-danger-from) 0%,
+    var(--color-danger-to) 100%
+  );
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: linear-gradient(
+      180deg,
+      var(--color-danger-hover-from) 0%,
+      var(--color-danger-hover-to) 100%
+    );
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  &:is(:hover, [data-force~='hover'], [data-force~='hover'] *):not(
+      :disabled,
+      [aria-disabled='true']
+    )::before {
+    opacity: 1;
+  }
+  &:is(:active, [data-force~='active'], [data-force~='active'] *):not(
+      :disabled,
+      [aria-disabled='true']
+    ) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-danger-active-from) 0%,
+      var(--color-danger-active-to) 100%
+    );
+    &::before {
+      opacity: 0;
+    }
+  }
+  &:disabled,
+  &[aria-disabled='true']:not([aria-busy='true']) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-danger-disabled-from) 0%,
+      var(--color-danger-disabled-to) 100%
+    );
+    &::before {
+      display: none;
+    }
+  }
+}

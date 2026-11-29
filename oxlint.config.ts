@@ -5,7 +5,13 @@ export default defineConfig({
   // Oxlint's defaults plus import, which no-cycle below needs on at the top.
   plugins: ['unicorn', 'typescript', 'oxc', 'import'],
   jsPlugins: ['eslint-plugin-solid', './lint/bica.js'],
-  ignorePatterns: ['**/*.gen.*', '**/dist', '**/node_modules'],
+  ignorePatterns: [
+    '**/*.gen.*',
+    '**/dist',
+    '**/node_modules',
+    // BoardUI's sources, fetched for the comparison (packages/ui-lab/AGENTS.md).
+    'packages/ui-lab/reference/boardui',
+  ],
   settings: solidV2.settings,
   rules: {
     ...solidV2.rules,
@@ -24,6 +30,21 @@ export default defineConfig({
       rules: { 'import/no-cycle': ['error', { ignoreTypes: true }] },
     },
     { files: ['packages/server/**'], rules: { 'bica/git-commands': 'error' } },
+    {
+      // BoardUI's reference app is React and copies BoardUI's own classes.
+      files: [
+        'packages/ui-lab/reference/**',
+        'packages/ui-lab/stories/**/*.reference.tsx',
+      ],
+      rules: {
+        ...Object.fromEntries(
+          Object.keys(solidV2.rules).map((rule) => [rule, 'off']),
+        ),
+        'bica/type-tokens': 'off',
+        'bica/radius-tokens': 'off',
+        'bica/color-tokens': 'off',
+      },
+    },
   ],
   options: {
     typeAware: true,

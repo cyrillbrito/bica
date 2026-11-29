@@ -1,0 +1,5 @@
+# Comparison sheets from the parity tests and `bun run compare`.
+screenshots/
+# Vitest's failure shots, and the actual and diff images of a failed visual test.
+.vitest/
+__screenshots__/

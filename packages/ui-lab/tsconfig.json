@@ -1,0 +1,17 @@
+{
+  // The playground, our stories, and the tests run in the browser: DOM
+  // types, no Bun or Node. The Vite and Vitest configs run in Node and are
+  // checked by Vite.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "@vitest/browser-playwright"]
+  },
+  "include": ["playground", "stories", "tests"],
+  "exclude": ["stories/**/*.reference.tsx", "stories/**/*.parts.ts"],
+  // BoardUI's React app, its stories, and the comparison's Node code
+  // type-check on their own.
+  "references": [{ "path": "./reference" }]
+}

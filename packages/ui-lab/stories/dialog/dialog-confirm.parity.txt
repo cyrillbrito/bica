@@ -1,0 +1,7 @@
+# dialog-confirm: what differs from BoardUI, apart from what parts.ts accepts.
+# 6 accepted. Sheets: light-desktop 0.2%, dark-desktop 0.2%, in screenshots/parity/dialog-confirm/.
+
+light-desktop aria + - dialog "Delete this worktree?":
+light-desktop aria - - alertdialog "Delete this worktree?":
+dark-desktop aria + - dialog "Delete this worktree?":
+dark-desktop aria - - alertdialog "Delete this worktree?":

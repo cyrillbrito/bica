@@ -1,6 +1,13 @@
 {
   "version": 2,
   "skills": {
+    "boardui": {
+      "source": "BoardUI/boardui",
+      "commit": "c87984b6bb7cb691a1cd560e9ae2a75a7ffb6c89",
+      "sourceType": "github",
+      "skillPath": "plugins/boardui/skills/boardui/SKILL.md",
+      "computedHash": "d60c5d48bd408128b72d43399dff3b3176fda263e9ab35d1962645ae4cc7bde7"
+    },
     "codebase-design": {
       "source": "mattpocock/skills",
       "sourceType": "github",
@@ -50,6 +57,13 @@
       "sourceType": "github",
       "skillPath": "plugins/show-me/skills/show-me/SKILL.md",
       "computedHash": "0904362ca0f13fc69d88822bb1e7a72f27fd80b992b57ef89ef8a12c3fecce35"
+    },
+    "ui-sdk": {
+      "source": "vercel-labs/ui",
+      "commit": "9facdd95318273b354a89a2806164dfc5d7b0d47",
+      "sourceType": "github",
+      "skillPath": "packages/core/skills/ui-sdk/SKILL.md",
+      "computedHash": "780dfb7ccc0917df009a10faee5dc13118d67b168d90b5befba9b86340688587"
     },
     "unslop": {
       "source": "cursor/plugins",

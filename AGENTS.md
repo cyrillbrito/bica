@@ -38,6 +38,8 @@ There is no time to prove every idea here, so borrow from people who already bui
 - Server, scripts, and tests use Bun's own APIs before Node's or a package: `Bun.spawn`, `Bun.sleep`, `Bun.file`, `Bun.serve`, `bun:sqlite`, and so on. The client runs in the browser, so it has none of them.
 - Bun workspace packages in `packages/`, with shared versions in the root `package.json`'s catalog. Three make up Bica: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
 - `native` is the Mac and iPhone apps: a Tauri 2 shell in Rust that loads the web app from a server, see [native.md](docs/native.md).
+- `ui` is a component kit on trial: BoardUI's look on UI SDK's behavior, with its behavior tests. The app doesn't use it yet. Read [packages/ui/AGENTS.md](packages/ui/AGENTS.md) before working there. The `boardui` and `ui-sdk` skills are for this package; the client keeps its own components in `packages/client/src/ui/`.
+- `ui-lab` judges `ui`: its stories, a playground, BoardUI's real React components as twins of them, and Vitest suites for errors and axe, screenshots, and parity with BoardUI. See [packages/ui-lab/AGENTS.md](packages/ui-lab/AGENTS.md).
 - `site` is the website at bica.sh: an Astro home page plus the user docs at `/docs` in Starlight, with D2 diagrams through `astro-d2`, deployed to Cloudflare. See [website.md](docs/website.md).
 - Solid 2 through `@solidjs/vite-plugin` in client start mode: the app renders only in the browser, with no server-side rendering. This is not SolidStart.
 - Pi Durable, with `pi-ai` for models, runs the agent and stores it in SQLite.
@@ -54,13 +56,14 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - `bun run checks` runs every check: types, lint, the format check, and the tests. Run it before every commit, and fix what fails.
 - `bun run typecheck` type-checks with `bun check`, Bun's built-in checker, so `typescript` is not a dependency. `bun run lint` lints, and `bun run fmt` formats.
 - `bun run test` runs the behavior tests with `bun test`, each file in its own process. `bun test <path>` runs one file. See [docs/testing.md](docs/testing.md) before writing a test.
+- `bun run test:ui` runs the component kit's browser tests: `packages/ui`'s behavior tests and `packages/ui-lab`'s suites. `checks` leaves them out; run them before committing a change to either package.
 - `bun run dev` is the dev server: Vite on port 3142, forwarding the socket to the server on 3143. It usually runs already, see Verifying UI below.
 - `bun run dev:site`, `bun run build:site`, and `bun run deploy:site` run, build, and deploy the website.
 - `bun run dev:native` and `bun run build:native` run and build the Mac app. In `packages/native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
 - `bun run build` and `bun run start` run a built copy, see [docs/running.md](docs/running.md).
 - `bun run build:bica` compiles the server into the `bica` binary, `dist/bica/bica`, which the Mac app bundles, see the same doc.
 - `bunx skills add <owner/repo> -a codex -y` adds a skill for agents working on this repo. `-a codex` keeps it in `.agents/skills` alone, with no `.claude/` link. The CLI also records it in `skills-lock.json`, so commit both.
-- Ports: 3141 for the Mac app's server, `bica`, and `bun run start`, 3142 for Vite in dev, 3143 for the dev server, 3144 for the website. `BICA_PORT` moves the dev pair.
+- Ports: 3141 for the Mac app's server, `bica`, and `bun run start`, 3142 for Vite in dev, 3143 for the dev server, 3144 for the website, 3145 for the UI lab. `BICA_PORT` moves the dev pair.
 
 ## Next
 
@@ -71,7 +74,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - A Dreams page, and a per-project switch for dreaming.
 - Live data in artifacts, and clicks inside one that send a prompt.
 - A file mode in the command palette: `/` searches the workspace's files, and ⌘P opens straight into it.
-- A new look after BoardUI's design. Two branches on GitHub hold the trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
+- A new look after BoardUI's design, built up in `packages/ui`. Its basics exist and are measured against BoardUI's real components by `packages/ui-lab`'s parity suite; next come the complex components (combobox, command palette, date pickers, tables, trees), the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter), and moving the app onto it. Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
 
 ## Library docs
 

@@ -1,0 +1,12 @@
+{
+  // Components and their tests run in the browser: DOM types, no Bun or
+  // Node. The Vitest config runs in Node and is checked by Vite.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "@vitest/browser-playwright"]
+  },
+  "include": ["src", "test"]
+}

@@ -23,6 +23,8 @@ A test sits next to the code it guards, as `name.test.ts`: session behaviors in 
 
 `packages/server/src/testing/bica.ts` starts a real Bica on a free port with a fake model, and opens tabs on it. A tab sends requests and watches topics as the browser does. `reply` queues the model's next replies, and `hold` keeps it working until the test releases it. The server is one per process, so each test file starts its own.
 
+The component kit is the exception: its tests run in headless Chromium through Vitest's browser mode, since popups, focus, and screenshots need a real browser. `packages/ui` has the behavior tests beside each component, and `packages/ui-lab` checks every story for errors and axe failures, against its committed screenshot, and against BoardUI's real component. `bun run test:ui` runs both; `bun run checks` leaves them out, since they need Chromium and take about a minute and a half. See [packages/ui-lab/AGENTS.md](../packages/ui-lab/AGENTS.md).
+
 ## Sources
 
 - Kent Beck's [Test Desiderata](https://testdesiderata.com/): tests should be sensitive to behavior and insensitive to structure.

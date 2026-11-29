@@ -1,0 +1,66 @@
+# Components
+
+The components in `@bica/ui`: what each one is built on, and where it departs from BoardUI or UI SDK. Read it before building a component, so you reuse what exists and keep the same names. How they look is in [design.md](design.md).
+
+## Catalog
+
+Each folder in `src/` holds one component and its test, and its stories live in `packages/ui-lab/stories/` under the same folder name. Components with behavior wrap a UI SDK component and keep its part names, so UI SDK's docs still apply to them.
+
+| Component | UI SDK | BoardUI |
+| --- | --- | --- |
+| `Button`, `IconButton` | Button | button, icon-button |
+| `CloseButton` | Button | close-button |
+| `Spinner` | Progress with no value | spinner |
+| `Input` | Input, InputGroup, InputClear | input |
+| `Textarea` | Textarea | textarea |
+| `Field` and its label, description, error, set, legend, and group | Field | the label and hint parts of input |
+| `Checkbox`, `CheckboxGroup` | Checkbox, CheckboxGroup | checkbox |
+| `RadioGroup`, `Radio` | RadioGroup, Radio | radio |
+| `Switch` | Switch | switch |
+| `SegmentedControl` | SegmentedControl | segmented-control |
+| `Select` | Select | select |
+| `Tooltip` | Tooltip | tooltip |
+| `Popover` | Popover | popover |
+| `Dialog` | Dialog | modal |
+| `Drawer` | Drawer | drawer |
+| `Toaster`, `toast` | ToastRegion, toast | toast |
+| `Progress` | Progress | progress |
+| `Divider` | Separator | divider |
+| `Card` | none | the card recipe in the `boardui` skill |
+| `Badge` | none | chip |
+| `Kbd` | none | kbd |
+| `Alert` | none | notification, set flat in the page |
+
+Props follow BoardUI's names, sizes, and defaults, such as Button's `xs`, `small`, and `medium`.
+
+## Where they differ from BoardUI
+
+Each component's top comment lists its departures; these run through several.
+
+- BoardUI's `ghost` button is tinted blue. Here that one is `soft`, as in the app, and `ghost` is the app's transparent button for toolbars and rows.
+- BoardUI's "badge" is a number counter. `Badge` is BoardUI's chip, under the name the app uses.
+- BoardUI has no alert, so `Alert` is its notification card lying flat in the page, and the toast floats the same card.
+- Some colors and radii differ where WCAG AA or the radius lint rule blocks BoardUI's, as [design.md](design.md#where-bica-still-differs) lists.
+- UI SDK adds states BoardUI lacks: a busy button, a loading toast, and bottom sheets on the phone. Their stories stand apart from the `States` story that pairs with BoardUI.
+
+## What UI SDK adds
+
+- A `Button` whose `onClick` returns a Promise stays busy until it settles, for screen readers too, and ignores presses meanwhile.
+- `Dialog` and `Popover` open as bottom sheets on a small touch screen, and a `Drawer` swipes closed.
+- Toasts pause while hovered or focused, swipe away, and F6 reaches them.
+
+## Shared looks
+
+A UI SDK part that renders its own button or field, such as a popover's trigger, a dialog's close, or an input's clear, takes the look from the component that owns it instead of wrapping that component:
+
+- `buttonClass()` and `buttonLabelClass()` from `src/button/Button.tsx`, for triggers and Close parts that look like a button.
+- `closeButtonClass()` and `CloseGlyph` from `src/close-button/CloseButton.tsx`, for the round x, in the same size.
+- `fieldFrame` and `fieldText` from `src/input/Input.tsx`, for the filled frame and the text of anything you type in.
+- `STATUS` and `NOTIFICATION` from `src/alert/Alert.tsx`, for the notification card and its status icon, which toasts use too.
+- `SpinnerGlyph` from `src/spinner/Spinner.tsx`, for a spinner inside a control that carries the busy state itself.
+
+## Putting them together
+
+- A form control goes inside a `Field`, with a `FieldLabel`, and a `FieldDescription` or `FieldError` under it, so the label and messages reach the control.
+- `Dialog` and `Drawer` have a header, a body, and a footer part, and `Card` a header and a footer. The title and close button go in the header, and the actions in the footer.
+- Mount one `Toaster` near the root, then call `toast()` from anywhere.

@@ -1,0 +1,72 @@
+/* BoardUI's own stylesheet for its real components, fetched into boardui/
+   by `bun run reference`. Not this package's theme: it is the yardstick. */
+@import './boardui/styles/globals.css';
+@source './boardui';
+@source '../stories/**/*.reference.tsx';
+
+:root {
+  --font-inter: 'Inter Variable';
+}
+
+/* The same forcing variants as src/theme.css, for BoardUI's own CSS states.
+   React Aria's JS states get events from <Force> instead. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &:is([data-force~='hover'], [data-force~='hover'] *) {
+    @slot;
+  }
+}
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &:is([data-force~='active'], [data-force~='active'] *) {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &:is([data-force~='focus'], [data-force~='focus'] *) {
+    @slot;
+  }
+}
+
+/* BoardUI's press motion and button gradients match :hover and :active in
+   plain CSS, so forced states reach them here. */
+.button-press-motion:is([data-force~='active'], [data-force~='active'] *):not(
+    :disabled
+  ):not([aria-disabled='true']) {
+  transform: scale(0.98);
+}
+.bg-button-primary:is([data-force~='hover'], [data-force~='hover'] *):not(
+    :disabled
+  )::before,
+.bg-button-danger:is([data-force~='hover'], [data-force~='hover'] *):not(
+    :disabled
+  )::before {
+  opacity: 1;
+}
+.bg-button-primary:is([data-force~='active'], [data-force~='active'] *):not(
+    :disabled
+  ) {
+  background-image: var(--gradient-button-primary-active);
+}
+.bg-button-danger:is([data-force~='active'], [data-force~='active'] *):not(
+    :disabled
+  ) {
+  background-image: var(--gradient-button-danger-active);
+}
+.bg-button-primary:is([data-force~='active'], [data-force~='active'] *):not(
+    :disabled
+  )::before,
+.bg-button-danger:is([data-force~='active'], [data-force~='active'] *):not(
+    :disabled
+  )::before {
+  opacity: 0;
+}

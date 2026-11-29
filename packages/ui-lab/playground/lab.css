@@ -1,0 +1,9 @@
+@layer ui-sdk;
+
+@import 'tailwindcss';
+@import '@bica/ui/theme.css';
+@source '../../ui/src';
+@source '.';
+@source '../stories';
+@source '../tests';
+@source not '../stories/**/*.reference.tsx';

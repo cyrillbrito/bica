@@ -20,7 +20,7 @@
     "@solidjs/web": "catalog:",
     "@tanstack/markdown": "^1.2.1",
     "ghostty-web": "^0.4.0",
-    "lucide": "^1.80.0",
+    "lucide": "catalog:",
     "pele": "^1.13.0",
     "solid-js": "catalog:"
   },
@@ -33,6 +33,6 @@
     "compression": "^1.8.2",
     "filesystem-routing": "0.5.0",
     "tailwindcss": "catalog:",
-    "vite": "^8.4.0"
+    "vite": "catalog:"
   }
 }
