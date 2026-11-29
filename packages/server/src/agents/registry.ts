@@ -4,8 +4,9 @@ import { registry } from '../harness';
 import { coding } from './coding';
 import type { Agent } from './common';
 import { bot } from '../bots/agent';
+import { dream } from '../dreams/agent';
 
-const AGENTS: Record<AgentId, Agent> = { coding, bot };
+const AGENTS: Record<AgentId, Agent> = { coding, bot, dream };
 
 export function getAgent(id: AgentId) {
   return AGENTS[id];

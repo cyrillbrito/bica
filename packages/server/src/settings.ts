@@ -43,6 +43,9 @@ export function settings(): Settings {
     // minutes are rare, but each one rewrites the whole context.
     longCache: saved.longCache ?? true,
     stageOnView: saved.stageOnView ?? false,
+    dreams: saved.dreams ?? false,
+    // Late enough that the day's work is done, early enough to finish by morning.
+    dreamTime: saved.dreamTime ?? '02:00',
     fromEnv: {
       model: !saved.model,
       fastModel: saved.fastModel === undefined && !!env.PI_FAST_MODEL,
@@ -73,6 +76,12 @@ export async function updateSettings(change: SettingsChange) {
     if (change.longCache !== undefined) next.longCache = !!change.longCache;
     if (change.stageOnView !== undefined)
       next.stageOnView = !!change.stageOnView;
+    if (change.dreams !== undefined) next.dreams = !!change.dreams;
+    if (change.dreamTime !== undefined) {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(change.dreamTime))
+        throw new Error(`${change.dreamTime} isn't a time like 02:00`);
+      next.dreamTime = change.dreamTime;
+    }
   });
   await feed.refresh();
 }

@@ -26,6 +26,7 @@ import { checkChoice } from '../models/registry';
 import { fastModelId } from '../models/fast-model';
 import { VOICE_TITLE, nameSession, promptTitle, retitle } from './names';
 import { submit } from './prompts';
+import type { SessionMeta } from './session-doc';
 import {
   SessionDoc,
   getConversation,
@@ -53,6 +54,10 @@ export interface NewSession {
   detached?: boolean;
   // The schedule whose run it is (docs/schedules.md).
   schedule?: string;
+  // A dream's session: what it dreams about (session-doc.ts).
+  dream?: SessionMeta['dream'];
+  // Its title, instead of one named from the prompt.
+  title?: string;
 }
 
 export async function createSession({
@@ -67,6 +72,8 @@ export async function createSession({
   agent: agentId = 'coding',
   detached,
   schedule,
+  dream,
+  title,
 }: NewSession) {
   const agent = getAgent(agentId);
   // A chat gets a fresh folder; its name needn't wait for the fast model.
@@ -109,6 +116,7 @@ export async function createSession({
         // With a fast model the title stays empty until its name arrives, so
         // the row never shows a stand-in that then switches.
         doc.title =
+          title ||
           named ||
           (prompt && fastModelId() && !worktree
             ? ''
@@ -120,6 +128,7 @@ export async function createSession({
         if (startedBy) doc.startedBy = startedBy;
         doc.parent = (!detached && startedBy) || null;
         if (schedule) doc.schedule = schedule;
+        if (dream) doc.dream = dream;
       },
     },
     context,
@@ -134,7 +143,7 @@ export async function createSession({
       startedBy ?? 'user',
     );
   // Not awaited: the session opens now and the title swaps in when ready.
-  if (prompt && !worktree) void retitle(conversation.id, prompt);
+  if (prompt && !worktree && !title) void retitle(conversation.id, prompt);
   return { id: String(conversation.id), warning };
 }
 
@@ -243,6 +252,7 @@ export async function fork(id: string, at?: number) {
           'projects',
           'apps',
           'schedule',
+          'dream',
           'archiveAfterRun',
         ] as const)
           delete doc[field];

@@ -112,6 +112,11 @@ export interface Settings extends ModelChoice {
   // Ask for the long prompt cache: 1 hour on Claude, 24 hours on some OpenAI
   // models. False: the 5-minute default.
   longCache: boolean;
+  // Every night, a dream goes over the day's sessions for each project and
+  // bot (packages/server/src/dreams/).
+  dreams: boolean;
+  // When the night's dreams start, `HH:MM` in the machine's local time.
+  dreamTime: string;
   // Which defaults still come from the server's env (PI_MODEL, PI_FAST_MODEL)
   // because nothing was picked in Settings.
   fromEnv: { model: boolean; fastModel: boolean };

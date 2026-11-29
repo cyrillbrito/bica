@@ -65,6 +65,9 @@ export type SessionMeta = {
   // The schedule that started it (docs/schedules.md): a reply of "Nothing
   // new" archives it without a note.
   schedule?: string;
+  // Set on a dream's session (packages/server/src/dreams/): which target it
+  // dreams about, such as `project:<id>`, and the night, `YYYY-MM-DD`.
+  dream?: { target: string; night: string };
   // Archived while it ran (session_archive), by itself or another session,
   // which waits for its run to end; `worktree`: remove its worktree too.
   archiveAfterRun?: { worktree: boolean };

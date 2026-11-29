@@ -10,6 +10,7 @@ import { startWorktreeCleanup } from './projects/cleanup';
 import { serveAttachment } from './sessions/attachments';
 import { startHousekeeping } from './sessions/housekeeping';
 import { startSchedules } from './schedules/schedules';
+import { startDreams } from './dreams/dreams';
 import { upgrade, websocket } from './socket';
 import { closeMcp } from './mcp/manager';
 import { setServerInfo, type BuildInfo } from './server-info';
@@ -79,6 +80,7 @@ export function serve(
   startHousekeeping();
   startWorktreeCleanup();
   startSchedules();
+  startDreams();
   // Opens the harness, which resumes runs a restart left unfinished, and
   // follows them at once: a parent hears when one ends, open tab or not.
   onRunEnd(reportRunEnd);

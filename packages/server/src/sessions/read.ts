@@ -1,11 +1,16 @@
 import {
+  CompactionEntry,
   LiveDoc,
   type ConversationId,
   type Cursor,
 } from '@earendil-works/pi-durable';
 
 import { requestOf } from '@bica/shared/requests';
-import { openRequests, type Question } from '@bica/shared/transcript';
+import {
+  SentEntry,
+  openRequests,
+  type Question,
+} from '@bica/shared/transcript';
 import { ASK } from '../tools/ask';
 import { context, getHarness } from '../harness';
 import { getConversation, listSessions, sessionMeta, summarize } from './store';
@@ -94,6 +99,70 @@ export async function recentMessages(id: string, count: number) {
     if (!cursor) break;
   }
   return messages.toReversed();
+}
+
+/**
+ * One thing said in a session: a prompt, with its sender's label when it
+ * wasn't the user, a reply, or a tool call that failed (its first line).
+ */
+export type Said = {
+  at: number;
+  from: 'prompt' | 'reply' | 'failed';
+  label?: string;
+  text: string;
+};
+
+/**
+ * What was said in a session since `since`, oldest first: prompts, notes,
+ * and messages, reply text, and failed tool calls, without thinking or tool
+ * output. Reads the whole history, compactions included.
+ */
+export async function transcriptSince(id: string, since: number) {
+  const conversation = await (
+    await getHarness()
+  ).conversation(Number(id) as ConversationId, context);
+  const said: Said[] = [];
+  let cursor: Cursor | undefined;
+  pages: for (;;) {
+    // Newest first.
+    const page = await conversation?.entries({}, 100, cursor, context);
+    for (const entry of page?.items ?? []) {
+      const model = entry.model ?? [];
+      if (model[0] && model[0].timestamp < since) break pages;
+      // Its summary was written by the model, not said.
+      if (CompactionEntry.is(entry)) continue;
+      if (SentEntry.is(entry)) {
+        said.push({
+          at: model[0]?.timestamp ?? 0,
+          from: 'prompt',
+          label: entry.data.label,
+          text: entry.data.text,
+        });
+        continue;
+      }
+      for (const m of model.toReversed()) {
+        if (m.role === 'toolResult') {
+          if (m.isError)
+            said.push({
+              at: m.timestamp,
+              from: 'failed',
+              text: `${m.toolName}: ${textOf(m.content).split('\n')[0]}`,
+            });
+          continue;
+        }
+        const text = textOf(m.content);
+        if (text)
+          said.push({
+            at: m.timestamp,
+            from: m.role === 'user' ? 'prompt' : 'reply',
+            text,
+          });
+      }
+    }
+    cursor = page?.next;
+    if (!cursor) break;
+  }
+  return said.toReversed();
 }
 
 /** Who sent a session's newest prompt: "user", "bica", or a session id. */

@@ -517,6 +517,32 @@ export function isAncestor(cwd: string, ancestor: string, of: string) {
   return succeeds(cwd, ['merge-base', '--is-ancestor', ancestor, of]);
 }
 
+/** HEAD's commits that none of `refs` has, newest first. */
+export async function commitsNotIn(cwd: string, refs: string[]) {
+  const out = await run(cwd, [
+    'log',
+    '--format=%H%x1f%s',
+    'HEAD',
+    '--not',
+    ...refs,
+  ]);
+  return split(out, '\n').map((line) => {
+    const [hash, subject] = line.split('\x1f');
+    return { hash: hash!, subject: subject ?? '' };
+  });
+}
+
+/** Whole messages of `ref`'s newest commits; none when `ref` is unknown. */
+export async function commitMessages(cwd: string, ref: string, count: number) {
+  const out = await run(cwd, [
+    'log',
+    `-n${count}`,
+    '--format=%B%x00',
+    ref,
+  ]).catch(() => '');
+  return split(out, '\0').map((m) => m.trim());
+}
+
 /** Commits in HEAD on no other branch, local or pushed, but `branch`. */
 export async function commitsOnlyHere(cwd: string, branch: string | null) {
   const out = await run(cwd, [

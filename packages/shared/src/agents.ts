@@ -1,8 +1,8 @@
 // The agents a session can run as (docs/agents.md): what goes into it. This
 // is the half the browser needs; the rest of each one, its model, tools, and
 // instructions, is on the server, listed in packages/server/src/agents/registry.ts.
-// Bica picks the agent itself: Bot for a bot's session, and Coding for
-// every other.
+// Bica picks the agent itself: Bot for a bot's session, Dream for a
+// nightly dream (packages/server/src/dreams/), and Coding for every other.
 export const AGENTS = {
   coding: {
     label: 'Coding',
@@ -12,6 +12,11 @@ export const AGENTS = {
     label: 'Bot',
     description:
       'Talks with you about all your work and gets it done through sessions',
+  },
+  dream: {
+    label: 'Dream',
+    description:
+      "Goes over the day's sessions at night and improves what agents are given",
   },
 } as const;
 
