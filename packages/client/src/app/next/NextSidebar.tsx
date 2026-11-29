@@ -27,10 +27,6 @@ import {
   type Icon,
 } from '@bica/ui/icons/icons';
 import { Progress } from '@bica/ui/progress/Progress';
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@bica/ui/segmented-control/SegmentedControl';
 import { useTopic } from '../../socket/socket';
 import { setTheme, theme } from '../../ui/theme';
 import { age } from '../../ui/time';
@@ -51,7 +47,8 @@ import { stored } from '../../ui/stored';
 import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from '../sidebar/groups';
 import { createSidebarMenus } from '../sidebar/menus';
-import { macChrome, setComposing } from './mode';
+import { PANEL_CARD } from './chrome';
+import { macChrome } from './mode';
 
 // The data both sidebar shapes read: every live session, what needs you,
 // what runs, and the projects with their workspaces.
@@ -173,7 +170,7 @@ function ServerRow() {
 // holds the window buttons, back and forward, and room to drag the window.
 function TopRow() {
   return (
-    <div class="box-content flex h-11 shrink-0 items-center gap-0.5 px-2 pt-[env(safe-area-inset-top)]">
+    <div class="box-content flex h-12 shrink-0 items-center gap-0.5 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))]">
       <Show when={macChrome()} fallback={<ServerRow />}>
         <span class="contents max-md:hidden">
           <MacLights />
@@ -206,13 +203,13 @@ function TopRow() {
 function SearchButton() {
   return (
     <button
-      class="flex h-8 w-full items-center gap-2 rounded-lg bg-active/70 px-2 text-left text-body-regular text-muted transition-colors hover:bg-active touch:h-11"
+      class="flex h-9 w-full items-center gap-2 rounded-full bg-field p-2 text-left text-body-regular text-muted transition-colors hover:bg-line-strong/40 touch:h-11"
       onClick={() => {
         closeDrawer();
         openPalette();
       }}
     >
-      <SearchIcon class="size-4" />
+      <SearchIcon class="size-5" />
       <span class="flex-1 truncate">Quick search</span>
       <Kbd subtle>⌘K</Kbd>
     </button>
@@ -221,7 +218,7 @@ function SearchButton() {
 
 // BoardUI's nav rows: the page you're on is filled with the accent.
 const NAV =
-  'flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-body-regular text-fg transition-colors hover:bg-hover aria-[current=page]:bg-button-primary aria-[current=page]:text-on-fill aria-[current=page]:shadow-control touch:h-11 [&>svg]:size-[18px] [&>svg]:shrink-0';
+  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-body-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-button-primary aria-[current=page]:text-on-fill aria-[current=page]:shadow-control touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
 
 function NavItem(props: {
   href?: string;
@@ -246,7 +243,7 @@ function NavItem(props: {
       {props.icon({})}
       <span class="flex-1 truncate">{props.label}</span>
       <Show when={props.count}>
-        <span class="rounded-md bg-active px-1.5 text-caption-1-medium text-muted tabular-nums group-aria-[current=page]:bg-on-fill/20 group-aria-[current=page]:text-on-fill">
+        <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums group-aria-[current=page]:bg-on-fill/20 group-aria-[current=page]:text-on-fill">
           {props.count}
         </span>
       </Show>
@@ -256,7 +253,6 @@ function NavItem(props: {
 
 function MainNav(props: { data: Data }) {
   const location = useLocation();
-  const navigate = useNavigate();
   return (
     <div class="flex flex-col gap-0.5">
       <NavItem
@@ -267,12 +263,10 @@ function MainNav(props: { data: Data }) {
         count={props.data.attention().length}
       />
       <NavItem
+        href={paths.new()}
         icon={ChatNewIcon}
         label="New session"
-        onClick={() => {
-          navigate(paths());
-          setComposing(true);
-        }}
+        current={location.pathname === '/new'}
       />
       <NavItem
         href={paths.schedules()}
@@ -292,7 +286,7 @@ function MainNav(props: { data: Data }) {
 
 function Heading(props: { label: string; end?: JSX.Element }) {
   return (
-    <div class="flex h-7 items-center px-2 text-caption-1-medium text-muted">
+    <div class="flex h-8 items-center px-2 text-body-medium text-muted">
       <span class="flex-1">{props.label}</span>
       {props.end}
     </div>
@@ -302,7 +296,7 @@ function Heading(props: { label: string; end?: JSX.Element }) {
 // A row in the tree, as in BoardUI's AI chat: muted until it's open, its
 // age in a small pill at the end, or what it needs from you.
 const TREE_ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-body-regular text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-body-regular text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11';
 
 function TreeSession(props: { data: Data; session: SessionSummary }) {
   const s = () => props.session;
@@ -325,7 +319,7 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
       <Show
         when={status() !== 'idle'}
         fallback={
-          <span class="rounded-md bg-active px-1.5 text-caption-1-regular text-muted tabular-nums">
+          <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums">
             {age(s().updatedAt)}
           </span>
         }
@@ -344,7 +338,7 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
 /** The guide line BoardUI draws down the left of an open folder. */
 function Guide(props: { children: JSX.Element }) {
   return (
-    <div class="ml-[17px] flex flex-col gap-px border-l border-line pl-1.5">
+    <div class="ml-[17px] flex flex-col gap-0.5 border-l border-line pl-2">
       {props.children}
     </div>
   );
@@ -431,11 +425,11 @@ function ProjectTree(props: {
   return (
     <div class="flex flex-col gap-px">
       <div
-        class="group context-target flex h-8 items-center rounded-lg pr-1 hover:bg-hover touch:h-11"
+        class="group context-target flex h-9 items-center rounded-card pr-1 text-muted hover:bg-panel-hover hover:text-fg touch:h-11"
         {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
       >
         <button
-          class="flex min-w-0 flex-1 items-center gap-2.5 self-stretch pl-2 text-left text-body-regular"
+          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-body-medium"
           aria-expanded={open() ? 'true' : 'false'}
           onClick={() =>
             setOpenProjects(
@@ -447,9 +441,9 @@ function ProjectTree(props: {
         >
           <Show
             when={open()}
-            fallback={<Folder3Icon class="size-[18px] shrink-0 text-muted" />}
+            fallback={<Folder3Icon class="size-5 shrink-0" />}
           >
-            <FolderOpenIcon class="size-[18px] shrink-0 text-muted" />
+            <FolderOpenIcon class="size-5 shrink-0" />
           </Show>
           <span class="truncate">{props.section.name}</span>
           <Show when={live() && !open()}>
@@ -524,19 +518,27 @@ function ThemeSwitch() {
     theme() === 'dark' ||
     (theme() === 'system' &&
       matchMedia('(prefers-color-scheme: dark)').matches);
-  return (
-    <SegmentedControl
-      value={dark() ? 'dark' : 'light'}
-      onValueChange={(v) => setTheme(v as 'light' | 'dark')}
-      aria-label="Theme"
+  const choice = (value: 'light' | 'dark', icon: Icon) => (
+    <button
+      role="radio"
+      aria-checked={(value === 'dark') === dark() ? 'true' : 'false'}
+      aria-label={value === 'dark' ? 'Dark' : 'Light'}
+      class="grid size-7 place-items-center rounded-full text-muted transition-colors hover:text-fg aria-checked:bg-surface aria-checked:text-fg aria-checked:shadow-control [&>svg]:size-4"
+      onClick={() => setTheme(value)}
     >
-      <SegmentedControlItem value="light" aria-label="Light">
-        <SunIcon class="size-4" />
-      </SegmentedControlItem>
-      <SegmentedControlItem value="dark" aria-label="Dark">
-        <MoonIcon class="size-4" />
-      </SegmentedControlItem>
-    </SegmentedControl>
+      {icon({})}
+    </button>
+  );
+  // BoardUI's theme pill: two round buttons in a grey track.
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Theme"
+      class="flex w-fit gap-0.5 rounded-full bg-field p-1"
+    >
+      {choice('light', SunIcon)}
+      {choice('dark', MoonIcon)}
+    </div>
   );
 }
 
@@ -559,15 +561,23 @@ function PlanCard() {
   return (
     <Show when={tightest()}>
       {(t) => (
-        <div class="flex flex-col gap-2 rounded-card border border-line bg-surface p-2.5 shadow-2xs">
+        // BoardUI's account card, holding the plan you're on.
+        <div class="flex flex-col gap-2 rounded-sheet bg-field p-2.5">
+          <div class="flex min-w-0 items-center gap-2">
+            <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-surface">
+              <Logo size={16} />
+            </span>
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="truncate text-body-medium">{t().name}</span>
+              <span class="truncate text-caption-1-regular text-muted">
+                {t().window.label} · {Math.round(t().window.utilization * 100)}%
+                used
+              </span>
+            </span>
+          </div>
           <Progress
             size="sm"
-            label={
-              <span class="flex min-w-0 gap-1 text-caption-1-medium">
-                <span class="truncate">{t().name}</span>
-                <span class="text-muted">{t().window.label}</span>
-              </span>
-            }
+            aria-label={`${t().window.label} limit`}
             value={Math.round(t().window.utilization * 100)}
           />
         </div>
@@ -579,7 +589,7 @@ function PlanCard() {
 function Footer() {
   const location = useLocation();
   return (
-    <div class="flex shrink-0 flex-col gap-2 px-2 pt-2 pb-[max(--spacing(2),env(safe-area-inset-bottom))]">
+    <div class="flex shrink-0 flex-col gap-2 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
       <div class="flex items-center gap-1">
         <ThemeSwitch />
         <span class="flex-1" />
@@ -607,16 +617,16 @@ export default function NextSidebar(props: { drawer?: boolean }) {
   return (
     <nav
       class={[
-        'flex min-h-0 min-w-0 flex-1 flex-col bg-panel pl-[env(safe-area-inset-left)]',
-        !props.drawer && 'rounded-tray border border-line',
+        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-panel pl-[env(safe-area-inset-left)]',
+        !props.drawer && PANEL_CARD,
       ]}
       aria-label="Sessions"
     >
       <TopRow />
-      <div class="px-2 pb-2">
+      <div class="px-3 pb-3">
         <SearchButton />
       </div>
-      <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2 pb-4">
+      <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
         <MainNav data={data} />
         <div class="flex flex-col gap-px">
           <Heading label="Projects" />

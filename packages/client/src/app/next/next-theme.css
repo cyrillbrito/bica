@@ -98,6 +98,16 @@
   --animate-check-draw: check-draw 200ms var(--ease-draw) both;
   --animate-sweep: sweep 1.6s var(--ease-draw) infinite;
   --animate-countdown: countdown 5s linear forwards;
+  /* BoardUI's chrome: the sidebar's lift and white rim, the pill tab's
+     blue, and a hover that shows on the grey panels. */
+  --shadow-sidebar:
+    0 1px 0 0 light-dark(#00000005, #0000001a),
+    0 1px 12px 0 light-dark(#0000000f, #00000029),
+    0 0 1px 0 light-dark(#00000052, #0000006b);
+  --shadow-card: 0 1px 1px 0 light-dark(#0000000d, #00000024);
+  --color-rim: light-dark(#ffffff, #27272a);
+  --color-pill: light-dark(#eff6ff, #16245699);
+  --color-panel-hover: light-dark(#ebebeb99, #262626);
   /* BoardUI's KPI and page-title sizes, which the kit doesn't have yet. */
   --text-display-medium: 28px;
   --text-display-medium--line-height: 34px;
@@ -350,3 +360,7 @@
     }
   }
 }
+
+/* Restyles the app's own components for the spike only, such as
+   `next:bg-button-primary` on the client's primary button. */
+@custom-variant next (:root[data-layout='next'] &);

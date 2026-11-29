@@ -503,12 +503,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
               and the scroll height already counts it. */}
           <div
             ref={stick.content}
-            class={[
-              'pointer-events-none sticky bottom-0 pt-8',
-              isNext()
-                ? 'bg-[linear-gradient(to_bottom,transparent,var(--color-panel)_--spacing(8))] max-md:bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_--spacing(8))]'
-                : 'bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_--spacing(8))]',
-            ]}
+            class="pointer-events-none sticky bottom-0 bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_--spacing(8))] pt-8"
           >
             <div class="chat-column pointer-events-auto pb-[max(--spacing(4),env(safe-area-inset-bottom))]">
               <CallBar

@@ -1,4 +1,5 @@
 import { Title } from '@solidjs/meta';
+import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { For, Show, createMemo, createSignal } from 'solid-js';
 
@@ -6,11 +7,9 @@ import type { SessionStatus, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import { Badge, type BadgeColor } from '@bica/ui/badge/Badge';
 import { Button } from '@bica/ui/button/Button';
-import { Dialog, DialogContent, DialogHeader } from '@bica/ui/dialog/Dialog';
 import {
   AddIcon,
   ArrowRightSIcon,
-  ChatNewIcon,
   GitBranchIcon,
   GitPullRequestIcon,
   KanbanIcon,
@@ -27,7 +26,6 @@ import {
 import { kept } from '../../files/files';
 import { useProjects } from '../../projects/projects';
 import { paths } from '../../router';
-import NewSessionForm from '../../sessions/NewSessionForm';
 import { useSessions } from '../../sessions/sessions';
 import StatusDot from '../../sessions/StatusDot';
 import { useTerminals } from '../../terminals/terminals';
@@ -36,7 +34,6 @@ import { age, elapsed, formatShort } from '../../ui/time';
 import { stored } from '../../ui/stored';
 import { workspaceGroups, type Group } from '../sidebar/groups';
 import { createSidebarMenus } from '../sidebar/menus';
-import { composing, setComposing } from './mode';
 import NextTopBar from './NextTopBar';
 
 /**
@@ -290,6 +287,7 @@ const [view, setView] = stored<'board' | 'list'>('next.homeView', 'board', [
  * what each needs from you. A new session starts in a dialog.
  */
 export default function Board() {
+  const navigate = useNavigate();
   const sessions = useSessions();
   const projects = useProjects();
   const terminals = useTerminals();
@@ -385,7 +383,7 @@ export default function Board() {
               variant="primary"
               size="small"
               icon={AddIcon}
-              onClick={() => setComposing(true)}
+              onClick={() => navigate(paths.new())}
             >
               New session
             </Button>
@@ -435,7 +433,7 @@ export default function Board() {
                   column={c()}
                   groupOf={groupOf}
                   onNew={
-                    c().key === 'idle' ? () => setComposing(true) : undefined
+                    c().key === 'idle' ? () => navigate(paths.new()) : undefined
                   }
                 />
               )}
@@ -443,18 +441,6 @@ export default function Board() {
           </div>
         </Show>
       </div>
-      <Dialog open={composing()} onOpenChange={setComposing}>
-        <DialogContent size="lg" aria-label="New session">
-          <DialogHeader
-            icon={ChatNewIcon}
-            title="New session"
-            description="Pick a project and folder, then say what to build."
-          />
-          <div class="px-4">
-            <NewSessionForm />
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

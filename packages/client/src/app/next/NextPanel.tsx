@@ -3,10 +3,13 @@ import { Dynamic } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo } from 'solid-js';
 
 import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@bica/ui/segmented-control/SegmentedControl';
-import { CloseIcon, FileList3Icon, GitCommitIcon } from '@bica/ui/icons/icons';
+  CloseIcon,
+  FileList3Icon,
+  GitCommitIcon,
+  LayoutRightIcon,
+} from '@bica/ui/icons/icons';
+import { toggleSidePanel } from '../../ui/layout';
+import { PANEL_CARD, PanelHeader, PillTabs } from './chrome';
 import { openFromSearch } from '../../files/files';
 import { filesTab } from '../../files/FilesTab';
 import { gitTab } from '../../git/GitTab';
@@ -32,6 +35,8 @@ export { picked as panelTab, setPicked as setPanelTab };
  */
 export default function NextPanel(props: {
   tabs?: boolean;
+  // In the side column: the sidebar's card, so the two match.
+  card?: boolean;
   onClose?: () => void;
   class?: string;
 }) {
@@ -48,10 +53,36 @@ export default function NextPanel(props: {
   );
   return (
     <aside
-      class={['flex min-h-0 min-w-0 flex-1 flex-col', props.class]}
+      class={[
+        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
+        props.card && PANEL_CARD,
+        props.class,
+      ]}
       aria-label="Workspace"
     >
-      <header class="flex h-12 shrink-0 items-center gap-2 px-2">
+      <PanelHeader
+        end={
+          <>
+            <Show when={'actions' in tab() ? gitTab.actions : undefined}>
+              {(actions) => <Dynamic component={actions()} />}
+            </Show>
+            <Show when={props.card}>
+              <ToolButton
+                icon={LayoutRightIcon}
+                label="Hide the side panel (⌥⌘B)"
+                onClick={toggleSidePanel}
+              />
+            </Show>
+            <Show when={props.onClose}>
+              <ToolButton
+                icon={CloseIcon}
+                label="Close"
+                onClick={props.onClose}
+              />
+            </Show>
+          </>
+        }
+      >
         <Show
           when={props.tabs !== false}
           fallback={
@@ -60,29 +91,17 @@ export default function NextPanel(props: {
             </span>
           }
         >
-          <SegmentedControl
+          <PillTabs
+            label="Side panel"
             value={picked()}
-            onValueChange={(v) => setPicked(v as PanelTab)}
-            aria-label="Side panel"
-          >
-            <SegmentedControlItem value="git" class="gap-1.5">
-              <GitCommitIcon class="size-4" />
-              Changes
-            </SegmentedControlItem>
-            <SegmentedControlItem value="files" class="gap-1.5">
-              <FileList3Icon class="size-4" />
-              Files
-            </SegmentedControlItem>
-          </SegmentedControl>
+            onChange={setPicked}
+            tabs={[
+              { value: 'git', label: 'Changes', icon: GitCommitIcon },
+              { value: 'files', label: 'Files', icon: FileList3Icon },
+            ]}
+          />
         </Show>
-        <span class="flex-1" />
-        <Show when={'actions' in tab() ? gitTab.actions : undefined}>
-          {(actions) => <Dynamic component={actions()} />}
-        </Show>
-        <Show when={props.onClose}>
-          <ToolButton icon={CloseIcon} label="Close" onClick={props.onClose} />
-        </Show>
-      </header>
+      </PanelHeader>
       <Errored fallback={(error) => <Failed error={error()} />}>
         <Loading on={[location.pathname, current()?.workspace.path, picked()]}>
           <Show

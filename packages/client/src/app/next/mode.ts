@@ -66,8 +66,3 @@ export type CentreView = 'chat' | 'git' | 'files';
 export const [centreView, setCentreView] = createSignal<CentreView>('chat', {
   name: 'centreView',
 });
-
-// The new session dialog on Home, which the sidebar opens too.
-export const [composing, setComposing] = createSignal(false, {
-  name: 'composing',
-});
