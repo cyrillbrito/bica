@@ -106,7 +106,7 @@ test('a dream that finds nothing goes to the archive with its empty worktree', a
   expect(existsSync(dreamFolder('cafe'))).toBe(false);
 }, 20_000);
 
-test("a dream's commits are proposals on its branch: the next night works on the same branch, and knows which were merged", async () => {
+test("a dream's commits are proposals on its branch: later nights build on it while it waits, and start fresh from the default branch once it is all merged", async () => {
   const tab = await bica.connect();
   const bakery = await project(tab, 'bakery');
   await work(tab, bakery.projectId, 'Run the tests with bun test, not npm');
@@ -116,20 +116,34 @@ test("a dream's commits are proposals on its branch: the next night works on the
     return 'One commit: AGENTS.md says bun';
   };
   await runNight();
-  expect(existsSync(dreamFolder('bakery'))).toBe(true);
+
+  await work(tab, bakery.projectId, 'Still on it');
+  let seen = '';
+  dreams.bakery = async (_prompt, cwd) => {
+    seen = await readFile(join(cwd, 'AGENTS.md'), 'utf8');
+    return 'Nothing to add';
+  };
+  await runNight();
+  expect(seen).toContain('Use bun.');
+  expect(prompts.bakery![1]!).toMatch(
+    /"docs: say bun, not npm" \([\d-]+\): pending/,
+  );
 
   await $`git merge -q dream`.cwd(bakery.cwd);
+  await writeFile(join(bakery.cwd, 'later.txt'), 'after the merge\n');
+  await $`git add later.txt && git commit -qm "Later work"`.cwd(bakery.cwd);
   await work(tab, bakery.projectId, 'Thanks, bun works');
-  dreams.bakery = () => 'Nothing new';
+  let fresh = false;
+  dreams.bakery = (_prompt, cwd) => {
+    fresh = existsSync(join(cwd, 'later.txt'));
+    return 'Nothing new';
+  };
   await runNight();
 
-  const second = prompts.bakery![1]!;
-  expect(second).toContain('"docs: say bun, not npm"');
-  expect(second).toMatch(/"docs: say bun, not npm" \([\d-]+\): accepted/);
-  expect((await dreamsOf(tab, bakery.projectId)).map((s) => s.cwd)).toEqual([
-    dreamFolder('bakery'),
-    dreamFolder('bakery'),
-  ]);
+  expect(prompts.bakery![2]!).toMatch(
+    /"docs: say bun, not npm" \([\d-]+\): accepted/,
+  );
+  expect(fresh).toBe(true);
 }, 20_000);
 
 /** A dream log, as a dream of `target` would leave it on `night`. */

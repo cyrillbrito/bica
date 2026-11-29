@@ -18,7 +18,7 @@ Sessions count by where they ran: a project's own sessions in any of its workspa
 
 ## A project's dream
 
-A project's dream works in the project's `dream` worktree, on a branch named `dream`, which Bica makes from the default branch the first night. While that worktree exists, later nights work in it and add commits on top, so proposals collect on one branch instead of piling up.
+A project's dream works in the project's `dream` worktree, on a branch named `dream`, which Bica makes from the default branch the first night. While it holds commits the default branch lacks, later nights work in it and add commits on top, so proposals collect on one branch instead of piling up. Once everything on it is merged, the next dream removes it and starts a fresh one from the default branch.
 
 The agent reads the digest, the project's `AGENTS.md`, docs, and skills, and its earlier logs. It looks for signals, not a summary of the day: you correcting an agent or repeating what the instructions already say, a command that failed and then worked another way, a path or script the tree contradicts, and a procedure done by hand that keeps coming back and could be a skill. It leans against adding text: it would rather delete a stale line, reword one that isn't followed, or move detail into a doc and leave a link, and it adds a line to `AGENTS.md` only for a correction seen at least twice. Each finding is one commit whose message cites the session ids and quotes. A small, clear code fix can be a commit too; anything bigger is a suggestion in the report.
 

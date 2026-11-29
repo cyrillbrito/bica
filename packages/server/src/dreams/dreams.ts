@@ -9,7 +9,11 @@ import * as git from '../git/commands';
 import { context } from '../harness';
 import { listBots } from '../bots/store';
 import { listProjects } from '../projects/projects';
-import { archiveWithWorktree, createWorktree } from '../projects/worktrees';
+import {
+  archiveWithWorktree,
+  createWorktree,
+  removeWorktree,
+} from '../projects/worktrees';
 import { createSession, type NewSession } from '../sessions/create';
 import { compactIfLong } from '../sessions/housekeeping';
 import { archive } from '../sessions/meta';
@@ -222,8 +226,14 @@ async function projectDream(project: Project, now: number) {
       verdict: await outcome(project, bases, existing?.path, c),
     })),
   );
-  const cwd =
-    existing?.path ?? (await createWorktree(project.id, 'dream')).path;
+  // Everything on it merged: a fresh branch from the default one, so the
+  // dream works on today's code and the old worktree doesn't linger.
+  let reuse = existing?.path;
+  if (reuse && bases.length && (await spent(reuse, bases))) {
+    await removeWorktree(project.id, reuse, true);
+    reuse = undefined;
+  }
+  const cwd = reuse ?? (await createWorktree(project.id, 'dream')).path;
   const branch = (await git.currentBranch(cwd)) ?? 'dream';
 
   const ran = await dream(key, night, {
@@ -258,6 +268,14 @@ async function projectDream(project: Project, now: number) {
   await finished(key, now, commits);
   // Its worktree goes too, unless it holds commits or another session.
   if (ran.quiet) await archiveWithWorktree(ran.id, true);
+}
+
+/** Whether a dream worktree holds nothing the default branch lacks. */
+async function spent(path: string, bases: string[]) {
+  return (
+    !(await git.changedPaths(path)).length &&
+    !(await git.commitsNotIn(path, bases)).length
+  );
 }
 
 /** The default branch's names, remote first, as far as they exist. */

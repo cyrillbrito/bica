@@ -104,7 +104,8 @@ export interface BotInput extends DreamInput {
 /**
  * A bot's dream: edits to its memory files, which Bica commits after the
  * run, or undoes when they break the guards. Its checking and organizing
- * rules follow OpenAI's memory cookbook, its tombstones OpenClaw's.
+ * rules follow the nightly dreaming recipe in Anthropic's claude-cookbooks,
+ * its tombstones OpenClaw's.
  */
 export function botPrompt(p: BotInput) {
   return `Dream for ${p.name}, night of ${p.night}.
