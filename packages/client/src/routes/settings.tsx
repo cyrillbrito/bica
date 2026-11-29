@@ -2,7 +2,7 @@ import { Title } from '@solidjs/meta';
 import { useLocation } from '@solidjs/router';
 import { For, Show, createEffect } from 'solid-js';
 
-import Accounts from '../models/Accounts';
+import Accounts, { WebAccess } from '../models/Accounts';
 import ConnectedApps from '../connectors/ConnectedApps';
 import McpServers from '../mcp/McpServers';
 import { Card, Setting, Toggle } from '../ui/Card';
@@ -128,6 +128,10 @@ export default function Settings() {
 
           <div id="providers">
             <Accounts />
+          </div>
+
+          <div id="web">
+            <WebAccess />
           </div>
 
           <div id="connectors">
