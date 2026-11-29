@@ -5,8 +5,6 @@ import { Loading, Show } from 'solid-js';
 import {
   ArrowLeftSIcon,
   ArrowRightSIcon,
-  Folder3Icon,
-  GitBranchIcon,
   LayoutLeftIcon,
   LayoutRightIcon,
 } from '@bica/ui/icons/icons';
@@ -15,7 +13,6 @@ import {
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
 import { needsYou } from '@bica/shared/status';
-import { useCurrentWorkspace } from '../../projects/projects';
 import { paths } from '../../router';
 import { useSessions } from '../../sessions/sessions';
 import {
@@ -65,18 +62,9 @@ export default function NextTopBar(props: {
   // for the toggles: on the phone, or once the sidebar hides.
   bare?: boolean;
 }) {
-  const current = useCurrentWorkspace();
   const location = useLocation();
   const navigate = useNavigate();
   const onWorkspacePage = () => /^\/[ps]\//.test(location.pathname);
-  const where = () => {
-    const c = current();
-    if (!c || !onWorkspacePage()) return undefined;
-    return {
-      project: c.project.name,
-      branch: c.workspace.branch ?? undefined,
-    };
-  };
   const pick = (v: CentreView) => {
     setCentreView(v);
     if (v !== 'chat') setPanelTab(v);
@@ -121,29 +109,7 @@ export default function NextTopBar(props: {
           />
         </span>
       </Show>
-      {/* BoardUI's chat header: where it runs, small and muted, then the
-          page's own title. */}
       <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-body-regular [&_h1]:truncate [&_h1]:text-body-medium">
-        <Loading>
-          <Show when={where()}>
-            {(w) => (
-              <span class="flex min-w-0 shrink items-center gap-1 text-muted max-md:hidden">
-                <Folder3Icon class="size-4 shrink-0" />
-                <span class="truncate">{w().project}</span>
-                <Show when={w().branch}>
-                  <ArrowRightSIcon class="size-3.5 shrink-0 text-faint" />
-                  <GitBranchIcon class="size-3.5 shrink-0" />
-                  <span class="truncate font-mono text-body-2-regular">
-                    {w().branch}
-                  </span>
-                </Show>
-                <Show when={props.children}>
-                  <ArrowRightSIcon class="size-3.5 shrink-0 text-faint" />
-                </Show>
-              </span>
-            )}
-          </Show>
-        </Loading>
         {props.children}
       </div>
       <CallPill />

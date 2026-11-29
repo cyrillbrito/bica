@@ -37,31 +37,15 @@ import { createSidebarMenus } from '../sidebar/menus';
 import NextTopBar from './NextTopBar';
 
 /**
- * BoardUI's page header: a breadcrumb, the page's title, and its actions at
- * the end, the primary one filled.
+ * BoardUI's page header without its breadcrumb: the page's title, and its
+ * actions at the end, the primary one filled.
  */
 export function PageHeader(props: {
-  crumbs: string[];
   title: JSX.Element;
   actions?: JSX.Element;
 }) {
   return (
-    <div class="flex flex-col gap-1 px-4 pb-3 md:px-6">
-      <nav
-        aria-label="Breadcrumb"
-        class="flex items-center gap-1 text-caption-1-regular text-muted max-md:hidden"
-      >
-        <For each={props.crumbs}>
-          {(c, i) => (
-            <>
-              <Show when={i() > 0}>
-                <ArrowRightSIcon class="size-3.5 text-faint" />
-              </Show>
-              <span>{c}</span>
-            </>
-          )}
-        </For>
-      </nav>
+    <div class="flex flex-col gap-1 px-4 pb-3 md:px-6 md:pt-4">
       <div class="flex min-w-0 flex-wrap items-center gap-3">
         <h1 class="min-w-0 flex-1 truncate text-title-1-medium">
           {props.title}
@@ -361,7 +345,6 @@ export default function Board() {
       <Title>Sessions · Bica</Title>
       <NextTopBar bare />
       <PageHeader
-        crumbs={['Bica', 'Sessions']}
         title="Sessions"
         actions={
           <>

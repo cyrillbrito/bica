@@ -13,12 +13,17 @@ export default function TopBar(props: {
   children?: JSX.Element;
   // Right-aligned, before the files toggle, e.g. the context meter.
   actions?: JSX.Element;
+  // The new layout only: the page draws its own title, so the bar shows
+  // just on the phone or with the sidebar hidden.
+  bare?: boolean;
 }) {
   return (
     <Show
       when={!isNext()}
       fallback={
-        <NextTopBar actions={props.actions}>{props.children}</NextTopBar>
+        <NextTopBar actions={props.actions} bare={props.bare}>
+          {props.children}
+        </NextTopBar>
       }
     >
       <header class="flex h-12 shrink-0 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] box-content">

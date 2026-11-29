@@ -1,6 +1,13 @@
 import { useLocation, useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import { For, Loading, Show, createMemo } from 'solid-js';
+import {
+  For,
+  Loading,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 
 import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
@@ -48,6 +55,7 @@ import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from '../sidebar/groups';
 import { createSidebarMenus } from '../sidebar/menus';
 import { PANEL_CARD } from './chrome';
+import { SECTIONS } from '../settings/sections';
 import { macChrome } from './mode';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -590,21 +598,20 @@ function Footer() {
   const location = useLocation();
   return (
     <div class="flex shrink-0 flex-col gap-2 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-2">
+        <a
+          href={paths.settings()}
+          class={[NAV, 'flex-1']}
+          aria-current={
+            location.pathname.startsWith('/settings') ? 'page' : undefined
+          }
+          onClick={closeDrawer}
+        >
+          <Settings3Icon />
+          <span class="flex-1">Settings</span>
+        </a>
         <ThemeSwitch />
-        <span class="flex-1" />
       </div>
-      <a
-        href={paths.settings()}
-        class={NAV}
-        aria-current={
-          location.pathname.startsWith('/settings') ? 'page' : undefined
-        }
-        onClick={closeDrawer}
-      >
-        <Settings3Icon />
-        <span class="flex-1">Settings</span>
-      </a>
       <Loading>
         <PlanCard />
       </Loading>
@@ -612,8 +619,53 @@ function Footer() {
   );
 }
 
+// Where "Back to app" returns: the last page outside settings.
+const [lastAppPath, setLastAppPath] = createSignal('/', {
+  name: 'lastAppPath',
+});
+
+// Settings takes the sidebar over, as in Linear and Slack: its sections
+// replace the sessions, and Back returns to the page you left. Needs you
+// rides on Back, so nothing waiting goes unseen while you're here.
+function SettingsNav(props: { data: Data }) {
+  const location = useLocation();
+  const current = () => location.pathname.split('/')[2] || 'general';
+  return (
+    <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
+      <NavItem
+        href={lastAppPath()}
+        icon={ArrowLeftSIcon}
+        label="Back to app"
+        count={props.data.attention().length}
+      />
+      <div class="flex flex-col gap-0.5">
+        <Heading label="Settings" />
+        <For each={SECTIONS}>
+          {(s) => (
+            <NavItem
+              href={paths.settings(s.id)()}
+              icon={s.icon}
+              label={s.label}
+              current={current() === s.id}
+            />
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}
+
 export default function NextSidebar(props: { drawer?: boolean }) {
   const data = createSidebarData();
+  const location = useLocation();
+  const inSettings = () => location.pathname.startsWith('/settings');
+  createEffect(
+    () => location.pathname + location.search,
+    (path) => {
+      if (!path.startsWith('/settings')) setLastAppPath(path);
+    },
+    { name: 'trackLastAppPath' },
+  );
   return (
     <nav
       class={[
@@ -623,20 +675,22 @@ export default function NextSidebar(props: { drawer?: boolean }) {
       aria-label="Sessions"
     >
       <TopRow />
-      <div class="px-3 pb-3">
-        <SearchButton />
-      </div>
-      <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
-        <MainNav data={data} />
-        <BotList data={data} />
-        <div class="flex flex-col gap-px">
-          <Heading label="Projects" />
-          <For each={data.sections()} keyed={(s) => s.key}>
-            {(s) => <ProjectTree data={data} section={s()} />}
-          </For>
+      <Show when={!inSettings()} fallback={<SettingsNav data={data} />}>
+        <div class="px-3 pb-3">
+          <SearchButton />
         </div>
-      </div>
-      <Footer />
+        <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
+          <MainNav data={data} />
+          <BotList data={data} />
+          <div class="flex flex-col gap-px">
+            <Heading label="Projects" />
+            <For each={data.sections()} keyed={(s) => s.key}>
+              {(s) => <ProjectTree data={data} section={s()} />}
+            </For>
+          </div>
+        </div>
+        <Footer />
+      </Show>
     </nav>
   );
 }

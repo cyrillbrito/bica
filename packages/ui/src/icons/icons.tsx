@@ -58,6 +58,12 @@ import arrowUpLine from 'remixicon/icons/Arrows/arrow-up-line.svg?raw';
 import micLine from 'remixicon/icons/Media/mic-line.svg?raw';
 import shareForwardLine from 'remixicon/icons/System/share-forward-line.svg?raw';
 import expandUpDownLine from 'remixicon/icons/Arrows/expand-up-down-line.svg?raw';
+import paletteLine from 'remixicon/icons/Design/palette-line.svg?raw';
+import cpuLine from 'remixicon/icons/Device/cpu-line.svg?raw';
+import serverLine from 'remixicon/icons/Device/server-line.svg?raw';
+import key2Line from 'remixicon/icons/Others/key-2-line.svg?raw';
+import plugLine from 'remixicon/icons/Others/plug-line.svg?raw';
+import moonClearLine from 'remixicon/icons/Weather/moon-clear-line.svg?raw';
 
 export type Icon = (props: { class?: string }) => JSX.Element;
 
@@ -138,3 +144,9 @@ export const ArrowUpIcon = icon(arrowUpLine);
 export const MicIcon = icon(micLine);
 export const ShareIcon = icon(shareForwardLine);
 export const ExpandUpDownIcon = icon(expandUpDownLine);
+export const PaletteIcon = icon(paletteLine);
+export const CpuIcon = icon(cpuLine);
+export const ServerIcon = icon(serverLine);
+export const Key2Icon = icon(key2Line);
+export const PlugIcon = icon(plugLine);
+export const MoonClearIcon = icon(moonClearLine);
