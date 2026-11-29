@@ -472,6 +472,35 @@ export async function commit(
   ]);
 }
 
+/**
+ * Commits everything under `cwd`, new files included, and nothing else in
+ * the repo, which may be larger than the folder. False: nothing to commit.
+ */
+export async function commitFolder(cwd: string, message: string) {
+  await run(cwd, ['add', '--all', '--', '.']);
+  // Before the first commit, `diff --cached` has no HEAD to compare with.
+  const empty = !(await head(cwd));
+  if (
+    !empty &&
+    (await succeeds(cwd, ['diff', '--cached', '--quiet', '--', '.']))
+  )
+    return false;
+  if (empty && !(await run(cwd, ['ls-files', '--', '.'])).trim()) {
+    // Nothing yet, but later commits and resets need a HEAD.
+    await run(cwd, ['commit', '--quiet', '--allow-empty', '-m', message]);
+    return true;
+  }
+  await run(cwd, ['commit', '--quiet', '-m', message, '--', '.']);
+  return true;
+}
+
+/** Puts everything under `cwd` back to HEAD, new files deleted. */
+export async function discardFolder(cwd: string) {
+  await run(cwd, ['reset', '--quiet', '--', '.']);
+  await run(cwd, ['checkout', 'HEAD', '--', '.']);
+  await run(cwd, ['clean', '-fdq', '--', '.']);
+}
+
 /** Puts tracked files back to what the index has. */
 export async function restore(cwd: string, paths: string[]) {
   await run(cwd, ['restore', '--worktree', '--', ...paths]);

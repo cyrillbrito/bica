@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { $ } from 'bun';
 import type { Context } from '@earendil-works/pi-ai';
 import { fauxAssistantMessage } from '@earendil-works/pi-ai/providers/faux';
 
-import { startBica, type Bica, type Tab } from '../testing/bica';
+import { shows, startBica, type Bica, type Tab } from '../testing/bica';
 
 let bica: Bica;
 let runNight: (now?: number) => Promise<void>;
@@ -32,7 +32,9 @@ const prompts: Record<string, string[]> = {};
 /** Work sessions reply "On it"; a dream answers as `dreams` says. */
 async function route(context: Context) {
   const prompt = firstPrompt(context);
-  const name = /^Dream for (\S+), night/.exec(prompt)?.[1];
+  const name =
+    /^Dream for (\S+), night/.exec(prompt)?.[1] ??
+    (prompt.startsWith('Dream about the user') ? 'user' : undefined);
   if (!name) return fauxAssistantMessage('On it');
   (prompts[name] ??= []).push(prompt);
   const cwd = /this folder is the `[^`]+` worktree/.test(prompt)
@@ -129,3 +131,104 @@ test("a dream's commits are proposals on its branch: the next night works on the
     dreamFolder('bakery'),
   ]);
 }, 20_000);
+
+/** A dream log, as a dream of `target` would leave it on `night`. */
+async function log(target: string, night: string, text: string) {
+  const folder = join(bica.root, 'data/dreams', target);
+  await mkdir(folder, { recursive: true });
+  await writeFile(join(folder, `${night}.md`), text);
+}
+
+function daysAgo(days: number) {
+  const d = new Date(Date.now() - days * 24 * 60 * 60_000);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+test('the user dream waits for findings from at least two places, reads only the dream logs, and stays open for approval', async () => {
+  const tab = await bica.connect();
+  dreams.user = () => '1. Shorter replies everywhere';
+  await log('project:aaa', daysAgo(1), 'Replies too long in aaa');
+  await log('project:aaa', daysAgo(2), 'Replies too long again in aaa');
+  await log('project:aaa', daysAgo(3), 'Replies too long in aaa, third time');
+  await runNight();
+  expect(prompts.user).toBeUndefined();
+
+  await log('bot:bbb', daysAgo(1), 'Replies too long in bbb');
+  await runNight();
+  expect(prompts.user).toHaveLength(1);
+  expect(prompts.user![0]).toContain('Replies too long in bbb');
+  expect(prompts.user![0]).not.toContain('No, use bun instead of npm here');
+  const list = await tab.watch('sessions', {}).until(() => true);
+  const dream = list.find((s) => s.title === 'Dream: you');
+  expect(dream?.archivedAt).toBeNull();
+
+  // Nothing new since: no second dream.
+  await runNight();
+  expect(prompts.user).toHaveLength(1);
+}, 20_000);
+
+async function newBot(tab: Tab, name: string) {
+  const workspace = join(bica.root, `${name}-repos`);
+  await mkdir(workspace, { recursive: true });
+  const id = await tab.request('bot.create', {
+    name,
+    color: 'plum',
+    workspace,
+  });
+  const bots = await tab
+    .watch('bots', {})
+    .until((l) => l.some((b) => b.id === id));
+  const session = await tab.request('bot.open', { id });
+  return { ...bots.find((b) => b.id === id)!, session };
+}
+
+async function talk(tab: Tab, id: string, prompt: string) {
+  await tab.request('session.submit', {
+    id,
+    prompt,
+    requestId: crypto.randomUUID(),
+  });
+  await tab
+    .watch('conversation', { id })
+    .until((c) => shows(c, prompt) && shows(c, 'On it'));
+  await tab
+    .watch('sessions', {})
+    .until((l) => l.some((s) => s.id === id && s.status !== 'running'));
+}
+
+test("a bot's dream edits its memory in a home that becomes a git repo, is committed, and the bot hears of it; one that blows the memory up is undone", async () => {
+  const tab = await bica.connect();
+  const dude = await newBot(tab, 'Dude');
+  const home = dude.homePath;
+  await writeFile(join(home, 'MEMORY.md'), '# Memory\n\n- Uses npm\n');
+  await talk(tab, dude.session, 'I use bun now, not npm');
+  dreams.Dude = async () => {
+    await writeFile(join(home, 'MEMORY.md'), '# Memory\n\n- Uses bun\n');
+    return 'MEMORY.md: npm is now bun';
+  };
+  await runNight();
+
+  const commits = (await $`git log --format=%s`.cwd(home).text()).trim();
+  expect(commits.split('\n')).toEqual([
+    `Dream, ${daysAgo(0)}`,
+    'chore: memory before the first dream',
+  ]);
+  await tab
+    .watch('conversation', { id: dude.session })
+    .until((c) => shows(c, 'MEMORY.md: npm is now bun'));
+
+  await talk(tab, dude.session, 'Remember everything forever');
+  dreams.Dude = async () => {
+    await writeFile(join(home, 'MEMORY.md'), 'x'.repeat(9000));
+    return 'MEMORY.md: remembered everything';
+  };
+  await runNight();
+
+  expect(await readFile(join(home, 'MEMORY.md'), 'utf8')).toBe(
+    '# Memory\n\n- Uses bun\n',
+  );
+  expect((await $`git log --format=%s`.cwd(home).text()).trim()).toBe(commits);
+  await tab
+    .watch('conversation', { id: dude.session })
+    .until((c) => shows(c, 'was undone: MEMORY.md grew to 9000 characters'));
+}, 30_000);

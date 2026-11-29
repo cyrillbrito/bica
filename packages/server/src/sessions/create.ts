@@ -94,7 +94,8 @@ export async function createSession({
       projectId,
       named || promptTitle(prompt),
     ));
-  else if (cwd && !project.workspaces.some((w) => w.path === cwd))
+  // A dream may run outside any workspace: in a bot's home, or ~/.bica.
+  else if (cwd && !dream && !project.workspaces.some((w) => w.path === cwd))
     throw new Error(`${cwd} is not a workspace of ${project.name}`);
   const { model, thinkingLevel } = choice
     ? await checkChoice(atLeast(agent, choice))

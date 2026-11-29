@@ -1,20 +1,25 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { appendFile, mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import type { ConversationId } from '@earendil-works/pi-durable';
+
 import type { Bot, Project } from '@bica/shared/protocol';
-import { isOwnProject } from '@bica/shared/projects';
+import { CHATS_ID, isOwnProject } from '@bica/shared/projects';
 import * as git from '../git/commands';
 import { context } from '../harness';
 import { listBots } from '../bots/store';
 import { listProjects } from '../projects/projects';
 import { archiveWithWorktree, createWorktree } from '../projects/worktrees';
 import { createSession, type NewSession } from '../sessions/create';
+import { compactIfLong } from '../sessions/housekeeping';
+import { archive } from '../sessions/meta';
+import { tell } from '../sessions/notes';
 import { readSession } from '../sessions/read';
-import { getConversation, listSessions } from '../sessions/store';
+import { editSession, getConversation, listSessions } from '../sessions/store';
 import { settings } from '../settings';
-import { dataPath, jsonFile } from '../storage';
+import { BICA_HOME, dataPath, jsonFile } from '../storage';
 import { localDate, writeDigest } from './digest';
-import { projectPrompt } from './prompts';
+import { botPrompt, projectPrompt, userPrompt } from './prompts';
 
 // Dreams: every night, Bica goes back over recent sessions and improves what
 // agents are given. A dream is one pass for one target, a project, a bot,
@@ -288,11 +293,187 @@ async function outcome(
   return 'rejected';
 }
 
-// ---------- bots and the user ----------
+// ---------- bots ----------
 
-// The bot's dream (memory edits committed in its home) and the user's
-// (proposals for ~/.bica from the week's dream logs) come next; until then
-// their targets get no dream.
-async function botDream(_bot: Bot, _now: number) {}
+// As bots/copies.ts cuts the index it loads.
+const MEMORY_CAP = 8_000;
 
-async function userDream(_now: number) {}
+/**
+ * A bot's dream: edits to its memory files in its home, which is made a git
+ * repo if it isn't in one, so every night can be undone. Bica commits the
+ * edits, or reverts them when they break a guard, then tells the bot.
+ */
+async function botDream(bot: Bot, now: number) {
+  const key = `bot:${bot.id}`;
+  const since = windowStart(key, now);
+  const all = await listSessions();
+  const sessions = all.filter(
+    (s) =>
+      (s.bot === bot.id || s.projectId === bot.id) &&
+      s.agent !== 'dream' &&
+      s.updatedAt >= since,
+  );
+  if (!sessions.length) return;
+  const night = localDate(now);
+  const digest = join(dreamFolder(key), `${night}.digest.md`);
+  if (!(await writeDigest(digest, bot.name, sessions, since, now))) return;
+
+  const home = bot.homePath;
+  await mkdir(home, { recursive: true });
+  if (!(await git.isInsideRepo(home))) {
+    await git.initRepo(home);
+    await git.commitFolder(home, 'chore: memory before the first dream');
+  }
+  // So the dream's commit holds only the dream's edits.
+  await git.commitFolder(home, 'chore: edits before the dream');
+  const before = await memorySize(home);
+
+  const log = join(dreamFolder(key), `${night}.md`);
+  const ran = await dream(key, night, {
+    projectId: bot.id,
+    cwd: home,
+    title: `Dream: ${bot.name}`,
+    prompt: botPrompt({
+      name: bot.name,
+      night,
+      digest,
+      log,
+      logs: await earlierLogs(key, night),
+      home,
+      cap: MEMORY_CAP,
+    }),
+  });
+  if (!ran) return;
+
+  const after = await memorySize(home);
+  const broken =
+    after.index > MEMORY_CAP
+      ? `MEMORY.md grew to ${after.index} characters, over the ${MEMORY_CAP} cap`
+      : after.total < before.total / 2
+        ? `the memory files shrank from ${before.total} to ${after.total} characters, more than half`
+        : null;
+  const target = all.find((s) => s.bot === bot.id && !s.archivedAt);
+  // Edits are committed even after "Nothing new": the next night would take
+  // them for the user's own.
+  if (broken) {
+    await git.discardFolder(home);
+    await appendFile(
+      log,
+      `\n## Undone by Bica\n\nAll of tonight's edits: ${broken}.\n`,
+    );
+  } else if (await git.commitFolder(home, `Dream, ${night}\n\n${ran.reply}`)) {
+    const sha = (await git.head(home))?.slice(0, 7);
+    if (target) {
+      // The next prompt loads the new MEMORY.md, as after a compaction.
+      await editSession(Number(target.id) as ConversationId, (m) => {
+        delete m.memory;
+      });
+      await compactIfLong(target.id);
+      await tell(
+        target.id,
+        `Tonight's dream went over your recent sessions and edited your memory files, committed in your home as ${sha}. Its report:\n\n${ran.reply}`,
+      );
+    }
+  }
+  if (broken && target)
+    await tell(
+      target.id,
+      `Tonight's dream about your memory was undone: ${broken}. Its log: \`${log}\`.`,
+    );
+  await finished(key, now);
+  await archive(ran.id, true);
+}
+
+/** The characters of MEMORY.md, and of every memory file in the home. */
+async function memorySize(home: string) {
+  let total = 0;
+  let index = 0;
+  for await (const path of new Bun.Glob('**/*.md').scan({ cwd: home })) {
+    if (path === 'AGENTS.md' || path === 'SOUL.md') continue;
+    const size = (await readFile(join(home, path), 'utf8')).length;
+    total += size;
+    if (path === 'MEMORY.md') index = size;
+  }
+  return { index, total };
+}
+
+// ---------- the user ----------
+
+// The user's dream needs findings from more than one place to look across.
+const MIN_LOGS = 3;
+const MIN_TARGETS = 2;
+
+/**
+ * The user's dream: proposals for `~/.bica`, from the past week's dream
+ * logs alone, never transcripts. Its session stays open, so the user
+ * approves changes there.
+ */
+async function userDream(now: number) {
+  const key = 'user';
+  const logs = await weekOfLogs(now);
+  const last = state.read().targets[key]?.since;
+  if (
+    logs.length < MIN_LOGS ||
+    new Set(logs.map((l) => l.target)).size < MIN_TARGETS ||
+    !logs.some((l) => !last || l.written > Date.parse(last))
+  )
+    return;
+  const night = localDate(now);
+  const instructionsPath = join(BICA_HOME, 'AGENTS.md');
+  await mkdir(BICA_HOME, { recursive: true });
+  const skills = (
+    await readdir(join(BICA_HOME, 'skills'), { withFileTypes: true }).catch(
+      () => [],
+    )
+  )
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+  const ran = await dream(key, night, {
+    projectId: CHATS_ID,
+    cwd: BICA_HOME,
+    title: 'Dream: you',
+    prompt: userPrompt({
+      night,
+      log: join(dreamFolder(key), `${night}.md`),
+      logs: (
+        await Promise.all(
+          logs.map(
+            async (l) =>
+              `<log target="${l.target}" path="${l.path}">\n${(await readFile(l.path, 'utf8')).trim()}\n</log>`,
+          ),
+        )
+      ).join('\n\n'),
+      earlier: await earlierLogs(key, night),
+      instructions: (
+        await readFile(instructionsPath, 'utf8').catch(() => '')
+      ).trim(),
+      instructionsPath,
+      skills,
+    }),
+  });
+  if (!ran) return;
+  await finished(key, now);
+  if (ran.quiet) await archive(ran.id, true);
+}
+
+/** Every project's and bot's dream log of the past 7 days. */
+async function weekOfLogs(now: number) {
+  const from = localDate(now - 7 * DAY);
+  const root = dataPath('dreams');
+  const logs: { target: string; path: string; written: number }[] = [];
+  for (const target of await readdir(root).catch(() => [])) {
+    if (target === 'user' || target.endsWith('.json')) continue;
+    for (const name of await readdir(join(root, target)).catch(() => [])) {
+      if (!/^\d{4}-\d{2}-\d{2}\.md$/.test(name) || name < `${from}.md`)
+        continue;
+      const path = join(root, target, name);
+      // Whole milliseconds, as `since` keeps them.
+      logs.push({
+        target,
+        path,
+        written: Math.floor((await stat(path)).mtimeMs),
+      });
+    }
+  }
+  return logs;
+}

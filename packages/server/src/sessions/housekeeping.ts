@@ -36,6 +36,25 @@ const busy = new Set<string>();
 // Memory saves whose compaction was tried again, so a failing one can't loop.
 const retried = new Set<string>();
 
+/**
+ * Compacts an idle long-lived session that is over the threshold, without a
+ * memory save first: for when its memory files were just brought up to
+ * date, as after a bot's dream (dreams/dreams.ts).
+ */
+export async function compactIfLong(id: string) {
+  const conversation = await (
+    await getHarness()
+  ).conversation(Number(id) as ConversationId, context);
+  if (!conversation) return;
+  const usage = contextUsage(
+    await readActive(conversation),
+    await getCatalog(),
+  );
+  if (usage.running || usage.compacting) return;
+  if (usage.used - usage.prunable > LONG_LIVED_COMPACT_AT)
+    await compact(id, SUMMARY_RULES);
+}
+
 /** Checks long-lived sessions every minute. */
 export function startHousekeeping() {
   Bun.cron('* * * * *', housekeepAll);

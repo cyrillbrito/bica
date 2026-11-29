@@ -8,7 +8,8 @@ export const DATA_DIR =
   process.env.BICA_DATA_DIR || join(import.meta.dir, '../../../.data');
 
 /** The user's Bica folder, like Pi's `~/.pi/agent`: their own `AGENTS.md` and skills. */
-export const BICA_HOME = join(homedir(), '.bica');
+// HOME first: Bun's homedir() ignores a HOME set at runtime, as tests set it.
+export const BICA_HOME = join(process.env.HOME || homedir(), '.bica');
 
 /** A path under `.data`, creating `.data` on first use. */
 export function dataPath(...parts: string[]) {
