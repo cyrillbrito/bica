@@ -25,7 +25,7 @@ export interface ProjectInput extends DreamInput {
 const REPORT_SHAPE = `The report is short, under 15 lines, as a plain list without headings or bold labels:
 - Each change, a line: what it changes, the signal in a few words, its sha, such as "The native scripts set \`CI=true\`: Tauri rejected \`CI=1\` in 7156 and 3275 (d5c0359)."
 - The verdicts on earlier changes, only those you could check.
-- Only the held-back items the user must decide or knows the answer to, a line each. The rest stay in the log; end with its path.`;
+- Held-back items only when the user has to choose or answer, each a line ending in the question. Everything else held back, such as what only needs its own session, stays in the log; end with its path.`;
 
 // `where`: how a change is located, which differs by kind; `extra`: more
 // sections, such as a bot's Forgotten list.
@@ -190,5 +190,5 @@ ${logFormat(p.log, p.night, 'proposed')}
 
 ## Reply
 
-The numbered proposals. If there is nothing to propose, reply exactly "Nothing new".`;
+The numbered proposals, each its diff and evidence, without headings or bold labels; then a line on what you held back, if anything. If there is nothing to propose, reply exactly "Nothing new".`;
 }
