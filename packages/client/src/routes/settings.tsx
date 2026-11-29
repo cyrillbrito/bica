@@ -8,6 +8,7 @@ import McpServers from '../mcp/McpServers';
 import { Card, Setting, Toggle } from '../ui/Card';
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
+import Input from '../ui/Input';
 import ModelFavorites from '../models/ModelFavorites';
 import ModelPicker from '../models/ModelPicker';
 import ServerCard from '../app/ServerCard';
@@ -221,6 +222,40 @@ export default function Settings() {
               checked={settings().stageOnView}
               onChange={(on) => void updateSettings({ stageOnView: on })}
             />
+          </Card>
+
+          <Card title="Dreams">
+            <Toggle
+              label="Dream every night"
+              hint={
+                <>
+                  An agent goes back over the day's sessions. It proposes
+                  changes for each project on a <code>dream</code> branch,
+                  updates bots' memory files, and proposes changes to your own
+                  instructions.
+                </>
+              }
+              checked={settings().dreams}
+              onChange={(on) => void updateSettings({ dreams: on })}
+            />
+            <Show when={settings().dreams}>
+              <Setting
+                label="Time"
+                hint="When the night's dreams start, on this machine's clock. If it's asleep then, they start when it wakes."
+              >
+                <Input
+                  type="time"
+                  class="h-8 rounded-lg"
+                  value={settings().dreamTime}
+                  onChange={(e) => {
+                    const time = e.currentTarget.value;
+                    if (time) void updateSettings({ dreamTime: time });
+                  }}
+                  aria-label="Dream time"
+                  required
+                />
+              </Setting>
+            </Show>
           </Card>
 
           <div id="server">

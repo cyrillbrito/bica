@@ -314,6 +314,7 @@ function demo(): Dataset {
         ),
         ws(voice, 'voice-handoff', false, pr(54, 'draft')),
         ws(`${bica}-diffs`, 'diff-view', false, pr(49, 'merged')),
+        ws(`${bica}-dream`, 'dream', false),
       ]),
       project('blog', 'blog', [ws(blog, 'main', true)]),
       chats([ws(`${HOME}/.bica/chats/2026-10-10-sourdough`, null)]),
@@ -406,6 +407,11 @@ function demo(): Dataset {
         DAY,
         { id: 'demo-sourdough' },
       ),
+      // Last night's dream: its reply is the morning report.
+      session('bica', `${bica}-dream`, 'Dream: bica', 'done', 7 * HOUR, {
+        id: 'demo-dream',
+        agent: 'dream',
+      }),
       session('bica', bica, 'Old idea', 'idle', 2 * DAY, {
         archivedAt: now - DAY,
       }),
@@ -573,6 +579,7 @@ function worst(): Dataset {
             pr(100235, 'closed'),
           ),
           ws(`${nw}-wip`, 'wip', false),
+          ws(`${nw}-dream`, 'dream', false),
         ],
         { tickets: 'https://example.atlassian.net/browse/{key}' },
       ),
@@ -678,6 +685,14 @@ function worst(): Dataset {
         'Spike: virtualize the list',
         'idle',
         40 * DAY,
+      ),
+      session(
+        'nw',
+        `${nw}-dream`,
+        'Dream: northwind-industries-customer-onboarding-platform',
+        'done',
+        5 * HOUR,
+        { agent: 'dream' },
       ),
       // From before projects.
       session(null, `${HOME}/somewhere`, 'hi', 'idle', 900 * DAY),
