@@ -21,6 +21,12 @@ export interface ProjectInput extends DreamInput {
   outcomes: string[];
 }
 
+// The morning report: short, since the log holds the rest.
+const REPORT_SHAPE = `The report is short, under 15 lines, as a plain list without headings or bold labels:
+- Each change, a line: what it changes, the signal in a few words, its sha, such as "The native scripts set \`CI=true\`: Tauri rejected \`CI=1\` in 7156 and 3275 (d5c0359)."
+- The verdicts on earlier changes, only those you could check.
+- Only the held-back items the user must decide or knows the answer to, a line each. The rest stay in the log; end with its path.`;
+
 // `where`: how a change is located, which differs by kind; `extra`: more
 // sections, such as a bot's Forgotten list.
 function logFormat(log: string, night: string, where: string, extra = '') {
@@ -69,6 +75,8 @@ Look for signals, not a summary of the day:
 ## Changes
 
 - Lean against adding text. Prefer deleting a stale line, rewording one that isn't followed, or moving detail into a doc or skill and leaving a link. Add a line to \`AGENTS.md\` only for a correction seen at least twice.
+- Every sentence you add needs its own evidence. When you reword or merge lines, keep each rule they held unless the evidence says it's wrong.
+- Write the rule an agent should follow, not the story of how it was found: the story and its quotes go in the commit message.
 - One commit per finding. The message says what changed and why, then the evidence: session ids and the exact lines quoted from the digest.
 - A fix to the project's code only when the evidence is clear and the change small; anything bigger is a suggestion in your reply.
 - Run the project's checks if they're quick.
@@ -79,11 +87,16 @@ ${logFormat(p.log, p.night, "the commit's short sha")}
 
 ## Reply
 
-The report holds what each commit changes and why; the net line change of always-loaded files (\`git diff --stat ${p.base}...HEAD\`); the suggestions you didn't make; and the verdicts on earlier changes. If you made no commit and have nothing to suggest, reply exactly "Nothing new".`;
+${REPORT_SHAPE}
+- The net line change of always-loaded files, from \`git diff --stat ${p.base}...HEAD\`.
+
+If you made no commit and have nothing the user must decide, reply exactly "Nothing new".`;
 }
 
 export interface BotInput extends DreamInput {
   home: string;
+  // Where the bot's projects live, to check facts against.
+  workspace: string;
   // MEMORY.md's cap, which Bica checks after the run.
   cap: number;
 }
@@ -102,6 +115,7 @@ ${p.name} is a bot: the long-lived session the user talks to about all their wor
 
 - The digest of recent sessions: \`${p.digest}\`. Start from its index; the bot's own session holds most of what the user said.
 - The files in this folder. Grep them for the names, ids, and paths the digest mentions, to find the notes it touches.
+- The bot's workspace, \`${p.workspace}\`, where its projects live: check a note about a repo there, read-only.
 - Earlier dream logs, with their Forgotten lists:
 ${p.logs || 'None yet.'}
 
@@ -127,7 +141,7 @@ ${logFormat(p.log, p.night, 'the file', "\n## Forgotten\n- Facts removed tonight
 
 ## Reply
 
-The report says what changed in which file and why, a line each; the bot reads it. If you changed no file, reply exactly "Nothing new".`;
+The bot reads the report. Under 10 lines, a plain list without headings or bold labels: what changed in which file and why, a line each, then the log's path. If you changed no file, reply exactly "Nothing new".`;
 }
 
 export interface UserInput {

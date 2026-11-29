@@ -18,7 +18,7 @@ import { readSession } from '../sessions/read';
 import { editSession, getConversation, listSessions } from '../sessions/store';
 import { settings } from '../settings';
 import { BICA_HOME, dataPath, jsonFile } from '../storage';
-import { localDate, writeDigest } from './digest';
+import { DREAM_NOTE, localDate, writeDigest } from './digest';
 import { botPrompt, projectPrompt, userPrompt } from './prompts';
 
 // Dreams: every night, Bica goes back over recent sessions and improves what
@@ -340,6 +340,7 @@ async function botDream(bot: Bot, now: number) {
       log,
       logs: await earlierLogs(key, night),
       home,
+      workspace: bot.workspace,
       cap: MEMORY_CAP,
     }),
   });
@@ -371,14 +372,14 @@ async function botDream(bot: Bot, now: number) {
       await compactIfLong(target.id);
       await tell(
         target.id,
-        `Tonight's dream went over your recent sessions and edited your memory files, committed in your home as ${sha}. Its report:\n\n${ran.reply}`,
+        `${DREAM_NOTE} went over your recent sessions and edited your memory files, committed in your home as ${sha}. Its report:\n\n${ran.reply}`,
       );
     }
   }
   if (broken && target)
     await tell(
       target.id,
-      `Tonight's dream about your memory was undone: ${broken}. Its log: \`${log}\`.`,
+      `${DREAM_NOTE} about your memory was undone: ${broken}. Its log: \`${log}\`.`,
     );
   await finished(key, now);
   await archive(ran.id, true);
@@ -399,9 +400,11 @@ async function memorySize(home: string) {
 
 // ---------- the user ----------
 
-// The user's dream needs findings from more than one place to look across.
+// The user's dream needs findings from more than one place, and more than
+// one night, to look across.
 const MIN_LOGS = 3;
 const MIN_TARGETS = 2;
+const MIN_NIGHTS = 2;
 
 /**
  * The user's dream: proposals for `~/.bica`, from the past week's dream
@@ -415,6 +418,7 @@ async function userDream(now: number) {
   if (
     logs.length < MIN_LOGS ||
     new Set(logs.map((l) => l.target)).size < MIN_TARGETS ||
+    new Set(logs.map((l) => l.night)).size < MIN_NIGHTS ||
     !logs.some((l) => !last || l.written > Date.parse(last))
   )
     return;
@@ -460,7 +464,12 @@ async function userDream(now: number) {
 async function weekOfLogs(now: number) {
   const from = localDate(now - 7 * DAY);
   const root = dataPath('dreams');
-  const logs: { target: string; path: string; written: number }[] = [];
+  const logs: {
+    target: string;
+    path: string;
+    night: string;
+    written: number;
+  }[] = [];
   for (const target of await readdir(root).catch(() => [])) {
     if (target === 'user' || target.endsWith('.json')) continue;
     for (const name of await readdir(join(root, target)).catch(() => [])) {
@@ -471,6 +480,7 @@ async function weekOfLogs(now: number) {
       logs.push({
         target,
         path,
+        night: name.slice(0, 10),
         written: Math.floor((await stat(path)).mtimeMs),
       });
     }

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { $ } from 'bun';
 import type { Context } from '@earendil-works/pi-ai';
@@ -144,12 +144,19 @@ function daysAgo(days: number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-test('the user dream waits for findings from at least two places, reads only the dream logs, and stays open for approval', async () => {
+test('the user dream waits for findings from at least two places and two nights, reads only the dream logs, and stays open for approval', async () => {
   const tab = await bica.connect();
   dreams.user = () => '1. Shorter replies everywhere';
   await log('project:aaa', daysAgo(1), 'Replies too long in aaa');
   await log('project:aaa', daysAgo(2), 'Replies too long again in aaa');
   await log('project:aaa', daysAgo(3), 'Replies too long in aaa, third time');
+  await runNight();
+  expect(prompts.user).toBeUndefined();
+
+  await log('project:ccc', daysAgo(5), 'Replies too long in ccc');
+  await log('bot:ccc', daysAgo(5), 'Replies too long in bot ccc');
+  await log('project:ddd', daysAgo(5), 'Replies too long in ddd');
+  await rm(join(bica.root, 'data/dreams/project:aaa'), { recursive: true });
   await runNight();
   expect(prompts.user).toBeUndefined();
 
@@ -223,6 +230,14 @@ test("a bot's dream edits its memory in a home that becomes a git repo, is commi
     return 'MEMORY.md: remembered everything';
   };
   await runNight();
+
+  // The last dream's report reached the bot, but it isn't evidence.
+  const digest = await readFile(
+    join(bica.root, 'data/dreams', `bot:${dude.id}`, `${daysAgo(0)}.digest.md`),
+    'utf8',
+  );
+  expect(digest).toContain('Remember everything forever');
+  expect(digest).not.toContain('npm is now bun');
 
   expect(await readFile(join(home, 'MEMORY.md'), 'utf8')).toBe(
     '# Memory\n\n- Uses bun\n',

@@ -16,6 +16,13 @@ const MAX_CHARS = 200_000;
 type Read = { s: SessionSummary; said: Said[]; size: number };
 
 /**
+ * What Bica's note about a bot's dream starts with. The note and the bot's answer
+ * to it are left out of the next digest, so a dream doesn't learn from the
+ * last one's report.
+ */
+export const DREAM_NOTE = "Tonight's dream";
+
+/**
  * Writes the digest of `sessions` since `since` to `path`. Sessions with
  * nothing said in the window are left out; returns how many are in, so a
  * target with none gets no dream.
@@ -29,7 +36,7 @@ export async function writeDigest(
 ) {
   const read: Read[] = [];
   for (const s of sessions) {
-    const said = await transcriptSince(s.id, since);
+    const said = withoutDreamNotes(await transcriptSince(s.id, since, now));
     if (!said.some((x) => x.from !== 'failed')) continue;
     read.push({ s, said, size: said.reduce((n, x) => n + x.text.length, 0) });
   }
@@ -70,6 +77,16 @@ export async function writeDigest(
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, `${lines.join('\n')}\n`);
   return read.length;
+}
+
+/** `said` without dream notes, each with what followed it up to the next prompt. */
+function withoutDreamNotes(said: Said[]) {
+  let skip = false;
+  return said.filter((x) => {
+    // A note has a label, and notes that pile up merge into one.
+    if (x.from === 'prompt') skip = !!x.label && x.text.includes(DREAM_NOTE);
+    return !skip;
+  });
 }
 
 /** Each session after its parent, a child indented under it. */

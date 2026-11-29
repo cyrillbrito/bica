@@ -113,11 +113,15 @@ export type Said = {
 };
 
 /**
- * What was said in a session since `since`, oldest first: prompts, notes,
- * and messages, reply text, and failed tool calls, without thinking or tool
- * output. Reads the whole history, compactions included.
+ * What was said in a session from `since` to `until`, oldest first:
+ * prompts, notes, and messages, reply text, and failed tool calls, without
+ * thinking or tool output. Reads the whole history, compactions included.
  */
-export async function transcriptSince(id: string, since: number) {
+export async function transcriptSince(
+  id: string,
+  since: number,
+  until = Infinity,
+) {
   const conversation = await (
     await getHarness()
   ).conversation(Number(id) as ConversationId, context);
@@ -129,6 +133,8 @@ export async function transcriptSince(id: string, since: number) {
     for (const entry of page?.items ?? []) {
       const model = entry.model ?? [];
       if (model[0] && model[0].timestamp < since) break pages;
+      // Past the window's end, the next window reads it.
+      if (model[0] && model[0].timestamp > until) continue;
       // Its summary was written by the model, not said.
       if (CompactionEntry.is(entry)) continue;
       if (SentEntry.is(entry)) {
