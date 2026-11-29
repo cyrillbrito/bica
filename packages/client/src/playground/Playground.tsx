@@ -374,6 +374,11 @@ function Labels() {
         />
       </div>
       <Alert>Push failed: the remote has commits you don't have yet.</Alert>
+      <Alert>
+        {
+          '403 {"error":{"message":"This API key does not have the permissions required for this route.","code":812,"slug":"APIKey_InsufficientPermissions","status":403,"request_id":"req_0123"}}'
+        }
+      </Alert>
     </Section>
   );
 }

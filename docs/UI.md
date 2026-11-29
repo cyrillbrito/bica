@@ -61,7 +61,7 @@ Everything in `packages/client/src/ui/`, by job. Reach for these before styling 
 - A note above the composer (parent in charge, watched by, stuck) is a `Strip`.
 - A session's status is one ring family (`StatusDot`): the same size and stroke, and each state differs in shape as well as color. Idle is an empty ring, running a spinning arc, waiting a ring with a centre dot and a breathing halo, done a filled ring, and failed a ring with an x. The spin is progress, so it always plays; the halo is `motion-safe` only.
 - Two kinds of switcher, each with one job. Tabs in a header switch what a column shows (the side panel's Files and Git). A `Segmented` control filters a list or picks a mode in place (the sidebar's All and Active, the theme).
-- Errors that block a form show as an `Alert` in place; failures with nowhere to show go to `toast.error`. `errorText` turns whatever was thrown into its message.
+- Errors that block a form show as an `Alert` in place; failures with nowhere to show go to `toast.error`. `errorText` turns whatever was thrown into its message. Give `Alert` the message as plain text: when it carries a raw response, such as `403 {"error":…}`, `readError` pulls out the readable line and the Alert folds the response away, pretty printed. Servers should still turn an error they know into a sentence that says what to do, as `connectors/composio.ts` does.
 
 ### Loading and busy
 

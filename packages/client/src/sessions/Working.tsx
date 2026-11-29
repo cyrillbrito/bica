@@ -3,7 +3,7 @@ import { Show } from 'solid-js';
 import { Spinner } from '../ui/Spinner';
 import { BrewingIcon, PouringIcon } from '../ui/icons';
 import { createStopwatch, formatLive } from '../ui/time';
-import { readError } from './error-message';
+import { readError } from '../ui/errors';
 
 const CUPS = [BrewingIcon, PouringIcon];
 

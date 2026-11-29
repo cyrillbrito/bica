@@ -104,11 +104,42 @@ export async function composio<T>(
   });
   const text = await response.text();
   if (!response.ok)
-    throw new ComposioError(
-      `Composio ${method} ${path} failed (${response.status}): ${text.slice(0, 300)}`,
-      response.status,
-    );
+    throw new ComposioError(failure(response.status, text), response.status);
   return (text ? JSON.parse(text) : null) as T;
+}
+
+/**
+ * Composio's error body as one sentence a person or the agent can act on,
+ * with its request id, which Composio's support asks for.
+ */
+export function failure(status: number, text: string) {
+  let error: {
+    message?: string;
+    slug?: string;
+    suggested_fix?: string;
+    request_id?: string;
+  } = {};
+  try {
+    error = JSON.parse(text).error ?? {};
+  } catch {}
+  const said = error.message?.trim() || text.trim().slice(0, 300);
+  const parts = [
+    said
+      ? `Composio refused the request (${status}): ${said}`
+      : `Composio refused the request (${status})`,
+  ];
+  if (error.slug === 'APIKey_InsufficientPermissions')
+    parts.push(
+      "Make a project API key with write access in Composio's Settings → API Keys, then remove this key in Bica's Settings → Connected apps and save the new one.",
+    );
+  else if (status === 401)
+    parts.push(
+      "Composio doesn't accept this key anymore. Save a new one in Bica's Settings → Connected apps.",
+    );
+  else if (error.suggested_fix) parts.push(error.suggested_fix);
+  if (error.request_id) parts.push(`Request id: ${error.request_id}.`);
+  // A raw body stays as it came, so the client can still parse and fold it.
+  return parts.map((p) => (/[.!?}\]]$/.test(p) ? p : `${p}.`)).join(' ');
 }
 
 /** The one user Composio keeps this Bica's connections under. */

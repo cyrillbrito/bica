@@ -1,5 +1,5 @@
 import { For, Show, createMemo } from 'solid-js';
-import { readError } from './error-message';
+import { readError } from '../ui/errors';
 import { CopyButton } from '../ui/CopyButton';
 import Summary from '../ui/Summary';
 import { AlertIcon } from '../ui/icons';
