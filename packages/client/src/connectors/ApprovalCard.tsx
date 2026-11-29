@@ -9,7 +9,9 @@ import {
   ResolvedRow,
 } from '../requests/RequestCard';
 import { Button, type Variant } from '../ui/Button';
+import Chevron from '../ui/Chevron';
 import { ApprovalIcon, WarningIcon } from '../ui/icons';
+import Summary from '../ui/Summary';
 import { toast } from '../ui/Toast';
 import AppLogo from './AppLogo';
 import { toolWords } from './connectors';
@@ -89,10 +91,17 @@ export default function ApprovalCard(props: {
                   ? (DONE[props.answer.value ?? ''] ?? props.answer.text)
                   : 'Not approved'}{' '}
               </span>
-              {items()[0]?.tool
-                ? toolWords(items()[0]!)
-                : (items()[0]?.app ?? 'A connected app')}
-              <Show when={items()[0]?.app && items()[0]?.tool}>
+              {items()[0]?.description ??
+                (items()[0]?.tool
+                  ? toolWords(items()[0]!)
+                  : (items()[0]?.app ?? 'A connected app'))}
+              <Show
+                when={
+                  items()[0]?.app &&
+                  items()[0]?.tool &&
+                  !items()[0]?.description
+                }
+              >
                 <span class="text-muted"> in {items()[0]!.app}</span>
               </Show>
               <Show when={items().length > 1}>
@@ -145,13 +154,57 @@ export default function ApprovalCard(props: {
   );
 }
 
-// flag: mark the item that deletes, when it isn't the only one.
+/*
+ * flag: mark the item that deletes, when it isn't the only one. With the
+ * agent's description, the item leads with it and folds the arguments away;
+ * cards from before descriptions show the arguments open.
+ */
 function Item(props: { item: ApprovalItem; flag: boolean }) {
-  // The account leads the arguments, so a send says which address it's from.
-  const entries = () => [
-    ...(props.item.account ? [['account', props.item.account] as const] : []),
-    ...Object.entries(props.item.args ?? {}),
-  ];
+  return (
+    <Show
+      when={props.item.description}
+      fallback={<Plain item={props.item} flag={props.flag} />}
+    >
+      {(description) => (
+        <div class="flex min-w-0 gap-2">
+          <span class="grid h-6 shrink-0 place-items-center">
+            <AppLogo name={props.item.app ?? '?'} logo={props.item.logo} />
+          </span>
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <div class="flex min-w-0 items-start gap-2">
+              <p class="min-w-0 flex-1 leading-6 font-medium text-pretty wrap-anywhere">
+                {description()}
+              </p>
+              <Show when={props.flag && props.item.danger}>
+                <span class="grid h-6 place-items-center">
+                  <WarningIcon />
+                </span>
+              </Show>
+            </div>
+            <p class="truncate text-meta text-muted">
+              {toolWords(props.item)}
+              <Show when={props.item.app}> in {props.item.app}</Show>
+              <Show when={props.item.account}> · {props.item.account}</Show>
+            </p>
+            <Show when={Object.keys(props.item.args ?? {}).length}>
+              <details class="group/args expand mt-1">
+                <Summary class="-ml-1.5 w-fit text-meta">
+                  <Chevron class="group-open/args:rotate-90" />
+                  Arguments
+                </Summary>
+                <div class="mt-1.5">
+                  <Args item={props.item} />
+                </div>
+              </details>
+            </Show>
+          </div>
+        </div>
+      )}
+    </Show>
+  );
+}
+
+function Plain(props: { item: ApprovalItem; flag: boolean }) {
   return (
     <div class="flex min-w-0 flex-col gap-2">
       <div class="flex min-w-0 items-center gap-2">
@@ -183,24 +236,35 @@ function Item(props: { item: ApprovalItem; flag: boolean }) {
           </p>
         }
       >
-        <Show when={entries().length}>
-          <dl class="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1.5 max-sm:grid-cols-1 max-sm:gap-y-0.5">
-            <For each={entries()}>
-              {([key, value]) => (
-                <>
-                  <dt class="truncate text-meta leading-6 text-muted max-sm:leading-normal max-sm:not-first:mt-1.5">
-                    {key}
-                  </dt>
-                  <dd class="min-w-0">
-                    <Value value={value} />
-                  </dd>
-                </>
-              )}
-            </For>
-          </dl>
-        </Show>
+        <Args item={props.item} />
       </Show>
     </div>
+  );
+}
+
+/** The call's arguments, the account first so a send says which address it's from. */
+function Args(props: { item: ApprovalItem }) {
+  const entries = () => [
+    ...(props.item.account ? [['account', props.item.account] as const] : []),
+    ...Object.entries(props.item.args ?? {}),
+  ];
+  return (
+    <Show when={entries().length}>
+      <dl class="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-3 gap-y-1.5 max-sm:grid-cols-1 max-sm:gap-y-0.5">
+        <For each={entries()}>
+          {([key, value]) => (
+            <>
+              <dt class="truncate text-meta leading-6 text-muted max-sm:leading-normal max-sm:not-first:mt-1.5">
+                {key}
+              </dt>
+              <dd class="min-w-0">
+                <Value value={value} />
+              </dd>
+            </>
+          )}
+        </For>
+      </dl>
+    </Show>
   );
 }
 

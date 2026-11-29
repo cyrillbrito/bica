@@ -114,6 +114,9 @@ export function approvalTurn(worst: boolean): Turn {
           ? 'a.very.long.address.for.someone.at.an.organisation@subdomain.example-corporation.co.uk'
           : 'ana@work.example',
         danger: false,
+        description: worst
+          ? 'Send the second part of the blog draft, with every screen, the reconnect story, and what changed since the first draft, to the editor at the example corporation, copying Ana, João, and Li Lei'
+          : "Send Sam the blog draft 'Building Bica with Bica' for a read",
         message: 'Send an email',
         args: worst
           ? {
@@ -139,6 +142,26 @@ export function approvalTurn(worst: boolean): Turn {
       },
       ...(worst
         ? [
+            {
+              tool: 'GMAIL_BATCH_MODIFY_MESSAGES',
+              app: 'Gmail',
+              logo: logo('gmail'),
+              danger: false,
+              description:
+                'Label 4 emails from DEGIRO and Revolut as Finance/Bank, and archive them',
+              message: 'Batch modify messages',
+              args: {
+                messageIds: [
+                  '1a21425154eec05b',
+                  '1a2142a9c0de7f31',
+                  '1a2143f0b8aa1c02',
+                  '1a21440d5e9b3a77',
+                ],
+                addLabelIds: ['Label_42'],
+                removeLabelIds: ['INBOX'],
+              },
+            },
+            // A card from before descriptions.
             {
               tool: 'GOOGLECALENDAR_CREATE_EVENT',
               app: 'Google Calendar',
@@ -174,6 +197,7 @@ export function approvalTurn(worst: boolean): Turn {
         app: 'GitHub',
         logo: logo('github'),
         danger: true,
+        description: 'Delete the GitHub repository ana-silva/blog-drafts-2025',
         message: 'Delete a repository',
         args: { owner: 'ana-silva', repo: 'blog-drafts-2025' },
       },

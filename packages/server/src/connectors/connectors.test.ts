@@ -22,7 +22,10 @@ type Call = {
   tool_slug: string;
   arguments: Record<string, string>;
   account?: string;
+  description?: string;
 };
+// Every call Composio was asked to run, to see what reached it.
+const received: Call[] = [];
 // What the last session Bica made asked of Composio.
 let sessionConfig: { multi_account?: { enable?: boolean } } = {};
 
@@ -64,6 +67,7 @@ const composio = Bun.serve({
       });
     if (path === '/tool_router/session/trs_test/execute_meta') {
       const calls = body.arguments?.tools ?? [];
+      received.push(...calls);
       const gated = calls.filter((c) => HINTS[c.tool_slug] !== 'readOnlyHint');
       const answers = body.input_responses;
       if (gated.length && !answers)
@@ -187,6 +191,7 @@ test('a read runs at once, and a send or a delete ends the turn on a card that r
         tool_slug: c.tool,
         arguments: { to: 'priya@example.com', subject: 'Q3 numbers' },
         account: 'gmail_work-word',
+        description: 'Send Priya the Q3 numbers',
       }),
       fauxAssistantMessage('All done'),
     );
@@ -213,7 +218,10 @@ test('a read runs at once, and a send or a delete ends the turn on a card that r
       app: 'Gmail',
       account: 'ana@work.example',
       args: { to: 'priya@example.com' },
+      description: 'Send Priya the Q3 numbers',
     });
+    // The description is Bica's: Composio never sees it.
+    expect(received.some((r) => 'description' in r)).toBe(false);
     expect(card.request.choices.some((x) => x.value === 'always_approve')).toBe(
       !c.danger,
     );
@@ -261,6 +269,32 @@ test('a read runs at once, and a send or a delete ends the turn on a card that r
       shows(view, c.answer === 'approve' ? `ran ${c.tool}` : "didn't run"),
     ).toBe(true);
   }
+});
+
+test('a write without a description runs nothing and asks the agent for one', async () => {
+  const tab = await bica.connect();
+  const { projectId } = await bica.project(tab, 'apps-describe');
+  ran.length = 0;
+  bica.reply(
+    writeApps({
+      tool_slug: 'GMAIL_SEND_EMAIL',
+      arguments: { to: 'priya@example.com' },
+      account: 'gmail_work-word',
+    }),
+    fauxAssistantMessage('Sorry'),
+  );
+  const { id } = await tab.request('session.create', {
+    projectId,
+    prompt: 'Send it',
+    requestId: crypto.randomUUID(),
+  });
+  await tab
+    .watch('sessions', {})
+    .until((l) => l.some((s) => s.id === id && s.status === 'done'));
+  const view = await tab.watch('conversation', { id }).until((v) => !!v);
+  expect(shows(view, 'with a description for each call')).toBe(true);
+  expect(requestIn(view)).toBeUndefined();
+  expect(ran).toEqual([]);
 });
 
 /** The approval the session waits on, read from its transcript. */

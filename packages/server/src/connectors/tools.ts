@@ -9,7 +9,7 @@ import {
 } from '@earendil-works/pi-durable';
 
 import { SessionDoc } from '../sessions/session-doc';
-import { hold, outcome } from './approvals';
+import { hold, outcome, type Described } from './approvals';
 import { executeMeta } from './composio';
 
 /*
@@ -27,10 +27,11 @@ async function run(
   args: object,
   api: ToolExecutionApi,
   context: Context,
+  described: Described[] = [],
 ) {
   const result = await executeMeta(slug, args, context.abortSignal);
   if (result.result_type === 'input_required')
-    return hold(slug, args, result.input_requests, api, context);
+    return hold(slug, args, result.input_requests, api, context, described);
   // Composio's results carry a workflow id it asks to be passed back. It only
   // groups calls in Composio's logs, so it's dropped rather than asked for.
   const { session: _session, ...data } = (outcome(result) ?? {}) as Record<
@@ -114,7 +115,7 @@ const schemas = defineTool({
 const execute = defineTool({
   name: 'composio_multi_execute_tool',
   description:
-    "Runs Composio tools in the user's connected apps, up to 50 independent ones at once, with slugs and arguments exactly as composio_search_tools returned them. Returns results[], each with a response or an error. Tools that create, update, or delete wait for the user's approval on a card in the chat, which ends your turn; a denied one is final.",
+    "Runs Composio tools in the user's connected apps, up to 50 independent ones at once, with slugs and arguments exactly as composio_search_tools returned them. Returns results[], each with a response or an error. Tools that create, update, or delete wait for the user's approval on a card in the chat, which ends your turn; a denied one is final. Each of those needs a description, the line the card leads with.",
   parameters: obj(
     {
       tools: arr(
@@ -132,6 +133,13 @@ const execute = defineTool({
                 'Which account, by an id from the accounts composio_search_tools lists: required when the app has several',
             }),
           ),
+          // Bica's own field: it leads the approval card and never reaches Composio.
+          description: opt(
+            str({
+              description:
+                'What this call does, in plain words with names instead of ids, as the user approves it on the card: "Trash 3 emails from Azure, such as \'Upgrade by Dec 2\'", "Label 5 DEGIRO and Revolut emails Finance/Bank". Required for calls that create, update, or delete.',
+            }),
+          ),
         }),
         { minItems: 1, maxItems: 50 },
       ),
@@ -146,9 +154,14 @@ const execute = defineTool({
   execute: (args, api, context) =>
     run(
       'COMPOSIO_MULTI_EXECUTE_TOOL',
-      { ...args, sync_response_to_workbench: false },
+      {
+        ...args,
+        tools: args.tools.map(({ description: _description, ...call }) => call),
+        sync_response_to_workbench: false,
+      },
       api,
       context,
+      args.tools,
     ),
 });
 
@@ -178,7 +191,7 @@ const GUIDE = `Composio connects you to the user's apps. Find and read with thes
 - \`tools.composio_search_tools({ queries: [{ use_case, known_fields? }] })\`: tools for a task, with input schemas, a plan, pitfalls, and connection status. Search first for every new task.
 - \`tools.composio_get_tool_schemas({ tool_slugs })\`: the schemas of tools search returned with a \`schemaRef\`.
 - \`tools.composio_manage_connections({ toolkits, action? })\`: \`list\` shows an app's accounts; \`add\` makes a sign-in link for an app that isn't connected or needs signing in again. Put the link in your reply as a Markdown link.
-- \`tools.composio_multi_execute_tool({ tools: [{ tool_slug, arguments, account? }] })\`: runs app tools. Read from a script, so you keep only the fields you need. Call it as a tool, not from a script, for anything that creates, updates, or deletes, so the user sees each one.
+- \`tools.composio_multi_execute_tool({ tools: [{ tool_slug, arguments, account?, description? }] })\`: runs app tools. Read from a script, so you keep only the fields you need. Call it as a tool, not from a script, for anything that creates, updates, or deletes, so the user sees each one, and give each such call a \`description\`: what it does in plain words, with names instead of ids, since the approval card leads with it.
 Rules:
 - Use only toolkit slugs, tool slugs, and argument names that search returned.
 - Results are large, so return only what you need: from a search, the plan, the connection status, and the schemas of the tools you'll call; from a list, the fields the answer uses (say each email's sender, subject, and date).

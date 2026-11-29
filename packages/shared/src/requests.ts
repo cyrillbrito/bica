@@ -21,6 +21,9 @@ export interface ApprovalItem {
   // several; cards from before multi-account mode don't have it.
   account?: string | null;
   args: Record<string, unknown> | null;
+  // What the call does in the agent's plain words, which the card leads
+  // with; cards from before descriptions don't have it.
+  description?: string;
   // Composio's own description of the call, shown when `tool` is null.
   message: string;
   danger: boolean;

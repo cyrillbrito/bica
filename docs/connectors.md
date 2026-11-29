@@ -22,7 +22,7 @@ Composio's sessions use only the newest account of each app unless multi-account
 
 ## What the agent sees
 
-The system prompt names the apps that were connected when the session started or last compacted, such as "Connected apps: Gmail, GitHub." A connection made later shows after the next compaction, so the prompt cache holds. The same prompt section explains Composio's tools and the rule for sending. Each session pays about 540 tokens for it, plus about 240 for the one listed tool. Its rules for running tools come from Composio's own `composio` skill, installed in `.agents/skills/` for agents working on this code: never guess slugs, connect only what the task needs, pick the connected one of an app's two toolkits, reconnect on an auth error, don't retry a blocked call, and quote the log id of a failure. Bica adds one: prefer what can be undone, so trash over a permanent delete, archive over delete, and a draft over a send.
+The system prompt names the apps that were connected when the session started or last compacted, such as "Connected apps: Gmail, GitHub." A connection made later shows after the next compaction, so the prompt cache holds. The same prompt section explains Composio's tools and the rule for sending. Each session pays about 580 tokens for it, plus about 310 for the one listed tool. Its rules for running tools come from Composio's own `composio` skill, installed in `.agents/skills/` for agents working on this code: never guess slugs, connect only what the task needs, pick the connected one of an app's two toolkits, reconnect on an auth error, don't retry a blocked call, and quote the log id of a failure. Bica adds one: prefer what can be undone, so trash over a permanent delete, archive over delete, and a draft over a send.
 
 The tools are Composio's general ones, not one per app: search for tools, get their schemas, run several at once, and manage connections. Bica writes its own short copy of each, which forwards to Composio's. Search, schemas, and connections are reads, so the agent calls them only from [code mode](./tools.md#code-mode) scripts. Code mode doesn't list them, so their schemas stay out of the prompt, and a script prints only what it needs from big results. All four as plain tools, with Composio's own descriptions, would cost about 3,700 tokens.
 
@@ -33,12 +33,15 @@ The tool that runs app tools, `composio_multi_execute_tool`, is listed as well. 
 Composio hints what each tool does: reads, creates, updates, or deletes. Bica's Composio session asks before every tool that creates, updates, or deletes, using Composio's approval feature, which Composio marks experimental.
 
 - Reads run at once.
-- A send, a post, or an edit waits. Its call ends the turn on an approval card, a [request](./requests.md) like the agent's questions, with the app, the action, and its arguments, and the session shows Waiting for you. One call with several actions gets one card and one answer.
+- A send, a post, or an edit waits. Its call ends the turn on an approval card, a [request](./requests.md) like the agent's questions, and the session shows Waiting for you. One call with several actions gets one card and one answer.
+- Each action on the card leads with its description, the agent's plain words for it with names instead of ids, such as "Label 4 DEGIRO and Revolut emails Finance/Bank". Below it are the app, the action, and the account, and the raw arguments fold under Arguments. A call that waits for approval without a description runs nothing and fails, asking the agent to call again with one, since slugs and message ids don't say what you approve.
 - Approve runs the call again from what the card kept, and the agent reads your choice and its result in the next prompt. Deny tells the agent no. Always approve also stops asking for that tool on that account until Bica's Composio session changes.
 - A delete waits the same way, on a red card, without Always approve.
 - Writing to the session instead of answering leaves the card unanswered, and the call doesn't run.
 - A call from a code mode script that needs approval fails, telling the agent to make it as a tool call, since a script can't wait.
 - A [scheduled](./schedules.md) run waits on its card like any session: the prompt that fired it is not your yes.
+
+The description is Bica's field on each call of `composio_multi_execute_tool`, stripped before the call reaches Composio. It's optional in the schema, since reads from scripts don't need one, and required only once Composio holds the call. Bica matches each held action to the call it came from by slug, and by arguments when one call has the same slug twice. Cards from before descriptions show the arguments open, as they always did.
 
 Hints are Composio's best guess. Always approve is the way out of a wrongly gated read. A write wrongly hinted as a read would run without asking.
 

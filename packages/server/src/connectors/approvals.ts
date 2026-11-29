@@ -24,6 +24,13 @@ import {
 // What the card's tool result keeps to run the call once approved.
 type Held = { slug: string; args: object; field: string };
 
+/** A call as the agent made it, with the description the card leads with. */
+export type Described = {
+  tool_slug: string;
+  arguments: Record<string, unknown>;
+  description?: string;
+};
+
 const WAITING =
   "Not run yet: it waits for the user's approval on a card in the chat. End your turn now. Their choice, and the result if they approve, come in their next message. If they write something else instead, it didn't run: call it again only if they still want it.";
 
@@ -37,6 +44,7 @@ export async function hold(
   requests: Record<string, InputRequest>,
   api: ToolExecutionApi,
   context: Context,
+  described: Described[],
 ) {
   // A nested call's result goes back to its script, which can't wait.
   if (api.callId.includes('/'))
@@ -49,7 +57,13 @@ export async function hold(
       'Not run: nobody can approve calls in this session, so it stays undone. Say in your reply what you would have done.',
     );
   const list = Object.values(requests);
-  const items = await Promise.all(list.map(itemOf));
+  const items = describe(await Promise.all(list.map(itemOf)), described);
+  // A card of slugs and ids doesn't say what the user approves.
+  const bare = items.filter((i) => i.tool && !i.description);
+  if (bare.length)
+    throw new Error(
+      `Not run: ${bare.map((i) => i.tool).join(', ')} needs the user's approval, and its card leads with the call's description. Call it again with a description for each call that creates, updates, or deletes: what it does in plain words, with names instead of ids.`,
+    );
   const danger = items.some((i) => i.danger);
   const field = fieldOf(list[0]);
   const request: ApprovalRequest = {
@@ -149,7 +163,38 @@ export function outcome(
   return result.data ?? null;
 }
 
+/**
+ * Gives each item the description of the call it came from: the call with
+ * its slug, preferring one with the same arguments, else the next unused.
+ */
+function describe(items: ApprovalItem[], described: Described[]) {
+  const unused = [...described];
+  return items.map((item) => {
+    const slug = item.tool?.toUpperCase();
+    const same = unused.filter((c) => c.tool_slug.toUpperCase() === slug);
+    const args = JSON.stringify(sorted(item.args));
+    const call =
+      same.find((c) => JSON.stringify(sorted(c.arguments)) === args) ?? same[0];
+    if (!call) return item;
+    unused.splice(unused.indexOf(call), 1);
+    const description = call.description?.trim();
+    return description ? { ...item, description } : item;
+  });
+}
+
+// Keys in order, so the same arguments compare equal however they were written.
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.keys(value)
+      .sort()
+      .map((k) => [k, sorted((value as Record<string, unknown>)[k])]),
+  );
+}
+
 // One call as the card shows it, to match a new question to the old.
+// The description is the agent's, so Composio's new questions lack it.
 function callOf(item: ApprovalItem) {
   return item.tool
     ? `${item.account ?? ''} ${item.tool} ${JSON.stringify(item.args)}`
