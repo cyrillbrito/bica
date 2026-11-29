@@ -235,6 +235,11 @@ async function projectDream(project: Project, now: number) {
   }
   const cwd = reuse ?? (await createWorktree(project.id, 'dream')).path;
   const branch = (await git.currentBranch(cwd)) ?? 'dream';
+  // Tonight's report covers the whole branch, so earlier ones would only
+  // leave stale unread rows in the same worktree.
+  for (const s of await listSessions())
+    if (s.agent === 'dream' && s.cwd === cwd && !s.archivedAt)
+      await archive(s.id, true);
 
   const ran = await dream(key, night, {
     projectId: project.id,
@@ -248,6 +253,7 @@ async function projectDream(project: Project, now: number) {
       logs: await earlierLogs(key, night),
       branch,
       base: bases[0] ?? 'HEAD',
+      main: project.path,
       outcomes: verdicts.map(
         ({ c, verdict }) =>
           `${c.hash.slice(0, 7)} "${c.subject}" (${c.night}): ${verdict}`,
@@ -266,8 +272,9 @@ async function projectDream(project: Project, now: number) {
         .map((c) => ({ ...c, night: known.get(c.hash) ?? night }))
     : [];
   await finished(key, now, commits);
-  // Its worktree goes too, unless it holds commits or another session.
-  if (ran.quiet) await archiveWithWorktree(ran.id, true);
+  // Its worktree goes too, unless it holds commits or another session. With
+  // commits still waiting, the session stays as the morning's question.
+  if (ran.quiet && !commits.length) await archiveWithWorktree(ran.id, true);
 }
 
 /** Whether a dream worktree holds nothing the default branch lacks. */

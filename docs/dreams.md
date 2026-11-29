@@ -22,12 +22,13 @@ A project's dream works in the project's `dream` worktree, on a branch named `dr
 
 The agent reads the digest, the project's `AGENTS.md`, docs, and skills, and its earlier logs. It looks for signals, not a summary of the day: you correcting an agent or repeating what the instructions already say, a command that failed and then worked another way, a path or script the tree contradicts, and a procedure done by hand that keeps coming back and could be a skill. It leans against adding text: it would rather delete a stale line, reword one that isn't followed, or move detail into a doc and leave a link, and it adds a line to `AGENTS.md` only for a correction seen at least twice. Each finding is one commit whose message cites the session ids and quotes. A small, clear code fix can be a commit too; anything bigger is a suggestion in the report.
 
-The Dream session sits in the `dream` worktree with its report unread. Review the branch like any worktree ([projects.md](./projects.md#worktrees), [git.md](./git.md)):
+The Dream session sits in the `dream` worktree with its report unread: each change on the branch, tonight's and still pending ones, with why, ending with "Merge `dream` into main? Or name the changes to drop." Each night's report replaces the last one, which is archived, so the worktree holds one open report. Review the branch like any worktree ([projects.md](./projects.md#worktrees), [git.md](./git.md)), then:
 
-- Merge what you want through the Git tab, a pull request, or a terminal. Once merged, the worktree is removed like any finished one, and the next night starts a fresh branch.
-- Reject a commit by dropping it from the branch, or all of them by removing the worktree.
+- Answer in the session. "Merge" makes the agent merge `dream` into the default branch in the project's main folder, only when that folder is on the default branch with no uncommitted changes; "drop 2" makes it revert that change. It never pushes.
+- Or merge through the Git tab, a pull request, or a terminal yourself. Once everything is merged, the next night starts a fresh branch.
+- Reject everything by removing the worktree.
 
-Before each dream, Bica works out what became of every earlier dream commit: accepted (in the default branch, squash and cherry-pick included), rejected (gone without a merge), or pending. The agent gets that list, builds on pending commits, and doesn't propose a rejected change again without new evidence. A dream that replies "Nothing new" is archived, with its worktree when that holds no commits.
+Before each dream, Bica works out what became of every earlier dream commit: accepted (in the default branch, squash and cherry-pick included), rejected (gone without a merge), or pending. The agent gets that list, builds on pending commits, and doesn't propose a rejected change again without new evidence. A dream that replies "Nothing new" is archived, with its worktree, when the branch holds no commits; with commits still waiting, its report stays.
 
 ## A bot's dream
 

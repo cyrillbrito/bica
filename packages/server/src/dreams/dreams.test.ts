@@ -106,7 +106,7 @@ test('a dream that finds nothing goes to the archive with its empty worktree', a
   expect(existsSync(dreamFolder('cafe'))).toBe(false);
 }, 20_000);
 
-test("a dream's commits are proposals on its branch: later nights build on it while it waits, and start fresh from the default branch once it is all merged", async () => {
+test("a dream's commits are proposals on its branch: later nights build on it while it waits, with one open report at a time, and start fresh from the default branch once it is all merged", async () => {
   const tab = await bica.connect();
   const bakery = await project(tab, 'bakery');
   await work(tab, bakery.projectId, 'Run the tests with bun test, not npm');
@@ -121,10 +121,20 @@ test("a dream's commits are proposals on its branch: later nights build on it wh
   let seen = '';
   dreams.bakery = async (_prompt, cwd) => {
     seen = await readFile(join(cwd, 'AGENTS.md'), 'utf8');
-    return 'Nothing to add';
+    return 'Nothing new';
   };
   await runNight();
   expect(seen).toContain('Use bun.');
+  // Even a quiet night keeps its report while a commit waits for review.
+  const open = (await dreamsOf(tab, bakery.projectId)).filter(
+    (s) => !s.archivedAt,
+  );
+  expect(open).toHaveLength(1);
+  expect(open[0]!.createdAt).toBe(
+    Math.max(
+      ...(await dreamsOf(tab, bakery.projectId)).map((s) => s.createdAt),
+    ),
+  );
   expect(prompts.bakery![1]!).toMatch(
     /"docs: say bun, not npm" \([\d-]+\): pending/,
   );

@@ -17,12 +17,14 @@ export interface ProjectInput extends DreamInput {
   branch: string;
   // The default branch the dream branch is compared with.
   base: string;
+  // The project's main folder, where the default branch is checked out.
+  main: string;
   // Each earlier dream commit with what became of it, a line each.
   outcomes: string[];
 }
 
 // The morning report: short, since the log holds the rest.
-const REPORT_SHAPE = `The report is short, under 15 lines, as a plain list without headings or bold labels:
+const REPORT_SHAPE = `The report is the user's morning message, and earlier nights' reports are archived, so it covers every commit still on the branch, tonight's and pending ones alike. Short, under 15 lines, as a plain list without headings or bold labels:
 - Each change, a line: what it changes, the signal in a few words, its sha, such as "The native scripts set \`CI=true\`: Tauri rejected \`CI=1\` in 7156 and 3275 (d5c0359)."
 - The verdicts on earlier changes, only those you could check.
 - Held-back items only when the user has to choose or answer, each a line ending in the question. Everything else held back, such as what only needs its own session, stays in the log; end with its path.`;
@@ -90,7 +92,13 @@ ${logFormat(p.log, p.night, "the commit's short sha")}
 ${REPORT_SHAPE}
 - The net line change of always-loaded files, from \`git diff --stat ${p.base}...HEAD\`.
 
-If you made no commit and have nothing the user must decide, reply exactly "Nothing new".`;
+End with one question: "Merge \`${p.branch}\` into ${p.base.replace(/^origin\//, '')}? Or name the changes to drop."
+
+If there are no commits on the branch and nothing the user must decide, reply exactly "Nothing new".
+
+## When the user answers
+
+This session stays open for their answer. To drop a change, revert it on this branch. To merge, merge \`${p.branch}\` into the default branch in the project's main folder, \`${p.main}\`, only if that folder has the default branch checked out and no uncommitted changes; otherwise say what's in the way and stop. Never push, and do nothing they didn't ask for.`;
 }
 
 export interface BotInput extends DreamInput {
