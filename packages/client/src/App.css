@@ -1,4 +1,10 @@
+/* UI SDK's components (packages/ui) style in their own layer, below ours. */
+@layer ui-sdk;
+
 @import 'tailwindcss';
+/* The layout spike: packages/ui's look under :root[data-layout='next']. */
+@import '@fontsource-variable/inter';
+@source '../../ui/src';
 
 /* Two voices: Atkinson Hyperlegible Next for the app (built for legibility,
    narrow enough for dense rows), Libron (a book face) for what the agent
@@ -958,3 +964,6 @@
     display: none;
   }
 }
+
+/* After the theme above, whose resets would drop the kit's own tokens. */
+@import './app/next/next-theme.css';
