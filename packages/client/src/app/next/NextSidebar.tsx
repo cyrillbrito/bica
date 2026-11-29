@@ -628,13 +628,13 @@ export default function NextSidebar(props: { drawer?: boolean }) {
       </div>
       <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
         <MainNav data={data} />
+        <BotList data={data} />
         <div class="flex flex-col gap-px">
           <Heading label="Projects" />
           <For each={data.sections()} keyed={(s) => s.key}>
             {(s) => <ProjectTree data={data} section={s()} />}
           </For>
         </div>
-        <BotList data={data} />
       </div>
       <Footer />
     </nav>
