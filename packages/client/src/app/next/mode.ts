@@ -3,12 +3,11 @@ import { createSignal } from 'solid-js';
 // The layout spike's switches. `?layout=next` turns the new shell on for the
 // tab and `?layout=old` off; it sticks across navigation in sessionStorage,
 // like the test data. The variants are the choices still open:
-// `?sidebar=tree|rail` and `?panel=side|tabs`. `?mac=1` draws the Mac's
+// `?layoutPanel=side|tabs`. `?mac=1` draws the Mac's
 // window buttons, so the top row can be judged in a browser.
 
 type Mode = {
   next: boolean;
-  sidebar: 'tree' | 'rail';
   panel: 'side' | 'tabs';
   mac: boolean;
 };
@@ -22,14 +21,11 @@ function read(): Mode {
   const q = new URLSearchParams(location.search);
   const mode: Mode = {
     next: saved.next ?? false,
-    sidebar: saved.sidebar ?? 'tree',
     panel: saved.panel ?? 'side',
     mac: saved.mac ?? false,
   };
   const layout = q.get('layout');
   if (layout) mode.next = layout === 'next';
-  const sidebar = q.get('sidebar');
-  if (sidebar === 'tree' || sidebar === 'rail') mode.sidebar = sidebar;
   const panel = q.get('layoutPanel');
   if (panel === 'side' || panel === 'tabs') mode.panel = panel;
   const mac = q.get('mac');
@@ -57,9 +53,6 @@ export function setMode(change: Partial<Mode>) {
 export function isNext() {
   return mode().next;
 }
-export function sidebarShape() {
-  return mode().sidebar;
-}
 export function panelMode() {
   return mode().panel;
 }
@@ -72,4 +65,9 @@ export function macChrome() {
 export type CentreView = 'chat' | 'git' | 'files';
 export const [centreView, setCentreView] = createSignal<CentreView>('chat', {
   name: 'centreView',
+});
+
+// The new session dialog on Home, which the sidebar opens too.
+export const [composing, setComposing] = createSignal(false, {
+  name: 'composing',
 });

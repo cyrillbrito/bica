@@ -5,6 +5,7 @@ import { Loading, Show } from 'solid-js';
 import {
   ArrowLeftSIcon,
   ArrowRightSIcon,
+  Folder3Icon,
   GitBranchIcon,
   LayoutLeftIcon,
   LayoutRightIcon,
@@ -60,6 +61,9 @@ function AttentionCount() {
 export default function NextTopBar(props: {
   children?: JSX.Element;
   actions?: JSX.Element;
+  // Pages with their own header (BoardUI's page header) need this bar only
+  // for the toggles: on the phone, or once the sidebar hides.
+  bare?: boolean;
 }) {
   const current = useCurrentWorkspace();
   const location = useLocation();
@@ -80,7 +84,12 @@ export default function NextTopBar(props: {
     else if (location.search) navigate(location.pathname);
   };
   return (
-    <header class="flex h-12 shrink-0 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] box-content">
+    <header
+      class={[
+        'flex h-12 shrink-0 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] box-content',
+        props.bare && !sidebarHidden() && 'md:hidden',
+      ]}
+    >
       <Show when={sidebarHidden() && macChrome()}>
         <span class="max-md:hidden">
           <MacLights />
@@ -112,26 +121,30 @@ export default function NextTopBar(props: {
           />
         </span>
       </Show>
-      <div class="flex min-w-0 flex-1 items-center gap-2 px-1 text-body-medium [&_h1]:text-body-medium">
-        {props.children}
-        {/* The header is also the page's frame while it loads, so the
-            workspace it reads waits in its own boundary. */}
+      {/* BoardUI's chat header: where it runs, small and muted, then the
+          page's own title. */}
+      <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-body-regular [&_h1]:truncate [&_h1]:text-body-medium">
         <Loading>
           <Show when={where()}>
             {(w) => (
-              <span class="flex min-w-0 shrink items-center gap-1 text-body-regular text-muted max-md:hidden">
-                <span class="text-faint">·</span>
+              <span class="flex min-w-0 shrink items-center gap-1 text-muted max-md:hidden">
+                <Folder3Icon class="size-4 shrink-0" />
                 <span class="truncate">{w().project}</span>
                 <Show when={w().branch}>
-                  <GitBranchIcon class="ml-1 size-3.5 shrink-0" />
+                  <ArrowRightSIcon class="size-3.5 shrink-0 text-faint" />
+                  <GitBranchIcon class="size-3.5 shrink-0" />
                   <span class="truncate font-mono text-body-2-regular">
                     {w().branch}
                   </span>
+                </Show>
+                <Show when={props.children}>
+                  <ArrowRightSIcon class="size-3.5 shrink-0 text-faint" />
                 </Show>
               </span>
             )}
           </Show>
         </Loading>
+        {props.children}
       </div>
       <CallPill />
       {props.actions}

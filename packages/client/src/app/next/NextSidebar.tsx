@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import { For, Show, createMemo, createSignal } from 'solid-js';
+import { For, Loading, Show, createMemo } from 'solid-js';
 
 import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
@@ -8,21 +8,32 @@ import { Button } from '@bica/ui/button/Button';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import {
   AddIcon,
-  ArrowDownSIcon,
   ArrowLeftSIcon,
   ArrowRightSIcon,
-  EditBoxIcon,
+  ChatNewIcon,
+  ExpandUpDownIcon,
   Folder3Icon,
+  FolderOpenIcon,
   GitBranchIcon,
-  InboxIcon,
+  Home5Icon,
   LayoutLeftIcon,
+  MoonIcon,
   PagesIcon,
   SearchIcon,
   Settings3Icon,
+  SunIcon,
   TerminalBoxIcon,
   TimeIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
+import { Progress } from '@bica/ui/progress/Progress';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
+import { useTopic } from '../../socket/socket';
+import { setTheme, theme } from '../../ui/theme';
+import { age } from '../../ui/time';
 import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
 import { kept } from '../../files/files';
@@ -40,7 +51,7 @@ import { stored } from '../../ui/stored';
 import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from '../sidebar/groups';
 import { createSidebarMenus } from '../sidebar/menus';
-import { macChrome, sidebarShape } from './mode';
+import { macChrome, setComposing } from './mode';
 
 // The data both sidebar shapes read: every live session, what needs you,
 // what runs, and the projects with their workspaces.
@@ -100,9 +111,6 @@ function createSidebarData() {
 }
 type Data = ReturnType<typeof createSidebarData>;
 
-const ROW =
-  'flex h-8 w-full items-center gap-2 rounded-lg px-2 text-left text-body-regular text-fg transition-colors hover:bg-hover aria-[current=page]:bg-active aria-[current=page]:text-body-medium touch:h-11';
-
 const ICON_BUTTON = 'text-muted hover:text-fg';
 
 /** A toolbar button: transparent, one icon, named by its label. */
@@ -140,36 +148,35 @@ export function MacLights() {
   );
 }
 
-// Window buttons, the sidebar toggle, back and forward, and room to drag
-// the window: the artifact on the Mac's title bar asks for nothing else
-// here (mac-app-chrome.html).
-function TopRow(props: { end?: JSX.Element }) {
+// BoardUI's account switcher, as the server you're on: the Mac app has one
+// server, a browser or the phone may have more (a switcher is on the list).
+function ServerRow() {
   return (
-    <div class="flex h-12 shrink-0 items-center gap-0.5 px-2 pt-[env(safe-area-inset-top)] box-content">
-      {/* The Mac app is never phone sized: there the logo stays. */}
-      <a
-        href={paths()}
-        class={[
-          'mr-1 flex items-center gap-2 rounded-lg px-1.5 py-1 text-headline-semibold',
-          macChrome() && 'md:hidden',
-        ]}
-        onClick={closeDrawer}
-      >
-        <Logo size={20} />
-        Bica
-      </a>
-      <Show when={macChrome()}>
-        <span class="max-md:hidden">
+    <a
+      href={paths()}
+      class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-hover"
+      onClick={closeDrawer}
+    >
+      <span class="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-surface">
+        <Logo size={16} />
+      </span>
+      <span class="truncate text-body-medium">Bica</span>
+      <span class="truncate text-caption-1-regular text-muted">
+        {location.hostname}
+      </span>
+      <ExpandUpDownIcon class="size-4 shrink-0 text-muted" />
+    </a>
+  );
+}
+
+// In the Mac app the title bar is hidden (mac-app-chrome.html): the top row
+// holds the window buttons, back and forward, and room to drag the window.
+function TopRow() {
+  return (
+    <div class="box-content flex h-11 shrink-0 items-center gap-0.5 px-2 pt-[env(safe-area-inset-top)]">
+      <Show when={macChrome()} fallback={<ServerRow />}>
+        <span class="contents max-md:hidden">
           <MacLights />
-        </span>
-      </Show>
-      <ToolButton
-        icon={LayoutLeftIcon}
-        label="Hide the sidebar (⌘B)"
-        onClick={toggleSidebar}
-      />
-      <Show when={macChrome()}>
-        <span class="flex max-md:hidden">
           <ToolButton
             icon={ArrowLeftSIcon}
             label="Back (⌘[)"
@@ -180,10 +187,18 @@ function TopRow(props: { end?: JSX.Element }) {
             label="Forward (⌘])"
             onClick={() => history.forward()}
           />
+          <span class="flex-1 self-stretch" data-tauri-drag-region />
+        </span>
+        <span class="contents md:hidden">
+          <ServerRow />
         </span>
       </Show>
-      <span class="flex-1 self-stretch" data-tauri-drag-region />
-      {props.end}
+      <ToolButton
+        icon={LayoutLeftIcon}
+        label="Hide the sidebar (⌘B)"
+        class="max-md:hidden"
+        onClick={toggleSidebar}
+      />
     </div>
   );
 }
@@ -191,26 +206,105 @@ function TopRow(props: { end?: JSX.Element }) {
 function SearchButton() {
   return (
     <button
-      class="flex h-8 w-full items-center gap-2 rounded-lg border border-line bg-surface px-2 text-left text-body-regular text-muted shadow-2xs transition-colors hover:border-line-strong touch:h-11"
+      class="flex h-8 w-full items-center gap-2 rounded-lg bg-active/70 px-2 text-left text-body-regular text-muted transition-colors hover:bg-active touch:h-11"
       onClick={() => {
         closeDrawer();
         openPalette();
       }}
     >
       <SearchIcon class="size-4" />
-      <span class="flex-1 truncate">Search or run a command</span>
+      <span class="flex-1 truncate">Quick search</span>
       <Kbd subtle>⌘K</Kbd>
     </button>
   );
 }
 
-/** A session in the sidebar: its status, title, and where it runs when that helps. */
-function SessionItem(props: {
-  data: Data;
-  session: SessionSummary;
-  where?: boolean;
-  indent?: boolean;
+// BoardUI's nav rows: the page you're on is filled with the accent.
+const NAV =
+  'flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-left text-body-regular text-fg transition-colors hover:bg-hover aria-[current=page]:bg-button-primary aria-[current=page]:text-on-fill aria-[current=page]:shadow-control touch:h-11 [&>svg]:size-[18px] [&>svg]:shrink-0';
+
+function NavItem(props: {
+  href?: string;
+  icon: Icon;
+  label: string;
+  current?: boolean;
+  count?: number;
+  onClick?: () => void;
 }) {
+  return (
+    <a
+      href={props.href}
+      role={props.href ? undefined : 'button'}
+      tabindex={props.href ? undefined : 0}
+      class={[NAV, 'group cursor-pointer']}
+      aria-current={props.current ? 'page' : undefined}
+      onClick={() => {
+        closeDrawer();
+        props.onClick?.();
+      }}
+    >
+      {props.icon({})}
+      <span class="flex-1 truncate">{props.label}</span>
+      <Show when={props.count}>
+        <span class="rounded-md bg-active px-1.5 text-caption-1-medium text-muted tabular-nums group-aria-[current=page]:bg-on-fill/20 group-aria-[current=page]:text-on-fill">
+          {props.count}
+        </span>
+      </Show>
+    </a>
+  );
+}
+
+function MainNav(props: { data: Data }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  return (
+    <div class="flex flex-col gap-0.5">
+      <NavItem
+        href={paths()}
+        icon={Home5Icon}
+        label="Home"
+        current={location.pathname === '/'}
+        count={props.data.attention().length}
+      />
+      <NavItem
+        icon={ChatNewIcon}
+        label="New session"
+        onClick={() => {
+          navigate(paths());
+          setComposing(true);
+        }}
+      />
+      <NavItem
+        href={paths.schedules()}
+        icon={TimeIcon}
+        label="Schedules"
+        current={location.pathname.startsWith('/schedules')}
+      />
+      <NavItem
+        href={paths.artifacts()}
+        icon={PagesIcon}
+        label="Artifacts"
+        current={location.pathname.startsWith('/artifacts')}
+      />
+    </div>
+  );
+}
+
+function Heading(props: { label: string; end?: JSX.Element }) {
+  return (
+    <div class="flex h-7 items-center px-2 text-caption-1-medium text-muted">
+      <span class="flex-1">{props.label}</span>
+      {props.end}
+    </div>
+  );
+}
+
+// A row in the tree, as in BoardUI's AI chat: muted until it's open, its
+// age in a small pill at the end, or what it needs from you.
+const TREE_ROW =
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-body-regular text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
+
+function TreeSession(props: { data: Data; session: SessionSummary }) {
   const s = () => props.session;
   const menus = createSidebarMenus({ rename: () => {} });
   const status = () => props.data.statusOf(s());
@@ -218,131 +312,45 @@ function SessionItem(props: {
     <a
       href={paths.s(s().id)()}
       aria-current={props.data.isOpen(s()) ? 'page' : undefined}
-      class={[
-        ROW,
-        'context-target',
-        props.where && 'h-auto! min-h-11 py-1.5',
-        props.indent && 'pl-7',
-      ]}
+      class={[TREE_ROW, 'context-target', needsYou(status()) && 'text-fg']}
       onClick={closeDrawer}
       {...contextMenu(() => menus.sessionMenu(s()))}
     >
-      <StatusDot status={status()} />
-      <span class="flex min-w-0 flex-1 flex-col">
-        <span
-          dir="auto"
-          class={[
-            'truncate',
-            status() === 'idle' && !props.where && 'text-muted',
-            needsYou(status()) && 'text-body-medium',
-          ]}
-        >
-          {s().title || 'New session'}
-        </span>
-        <Show when={props.where && props.data.whereOf(s())}>
-          {(where) => (
-            <span class="truncate text-caption-1-regular text-muted">
-              {where()}
-            </span>
-          )}
-        </Show>
+      <span
+        dir="auto"
+        class={['flex-1 truncate', needsYou(status()) && 'text-body-medium']}
+      >
+        {s().title || 'New session'}
       </span>
-      <StatusTag
-        status={status()}
-        since={s().runningSince}
-        updatedAt={s().updatedAt}
-      />
+      <Show
+        when={status() !== 'idle'}
+        fallback={
+          <span class="rounded-md bg-active px-1.5 text-caption-1-regular text-muted tabular-nums">
+            {age(s().updatedAt)}
+          </span>
+        }
+      >
+        <StatusDot status={status()} />
+        <StatusTag
+          status={status()}
+          since={s().runningSince}
+          updatedAt={s().updatedAt}
+        />
+      </Show>
     </a>
   );
 }
 
-function SectionHead(props: {
-  label: string;
-  count?: number;
-  open?: boolean;
-  onToggle?: () => void;
-}) {
+/** The guide line BoardUI draws down the left of an open folder. */
+function Guide(props: { children: JSX.Element }) {
   return (
-    <button
-      class="group flex h-7 w-full items-center gap-1.5 px-2 text-left text-caption-1-medium text-muted hover:text-fg"
-      aria-expanded={props.open === false ? 'false' : 'true'}
-      onClick={props.onToggle}
-    >
-      <span class="flex-1">{props.label}</span>
-      <Show when={props.count}>
-        <span class="tabular-nums">{props.count}</span>
-      </Show>
-      <ArrowDownSIcon
-        class={`size-4 opacity-0 transition-transform group-hover:opacity-100 ${props.open === false ? '-rotate-90' : ''}`}
-      />
-    </button>
+    <div class="ml-[17px] flex flex-col gap-px border-l border-line pl-1.5">
+      {props.children}
+    </div>
   );
 }
 
-const [attentionOpen, setAttentionOpen] = stored('next.attentionOpen', true);
-const [runningOpen, setRunningOpen] = stored('next.runningOpen', true);
-
-// More than a handful stops being a glance; the rest are one click away.
-const CAP = 5;
-const [allAttention, setAllAttention] = createSignal(false, {
-  name: 'allAttention',
-});
-
-// Needs you, then Running, across every project: what a developer running
-// many sessions looks for first.
-function Inbox(props: { data: Data }) {
-  return (
-    <>
-      <Show when={props.data.attention().length}>
-        <div class="flex flex-col gap-px">
-          <SectionHead
-            label="Needs you"
-            count={props.data.attention().length}
-            open={attentionOpen()}
-            onToggle={() => setAttentionOpen(!attentionOpen())}
-          />
-          <Show when={attentionOpen()}>
-            <For
-              each={
-                allAttention()
-                  ? props.data.attention()
-                  : props.data.attention().slice(0, CAP)
-              }
-              keyed={(s) => s.id}
-            >
-              {(s) => <SessionItem data={props.data} session={s()} where />}
-            </For>
-            <Show when={!allAttention() && props.data.attention().length > CAP}>
-              <button
-                class="h-7 rounded-lg px-2 text-left text-caption-1-medium text-muted hover:text-fg"
-                onClick={() => setAllAttention(true)}
-              >
-                Show {props.data.attention().length - CAP} more
-              </button>
-            </Show>
-          </Show>
-        </div>
-      </Show>
-      <Show when={props.data.running().length}>
-        <div class="flex flex-col gap-px">
-          <SectionHead
-            label="Running"
-            count={props.data.running().length}
-            open={runningOpen()}
-            onToggle={() => setRunningOpen(!runningOpen())}
-          />
-          <Show when={runningOpen()}>
-            <For each={props.data.running()} keyed={(s) => s.id}>
-              {(s) => <SessionItem data={props.data} session={s()} where />}
-            </For>
-          </Show>
-        </div>
-      </Show>
-    </>
-  );
-}
-
-function WorkspaceBlock(props: { data: Data; group: Group; named: boolean }) {
+function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
   const menus = createSidebarMenus({ rename: () => {} });
   const location = useLocation();
   const g = () => props.group;
@@ -350,62 +358,73 @@ function WorkspaceBlock(props: { data: Data; group: Group; named: boolean }) {
     g().target
       ? `${paths.p(g().projectKey)()}?w=${encodeURIComponent(g().path ?? '')}`
       : undefined;
-  return (
-    <div class="flex flex-col gap-px">
-      <Show when={props.named}>
-        <a
-          href={href()}
-          class={[ROW, 'context-target text-muted']}
-          aria-current={
-            href() && location.pathname + location.search === href()
-              ? 'page'
-              : undefined
-          }
-          onClick={closeDrawer}
-          {...contextMenu(() => menus.workspaceMenu(g()))}
-        >
-          <GitBranchIcon class="size-4" />
-          <span class="flex-1 truncate font-mono text-body-2-regular">
-            {g().branch ?? g().folder ?? 'main'}
-          </span>
-          <Show when={g().pr}>{(pr) => <PullRequestBadge pr={pr()} />}</Show>
-        </a>
-      </Show>
+  const items = () => (
+    <>
       <For each={g().terminals} keyed={(t) => t.id}>
         {(t) => (
           <a
             href={paths.t(t().id)()}
-            class={[ROW, 'text-muted', props.named && 'pl-7']}
+            class={TREE_ROW}
             aria-current={
               location.pathname === paths.t(t().id)() ? 'page' : undefined
             }
             onClick={closeDrawer}
           >
-            <TerminalBoxIcon class="size-4" />
+            <TerminalBoxIcon class="size-4 shrink-0" />
             <span class="flex-1 truncate">{t().title}</span>
           </a>
         )}
       </For>
       <For each={g().sessions} keyed={(s) => s.id}>
-        {(s) => (
-          <SessionItem data={props.data} session={s()} indent={props.named} />
-        )}
+        {(s) => <TreeSession data={props.data} session={s()} />}
       </For>
-    </div>
+    </>
+  );
+  return (
+    <Show when={props.named} fallback={items()}>
+      <a
+        href={href()}
+        class={[TREE_ROW, 'context-target']}
+        aria-current={
+          href() && location.pathname + location.search === href()
+            ? 'page'
+            : undefined
+        }
+        onClick={closeDrawer}
+        {...contextMenu(() => menus.workspaceMenu(g()))}
+      >
+        <GitBranchIcon class="size-4 shrink-0" />
+        <span class="flex-1 truncate font-mono text-body-2-regular">
+          {g().branch ?? g().folder ?? 'main'}
+        </span>
+        <Show when={g().pr}>{(pr) => <PullRequestBadge pr={pr()} />}</Show>
+      </a>
+      <Show when={g().sessions.length || g().terminals.length}>
+        <Guide>{items()}</Guide>
+      </Show>
+    </Show>
   );
 }
 
-const [closedProjects, setClosedProjects] = stored<string[]>(
-  'next.closedProjects',
+const [openProjects, setOpenProjects] = stored<string[]>(
+  'next.openProjects',
   [],
 );
 
-function ProjectBlock(props: {
+function ProjectTree(props: {
   data: Data;
   section: { key: string; name: string; groups: Group[] };
 }) {
   const menus = createSidebarMenus({ rename: () => {} });
-  const open = () => !closedProjects().includes(props.section.key);
+  const live = () =>
+    props.section.groups.some((g) =>
+      g.sessions.some((s) => props.data.statusOf(s) !== 'idle'),
+    );
+  // Closed by default, as BoardUI's repositories are; one with work going
+  // on, or the one you're in, opens itself.
+  const open = () =>
+    openProjects().includes(props.section.key) ||
+    props.section.groups.some((g) => g.sessions.some(props.data.isOpen));
   const main = () => props.section.groups.find((g) => !g.worktree);
   const named = () =>
     props.section.groups.length > 1 || !!props.section.groups[0]?.worktree;
@@ -416,21 +435,26 @@ function ProjectBlock(props: {
         {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
       >
         <button
-          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-body-medium"
+          class="flex min-w-0 flex-1 items-center gap-2.5 self-stretch pl-2 text-left text-body-regular"
           aria-expanded={open() ? 'true' : 'false'}
           onClick={() =>
-            setClosedProjects(
+            setOpenProjects(
               open()
-                ? [...closedProjects(), props.section.key]
-                : closedProjects().filter((k) => k !== props.section.key),
+                ? openProjects().filter((k) => k !== props.section.key)
+                : [...openProjects(), props.section.key],
             )
           }
         >
-          <Folder3Icon class="size-4 text-muted" />
+          <Show
+            when={open()}
+            fallback={<Folder3Icon class="size-[18px] shrink-0 text-muted" />}
+          >
+            <FolderOpenIcon class="size-[18px] shrink-0 text-muted" />
+          </Show>
           <span class="truncate">{props.section.name}</span>
-          <ArrowDownSIcon
-            class={`size-4 shrink-0 text-muted opacity-0 transition-transform group-hover:opacity-100 ${open() ? '' : '-rotate-90'}`}
-          />
+          <Show when={live() && !open()}>
+            <span class="size-1.5 shrink-0 rounded-full bg-accent" />
+          </Show>
         </button>
         <Show when={main()?.target}>
           <ToolButton
@@ -445,11 +469,13 @@ function ProjectBlock(props: {
         </Show>
       </div>
       <Show when={open()}>
-        <For each={props.section.groups} keyed={(g) => g.key}>
-          {(g) => (
-            <WorkspaceBlock data={props.data} group={g()} named={named()} />
-          )}
-        </For>
+        <Guide>
+          <For each={props.section.groups} keyed={(g) => g.key}>
+            {(g) => (
+              <WorkspaceTree data={props.data} group={g()} named={named()} />
+            )}
+          </For>
+        </Guide>
       </Show>
     </div>
   );
@@ -460,7 +486,7 @@ function BotList(props: { data: Data }) {
   return (
     <Show when={props.data.bots().length}>
       <div class="flex flex-col gap-px">
-        <SectionHead label="Bots" />
+        <Heading label="Bots" />
         <For each={props.data.bots()} keyed={(b) => b.id}>
           {(b) => {
             const session = () => props.data.botSession(b());
@@ -471,7 +497,7 @@ function BotList(props: { data: Data }) {
             return (
               <a
                 href={paths.b(b().id)()}
-                class={ROW}
+                class={[TREE_ROW, 'text-fg']}
                 aria-current={
                   session() && location.pathname === paths.s(session()!.id)()
                     ? 'page'
@@ -493,261 +519,114 @@ function BotList(props: { data: Data }) {
   );
 }
 
-function NavLink(props: {
-  href: string;
-  icon: Icon;
-  label: string;
-  match: string;
-}) {
-  const location = useLocation();
+function ThemeSwitch() {
+  const dark = () =>
+    theme() === 'dark' ||
+    (theme() === 'system' &&
+      matchMedia('(prefers-color-scheme: dark)').matches);
   return (
-    <a
-      href={props.href}
-      class={[ROW, 'text-muted hover:text-fg aria-[current=page]:text-fg']}
-      aria-current={
-        location.pathname.startsWith(props.match) ? 'page' : undefined
-      }
-      onClick={closeDrawer}
+    <SegmentedControl
+      value={dark() ? 'dark' : 'light'}
+      onValueChange={(v) => setTheme(v as 'light' | 'dark')}
+      aria-label="Theme"
     >
-      {props.icon({ class: 'size-4' })}
-      <span class="flex-1 truncate">{props.label}</span>
-    </a>
+      <SegmentedControlItem value="light" aria-label="Light">
+        <SunIcon class="size-4" />
+      </SegmentedControlItem>
+      <SegmentedControlItem value="dark" aria-label="Dark">
+        <MoonIcon class="size-4" />
+      </SegmentedControlItem>
+    </SegmentedControl>
+  );
+}
+
+// BoardUI's plan card at the foot of the sidebar, as the plan you're on:
+// the tightest limit of the account in use.
+function PlanCard() {
+  const usage = useTopic('plan.usage', () => ({}));
+  const tightest = createMemo(
+    () => {
+      const list = usage() ?? [];
+      const p =
+        list.find((u) => u.inUse && u.windows.length) ??
+        list.find((u) => u.windows.length);
+      if (!p) return undefined;
+      const w = p.windows.toSorted((a, b) => b.utilization - a.utilization)[0]!;
+      return { name: p.name, window: w };
+    },
+    { name: 'planTightest' },
+  );
+  return (
+    <Show when={tightest()}>
+      {(t) => (
+        <div class="flex flex-col gap-2 rounded-card border border-line bg-surface p-2.5 shadow-2xs">
+          <Progress
+            size="sm"
+            label={
+              <span class="flex min-w-0 gap-1 text-caption-1-medium">
+                <span class="truncate">{t().name}</span>
+                <span class="text-muted">{t().window.label}</span>
+              </span>
+            }
+            value={Math.round(t().window.utilization * 100)}
+          />
+        </div>
+      )}
+    </Show>
   );
 }
 
 function Footer() {
+  const location = useLocation();
   return (
-    <div class="flex shrink-0 flex-col gap-px px-2 pt-2 pb-[max(--spacing(2),env(safe-area-inset-bottom))]">
-      <NavLink
-        href={paths.artifacts()}
-        icon={PagesIcon}
-        label="Artifacts"
-        match="/artifacts"
-      />
-      <NavLink
-        href={paths.schedules()}
-        icon={TimeIcon}
-        label="Schedules"
-        match="/schedules"
-      />
-      <NavLink
+    <div class="flex shrink-0 flex-col gap-2 px-2 pt-2 pb-[max(--spacing(2),env(safe-area-inset-bottom))]">
+      <div class="flex items-center gap-1">
+        <ThemeSwitch />
+        <span class="flex-1" />
+      </div>
+      <a
         href={paths.settings()}
-        icon={Settings3Icon}
-        label="Settings"
-        match="/settings"
-      />
+        class={NAV}
+        aria-current={
+          location.pathname.startsWith('/settings') ? 'page' : undefined
+        }
+        onClick={closeDrawer}
+      >
+        <Settings3Icon />
+        <span class="flex-1">Settings</span>
+      </a>
+      <Loading>
+        <PlanCard />
+      </Loading>
     </div>
   );
 }
 
-function NewSessionButton() {
-  const navigate = useNavigate();
-  return (
-    <ToolButton
-      icon={EditBoxIcon}
-      label="New session (⇧⌘O)"
-      onClick={() => {
-        closeDrawer();
-        navigate(paths());
-      }}
-    />
-  );
-}
-
-/** Option A: one column, attention on top, then the project tree. */
-function TreeSidebar() {
+export default function NextSidebar(props: { drawer?: boolean }) {
   const data = createSidebarData();
   return (
     <nav
-      class="flex min-h-0 min-w-0 flex-1 flex-col bg-panel pl-[env(safe-area-inset-left)]"
+      class={[
+        'flex min-h-0 min-w-0 flex-1 flex-col bg-panel pl-[env(safe-area-inset-left)]',
+        !props.drawer && 'rounded-tray border border-line',
+      ]}
       aria-label="Sessions"
     >
-      <TopRow end={<NewSessionButton />} />
+      <TopRow />
       <div class="px-2 pb-2">
         <SearchButton />
       </div>
-      <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2 pt-1 pb-4">
-        <Inbox data={data} />
-        <div class="flex flex-col gap-1">
-          <SectionHead label="Projects" />
+      <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-2 pb-4">
+        <MainNav data={data} />
+        <div class="flex flex-col gap-px">
+          <Heading label="Projects" />
           <For each={data.sections()} keyed={(s) => s.key}>
-            {(s) => <ProjectBlock data={data} section={s()} />}
+            {(s) => <ProjectTree data={data} section={s()} />}
           </For>
         </div>
         <BotList data={data} />
       </div>
       <Footer />
     </nav>
-  );
-}
-
-// The rail's picks: the inbox, or one project.
-const [railPick, setRailPick] = createSignal<string>('inbox', {
-  name: 'railPick',
-});
-
-function RailTile(props: {
-  label: string;
-  picked: boolean;
-  onClick: () => void;
-  children: JSX.Element;
-  count?: number;
-}) {
-  return (
-    <button
-      class={[
-        'relative grid size-10 shrink-0 place-items-center rounded-card transition-colors',
-        props.picked
-          ? 'bg-surface text-fg shadow-2xs ring-1 ring-line'
-          : 'text-muted hover:bg-hover hover:text-fg',
-      ]}
-      aria-label={props.label}
-      aria-pressed={props.picked ? 'true' : 'false'}
-      title={props.label}
-      onClick={props.onClick}
-    >
-      {props.children}
-      <Show when={props.count}>
-        <span class="absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-caption-1-semibold text-on-fill tabular-nums">
-          {props.count}
-        </span>
-      </Show>
-    </button>
-  );
-}
-
-// Two letters, since projects often share the first one.
-function initial(name: string) {
-  const n = name.trim();
-  return n ? n[0]!.toLocaleUpperCase() + (n[1] ?? '') : '?';
-}
-
-/** Option B: a rail of projects, and a list of the picked one. */
-function RailSidebar() {
-  const data = createSidebarData();
-  const picked = createMemo(
-    () =>
-      railPick() === 'inbox'
-        ? undefined
-        : data.sections().find((s) => s.key === railPick()),
-    { name: 'railPicked' },
-  );
-  const projectAttention = (key: string) =>
-    data.attention().filter((s) => (s.projectId ?? '') === key).length;
-  const recent = createMemo(
-    () =>
-      data
-        .live()
-        .filter((s) => !needsYou(data.statusOf(s)) && !isBusy(s.status))
-        .toSorted((a, b) => b.updatedAt - a.updatedAt)
-        .slice(0, 12),
-    { name: 'railRecent' },
-  );
-  return (
-    <nav
-      class="flex min-h-0 min-w-0 flex-1 flex-col bg-panel pl-[env(safe-area-inset-left)]"
-      aria-label="Sessions"
-    >
-      {/* The window buttons need ~78px, wider than the rail: one band spans both. */}
-      <TopRow end={<NewSessionButton />} />
-      <div class="flex min-h-0 flex-1">
-        <div class="flex w-14 shrink-0 flex-col items-center gap-1.5 overflow-y-auto pt-1 pb-2">
-          <RailTile
-            label="Inbox"
-            picked={railPick() === 'inbox'}
-            count={data.attention().length}
-            onClick={() => setRailPick('inbox')}
-          >
-            <InboxIcon class="size-5" />
-          </RailTile>
-          <span class="my-1 h-px w-6 bg-line" />
-          <For each={data.sections()} keyed={(s) => s.key}>
-            {(s) => (
-              <RailTile
-                label={s().name}
-                picked={railPick() === s().key}
-                count={projectAttention(s().key)}
-                onClick={() => setRailPick(s().key)}
-              >
-                <span class="text-body-medium">{initial(s().name)}</span>
-              </RailTile>
-            )}
-          </For>
-          <span class="my-1 h-px w-6 bg-line" />
-          <For each={data.bots()} keyed={(b) => b.id}>
-            {(b) => (
-              <a
-                href={paths.b(b().id)()}
-                class="grid size-10 place-items-center rounded-card hover:bg-hover"
-                title={b().name}
-                onClick={closeDrawer}
-              >
-                <BotMark bot={b()} size="md" />
-              </a>
-            )}
-          </For>
-          <span class="flex-1" />
-          <a
-            href={paths.artifacts()}
-            class="grid size-10 place-items-center rounded-card text-muted hover:bg-hover hover:text-fg"
-            title="Artifacts"
-          >
-            <PagesIcon class="size-5" />
-          </a>
-          <a
-            href={paths.schedules()}
-            class="grid size-10 place-items-center rounded-card text-muted hover:bg-hover hover:text-fg"
-            title="Schedules"
-          >
-            <TimeIcon class="size-5" />
-          </a>
-          <a
-            href={paths.settings()}
-            class="grid size-10 place-items-center rounded-card text-muted hover:bg-hover hover:text-fg"
-            title="Settings"
-          >
-            <Settings3Icon class="size-5" />
-          </a>
-        </div>
-        <div class="flex min-w-0 flex-1 flex-col pr-2">
-          <div class="pb-2">
-            <SearchButton />
-          </div>
-          <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pt-1 pb-4">
-            <Show
-              when={picked()}
-              fallback={
-                <>
-                  <Inbox data={data} />
-                  <div class="flex flex-col gap-px">
-                    <SectionHead label="Recent" />
-                    <For each={recent()} keyed={(s) => s.id}>
-                      {(s) => <SessionItem data={data} session={s()} where />}
-                    </For>
-                  </div>
-                </>
-              }
-            >
-              {(s) => (
-                <div class="flex flex-col gap-3">
-                  <div class="px-2 text-headline-semibold">{s().name}</div>
-                  <For each={s().groups} keyed={(g) => g.key}>
-                    {(g) => <WorkspaceBlock data={data} group={g()} named />}
-                  </For>
-                </div>
-              )}
-            </Show>
-          </div>
-        </div>
-      </div>
-    </nav>
-  );
-}
-
-export default function NextSidebar() {
-  return (
-    <Show when={sidebarShape() === 'rail'} fallback={<TreeSidebar />}>
-      <RailSidebar />
-    </Show>
   );
 }

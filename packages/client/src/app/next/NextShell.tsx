@@ -14,21 +14,25 @@ import {
   sliding,
 } from '../../ui/layout';
 import { HoldMusic } from '../../voice/CallBar';
-import { centreView, panelMode, sidebarShape } from './mode';
+import { centreView, panelMode } from './mode';
 import NextPanel from './NextPanel';
 import NextSidebar from './NextSidebar';
 
-// The layout spike's frame. Chrome (sidebar, side panel) sits on the grey
-// ground, and the page you read is one white card on it, as in BoardUI's
-// dashboards: the eye goes to the card. On the phone the card fills the
-// screen, and the sidebar and the panel come in as BoardUI's drawers.
+// The layout spike's frame, after BoardUI's app templates: a white page,
+// the sidebar a grey card inset on it, and on a session the chat a second
+// grey card, with the side panel open on the white beside it (BoardUI's AI
+// chat). Dashboards like the board sit on the white itself. On the phone
+// the page fills the screen, and the sidebar and the panel come in as
+// BoardUI's drawers.
 export default function NextShell(props: { children: JSX.Element }) {
-  const sidebarWidth = () => (sidebarShape() === 'rail' ? 312 : 272);
+  const sidebarWidth = () => 280;
   const location = useLocation();
   // Only pages in a workspace have files and changes to show.
   const inWorkspace = () => /^\/[pst]\//.test(location.pathname);
+  // A conversation reads in its own card; pages with their own header don't.
+  const carded = () => /^\/[bst]\//.test(location.pathname);
   return (
-    <div class="flex h-dvh overflow-hidden bg-panel">
+    <div class="flex h-dvh overflow-hidden bg-bg">
       <div
         class={[
           'hidden shrink-0 justify-end overflow-hidden md:flex',
@@ -37,7 +41,10 @@ export default function NextShell(props: { children: JSX.Element }) {
         ]}
         style={{ width: sidebarHidden() ? '0px' : `${sidebarWidth()}px` }}
       >
-        <div class="flex shrink-0" style={{ width: `${sidebarWidth()}px` }}>
+        <div
+          class="flex shrink-0 py-2 pl-2"
+          style={{ width: `${sidebarWidth()}px` }}
+        >
           <Errored fallback={(error) => <Failed error={error()} />}>
             <Loading fallback={<nav class="flex-1" />}>
               <NextSidebar />
@@ -50,8 +57,8 @@ export default function NextShell(props: { children: JSX.Element }) {
       <main
         class={[
           'relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg',
-          'md:my-2 md:mr-2 md:rounded-sheet md:border md:border-line md:shadow-2xs',
-          sidebarHidden() && 'md:ml-2',
+          carded() && 'md:m-2 md:rounded-tray md:bg-panel',
+          !carded() && 'md:pt-2',
         ]}
         style={{ '--sidebar-w': '0px', '--panel-w': '0px' }}
       >
@@ -96,7 +103,7 @@ export default function NextShell(props: { children: JSX.Element }) {
       >
         <DrawerContent size="sm" aria-label="Sessions" class="flex! p-0!">
           <Loading fallback={<nav class="flex-1" />}>
-            <NextSidebar />
+            <NextSidebar drawer />
           </Loading>
         </DrawerContent>
       </Drawer>

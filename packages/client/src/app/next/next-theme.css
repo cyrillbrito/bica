@@ -98,6 +98,13 @@
   --animate-check-draw: check-draw 200ms var(--ease-draw) both;
   --animate-sweep: sweep 1.6s var(--ease-draw) infinite;
   --animate-countdown: countdown 5s linear forwards;
+  /* BoardUI's KPI and page-title sizes, which the kit doesn't have yet. */
+  --text-display-medium: 28px;
+  --text-display-medium--line-height: 34px;
+  --text-display-medium--font-weight: 500;
+  --text-title-1-medium: 24px;
+  --text-title-1-medium--line-height: 30px;
+  --text-title-1-medium--font-weight: 500;
   --text-title-2-medium: 20px;
   --text-title-2-medium--line-height: 26px;
   --text-title-2-medium--font-weight: 500;

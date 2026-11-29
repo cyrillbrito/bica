@@ -6,7 +6,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
-import { CloseIcon } from '@bica/ui/icons/icons';
+import { CloseIcon, FileList3Icon, GitCommitIcon } from '@bica/ui/icons/icons';
 import { openFromSearch } from '../../files/files';
 import { filesTab } from '../../files/FilesTab';
 import { gitTab } from '../../git/GitTab';
@@ -65,8 +65,14 @@ export default function NextPanel(props: {
             onValueChange={(v) => setPicked(v as PanelTab)}
             aria-label="Side panel"
           >
-            <SegmentedControlItem value="git">Changes</SegmentedControlItem>
-            <SegmentedControlItem value="files">Files</SegmentedControlItem>
+            <SegmentedControlItem value="git" class="gap-1.5">
+              <GitCommitIcon class="size-4" />
+              Changes
+            </SegmentedControlItem>
+            <SegmentedControlItem value="files" class="gap-1.5">
+              <FileList3Icon class="size-4" />
+              Files
+            </SegmentedControlItem>
           </SegmentedControl>
         </Show>
         <span class="flex-1" />

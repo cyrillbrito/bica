@@ -43,6 +43,8 @@ import { MenuButton, type MenuEntry } from '../../ui/ContextMenu';
 import VoiceSettings from '../../voice/VoiceSettings';
 import TitleInput from '../../sessions/TitleInput';
 import TopBar from '../../app/TopBar';
+import ComposerStatus from '../../app/next/ComposerStatus';
+import { isNext } from '../../app/next/mode';
 import { IconButton } from '../../ui/Button';
 import Empty from '../../ui/Empty';
 import {
@@ -337,15 +339,17 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <TopBar
         actions={
           <>
-            <Ready>
-              {(v) => (
-                <ContextChip
-                  id={props.params.id!}
-                  view={v()}
-                  usage={usage()!}
-                />
-              )}
-            </Ready>
+            <Show when={!isNext()}>
+              <Ready>
+                {(v) => (
+                  <ContextChip
+                    id={props.params.id!}
+                    view={v()}
+                    usage={usage()!}
+                  />
+                )}
+              </Ready>
+            </Show>
             <MenuButton size="md" title="Session actions" items={sessionMenu} />
           </>
         }
@@ -415,7 +419,10 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <div class="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={stick.scroller}
-          class="flex flex-1 flex-col overflow-y-auto overscroll-contain border-t border-line"
+          class={[
+            'flex flex-1 flex-col overflow-y-auto overscroll-contain',
+            !isNext() && 'border-t border-line',
+          ]}
           inert={!!open()}
         >
           <div
@@ -496,7 +503,12 @@ export default function Session(props: RouteProps<'/s/:id'>) {
               and the scroll height already counts it. */}
           <div
             ref={stick.content}
-            class="pointer-events-none sticky bottom-0 bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_--spacing(8))] pt-8"
+            class={[
+              'pointer-events-none sticky bottom-0 pt-8',
+              isNext()
+                ? 'bg-[linear-gradient(to_bottom,transparent,var(--color-panel)_--spacing(8))] max-md:bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_--spacing(8))]'
+                : 'bg-[linear-gradient(to_bottom,transparent,var(--color-bg)_--spacing(8))]',
+            ]}
           >
             <div class="chat-column pointer-events-auto pb-[max(--spacing(4),env(safe-area-inset-bottom))]">
               <CallBar
@@ -563,6 +575,21 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                   controls={modelPicker()}
                   onCall={() => void startCall(props.params.id!)}
                 />
+                <Show when={isNext()}>
+                  <ComposerStatus
+                    context={
+                      <Ready>
+                        {(v) => (
+                          <ContextChip
+                            id={props.params.id!}
+                            view={v()}
+                            usage={usage()!}
+                          />
+                        )}
+                      </Ready>
+                    }
+                  />
+                </Show>
               </div>
             </div>
           </div>
