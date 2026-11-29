@@ -133,9 +133,9 @@ export function MacLights() {
       class="flex w-[70px] shrink-0 items-center gap-2 pl-1"
       aria-hidden="true"
     >
-      <span class="size-3 rounded-full bg-[#ff5f57]" />
-      <span class="size-3 rounded-full bg-[#febc2e]" />
-      <span class="size-3 rounded-full bg-[#28c840]" />
+      <span class="size-3 rounded-full" style={{ background: '#ff5f57' }} />
+      <span class="size-3 rounded-full" style={{ background: '#febc2e' }} />
+      <span class="size-3 rounded-full" style={{ background: '#28c840' }} />
     </div>
   );
 }
@@ -146,20 +146,22 @@ export function MacLights() {
 function TopRow(props: { end?: JSX.Element }) {
   return (
     <div class="flex h-12 shrink-0 items-center gap-0.5 px-2 pt-[env(safe-area-inset-top)] box-content">
-      <Show
-        when={macChrome()}
-        fallback={
-          <a
-            href={paths()}
-            class="mr-1 flex items-center gap-2 rounded-lg px-1.5 py-1 text-headline-semibold"
-            onClick={closeDrawer}
-          >
-            <Logo size={20} />
-            Bica
-          </a>
-        }
+      {/* The Mac app is never phone sized: there the logo stays. */}
+      <a
+        href={paths()}
+        class={[
+          'mr-1 flex items-center gap-2 rounded-lg px-1.5 py-1 text-headline-semibold',
+          macChrome() && 'md:hidden',
+        ]}
+        onClick={closeDrawer}
       >
-        <MacLights />
+        <Logo size={20} />
+        Bica
+      </a>
+      <Show when={macChrome()}>
+        <span class="max-md:hidden">
+          <MacLights />
+        </span>
       </Show>
       <ToolButton
         icon={LayoutLeftIcon}
@@ -167,16 +169,18 @@ function TopRow(props: { end?: JSX.Element }) {
         onClick={toggleSidebar}
       />
       <Show when={macChrome()}>
-        <ToolButton
-          icon={ArrowLeftSIcon}
-          label="Back (⌘[)"
-          onClick={() => history.back()}
-        />
-        <ToolButton
-          icon={ArrowRightSIcon}
-          label="Forward (⌘])"
-          onClick={() => history.forward()}
-        />
+        <span class="flex max-md:hidden">
+          <ToolButton
+            icon={ArrowLeftSIcon}
+            label="Back (⌘[)"
+            onClick={() => history.back()}
+          />
+          <ToolButton
+            icon={ArrowRightSIcon}
+            label="Forward (⌘])"
+            onClick={() => history.forward()}
+          />
+        </span>
       </Show>
       <span class="flex-1 self-stretch" data-tauri-drag-region />
       {props.end}
@@ -401,7 +405,6 @@ function ProjectBlock(props: {
   section: { key: string; name: string; groups: Group[] };
 }) {
   const menus = createSidebarMenus({ rename: () => {} });
-  const navigate = useNavigate();
   const open = () => !closedProjects().includes(props.section.key);
   const main = () => props.section.groups.find((g) => !g.worktree);
   const named = () =>
@@ -613,8 +616,10 @@ function RailTile(props: {
   );
 }
 
+// Two letters, since projects often share the first one.
 function initial(name: string) {
-  return name.trim().slice(0, 1).toLocaleUpperCase() || '?';
+  const n = name.trim();
+  return n ? n[0]!.toLocaleUpperCase() + (n[1] ?? '') : '?';
 }
 
 /** Option B: a rail of projects, and a list of the picked one. */

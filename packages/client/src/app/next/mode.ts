@@ -54,10 +54,18 @@ export function setMode(change: Partial<Mode>) {
   setModeSignal(m);
 }
 
-export const isNext = () => mode().next;
-export const sidebarShape = () => mode().sidebar;
-export const panelMode = () => mode().panel;
-export const macChrome = () => mode().mac;
+export function isNext() {
+  return mode().next;
+}
+export function sidebarShape() {
+  return mode().sidebar;
+}
+export function panelMode() {
+  return mode().panel;
+}
+export function macChrome() {
+  return mode().mac;
+}
 
 // Inline panel mode: what the centre shows beside the session, picked in
 // its header. Chat alone, or the changes or files column next to it.

@@ -13,7 +13,10 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
+import { needsYou } from '@bica/shared/status';
 import { useCurrentWorkspace } from '../../projects/projects';
+import { paths } from '../../router';
+import { useSessions } from '../../sessions/sessions';
 import {
   noPanels,
   sidebarHidden,
@@ -30,6 +33,26 @@ import {
 } from './mode';
 import { setPanelTab } from './NextPanel';
 import { MacLights, ToolButton } from './NextSidebar';
+
+function AttentionCount() {
+  const sessions = useSessions();
+  const location = useLocation();
+  const count = () =>
+    sessions().filter(
+      (s) =>
+        !s.archivedAt &&
+        !s.bot &&
+        needsYou(s.status) &&
+        !(s.status === 'done' && location.pathname === paths.s(s.id)()),
+    ).length;
+  return (
+    <Show when={count()}>
+      <span class="pointer-events-none absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-caption-1-semibold text-on-fill tabular-nums">
+        {count()}
+      </span>
+    </Show>
+  );
+}
 
 // The centre card's header: the page's title and where it runs on the left,
 // its own actions on the right. When the sidebar hides, the window buttons
@@ -63,12 +86,18 @@ export default function NextTopBar(props: {
           <MacLights />
         </span>
       </Show>
-      <ToolButton
-        icon={LayoutLeftIcon}
-        label="Show the sidebar (⌘B)"
-        class={sidebarHidden() ? '' : 'md:hidden'}
-        onClick={toggleSidebar}
-      />
+      <span class={['relative', !sidebarHidden() && 'md:hidden']}>
+        <ToolButton
+          icon={LayoutLeftIcon}
+          label="Show the sidebar (⌘B)"
+          onClick={toggleSidebar}
+        />
+        {/* With the sidebar out of sight, its Needs you count rides on
+            the button that brings it back. */}
+        <Loading>
+          <AttentionCount />
+        </Loading>
+      </span>
       <Show when={sidebarHidden() && macChrome()}>
         <span class="flex max-md:hidden">
           <ToolButton
