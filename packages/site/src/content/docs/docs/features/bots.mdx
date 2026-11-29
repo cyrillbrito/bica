@@ -54,6 +54,6 @@ Edit bot shows three files from its home, which you and the bot both edit:
 - Soul (`SOUL.md`): how it talks, and its opinions and limits.
 - About you (`USER.md`): what it knows about you.
 
-It keeps its memory next to them, starting from `MEMORY.md`. Bica tidies the chat while it's idle, so it can run for months: it trims old tool output, and asks the bot to save what matters before older turns get summarized. This needs Anthropic's models. Start a new session gives it a fresh chat with the same memory.
+It keeps its memory next to them, starting from `MEMORY.md`. Bica tidies the chat while it's idle, so it can run for months: it trims old tool output, and asks the bot to save what matters before older turns get summarized. This needs Anthropic's models. Start a new session gives it a fresh chat with the same memory. With [dreams](/docs/features/dreams/) on, a nightly pass checks and tidies its memory files too.
 
 Delete bot archives its chat and the sessions in its workspace. Sessions it started in your projects stay open and become yours, and its files stay on disk.

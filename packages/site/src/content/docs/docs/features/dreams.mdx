@@ -1,0 +1,44 @@
+---
+title: 'Dreams'
+description: 'A nightly pass over the day''s sessions that improves your projects'' instructions, your bots'' memory, and your own instructions.'
+sidebar:
+  order: 3
+---
+
+Dreams use the night to learn from the day's sessions. While you sleep, Bica goes over what you and your agents said, finds where an agent was corrected, failed, or worked from a stale fact, and fixes what agents start from: a project's instructions, a bot's memory, or your own `~/.bica` files. In the morning you read a short report and keep what you like.
+
+## Turn it on
+
+Open Settings, find Dreams, and switch on Dream every night. Pick the time, on your computer's clock. If the computer is asleep then, the dreams start when it wakes, unless it's already well into the next day.
+
+Each dream is a session that runs on your default model, so it costs what a long session costs. A project or bot with no sessions since its last dream is skipped.
+
+```d2 title="Each night: projects, then bots, then you"
+direction: right
+sessions: Day's sessions {style.multiple: true}
+project: Project dream
+bot: Bot dream
+you: Your dream {class: focus}
+branch: dream branch {class: files}
+home: Bot's memory {class: files}
+sessions -> project -> branch: proposes
+sessions -> bot -> home: edits, commits
+project -> you: logs
+bot -> you: logs
+```
+
+## Projects: proposals on a branch
+
+Each project gets a `dream` worktree. Every proposed change is one commit on its `dream` branch, with the sessions and quotes that justify it in the message. The dream leans toward deleting and rewording over adding lines. Its session sits in the `dream` worktree with the report unread.
+
+Review it like any [worktree](/docs/basics/projects/): merge what you want from the [Git tab](/docs/basics/git/) or a pull request, drop a commit you don't want, or remove the worktree to reject it all. The next dream sees what you merged and dropped, and doesn't propose a dropped change again without new evidence.
+
+## Bots: memory kept tidy
+
+A bot's dream checks its memory files against what was said: it fixes wrong notes, merges duplicates, drops stale ones, and keeps `MEMORY.md` short. It never changes what you said about yourself in `USER.md`. Bica commits every night's edits in the bot's home, a git repo, so you can undo one, and throws out a night that grows the memory too big or deletes too much of it. The bot gets the report and decides whether to tell you. See [Bots](/docs/features/bots/#its-files).
+
+## You: proposals you approve
+
+Once the dreams of several projects or bots, over more than one night, point at the same habit, such as replies that run long, a session called "Dream: you" appears under Chats. It lists numbered changes to your own [instructions and skills](/docs/features/instructions/) and edits nothing. Answer "apply 1 and 3", and it applies only those.
+
+A dream with nothing worth proposing replies "Nothing new" and goes straight to the archive.

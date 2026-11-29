@@ -68,6 +68,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - Opening pull requests, and comparing a worktree against its branch base.
 - Push notifications and a server switcher in the native apps.
 - A file watcher instead of polling.
+- A Dreams page, and a per-project switch for dreaming.
 - Live data in artifacts, and clicks inside one that send a prompt.
 - A file mode in the command palette: `/` searches the workspace's files, and ⌘P opens straight into it.
 - A new look after BoardUI's design. Two branches on GitHub hold the trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
@@ -95,9 +96,10 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [orchestration.md](docs/orchestration.md): sessions working with other sessions: parents and child sessions, Detach, watching, notes, and the session tools. Read before changing how sessions start, message, or hear of each other.
 - [system-prompt.md](docs/system-prompt.md): the system prompt's sections, project instructions, skills, and reply rules. Read before changing what the agent is told.
 - [context-usage.md](docs/context-usage.md): the context chip, prompt cache, spend, compaction, pruning.
-- [agents.md](docs/agents.md): the Coding and Bot agents, what an agent holds, and what Bica does around it. Read before changing what a kind of session gets.
+- [agents.md](docs/agents.md): the Coding, Bot, and Dream agents, what an agent holds, and what Bica does around it. Read before changing what a kind of session gets.
 - [schedules.md](docs/schedules.md): reminders and routines, prompts that fire later, once or on a repeat, back into a session or as a new one; the Schedules page. Read before changing them.
 - [bots.md](docs/bots.md): the long-lived agents you make, each with a home, a workspace, and one session that gets work done through others; their Watching strip, memory files, and housekeeping. Read before changing bots or long-lived sessions.
+- [dreams.md](docs/dreams.md): the nightly dreams over recent sessions, the Dream agent, project proposals on a `dream` branch, bot memory edits committed in the home, your own dream, the digest, and dream logs. Read before changing dreams or what they read.
 - [voice.md](docs/voice.md): voice calls, handoffs, hold music, and dictation.
 - [projects.md](docs/projects.md): projects, worktrees, chats, pull requests, the sidebar.
 - [layout.md](docs/layout.md): the sidebar, the centre, and the side panel on each screen size, and the side panel's tabs. Read before adding a side panel tab.
@@ -123,7 +125,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [fast-loading.md](docs/explorations/fast-loading.md): opening, switching, and reconnecting faster on the phone.
 - [artifacts.md](docs/explorations/artifacts.md): live data in artifacts, and clicks inside one that send a prompt.
 - [rich-replies.md](docs/explorations/rich-replies.md): cards and forms in the middle of a reply.
-- [agent-memory.md](docs/explorations/agent-memory.md): how bots remember: what other bots do, dreaming, search over past sessions, and a capped core. Read before changing bot memory.
+- [agent-memory.md](docs/explorations/agent-memory.md): how bots remember: what other bots do, search over past sessions, and a capped core with a fill gauge. Read before changing bot memory.
 - [bots.md](docs/explorations/bots.md): what other bot products do that Bica's bots don't yet: waking on events, notifications, and finer limits on connected apps.
 - [session-progress.md](docs/explorations/session-progress.md): agent to-do lists, the removed Recap tab, and what could show a session's progress instead.
 - [self-hosted-auth.md](docs/explorations/self-hosted-auth.md): a token for the socket, so the network isn't the only lock.

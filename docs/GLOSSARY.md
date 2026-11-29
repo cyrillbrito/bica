@@ -72,7 +72,7 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 [agents.md](./agents.md), [system-prompt.md](./system-prompt.md)
 
-**Agent**: What a session runs as: its system prompt, model and effort, extensions, and skills, as in Pi Durable. Coding or Bot. _Avoid_: profile, persona, mode
+**Agent**: What a session runs as: its system prompt, model and effort, extensions, and skills, as in Pi Durable. Coding, Bot, or Dream. _Avoid_: profile, persona, mode
 
 **System prompt**: Everything the agent is told before the transcript, built from prompt sections. _Avoid_: instructions (that is the `AGENTS.md` files), prompt (that is what a session works on)
 
@@ -145,6 +145,20 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 **Memory index**: The `MEMORY.md` in a bot's home, loaded into its system prompt. _Avoid_: profile, memory doc
 
 **Memory save**: A run Bica asks for before housekeeping compacts, where the agent writes to its memory files. OpenClaw calls it a memory flush. _Avoid_: memory dump
+
+## Dreams
+
+[dreams.md](./dreams.md)
+
+**Dream**: Bica's nightly pass over one target's recent sessions, a project, a bot, or you, run as a session of the Dream agent, to improve what agents are given. Dreaming is having them on. _Avoid_: reflection, consolidation, retro, night run
+
+**Digest**: The Markdown file of what was said in a dream's sessions during its window, its only evidence besides the files it improves. _Avoid_: summary, transcript dump
+
+**Dream log**: The short file each dream writes: its changes with the signal each targets, verdicts on earlier changes, what it held back, and for bots what it forgot. _Avoid_: diary, journal, report (that is its reply)
+
+**Dream worktree**: A project's standing `dream` worktree and branch, where its dreams commit proposals for you to merge or drop. _Avoid_: dream branch (for the folder)
+
+**Verdict**: What a dream log says became of an earlier change: worked, failed, too far, or unknown. A project's dream commits are also accepted, rejected, or pending by what git shows. _Avoid_: score, grade
 
 ## Schedules
 

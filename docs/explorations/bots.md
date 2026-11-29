@@ -34,7 +34,7 @@ The bots reach the phone through Telegram, WhatsApp, iMessage, or their own app.
 
 ## Memory
 
-[agent-memory.md](./agent-memory.md) holds the memory ideas: what the other bots do, dreaming, and what Bica could build.
+[agent-memory.md](./agent-memory.md) holds the memory ideas: what the other bots do, and what Bica could build beyond its nightly [dreams](../dreams.md).
 
 ## Connected apps
 

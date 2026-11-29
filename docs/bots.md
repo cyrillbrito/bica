@@ -42,6 +42,8 @@ The name and color live in Bica, not in a file, and the system prompt says the n
 
 `MEMORY.md` is its memory index. It starts with a plain list of open work, one line per open session: what it is for, where it stands, and whose move it is. Below it, it links one memory file per area. Live status comes from the sessions themselves, so the files hold only what Bica can't know. The bot saves only what you said or it verified, and writes facts, not orders, since an order gets read later as a new instruction.
 
+With dreaming on, a nightly [dream](./dreams.md#a-bots-dream) checks these files against the day's sessions, fixes and tidies them, and commits the result in the home, which it makes a git repo. The bot hears what changed in a note.
+
 ## Housekeeping
 
 A bot's session is a long-lived session: it lasts months, so the conversation is short-term memory, trimmed regularly, and the files in its home are long-term memory. Housekeeping is what Bica does for it while it sits idle, so it never interrupts your work.
