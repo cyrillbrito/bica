@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "typecheck": "bun check",
+    "typecheck": "astro sync && bun check",
     "pdf": "astro build && bun scripts/pdf.ts",
     "links": "bun scripts/check-links.mjs",
     "deploy": "astro build && bun scripts/check-links.mjs && wrangler deploy"

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "NODE_ENV=development vite dev",
     "build": "vite build",
     "typecheck": "bun check && bun check -p tsconfig.node.json"
   },
