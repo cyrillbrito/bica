@@ -1,5 +1,5 @@
 // Bica in a process of its own, for tests that kill it:
-//   bun packages/server/src/testing/serve.ts <root> <hang | answer text | start-child>
+//   bun packages/server/src/testing/serve.ts <root> <hang | answer text | start-child | start-terminal>
 // Prints its port once it listens, `working` once a held answer starts, and
 // `asked: <prompt>` for each answer.
 import type { Context } from '@earendil-works/pi-ai';
@@ -11,7 +11,7 @@ import {
 import { startBica } from './bica';
 
 const [root, mode, text = ''] = process.argv.slice(2);
-const bica = await startBica({ root });
+const bica = await startBica({ root, rex: mode === 'start-terminal' });
 
 /** The newest prompt or tool result the model answers. */
 function lastAsked(context: Context) {
@@ -52,5 +52,19 @@ else if (mode === 'start-child')
         { stopReason: 'toolUse' },
       );
     }),
+  );
+// A session that opens a terminal printing BEFORE, then reads its input;
+// Bica uses Rex for it.
+else if (mode === 'start-terminal')
+  bica.reply(
+    fauxAssistantMessage(
+      fauxToolCall('terminal_start', {
+        name: 'server',
+        command: 'echo BEFORE; cat',
+        wait: 0,
+      }),
+      { stopReason: 'toolUse' },
+    ),
+    fauxAssistantMessage('Started the server.'),
   );
 console.log(`port ${bica.port}`);

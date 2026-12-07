@@ -84,7 +84,6 @@ import {
   removeTerminal,
   resizeTerminal,
   restartTerminal,
-  stopTerminal,
   watchTerminal,
   watchTerminals,
   writeTerminal,
@@ -237,7 +236,6 @@ const calls: Handlers = {
   'terminal.input': async ({ id, data }) => writeTerminal(id, data),
   'terminal.resize': async ({ id, cols, rows }) =>
     resizeTerminal(id, cols, rows),
-  'terminal.stop': async ({ id }) => stopTerminal(id),
   'terminal.restart': async ({ id }) => restartTerminal(id),
   'terminal.detach': async ({ id }) => detachTerminal(id),
   'terminal.remove': async ({ id }) => removeTerminal(id),

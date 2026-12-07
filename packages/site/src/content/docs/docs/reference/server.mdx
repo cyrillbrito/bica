@@ -7,7 +7,7 @@ sidebar:
 
 import { FileTree } from '@astrojs/starlight/components';
 
-Bica's server does the work: it runs the agents, the shells, and git, and keeps your data. Every window, from the Mac app to a phone, shows what one server sends. Settings → Server shows which server a window is talking to.
+Bica's server does the work: it runs the agents and git, follows the terminals Rex runs, and keeps your data. Every window, from the Mac app to a phone, shows what one server sends. Settings → Server shows which server a window is talking to.
 
 ```d2 title="The Mac app runs the server or finds one; every window connects to it"
 direction: down
@@ -43,7 +43,7 @@ launchctl kickstart -k gui/$(id -u)/sh.bica.server
 
 ## Running it yourself
 
-On a machine without the Mac app, start the `bica` file that `bun run build:bica` writes to `dist/bica/bica`. It logs to the terminal and runs until you stop it with Ctrl-C. Runs that were going continue the next time it starts, but its [terminals](/docs/basics/terminals/) end with it.
+On a machine without the Mac app, start the `bica` file that `bun run build:bica` writes to `dist/bica/bica`. It logs to the terminal and runs until you stop it with Ctrl-C. Runs that were going continue the next time it starts, and [terminals](/docs/basics/terminals/) keep running in Rex.
 
 | Flag | What it does | Default |
 | --- | --- | --- |

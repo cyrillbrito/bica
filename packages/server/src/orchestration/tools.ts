@@ -13,7 +13,7 @@ import type { SessionStatus } from '@bica/shared/protocol';
 import { isBusy } from '@bica/shared/status';
 import { CHATS_ID } from '@bica/shared/projects';
 import { listProjects } from '../projects/projects';
-import { allTerminals } from '../terminals/terminals';
+import { allTerminals, rexUp } from '../terminals/terminals';
 import { terminalState } from '../terminals/tools';
 import { spawnSession } from '../sessions/create';
 import { archiveWithWorktree } from '../projects/worktrees';
@@ -367,6 +367,11 @@ const list = defineTool({
     const lines: string[] = [];
     const self = open.find((s) => s.id === me);
     if (self) lines.push(`You are ${named(self)}, in ${self.cwd}.`, '');
+    if (!rexUp())
+      lines.push(
+        "Terminals: none, since Rex, which runs them, isn't running.",
+        '',
+      );
     for (const p of projects) {
       if (p.id === CHATS_ID) continue;
       lines.push(p.bot ? `${p.name}'s workspace (a bot's)` : p.name);

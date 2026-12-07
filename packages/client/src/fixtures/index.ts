@@ -237,7 +237,7 @@ export function fixture(topic: Topic, params: unknown) {
     case 'bots':
       return { value: data.bots };
     case 'terminals':
-      return { value: data.terminals };
+      return { value: { rex: true, terminals: data.terminals } };
     case 'conversation': {
       const talk = data.conversations?.views.get(p.id!);
       // A getter: the live transcript changes on its own timer.

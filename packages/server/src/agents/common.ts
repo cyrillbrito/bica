@@ -164,9 +164,10 @@ const TOOL_GUIDE: { tools: string[]; line: string; rules?: string[] }[] = [
       'terminal_send',
       'terminal_stop',
     ],
-    line: 'Shells the user sees in the sidebar, for anything that keeps running',
+    line: 'Shells in Rex that the user sees in the sidebar, for anything that keeps running',
     rules: [
       'Anything that keeps running (dev server, watcher, game server) goes in a terminal: terminal_start, never `&` or nohup in bash. Check `list` first: the user may already run it, and your own terminals can be reused with terminal_send. Stop the ones you started once you are done with them, unless the user wants them kept.',
+      'Use the `rex` CLI only for what these tools lack, such as splits, other hosts, or port forwards: only these tools wake you when a command ends.',
     ],
   },
   { tools: ['web_search', 'web_fetch'], line: 'Search the web and read pages' },

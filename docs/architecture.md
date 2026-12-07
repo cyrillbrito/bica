@@ -10,7 +10,7 @@ Bica is a Bun server on the dev machine and a web app that talks to it over one 
 │  project page · git       │◀─WebSocket──▶│  → .data/harness.sqlite              │
 │  terminals · settings     │   per tab    │ Projects, settings, keys, usage      │
 │                           │              │  → small JSON files in .data/        │
-│ no disk access            │              │ Git, files, and terminal shells      │
+│ no disk access            │              │ Git, files, and terminals via Rex    │
 └───────────────────────────┘              └──────────────────────────────────────┘
 ```
 
@@ -22,7 +22,7 @@ Bica is a Bun server on the dev machine and a web app that talks to it over one 
 - A session is one agent conversation in one workspace. See [sessions.md](./sessions.md).
 - An agent is what a session runs as: its system prompt, model, extensions, and skills. See [agents.md](./agents.md).
 - A run is the agent working on a prompt until it replies, made of turns: one model response and its tool calls each.
-- A terminal is a shell in a workspace, shared by you and the agents. See [terminals.md](./terminals.md).
+- A terminal is a shell in a workspace, shared by you and the agents. Rex, a separate terminal multiplexer, runs it, and Bica shows it and lets agents drive it. See [terminals.md](./terminals.md).
 - The harness is Pi Durable's engine inside the server. It runs every session and saves each turn before anyone sees it.
 
 ## Packages
@@ -30,7 +30,7 @@ Bica is a Bun server on the dev machine and a web app that talks to it over one 
 Every package lives in `packages/`, each with its own `package.json`. Three of them make up Bica, one per side, so each runs and type-checks on its own:
 
 - `client`: the Solid app, built by Vite, which runs in the browser. Its types have the DOM and no Bun or Node. `vite.config.ts` runs in Node, so `tsconfig.node.json` checks it apart, with Node's types.
-- `server`: plain Bun, with the socket, the agents, git, and the shells. Its types have Bun and no DOM. It reaches for Bun's own APIs before Node's: git runs only through `git/commands.ts`, one typed function per git command, with network ones under a timeout and never prompting (lint fails on raw git elsewhere), other commands through `Bun.spawn` (which has `timeout` and `maxBuffer`), timed jobs through `Bun.cron`, and outside calls through Bun's `WebSocket`, which takes headers. Paths, files, and logs stay on `node:fs` and `node:path`, where Bun has nothing better.
+- `server`: plain Bun, with the socket, the agents, git, and the connection to Rex for terminals. Its types have Bun and no DOM. It reaches for Bun's own APIs before Node's: git runs only through `git/commands.ts`, one typed function per git command, with network ones under a timeout and never prompting (lint fails on raw git elsewhere), other commands through `Bun.spawn` (which has `timeout` and `maxBuffer`), timed jobs through `Bun.cron`, and outside calls through Bun's `WebSocket`, which takes headers. Paths, files, and logs stay on `node:fs` and `node:path`, where Bun has nothing better.
 - `shared`: the code both run, imported as `@bica/shared/...`: the message types, the agents' names, what a session's status means (`status.ts`), and the transcript projection.
 
 The client can't import the server, because its `package.json` doesn't list it. Bun installs each package's dependencies apart, so a package sees only what it lists.
@@ -89,6 +89,7 @@ Bica's data sits in a data folder: `~/.bica/data` for the Mac app, `bica`, and `
 | Projects | `projects.json` |
 | Bots, in sidebar order | `bots.json` |
 | Schedules | `schedules.json` |
+| Terminals' parents and first commands, by Rex block id ([terminals.md](./terminals.md)) | `terminals.json` |
 | Bots' homes, unless one picked another folder: their files and memory | `bots/<id>/` |
 | Settings | `settings.json` |
 | Dreams: the last night and each target's window, then each night's digest and dream log per target ([dreams.md](./dreams.md)) | `dreams/state.json`, `dreams/<target>/` |

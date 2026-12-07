@@ -218,7 +218,11 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 [terminals.md](./terminals.md)
 
-**Terminal**: A shell in a workspace that you and the agents share. _Avoid_: console, pty
+**Terminal**: A shell in a workspace that you and the agents share, run by Rex. In Rex it is a block. _Avoid_: console, pty, block (outside Rex's own API)
+
+**Rex**: The terminal multiplexer whose server runs every terminal, so they outlive Bica. _Avoid_: the multiplexer, the terminal server
+
+**Rex session**: The Rex session that holds one workspace's terminals, labelled with the workspace's path. Not a Bica session. _Avoid_: session alone
 
 **First command**: The command a terminal types when it opens, and again on restart. _Avoid_: startup command, script
 

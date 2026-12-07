@@ -82,12 +82,16 @@ export default function TerminalView(props: { id: string }) {
       let made: Term | undefined;
       // The screen measures its cells once: the font must be in by then.
       const font = document.fonts.load('13px "Atkinson Hyperlegible Mono"');
-      void Promise.all([load(), font]).then(([m]) => {
+      // The canvas never asks for a missing glyph's font, so load it here.
+      const icons = document.fonts
+        .load('13px "Symbols Nerd Font Mono"', '\uf115')
+        .catch(() => {});
+      void Promise.all([load(), font, icons]).then(([m]) => {
         if (gone || !host) return;
         const style = getComputedStyle(host);
         made = new m.Terminal({
           fontSize: parseFloat(style.fontSize),
-          fontFamily: style.fontFamily,
+          fontFamily: `${style.fontFamily}, "Symbols Nerd Font Mono"`,
           cursorBlink: true,
           scrollback: 10_000,
           theme: {

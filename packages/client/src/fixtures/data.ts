@@ -158,7 +158,7 @@ function terminal(
     status: exitCode === null ? 'running' : 'exited',
     exitCode,
     busy: exitCode === null ? false : null,
-    lastExit: null,
+    ports: command === 'bun run dev' ? [3142] : [],
     startedBy: parent,
     parent,
     createdAt: now - HOUR,

@@ -16,7 +16,7 @@ import type { SessionSummary } from '@bica/shared/protocol';
 import { needsYou as needsYouNow, urgency } from '@bica/shared/status';
 import { useSessionActions } from '../../sessions/actions';
 import { renameSession, useSessions } from '../../sessions/sessions';
-import { useTerminals } from '../../terminals/terminals';
+import { useRex, useTerminals } from '../../terminals/terminals';
 import { setTheme, theme, type Theme } from '../../ui/theme';
 import { age } from '../../ui/time';
 import { useCurrentWorkspace } from '../../projects/projects';
@@ -54,6 +54,7 @@ export function useCommands() {
   const sessions = useSessions();
   const projects = useProjects();
   const terminals = useTerminals();
+  const rex = useRex();
   const workspace = useCurrentWorkspace();
   const bots = useBots();
 
@@ -299,7 +300,7 @@ export function useCommands() {
         group,
         run: nextNeedsYou,
       },
-      ...(w
+      ...(w && rex()
         ? [
             {
               id: 'a:terminal',

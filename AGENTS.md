@@ -45,6 +45,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 - Pi Durable, with `pi-ai` for models, runs the agent and stores it in SQLite.
 - Tailwind v4 with no component library, see [docs/UI.md](docs/UI.md).
 - Pierre for diffs, file views, and the file tree, through their plain JavaScript entries, not the React ones.
+- [Rex](https://www.superlogical.com/rex), a terminal multiplexer, runs every terminal. Bica connects to its server and never starts it. Its API is at `GET /llms.txt` on Rex's socket.
 - Oxlint and Oxfmt for linting and formatting.
 
 [docs/architecture.md](docs/architecture.md) explains how the parts fit together.
@@ -110,7 +111,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [artifacts.md](docs/artifacts.md): the HTML report pages agents build, the kit with its themes and charts, the viewer, and export. Read before changing artifacts, the kit, or the artifacts skill.
 - [git.md](docs/git.md): the Git tab and commit messages.
 - [command-palette.md](docs/command-palette.md): ⌘K and every keyboard shortcut. Read before adding a shortcut.
-- [terminals.md](docs/terminals.md): shared shells and the agent's terminal tools.
+- [terminals.md](docs/terminals.md): shared shells run by Rex, how Bica maps workspaces to Rex sessions, and the agent's terminal tools. Read before changing terminals.
 - [requests.md](docs/requests.md): requests, the cards a session waits on you with: questions and approvals, how they wait without running, and how an answer comes back. Read before adding a kind or changing how one is answered.
 - [mcp.md](docs/mcp.md): native MCP servers, trust, configuration, and HTTP OAuth. Read before changing MCP settings or tools.
 - [connectors.md](docs/connectors.md): connected apps through Composio, their tools in code mode, the apps line in the prompt, and approval cards. Read before changing them.

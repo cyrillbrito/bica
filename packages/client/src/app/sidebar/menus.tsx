@@ -32,6 +32,7 @@ import { setTheme, theme } from '../../ui/theme';
 import { confirmAction } from '../../ui/Confirm';
 import { toast } from '../../ui/Toast';
 import { nameOf, type Group } from './groups';
+import { useRex } from '../../terminals/terminals';
 
 const THEMES = {
   system: ['Light theme', 'light', SunIcon],
@@ -44,6 +45,7 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { actionsFor, startIn, openTerminalIn } = useSessionActions();
+  const rex = useRex();
 
   const newSession = (target: Target) => startIn(target);
 
@@ -86,15 +88,20 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
             icon: <PlusIcon />,
             onSelect: () => newSession(g.target!),
           },
-          {
-            label: 'New terminal here',
-            icon: <TerminalIcon />,
-            onSelect: () =>
-              void openTerminalIn({
-                projectId: g.target!.projectId,
-                cwd: g.target!.cwd!,
-              }),
-          },
+          // Terminals run in Rex: none to open without it.
+          ...(rex()
+            ? [
+                {
+                  label: 'New terminal here',
+                  icon: <TerminalIcon />,
+                  onSelect: () =>
+                    void openTerminalIn({
+                      projectId: g.target!.projectId,
+                      cwd: g.target!.cwd!,
+                    }),
+                },
+              ]
+            : []),
           {
             label: 'Files and changes',
             icon: <DiffIcon />,

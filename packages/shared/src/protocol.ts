@@ -523,22 +523,25 @@ export interface ProviderUsage {
 
 export type PlanUsage = ProviderUsage[];
 
-/** A shell in a workspace, maybe running a command (docs/terminals.md). */
+/** A shell in a workspace, run by Rex, maybe running a command (docs/terminals.md). */
 export interface TerminalInfo {
+  // The end of its Rex block's id, which the `rex` CLI takes too.
   id: string;
   projectId: string;
   cwd: string;
   title: string;
-  // The command it runs first, again on restart; null: none.
+  // The command Bica typed first, again on restart; null: none, or not
+  // opened by Bica.
   command: string | null;
   // The shell itself.
   status: 'running' | 'exited';
   exitCode: number | null;
-  // A command runs at its prompt; null: not known (no shell integration).
+  // A command runs at its prompt; null: not known yet.
   busy: boolean | null;
-  // The last finished command's exit code.
-  lastExit: number | null;
-  // The session whose agent started it; null: started by the user.
+  // TCP ports its programs listen on, such as a dev server's.
+  ports: number[];
+  // The session whose agent started it; null: started by the user, or
+  // outside Bica.
   startedBy: string | null;
   // The session in charge of it, which closes it when archived; null: none,
   // so it's yours (docs/terminals.md).
@@ -546,9 +549,15 @@ export interface TerminalInfo {
   createdAt: number;
 }
 
+/** Every terminal, and whether Rex, which runs them, is reachable. */
+export interface TerminalList {
+  rex: boolean;
+  terminals: TerminalInfo[];
+}
+
 /** A terminal's output, raw (escape codes and all), capped at the front. */
 export interface TerminalOutput {
-  // Bumped on restart: start a clean screen.
+  // Bumped when the screen is drawn again from Rex: start a clean screen.
   run: number;
   // Characters dropped from the front so far.
   start: number;
@@ -844,9 +853,9 @@ export interface Calls {
     args: { id: string; cols: number; rows: number };
     result: null;
   };
-  'terminal.stop': { args: { id: string }; result: null };
-  'terminal.restart': { args: { id: string }; result: null };
-  // Stops it if needed and drops it from the list.
+  // A fresh shell in a new terminal, in place of the old one: its id.
+  'terminal.restart': { args: { id: string }; result: string };
+  // Closes it in Rex, which ends what runs in it.
   'terminal.remove': { args: { id: string }; result: null };
   // Takes a terminal from its session: it's yours from now on.
   'terminal.detach': { args: { id: string }; result: null };
@@ -869,11 +878,11 @@ export interface Topics {
   'plan.usage': { params: Record<string, never>; value: PlanUsage };
   // Every file path in the workspace, minus what git ignores.
   files: { params: WorkspaceRef; value: string[] };
-  terminals: { params: Record<string, never>; value: TerminalInfo[] };
+  terminals: { params: Record<string, never>; value: TerminalList };
   artifacts: { params: Record<string, never>; value: Artifacts };
   // Soonest first.
   schedules: { params: Record<string, never>; value: Schedule[] };
-  // null: no such terminal (closed, or the server restarted).
+  // null: no such terminal (closed, or Rex isn't running).
   terminal: { params: { id: string }; value: TerminalOutput | null };
 }
 

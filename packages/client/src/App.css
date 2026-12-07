@@ -45,6 +45,15 @@
     U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
     U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+/* Only terminals use it: prompts and tools such as eza draw icons from Nerd
+   Fonts (MIT), which sit in the private use area no other font fills. */
+@font-face {
+  font-family: 'Symbols Nerd Font Mono';
+  src: url('/fonts/SymbolsNerdFontMono.woff2') format('woff2');
+  font-display: block;
+  unicode-range:
+    U+23FB-23FE, U+2665, U+26A1, U+2B58, U+E000-F8FF, U+F0000-FFFFD;
+}
 @font-face {
   font-family: 'Libron';
   src: url('/fonts/Libron-Regular.woff2') format('woff2');

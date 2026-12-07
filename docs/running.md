@@ -22,6 +22,10 @@ The Mac app runs the server from its server picker, either until the app quits o
 
 One server owns a data folder at a time, since Pi Durable's store has no lock of its own. A second one on the same folder refuses to start, so a test server needs its own `BICA_DATA_DIR`.
 
+## Rex for terminals
+
+Terminals need [Rex](https://www.superlogical.com/rex) running on the same machine. Install its app, and Bica connects to Rex's usual socket, or to the one `REX_SERVER` names. Bica never installs or starts Rex, and runs without terminals until Rex is up. Every Bica server on the machine, dev servers included, sees the same terminals ([terminals.md](./terminals.md#rex)).
+
 ## The `bica` binary
 
 `bun run build:bica` compiles the server and the built client into one file, `dist/bica/bica`, that runs anywhere with no repo. `--target bun-linux-x64` cross-compiles. `bica --port` and `BICA_DATA_DIR` move the port and the data. The entry is `packages/server/cli/bica.ts`.

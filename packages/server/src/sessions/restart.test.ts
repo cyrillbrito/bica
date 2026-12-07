@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { connect, shows } from '../testing/bica';
+import { connect, launch, shows } from '../testing/bica';
 
 const roots: string[] = [];
 afterAll(() =>
@@ -14,39 +14,6 @@ async function scratch() {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'bica-restart-')));
   roots.push(root);
   return root;
-}
-
-/** Bica in its own process, on the same data each time. */
-async function launch(root: string, ...mode: string[]) {
-  const child = Bun.spawn(
-    ['bun', join(import.meta.dir, '../testing/serve.ts'), root, ...mode],
-    { stdout: 'pipe', stderr: 'inherit' },
-  );
-  const reader = child.stdout.getReader();
-  let out = '';
-  const printed = async (pattern: RegExp) => {
-    while (!pattern.test(out)) {
-      const { value, done } = await reader.read();
-      if (done)
-        throw new Error(`Bica exited before printing ${pattern}:\n${out}`);
-      out += new TextDecoder().decode(value);
-    }
-  };
-  await printed(/port \d+/);
-  return {
-    child,
-    port: Number(out.match(/port (\d+)/)![1]),
-    printed,
-    working: () => printed(/working/),
-    async crash() {
-      child.kill('SIGKILL');
-      await child.exited;
-    },
-    async stop() {
-      child.kill();
-      await child.exited;
-    },
-  };
 }
 
 async function startWork(port: number, root: string) {

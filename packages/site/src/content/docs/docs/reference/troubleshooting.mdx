@@ -111,6 +111,6 @@ Bica runs git without a terminal, so git can't ask for a password. Use an SSH re
 
 Set `VISUAL` or `EDITOR` in your shell's login profile, such as `export EDITOR=code` in `~/.zprofile`. The Mac app passes it to the server when it starts the server, so press Stop next to This Mac in the server picker (File → Switch Server…), then Start and connect. When you run `bica` yourself, set it in that shell. Only GUI editors work.
 
-### Terminals are gone after a restart
+### Terminals are missing
 
-Restarting the server ends every shell. Open a new one with ⌃\`, or ask the agent to start its dev server again.
+Terminals run in [Rex](https://www.superlogical.com/rex). When its app isn't running, Bica hides them and a terminal's page says Rex isn't running. Open the Rex app, and they come back within seconds.
