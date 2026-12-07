@@ -15,7 +15,7 @@ import { startDreams } from './dreams/dreams';
 import { startTerminals } from './terminals/terminals';
 import { upgrade, websocket } from './socket';
 import { closeMcp } from './mcp/manager';
-import { setServerInfo, type BuildInfo } from './server-info';
+import { serveHealth, setServerInfo, type BuildInfo } from './server-info';
 
 // There is no login (docs/running.md), and a page on any website can point its
 // own name at 127.0.0.1 (DNS rebinding): the browser then treats Bica as that
@@ -52,6 +52,7 @@ export function serve(
     routes: {
       '/ws': (req, server) =>
         knownHost(req) ? upgrade(req, server) : forbidden(),
+      '/health': { GET: serveHealth },
       '/download/:token/*': { GET: serveDownload },
       '/blob/:hash': {
         GET: (req) => (knownHost(req) ? serveBlob(req) : forbidden()),

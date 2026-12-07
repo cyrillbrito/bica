@@ -141,13 +141,28 @@ async fn probe(window: tauri::WebviewWindow, server: String) -> Result<bool, Str
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .map_err(|e| e.to_string())?;
-    // An HTTP answer, not just an open port: `tailscale serve` accepts
-    // connections even when the server behind it is down.
-    Ok(client
-        .get(url)
+    // Bica's own health answer, not just any page: `tailscale serve` accepts
+    // connections when the server behind it is down, and the same host on
+    // another port may be another site.
+    let Ok(res) = client
+        .get(url.join("health").map_err(|e| e.to_string())?)
         .send()
         .await
-        .is_ok_and(|res| res.status().is_success()))
+    else {
+        return Ok(false);
+    };
+    if !res.status().is_success() {
+        return Ok(false);
+    }
+    Ok(res.bytes().await.is_ok_and(|body| is_bica(&body)))
+}
+
+fn is_bica(body: &[u8]) -> bool {
+    #[derive(serde::Deserialize)]
+    struct Health {
+        app: String,
+    }
+    serde_json::from_slice::<Health>(body).is_ok_and(|h| h.app == "bica")
 }
 
 #[tauri::command]
@@ -337,6 +352,18 @@ mod tests {
         assert_eq!(suffix("bica-2", BICA), Some("-2"));
         for label in ["launcherx", "launcher-", "launcher-x", "bica-2", "bica"] {
             assert_eq!(suffix(label, PICKER), None, "{label}");
+        }
+    }
+
+    #[test]
+    fn knows_bica_by_its_health_answer() {
+        assert!(is_bica(br#"{"app":"bica","runs":"binary"}"#));
+        for body in [
+            &b"<!doctype html><title>Bica</title>"[..],
+            br#"{"app":"other"}"#,
+            br#"{"status":"ok"}"#,
+        ] {
+            assert!(!is_bica(body));
         }
     }
 

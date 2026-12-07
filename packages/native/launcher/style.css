@@ -3,38 +3,48 @@
   font: 15px/1.45 system-ui;
   background: light-dark(#faf9f5, #1c1c20);
   color: light-dark(#282724, #e6e4df);
-  --line: light-dark(#ccc9c0, #55545a);
-  --muted: light-dark(#64615a, #aaa79f);
-  --hover: light-dark(#edeae2, #303036);
+  --line: light-dark(#dcd9d0, #3a393f);
+  --muted: light-dark(#6f6c64, #9d9a93);
+  --hover: light-dark(#f1eee7, #26262b);
+  --card: light-dark(#ffffff, #222226);
+  --accent: #b07650;
+  --selected: light-dark(#f6ece4, #2e2723);
+  --up: #3f9c5a;
+  --down: #c4553f;
+  -webkit-font-smoothing: antialiased;
 }
 body {
   margin: 0;
 }
 main {
-  max-width: 440px;
+  max-width: 420px;
   margin: 0 auto;
-  padding: max(20px, env(safe-area-inset-top)) 20px 20px;
+  padding: max(40px, env(safe-area-inset-top)) 24px 24px;
 }
 h1 {
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0 0 4px;
-}
-.hint,
-#status,
-small {
-  color: var(--muted);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
 }
 .hint {
   font-size: 13px;
-  margin: 0 0 16px;
+  color: var(--muted);
+  margin: 0 0 20px;
 }
+small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Servers: each row is the choice; its radio is hidden but keeps the keys. */
 ul {
   list-style: none;
   margin: 0 0 12px;
-  padding: 0;
+  padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
+  background: var(--card);
 }
 ul:empty {
   display: none;
@@ -43,31 +53,43 @@ li {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-right: 6px;
+  padding-right: 8px;
+  border-radius: 8px;
 }
-li + li {
-  border-top: 1px solid var(--line);
+li:hover {
+  background: var(--hover);
+}
+li[data-selected='true'] {
+  background: var(--selected);
+}
+li:has(.choice:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 li label {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   padding: 10px 12px;
   cursor: pointer;
 }
-li label input {
-  margin: 0;
+.choice {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 .text {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow-wrap: anywhere;
 }
-small {
-  font-size: 12px;
+.name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .dot {
   flex: none;
@@ -75,31 +97,46 @@ small {
   height: 8px;
   border-radius: 50%;
   background: var(--line);
+  animation: pulse 1.2s ease-in-out infinite;
 }
 .dot[data-up='true'] {
-  background: #3f9c5a;
+  background: var(--up);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--up) 22%, transparent);
+  animation: none;
 }
 .dot[data-up='false'] {
-  background: #c4553f;
+  background: var(--down);
+  animation: none;
 }
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* Controls */
 input,
 button {
   box-sizing: border-box;
-  min-height: 36px;
+  min-height: 38px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: transparent;
+  background: var(--card);
   color: inherit;
   padding: 6px 12px;
   font: inherit;
 }
-input[type='radio'],
+input::placeholder {
+  color: var(--muted);
+}
 input[type='checkbox'] {
   min-height: 0;
-  accent-color: #b07650;
+  margin: 0;
+  accent-color: var(--accent);
 }
 button {
   cursor: pointer;
+  font-weight: 500;
 }
 button:hover:not(:disabled) {
   background: var(--hover);
@@ -110,9 +147,35 @@ button:disabled {
 }
 button.icon {
   border: none;
-  min-width: 32px;
-  padding: 4px 8px;
+  background: transparent;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
   color: var(--muted);
+  opacity: 0;
+}
+li:hover button.icon,
+li[data-selected='true'] button.icon,
+button.icon:focus-visible {
+  opacity: 1;
+}
+button.icon:hover:not(:disabled) {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+@media (hover: none) {
+  button.icon {
+    opacity: 1;
+  }
+}
+button.text {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 13px;
+  border-radius: 6px;
+  background: transparent;
 }
 #add {
   display: flex;
@@ -124,9 +187,9 @@ button.icon {
 }
 fieldset {
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   margin: 12px 0 0;
-  padding: 8px 12px 10px;
+  padding: 8px 14px 10px;
 }
 legend {
   padding: 0 4px;
@@ -141,21 +204,42 @@ fieldset label,
   padding: 4px 0;
   cursor: pointer;
 }
+fieldset input[type='radio'] {
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
 .always {
-  margin-top: 12px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--muted);
 }
 .primary {
   width: 100%;
-  margin-top: 8px;
-  min-height: 40px;
+  margin-top: 12px;
+  min-height: 42px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
   font-weight: 600;
+}
+.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 88%, black);
 }
 input:focus-visible,
 button:focus-visible {
-  outline: 2px solid #b07650;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+#add input:focus-visible {
+  outline-offset: 0;
+  border-color: var(--accent);
+}
 #status {
+  min-height: 1.45em;
+  margin: 12px 0 0;
   overflow-wrap: anywhere;
   font-size: 13px;
+  color: var(--muted);
+  text-align: center;
 }

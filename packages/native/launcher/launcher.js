@@ -21,12 +21,12 @@ const params = new URLSearchParams(location.search);
 // A new window or Switch Server means the user wants to choose.
 const choosing = params.has('switch') || params.has('new');
 
-/** Saved servers: `{ url, starred, used }`, most recently used first. */
+/** Saved servers: `{ url, used }`, most recently used first. */
 let servers = JSON.parse(localStorage.getItem('bica.servers') || '[]');
 // The phone used to keep one address.
 const legacy = localStorage.getItem('bica.server');
 if (legacy) {
-  servers.push({ url: origin(legacy), starred: false, used: Date.now() });
+  servers.push({ url: origin(legacy), used: Date.now() });
   localStorage.removeItem('bica.server');
   save();
 }
@@ -52,6 +52,42 @@ function origin(address) {
   return `${new URL(text).origin}/`;
 }
 
+// Bica's ports: the server's, then the dev server's (docs/running.md).
+const PORTS = [3141, 3142];
+
+/** Where to look for an address, in order: as typed, or without a port, the default port and then Bica's. */
+function candidates(address) {
+  const url = new URL(origin(address));
+  const host = address
+    .trim()
+    .replace(/^[a-z]+:\/\//i, '')
+    .split('/')[0];
+  if (/:\d+$/.test(host)) return [url.href];
+  return [
+    url.href,
+    ...PORTS.map((port) => {
+      url.port = String(port);
+      return url.href;
+    }),
+  ];
+}
+
+/** The first of an address's candidates where Bica answers. */
+async function find(address) {
+  const urls = candidates(address);
+  const answers = await Promise.allSettled(
+    urls.map((server) => invoke('probe', { server })),
+  );
+  const found = urls.find((_, i) => answers[i].value === true);
+  if (found) return found;
+  const refused = answers.find((a) => a.status === 'rejected');
+  if (refused) throw refused.reason;
+  if (urls.length === 1) return urls[0];
+  throw new Error(
+    `Bica doesn't answer at ${short(urls[0])} on its default port, ${PORTS.join(', or ')}.`,
+  );
+}
+
 function short(url) {
   return url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 }
@@ -62,25 +98,29 @@ const RUNS = {
   other: 'Started outside the app',
 };
 
-/** This Mac first, then starred servers, then the five most recent. */
+/** This Mac first, then the eight most recent. */
 function rows() {
-  const rest = servers.filter((s) => s.url !== local?.url);
-  const starred = rest.filter((s) => s.starred);
-  const recent = rest
-    .filter((s) => !s.starred)
+  const recent = servers
+    .filter((s) => s.url !== local?.url)
     .sort((a, b) => b.used - a.used)
-    .slice(0, 5);
-  return [
-    ...(local ? [{ url: local.url, local: true }] : []),
-    ...starred,
-    ...recent,
-  ];
+    .slice(0, 8);
+  return [...(local ? [{ url: local.url, local: true }] : []), ...recent];
 }
 
-function button(text, label, onClick) {
+/** The line under a server's name: whether Bica answers there, in words. */
+function note(server, up) {
+  if (server.local) {
+    if (up === false && !local.runs) return 'Not running · Connect starts it';
+    return `${short(server.url)} · ${RUNS[local.runs] ?? 'Running'}`;
+  }
+  if (up === undefined) return 'Checking…';
+  return up ? 'Ready' : 'Not answering';
+}
+
+function button(text, label, onClick, className = 'icon') {
   const el = document.createElement('button');
   el.type = 'button';
-  el.className = 'icon';
+  el.className = className;
   el.textContent = text;
   el.title = label;
   el.ariaLabel = label;
@@ -94,50 +134,42 @@ function render() {
   list.replaceChildren(
     ...items.map((server) => {
       const li = document.createElement('li');
+      li.dataset.selected = String(server.url === selected);
       const label = document.createElement('label');
+      // Hidden: the row is the choice, and the radio keeps arrow keys working.
       const radio = document.createElement('input');
       radio.type = 'radio';
       radio.name = 'server';
+      radio.className = 'choice';
       radio.checked = server.url === selected;
       radio.addEventListener('change', () => {
         selected = server.url;
         render();
+        list.querySelector('input:checked')?.focus();
       });
+      const up = reachable.get(server.url);
       const dot = document.createElement('span');
       dot.className = 'dot';
-      const up = reachable.get(server.url);
       dot.dataset.up = up === undefined ? '' : String(up);
-      dot.title = up === undefined ? 'Checking' : up ? 'Answers' : 'No answer';
       const text = document.createElement('span');
       text.className = 'text';
       const name = document.createElement('span');
+      name.className = 'name';
       name.textContent = server.local ? 'This Mac' : short(server.url);
-      text.append(name);
-      if (server.local) {
-        const note = document.createElement('small');
-        note.textContent = `${short(server.url)} · ${
-          RUNS[local.runs] ?? 'Not running'
-        }`;
-        text.append(note);
-      }
+      const small = document.createElement('small');
+      small.textContent = note(server, up);
+      text.append(name, small);
       label.append(radio, dot, text);
       li.append(label);
       if (server.local) {
         if (local.runs === 'app' || local.runs === 'background') {
-          li.append(button('Stop', 'Stop the server on this Mac', stopLocal));
+          li.append(
+            button('Stop', 'Stop the server on this Mac', stopLocal, 'text'),
+          );
         }
       } else {
         li.append(
-          button(
-            server.starred ? '★' : '☆',
-            server.starred ? 'Unstar' : 'Star',
-            () => {
-              server.starred = !server.starred;
-              save();
-              render();
-            },
-          ),
-          button('×', 'Remove', () => {
+          button('×', `Remove ${short(server.url)}`, () => {
             servers = servers.filter((s) => s !== server);
             if (localStorage.getItem('bica.autoConnect') === server.url) {
               localStorage.removeItem('bica.autoConnect');
@@ -210,7 +242,7 @@ async function connect(url) {
     }
     const saved = servers.find((s) => s.url === url);
     if (saved) saved.used = Date.now();
-    else servers.push({ url, starred: false, used: Date.now() });
+    else servers.push({ url, used: Date.now() });
     save();
     await invoke('connect', { server: url });
     status.textContent = '';
@@ -227,15 +259,16 @@ $('#add').addEventListener('submit', async (event) => {
   const input = $('#address');
   let url;
   try {
-    url = origin(input.value);
-    // Checks the address against the hosts the app accepts.
+    status.textContent = `Looking for Bica at ${input.value.trim()}…`;
+    // Also checks the address against the hosts the app accepts.
+    url = await find(input.value);
     reachable.set(url, await invoke('probe', { server: url }));
   } catch (error) {
     status.textContent = String(error).replace(/^Error: /, '');
     return;
   }
   if (!servers.some((s) => s.url === url) && url !== local?.url) {
-    servers.push({ url, starred: false, used: Date.now() });
+    servers.push({ url, used: Date.now() });
     save();
   }
   input.value = '';

@@ -14,7 +14,9 @@ Both apps are Tauri 2 shells around the system web view. Features are built in t
 
 ## The server picker
 
-The picker lists saved servers, each just a URL, with a dot that is green when Bica answers there. On the Mac it also lists This Mac. You can add a server by URL, star it, or remove it.
+The picker lists saved servers, each just a URL, with a dot that is green when Bica answers there. On the Mac it also lists This Mac. You can add a server by its address or remove it.
+
+Bica answers means the server's `GET /health` returns `{ "app": "bica" }`, so an address that reaches another site counts as down, and Connect refuses it. An address can be typed without a scheme (`https`, or `http` for loopback) and without a port. Without a port, the picker tries the scheme's default port, then 3141, then 3142, and saves the first where Bica answers.
 
 Always connect to this server is off by default. With it on, the window skips the picker at launch, and the picker comes back when that server doesn't answer.
 
