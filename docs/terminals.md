@@ -43,7 +43,9 @@ Agents get four tools, shaped after Codex's and Claude Code's background shells.
 
 With `notify`, the agent gets a note when the command finishes, even if it is idle by then. A dev server rarely finishes, so its note usually means it crashed. Stopping on purpose sends no note, whether by `terminal_send` with Ctrl-C, a restart, or a close. Notes wait in memory, so a Bica restart drops them.
 
-An agent's bash has `REX_SESSION` set to its workspace's Rex session and the `rex` CLI on its PATH, so a `rex run` lands in the workspace and shows in the sidebar with no parent. The prompt keeps the CLI for what the tools lack, such as splits, other hosts, and port forwards.
+An agent's bash has `REX_SESSION` set to its workspace's Rex session and the `rex` CLI on its PATH, so a `rex run` lands in the workspace and shows in the sidebar with no parent. `REX_BLOCK` is empty, since that bash runs in no Rex pane. The prompt sends the rest of Rex, such as splits, other hosts, and port forwards, to the CLI.
+
+Bica ships no Rex skill. `rex skill setup` installs one in your home that matches the installed CLI, and Bica lists it like any other ([system-prompt.md](./system-prompt.md#skills)).
 
 ## Parent and Detach
 
