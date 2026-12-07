@@ -52,7 +52,7 @@ Tailscale keeps this setting across reboots, and the Mac app keeps the server ru
 
 ## The iPhone app
 
-The iPhone app is Bica in its own window, with links that open in Safari. It asks for the address from step 3 once and remembers it. It only accepts a Tailscale HTTPS address, so it can't be pointed anywhere else by mistake.
+The iPhone app is Bica in its own window, with links that open in Safari. It opens on the same server picker as the Mac app, without This Mac: add the address from step 3 and press Connect. It remembers the servers you used, and Always connect to this server skips the picker at launch while that server answers. It only accepts a Tailscale HTTPS address, so it can't be pointed anywhere else by mistake.
 
 There is no download, so you build it from the repo and install it on a phone connected to the Mac. That needs Xcode and an Apple developer account; [the native apps guide](https://github.com/cyrillbrito/bica/blob/main/docs/native.md#building) has the steps. Without it, Safari works just as well.
 

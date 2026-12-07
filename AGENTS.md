@@ -2,7 +2,7 @@
 
 Bica is a fast web UI for Pi agents, built on Pi Durable. It runs on the dev machine as a Mac app, and works from the iPhone app or any browser.
 
-The name is Bica, a Lisbon espresso, everywhere: the UI, docs, code, the binary, env vars, the data folder, the GitHub repo, and the package name. The domain is `bica.sh`. There is no second name ([naming record](docs/records/naming.md)).
+The name is Bica, a Lisbon espresso, everywhere: the UI, docs, code, the binary, env vars, the data folder, the GitHub repo, and the package name. The domain is `bica.sh`. There is no second name.
 
 ## Mindset
 
@@ -20,7 +20,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 
 ## Goals
 
-- Remote first. The server runs on the dev machine, the Mac app starts it, and the iPhone app or any browser reaches it from elsewhere.
+- Remote first. The server runs on the dev machine, the Mac app can run it, and the iPhone app or any browser reaches it from elsewhere.
 - Fast and polished. Interactions feel instant, output streams, and nothing jumps. Design quality counts as a feature.
 - Many sessions at once. You can watch them stream, steer or queue prompts while the agent works, and reconnect or join late without losing anything.
 - Reviewing the agent's work in full-size files and diffs.
@@ -30,7 +30,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 - The Pi coding agent itself. Bica runs its own agent on Pi Durable. The coding agent's code and extensions are a good source of ideas, since the APIs are close, but Bica never runs them.
 - A full IDE. Heavy editing opens your editor.
 - A native UI. The Mac and iPhone apps are thin shells that load the web app from a server ([native.md](docs/native.md)); features are built in the web app.
-- A plugin system. Features are plain code in their own folders, and agent behavior uses Pi Durable's extensions where that's simple ([extensibility record](docs/records/extensibility.md)).
+- A plugin system. Features are plain code in their own folders, and agent behavior uses Pi Durable's extensions where that's simple.
 
 ## Stack
 
@@ -69,7 +69,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 
 - Quick edits in Pierre's edit mode.
 - Opening pull requests, and comparing a worktree against its branch base.
-- Push notifications and a server switcher in the native apps.
+- Push notifications in the native apps.
 - A file watcher instead of polling.
 - A Dreams page, and a per-project switch for dreaming.
 - Live data in artifacts, and clicks inside one that send a prompt.
@@ -117,7 +117,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.
 - [running.md](docs/running.md): the ways to run Bica (the Mac app, the server alone, dev), the `bica` binary, ports, data folders, and Tailscale.
-- [native.md](docs/native.md): the Mac and iPhone apps: how they load Bica, the Mac's background server, building and installing them, and what native code may do. Read before changing `packages/native/`.
+- [native.md](docs/native.md): the Mac and iPhone apps: the server picker, running a server on the Mac, what native code may do, and building them. Read before changing `packages/native/`.
 - [UI.md](docs/UI.md): design rules, tokens, components, test data. Read before any UI work.
 - [website.md](docs/website.md): the home page, the user docs at bica.sh, how to write them, and the Cloudflare deploy. Read before changing the site, and update its pages when a feature changes.
 - [testing.md](docs/testing.md): what gets a test, how to write one, and the test server. Read before adding or changing a test.
@@ -136,12 +136,6 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [ui-hierarchy.md](docs/explorations/ui-hierarchy.md): what the side panel next to a session belongs to.
 - [voice-and-bots.md](docs/explorations/voice-and-bots.md): what's left from OpenAI's GPT-Live and Codex voice for calls and bots.
 - [work-lifecycle.md](docs/explorations/work-lifecycle.md): from a first question to a merged pull request.
-
-`docs/records/` holds big decisions the user asked to record: what was tried, what was found, and what was decided. Read the matching one before reopening its question. Write one only when the user asks for it; how the code is laid out today goes in `architecture.md`.
-
-- [extensibility.md](docs/records/extensibility.md): why features aren't extensions.
-- [naming.md](docs/records/naming.md): why the name is Bica and the domain is bica.sh.
-- [native-apps.md](docs/records/native-apps.md): why the Mac and iPhone apps are Tauri shells that load the web app from a server, and what they may never do.
 
 `docs/inspiration/` holds screenshots of other agent UIs, as ideas, not specs.
 

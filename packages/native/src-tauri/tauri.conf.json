@@ -12,7 +12,7 @@
         "label": "launcher",
         "title": "Bica",
         "width": 480,
-        "height": 520
+        "height": 560
       }
     ],
     "security": {
@@ -20,12 +20,15 @@
       "capabilities": [
         {
           "identifier": "launcher",
-          "description": "Only the bundled server picker can start or connect to a server",
-          "windows": ["launcher"],
+          "description": "Only the bundled server pickers can start, check, or connect to a server",
+          "windows": ["launcher", "launcher-*"],
           "permissions": [
             "allow-is-desktop",
+            "allow-probe",
             "allow-connect",
-            "allow-start-local"
+            "allow-local-server",
+            "allow-start-local",
+            "allow-stop-local"
           ]
         }
       ]

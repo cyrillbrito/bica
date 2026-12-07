@@ -29,7 +29,7 @@ Bica has no updater. You update it by pulling the repo and building the Mac app 
    cp -R packages/native/src-tauri/target/release/bundle/macos/Bica.app /Applications/
    ```
 
-3. Restart the server, which still runs the old version until it starts again:
+3. Restart the server, which still runs the old version until it starts again. With Only while the app is open, quitting and opening the Mac app does it. With Keep running when I quit, run:
 
    ```sh
    launchctl kickstart -k gui/$(id -u)/sh.bica.server
@@ -43,7 +43,7 @@ Your sessions, projects, and sign-ins stay as they were, and runs that were goin
 
 ## Back up
 
-Everything Bica keeps is in `~/.bica`: your sessions, projects, settings, and sign-ins in `~/.bica/data`, and your own `AGENTS.md`, skills, and chat folders next to it. To back it up, stop the server with `launchctl bootout gui/$(id -u)/sh.bica.server` and copy `~/.bica` somewhere safe. Opening the Mac app starts the server again. Your repos and their worktrees aren't in it; they stay where they are on your disk.
+Everything Bica keeps is in `~/.bica`: your sessions, projects, settings, and sign-ins in `~/.bica/data`, and your own `AGENTS.md`, skills, and chat folders next to it. To back it up, stop the server with Stop next to This Mac in the Mac app's server picker (File → Switch Server…), and copy `~/.bica` somewhere safe. Start and connect starts it again. Your repos and their worktrees aren't in it; they stay where they are on your disk.
 
 If you set `BICA_DATA_DIR`, copy that folder too. [The data folder](/docs/reference/server/#the-data-folder) lists every file.
 

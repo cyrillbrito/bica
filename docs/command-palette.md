@@ -29,6 +29,8 @@ Every row shows its shortcut, so the palette teaches them. Only actions you take
 - ⌃` opens a terminal in this page's workspace.
 - ⌘B and ⌥⌘B show or hide the sessions and files columns.
 
+In the Mac app, ⌘N (New Window) and ⇧⌘S (Switch Server…) belong to its File menu ([native.md](./native.md#mac)), so the web app leaves them free.
+
 Each [bot](./bots.md) has an entry in Bots that opens its session, found by its name or "bot". New bot makes one, a bot's session adds Edit bot under This bot, and New session in… offers each bot's workspace. They have no shortcut, since bots sit at the top of the sidebar.
 
 The palette lives in `packages/client/src/app/palette/`: `CommandPalette.tsx` draws it, `pages.tsx` lists what it offers, shortcuts included, and `commands.ts` holds the search.

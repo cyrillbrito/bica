@@ -11,21 +11,39 @@
     <script type="module" src="launcher.js"></script>
   </head>
   <body>
-    <main>
-      <h1>Bica</h1>
-      <form hidden>
-        <p>
-          Connect to Bica on your dev machine. Only use a server you trust: it
-          can run commands on that machine.
-        </p>
-        <label for="server">Server address</label
-        ><input
-          id="server"
-          type="url"
-          required
-          placeholder="https://machine.tailnet.ts.net"
-        /><button>Connect</button>
+    <main hidden>
+      <h1>Choose a server</h1>
+      <p class="hint">
+        Bica runs as a server on a dev machine, and this window connects to one.
+        Only use a server you trust: it can run commands on that machine.
+      </p>
+      <ul id="servers"></ul>
+      <form id="add">
+        <input
+          id="address"
+          aria-label="Server address"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="Add a server: https://machine.tailnet.ts.net"
+        /><button>Add</button>
       </form>
+      <fieldset id="modes" hidden>
+        <legend>Run a server on this Mac</legend>
+        <label
+          ><input type="radio" name="mode" value="app" checked /> Only while the
+          app is open</label
+        >
+        <label
+          ><input type="radio" name="mode" value="background" /> Keep running
+          when I quit</label
+        >
+      </fieldset>
+      <label class="always"
+        ><input id="always" type="checkbox" /> Always connect to this
+        server</label
+      >
+      <button id="connect" class="primary">Connect</button>
       <p id="status" role="status"></p>
     </main>
   </body>

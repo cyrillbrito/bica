@@ -17,13 +17,13 @@ Run `bun run --cwd packages/native doctor` in the repo. It checks Rust, Xcode's 
 
 The Mac app isn't signed by Apple. Right-click it in Applications and pick Open, once.
 
-### The Mac app stays on Starting Bica…
+### The server picker says Bica did not start
 
-The server didn't come up. Its log, `~/Library/Logs/Bica/sh.bica.server.log`, says why. A common cause is another program holding port 3141: `lsof -i :3141` shows which. Stop it and open the Mac app again.
+The server on This Mac didn't come up. Its log, `~/Library/Logs/Bica/sh.bica.server.log`, says why. A common cause is another program holding port 3141: `lsof -i :3141` shows which. Stop it and press Start and connect again.
 
 ### The Mac app shows an older version
 
-The server outlives the Mac app, so a rebuilt app still talks to the old server. Settings → Server shows which commit it runs. Restart it as [Update](/docs/setup/update-uninstall/#update) shows.
+A server that keeps running when you quit outlives the Mac app, so a rebuilt app still talks to the old server. Settings → Server shows which commit it runs. Restart it as [Update](/docs/setup/update-uninstall/#update) shows.
 
 ### It says Port 3141 is in use
 
@@ -109,7 +109,7 @@ Bica runs git without a terminal, so git can't ask for a password. Use an SSH re
 
 ### Open in editor does nothing
 
-Set `VISUAL` or `EDITOR` in your shell's login profile, such as `export EDITOR=code` in `~/.zprofile`. The Mac app passes it to the server when it starts the server, so stop the server as in [Update and uninstall](/docs/setup/update-uninstall/#uninstall) step 1 and open the Mac app again. When you run `bica` yourself, set it in that shell. Only GUI editors work.
+Set `VISUAL` or `EDITOR` in your shell's login profile, such as `export EDITOR=code` in `~/.zprofile`. The Mac app passes it to the server when it starts the server, so press Stop next to This Mac in the server picker (File → Switch Server…), then Start and connect. When you run `bica` yourself, set it in that shell. Only GUI editors work.
 
 ### Terminals are gone after a restart
 

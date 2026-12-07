@@ -1,6 +1,6 @@
 ---
 title: 'The server'
-description: 'How the Mac app runs Bica''s server, running bica yourself, its flags, environment variables, port, and the ~/.bica folder.'
+description: 'How the Mac app connects to and runs Bica''s server, running bica yourself, its flags, environment variables, port, and the ~/.bica folder.'
 sidebar:
   order: 1
 ---
@@ -9,7 +9,7 @@ import { FileTree } from '@astrojs/starlight/components';
 
 Bica's server does the work: it runs the agents, the shells, and git, and keeps your data. Every window, from the Mac app to a phone, shows what one server sends. Settings → Server shows which server a window is talking to.
 
-```d2 title="The Mac app starts the server once; every window connects to it"
+```d2 title="The Mac app runs the server or finds one; every window connects to it"
 direction: down
 app: Mac app {class: browser}
 phone: "iPhone app\nor a browser" {class: browser}
@@ -20,18 +20,22 @@ machine: Your Mac {
   launchd -> bica: keeps it running
   bica -> data
 }
-app -> machine.launchd: "starts it,\nif nothing answers"
+app -> machine.bica: "runs it while\nthe app is open"
+app -> machine.launchd: "or hands it to launchd"
 app -> machine.bica: "localhost:3141"
 phone -> machine.bica: "through Tailscale"
 ```
 
 ## In the Mac app
 
-When the Mac app opens and nothing answers on port 3141, it hands the server it carries to launchd, macOS's service manager. From then on the server runs without the Mac app: quitting the Mac app leaves it running, and it starts again at login and after a crash. Its log is `~/Library/Logs/Bica/sh.bica.server.log`.
+Each Mac app window opens on the server picker. When you pick This Mac and nothing answers on port 3141, the picker runs the server the app carries, in one of two ways:
 
-If a server already runs on 3141, the Mac app uses that one instead and starts nothing.
+- Only while the app is open: the server is the app's own, and quitting stops it.
+- Keep running when I quit: the app hands it to launchd, macOS's service manager. From then on the server runs without the Mac app, and it starts again at login and after a crash.
 
-To restart the server, for example after you rebuilt the Mac app:
+Either way its log is `~/Library/Logs/Bica/sh.bica.server.log`, and Stop next to This Mac stops it. If a server already runs on 3141, the Mac app connects to that one instead and starts nothing.
+
+To restart the launchd server, for example after you rebuilt the Mac app:
 
 ```sh
 launchctl kickstart -k gui/$(id -u)/sh.bica.server

@@ -11,7 +11,9 @@ Once Bica is [installed](/docs/start/install/), it takes a few minutes to send y
 
 <Steps>
 
-1. Open Bica from Spotlight or Launchpad. It shows Starting Bica… while its server starts, then the start screen.
+1. Open Bica from Spotlight or Launchpad. It opens on the server picker, which lists This Mac and any servers you add. Bica is a server, and each app window connects to one.
+
+   Pick This Mac and choose how its server runs: Only while the app is open, or Keep running when I quit. The second keeps sessions, schedules, and your phone working after you quit. Press Start and connect. Tick Always connect to this server once you'd rather skip the picker; it still comes back if the server doesn't answer, and from File → Switch Server… (⇧⌘S).
 
    The start screen is a composer under a greeting that changes each visit, with a project menu below it:
 
@@ -36,6 +38,8 @@ To ask something that isn't about a repo, pick New chat, no project in the proje
 
 ## Quitting the Mac app
 
-Quitting the Mac app closes its window and nothing else. The server keeps running in the background, so sessions keep working, schedules still fire, and your phone can still reach Bica. It starts again when you log in. [Update and uninstall](/docs/setup/update-uninstall/) shows how to stop it.
+What quitting does depends on the choice in the picker. With Only while the app is open, quitting stops the server, and with it running sessions and schedules. With Keep running when I quit, the server stays in the background, so sessions keep working, schedules still fire, and your phone can still reach Bica; it starts again when you log in. Stop next to This Mac in the picker stops it, whichever way it runs.
+
+File → New Window (⌘N) opens another window on the picker, to show a different server next to this one.
 
 Bica has no login, so it only listens on your own machine. To use it from another device, follow [use it from your phone](/docs/start/phone/).

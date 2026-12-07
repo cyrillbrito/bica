@@ -1,5 +1,6 @@
-// Builds the iPhone app and installs it on a connected phone: the steps
-// `tauri ios dev` gets wrong for this app (see docs/native.md, iPhone builds).
+// Builds the iPhone app and installs it on a connected phone. `tauri ios dev`
+// loads the picker from the Mac over Wi-Fi, which needs Local Network access and
+// fails away from that network; a debug build carries the picker inside.
 import { existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
