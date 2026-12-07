@@ -68,14 +68,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 
 ## Next
 
-- Quick edits in Pierre's edit mode.
-- Opening pull requests, and comparing a worktree against its branch base.
-- Push notifications in the native apps.
-- A file watcher instead of polling.
-- A per-project switch for dreaming.
-- Live data in artifacts, and clicks inside one that send a prompt.
-- A file mode in the command palette: `/` searches the workspace's files, and ⌘P opens straight into it.
-- A new look after BoardUI's design, built up in `packages/ui`. Its basics exist and are measured against BoardUI's real components by `packages/ui-lab`'s parity suite; next come the complex components (combobox, command palette, date pickers, tables, trees), the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter), and moving the app onto it. Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
+[TODO.md](TODO.md) is the one list of work still to do: what ships before the release, approved work, and ideas. Add new work there, and delete an item once it's done.
 
 ## Library docs
 
@@ -124,7 +117,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [testing.md](docs/testing.md): what gets a test, how to write one, and the test server. Read before adding or changing a test.
 - [writing.md](docs/writing.md): how to write docs, comments, and commit messages.
 
-`docs/explorations/` holds research and plans for what isn't built. Read the matching one before building in its area, and delete or trim it once the feature's doc takes over. Write one only when the user asks for it.
+`docs/explorations/` holds research and plans for what isn't built. Read the matching one before building in its area, and delete or trim it once the feature's doc takes over. Write one only when the user asks for it, and link it from its item in [TODO.md](TODO.md).
 
 - [fast-loading.md](docs/explorations/fast-loading.md): opening, switching, and reconnecting faster on the phone.
 - [artifacts.md](docs/explorations/artifacts.md): live data in artifacts, and clicks inside one that send a prompt.
