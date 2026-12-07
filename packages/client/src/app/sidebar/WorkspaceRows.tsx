@@ -6,6 +6,7 @@ import KeptFileRow from '../../files/KeptFileRow';
 import { workspaceHref } from '../../files/files';
 import BranchName from '../../projects/BranchName';
 import { CHATS_ID } from '../../projects/projects';
+import { isRemoving } from '../../projects/remove';
 import PullRequestBadge from '../../projects/PullRequestBadge';
 import { isWorkspacePage } from '../../router';
 import TerminalRow from '../../terminals/TerminalRow';
@@ -19,6 +20,10 @@ import SessionRow from './SessionRow';
 
 /** The one indent step under a project or branch, with a guide line. */
 export const INDENT = 'ml-2.5 border-l border-line pl-1';
+
+function gone(g: Group) {
+  return isRemoving(g.target?.cwd) && 'pointer-events-none opacity-40';
+}
 
 /** Alone, a plain main folder or one without git says nothing new. */
 export function plainWorkspace(g: Group) {
@@ -88,7 +93,10 @@ export function ParkedRow(props: { group: Group; project?: boolean }) {
   return (
     <li
       data-flip={`pk:${g().key}`}
-      class="group context-target flex items-center gap-1 rounded-md pr-0.5 transition-colors hover:bg-hover"
+      class={[
+        'group context-target flex items-center gap-1 rounded-md pr-0.5 transition-colors hover:bg-hover',
+        gone(g()),
+      ]}
       {...contextMenu(() => rows.workspaceMenu(g()))}
     >
       <a
@@ -171,6 +179,7 @@ export function WorkspaceHeader(props: { group: Group; project?: string }) {
         !props.project && 'ml-2',
         href() && 'hover:bg-hover',
         open() && 'bg-active',
+        gone(g()),
       ]}
       {...contextMenu(() => rows.workspaceMenu(g()))}
       // Alone in its project, this is the project's header: it drags the project.
@@ -221,7 +230,7 @@ export function WorkspaceHeader(props: { group: Group; project?: string }) {
 /** A workspace's terminals, kept files, and sessions. */
 export function WorkspaceRows(props: { group: Group }) {
   return (
-    <ul class={INDENT}>
+    <ul class={[INDENT, gone(props.group)]}>
       <For each={props.group.terminals} keyed={(t) => t.id}>
         {(t) => <TerminalRow terminal={t()} />}
       </For>

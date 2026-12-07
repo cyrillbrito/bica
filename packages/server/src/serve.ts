@@ -7,6 +7,7 @@ import { installAgents } from './agents/extensions';
 import { reportRunEnd } from './orchestration/notes';
 import { onRunEnd, watchRuns } from './sessions/runs';
 import { startWorktreeCleanup } from './projects/cleanup';
+import { emptyTrash } from './projects/trash';
 import { serveAttachment } from './sessions/attachments';
 import { startHousekeeping } from './sessions/housekeeping';
 import { startSchedules } from './schedules/schedules';
@@ -80,6 +81,7 @@ export function serve(
   );
   startHousekeeping();
   startWorktreeCleanup();
+  void emptyTrash();
   startSchedules();
   startDreams();
   startTerminals();

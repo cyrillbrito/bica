@@ -636,6 +636,16 @@ export async function removeWorktree(cwd: string, path: string) {
   await run(cwd, ['worktree', 'remove', '--force', path]);
 }
 
+/** Lets prune forget a worktree; fails when it isn't locked. */
+export async function unlockWorktree(cwd: string, path: string) {
+  await run(cwd, ['worktree', 'unlock', path]);
+}
+
+/** Forgets the worktrees whose folders are gone. */
+export async function pruneWorktrees(cwd: string) {
+  await run(cwd, ['worktree', 'prune']);
+}
+
 // ---------- patches ----------
 
 /**

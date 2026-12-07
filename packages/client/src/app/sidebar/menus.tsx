@@ -64,14 +64,9 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
       }))
     )
       return;
-    try {
-      if (!(await removeWorktreeAsking(projectId, cwd!, label))) return;
-      // Any file open or panel tab picked there is in the query too.
-      if (isWorkspacePage(location, projectId, cwd!)) navigate(paths());
-      toast(`Removed ${label}`);
-    } catch (e) {
-      toast.error(e);
-    }
+    if (!(await removeWorktreeAsking(projectId, cwd!, label))) return;
+    // Any file open or panel tab picked there is in the query too.
+    if (isWorkspacePage(location, projectId, cwd!)) navigate(paths());
   };
 
   // Open in new tab and Copy session ID after a line: they leave Bica.
