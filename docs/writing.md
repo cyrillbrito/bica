@@ -6,7 +6,7 @@ How to write docs, comments, and commit messages in this repo. The code is reada
 
 - Point first. The first sentence says what the thing is or what happened.
 - Plain words and full sentences, one idea per sentence.
-- Flat lists without bold labels. No nested bullets.
+- Flat lists without bold labels. No nested bullets. Prefer bullets to numbered lists, which go stale on every insert; number only steps a reader follows by hand.
 - Cut anything a reader can get faster from the code: names of functions, constants, file walkthroughs.
 - Say it once. If two places explain the same thing, keep the better home and link to it.
 
@@ -15,6 +15,7 @@ How to write docs, comments, and commit messages in this repo. The code is reada
 `docs/` is the user manual of what exists today, and the entry point for someone who has never read the code. Each doc covers one feature or area: what it is for, what you see, how the parts fit, and the one or two reasons that shape it. Keep it short enough to read in a minute or two, with a diagram where it helps, and leave the technical details to the code. There are no decision records: a reason that still matters goes in the feature's doc in a sentence, and history stays in git.
 
 - Describe the present. No history, no plans, no "not yet" lists. Plans live in the Next section of `AGENTS.md`.
+- A speedup, a fix, or a mechanism the user never sees stays in the code. A doc changes when what the feature does or how its parts fit does.
 - Leave out values that live in code and get tuned: thresholds, delays, limits, counts, and default models. Say what the value does ("a long paste folds", "past a size, a nag appears") and let the code hold the number. Numbers stay only when they are a fact outside the code, such as a provider's price or a measured result, or a design token in `UI.md`.
 - Link one or two main files at most. Don't walk through code.
 - A feature borrowed from other apps or studies ends with its sources.

@@ -147,7 +147,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - Before adding something the repo already has more of, such as a skill, a package, or a config file, look at how the existing ones were added and match them. A tool's defaults are not the repo's conventions: check the diff it leaves for files and changes the others don't have.
 - Use the terms in [docs/GLOSSARY.md](docs/GLOSSARY.md) for names, comments, docs, and UI labels. Stored fields, socket names, and Durable extension names keep older words so stored data still reads; their comments say so. Add a term there when a new concept appears.
 - Read [docs/UI.md](docs/UI.md) before any UI work.
-- Keep this file and `docs/` up to date with every change. Add a doc when a new area appears.
+- Update this file and `docs/` with the `documentation` skill when a change alters what a feature does, what the user sees, or how the parts fit, and add a doc when a new area appears. A speedup, a fix, or a refactor usually changes no doc: the code and, where it would mislead, a comment hold it. Facts already in a doc that go stale still get fixed.
 - The repo is public. Keep one machine's setup out of code, docs, comments, prompts, and test data: no personal paths, machine or tailnet names, accounts, or tools only the author uses. Use placeholders such as `<machine>`, and made-up names in fixtures. Prompts call the user "they".
 - Simplicity first. If a change adds complexity, look for a smaller one.
 - Keep each feature's code in its own folder, not spread across the app. Give a pattern a shared shape once three features repeat it, not before.
