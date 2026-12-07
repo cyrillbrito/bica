@@ -477,6 +477,32 @@ export interface Schedule {
   next: number | null;
 }
 
+/**
+ * A change a dream proposes, one patch on a project's default branch or on
+ * ~/.bica, waiting on the Dreams page (docs/dreams.md).
+ */
+export interface DreamProposal {
+  id: string;
+  // `project:<id>`, or `user` for ~/.bica.
+  target: string;
+  // The dream's night, `YYYY-MM-DD`.
+  night: string;
+  // A title of a few words, in commit style.
+  message: string;
+  // A sentence or two of why, citing session ids.
+  why: string;
+  // A unified diff, as `git diff` prints it.
+  patch: string;
+  // The branch a project's proposal applies to; absent for ~/.bica.
+  base?: string;
+  // Conflicting: it no longer applies, and can only be dismissed.
+  status: 'pending' | 'applied' | 'dismissed' | 'conflicting';
+  // The dream's session, and the path of its log.
+  session: string;
+  log: string;
+  decidedAt?: number;
+}
+
 export interface ScheduleStart {
   // Where a session made from the composer starts.
   projectId?: string;
@@ -644,6 +670,8 @@ export interface Calls {
     result: Schedule;
   };
   'schedule.delete': { args: { id: string }; result: null };
+  'dream.apply': { args: { id: string }; result: null };
+  'dream.dismiss': { args: { id: string }; result: null };
   'session.configure': { args: { id: string } & ModelChoice; result: null };
   'settings.update': { args: SettingsChange; result: null };
   'project.add': { args: { path: string }; result: string };
@@ -882,6 +910,8 @@ export interface Topics {
   artifacts: { params: Record<string, never>; value: Artifacts };
   // Soonest first.
   schedules: { params: Record<string, never>; value: Schedule[] };
+  // The proposals still waiting, pending or conflicting, oldest first.
+  dreams: { params: Record<string, never>; value: DreamProposal[] };
   // null: no such terminal (closed, or Rex isn't running).
   terminal: { params: { id: string }; value: TerminalOutput | null };
 }

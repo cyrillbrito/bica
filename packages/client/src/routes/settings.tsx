@@ -233,10 +233,9 @@ export default function Settings() {
               label="Dream every night"
               hint={
                 <>
-                  An agent goes back over the day's sessions. It proposes
-                  changes for each project on a <code>dream</code> branch,
-                  updates bots' memory files, and proposes changes to your own
-                  instructions.
+                  An agent goes back over the day's sessions. It proposes small
+                  changes to each project's instructions and to your own, to
+                  review on the Dreams page, and updates bots' memory files.
                 </>
               }
               checked={settings().dreams}

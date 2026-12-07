@@ -1,3 +1,5 @@
+import { rm } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { $ } from 'bun';
 
 // Every git command Bica runs, one function each, so they read in one place.
@@ -11,9 +13,10 @@ import { $ } from 'bun';
  * words, such as "nothing to commit", which it sometimes prints to stdout.
  */
 // --no-optional-locks: our polling must never block the agent's git.
-async function run(cwd: string, args: string[]) {
+async function run(cwd: string, args: string[], env?: Record<string, string>) {
   const result = await $`git --no-optional-locks ${args}`
     .cwd(cwd)
+    .env(env ? { ...process.env, ...env } : undefined)
     .quiet()
     .nothrow();
   if (result.exitCode === 0) return result.text();
@@ -23,8 +26,8 @@ async function run(cwd: string, args: string[]) {
   throw new Error(said || `git ${args[0]} failed`);
 }
 
-function succeeds(cwd: string, args: string[]) {
-  return run(cwd, args).then(
+function succeeds(cwd: string, args: string[], env?: Record<string, string>) {
+  return run(cwd, args, env).then(
     () => true,
     () => false,
   );
@@ -546,32 +549,6 @@ export function isAncestor(cwd: string, ancestor: string, of: string) {
   return succeeds(cwd, ['merge-base', '--is-ancestor', ancestor, of]);
 }
 
-/** HEAD's commits that none of `refs` has, newest first. */
-export async function commitsNotIn(cwd: string, refs: string[]) {
-  const out = await run(cwd, [
-    'log',
-    '--format=%H%x1f%s',
-    'HEAD',
-    '--not',
-    ...refs,
-  ]);
-  return split(out, '\n').map((line) => {
-    const [hash, subject] = line.split('\x1f');
-    return { hash: hash!, subject: subject ?? '' };
-  });
-}
-
-/** Whole messages of `ref`'s newest commits; none when `ref` is unknown. */
-export async function commitMessages(cwd: string, ref: string, count: number) {
-  const out = await run(cwd, [
-    'log',
-    `-n${count}`,
-    '--format=%B%x00',
-    ref,
-  ]).catch(() => '');
-  return split(out, '\0').map((m) => m.trim());
-}
-
 /** Commits in HEAD on no other branch, local or pushed, but `branch`. */
 export async function commitsOnlyHere(cwd: string, branch: string | null) {
   const out = await run(cwd, [
@@ -657,6 +634,117 @@ export async function addWorktree(
 /** Removes a worktree whatever is in it; git refuses submodules without force. */
 export async function removeWorktree(cwd: string, path: string) {
   await run(cwd, ['worktree', 'remove', '--force', path]);
+}
+
+// ---------- patches ----------
+
+/**
+ * A private copy of `cwd`'s repo in `path`, at `ref` with HEAD detached,
+ * sharing its objects. It has no remote and no branch, so nothing done in
+ * it reaches the repo. Returns the commit it starts from.
+ */
+export async function detachedCopy(cwd: string, path: string, ref: string) {
+  const base = (
+    await run(cwd, ['rev-parse', '--verify', `${ref}^{commit}`])
+  ).trim();
+  await run(cwd, ['clone', '-q', '--shared', '--no-checkout', '.', path]);
+  await run(path, ['remote', 'remove', 'origin']);
+  await run(path, ['checkout', '-q', '--detach', base]);
+  return base;
+}
+
+/** The commits after `base` up to HEAD, oldest first. */
+export async function commitsAfter(cwd: string, base: string) {
+  const out = await run(cwd, [
+    'log',
+    '--reverse',
+    '--format=%H%x1f%s%x1f%b%x1e',
+    `${base}..HEAD`,
+  ]);
+  return out.split('\x1e').flatMap((record) => {
+    const [hash, subject = '', body = ''] = record.trim().split('\x1f');
+    return hash ? [{ hash, subject, body: body.trim() }] : [];
+  });
+}
+
+/** The diff from `from` to `to`, as `git apply` reads it. */
+export function diffBetween(cwd: string, from: string, to: string) {
+  return run(cwd, ['diff', '--no-color', '--no-ext-diff', from, to]);
+}
+
+/**
+ * Whether the patch in `file` applies to `ref`'s tree in `cwd`'s repo,
+ * checked in a throwaway index so no checkout is touched: 'applies', 'in'
+ * when the tree already holds it, or 'conflicts'.
+ */
+export async function patchFitsRef(cwd: string, ref: string, file: string) {
+  const env = { GIT_INDEX_FILE: `${file}.index` };
+  try {
+    await run(cwd, ['read-tree', ref], env);
+    if (await succeeds(cwd, ['apply', '--cached', '--check', file], env))
+      return 'applies';
+    return (await succeeds(
+      cwd,
+      ['apply', '--cached', '--check', '-R', file],
+      env,
+    ))
+      ? 'in'
+      : 'conflicts';
+  } finally {
+    await rm(env.GIT_INDEX_FILE, { force: true });
+  }
+}
+
+/**
+ * As patchFitsRef, against the files in `dir` as they are, whether or not
+ * it is in a repo.
+ */
+export async function patchFitsFolder(dir: string, file: string) {
+  const env = loose(dir);
+  if (await succeeds(dir, ['apply', '--check', file], env)) return 'applies';
+  return (await succeeds(dir, ['apply', '--check', '-R', file], env))
+    ? 'in'
+    : 'conflicts';
+}
+
+/** Applies the patch in `file` to the files in `dir`, repo or not. */
+export async function applyToFolder(dir: string, file: string) {
+  await run(dir, ['apply', file], loose(dir));
+}
+
+/**
+ * Applies the patch in `file` to `cwd`'s checkout and commits only its
+ * `paths`, so other staged work stays out of the commit.
+ */
+export async function applyAndCommit(
+  cwd: string,
+  file: string,
+  paths: string[],
+  message: string,
+) {
+  await run(cwd, ['apply', '--index', file]);
+  await run(cwd, ['commit', '--quiet', '-m', message, '--', ...paths]);
+}
+
+/** Which of `paths` have uncommitted changes, staged or not. */
+export async function dirtyAmong(cwd: string, paths: string[]) {
+  const out = await run(cwd, [
+    'status',
+    '--porcelain',
+    '-z',
+    '--untracked-files=all',
+    '--',
+    ...paths,
+  ]);
+  return split(out, '\0')
+    .filter((entry) => /^[ MADRCU?!]{2} /.test(entry))
+    .map((entry) => entry.slice(3));
+}
+
+// Paths in a patch start at `dir` itself. Inside a larger repo, git would
+// read them from that repo's root, so the search for one stops at `dir`.
+function loose(dir: string) {
+  return { GIT_CEILING_DIRECTORIES: dirname(dir) };
 }
 
 // ---------- remotes ----------

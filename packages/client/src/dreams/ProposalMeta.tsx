@@ -1,0 +1,38 @@
+import { Show } from 'solid-js';
+
+import type { DreamProposal } from '@bica/shared/protocol';
+import { outsideFileHref } from '../files/files';
+import { paths } from '../router';
+import { Tag } from '../ui/Tag';
+import { nightWords, placeWords } from './dreams';
+
+const LINK =
+  'text-fg/80 underline decoration-line underline-offset-2 hover:text-fg';
+
+/** The line under a proposal: its night, where it applies, and the dream's session and log. */
+export default function ProposalMeta(props: { p: DreamProposal }) {
+  return (
+    <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-meta text-muted">
+      <Show when={props.p.status === 'conflicting'}>
+        <Tag
+          tone="warn"
+          title="The files changed since, so it no longer applies. Dismiss it; a later dream may propose it again."
+        >
+          No longer applies
+        </Tag>
+      </Show>
+      <span>
+        {nightWords(props.p.night)} · on{' '}
+        <span class="font-mono">{placeWords(props.p)}</span>
+      </span>
+      <span aria-hidden="true">·</span>
+      <a href={paths.s(props.p.session)()} class={LINK}>
+        Session
+      </a>
+      <span aria-hidden="true">·</span>
+      <a href={outsideFileHref(props.p.session, props.p.log)} class={LINK}>
+        Log
+      </a>
+    </span>
+  );
+}

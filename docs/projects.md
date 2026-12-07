@@ -29,7 +29,6 @@ Under the home page's composer, the project menu lists projects, the ones used l
 - There are no setup scripts: the agent runs an install itself when it needs one.
 - Remove worktree, in a worktree's menu, deletes its folder and local branch, archives its sessions, and closes its terminals. A worktree whose pull request merged or closed shows it as a button too. It asks first when that would lose uncommitted files or unmerged commits. A branch whose pull request was squash-merged counts as merged.
 - Archiving a worktree's last open session, however it's archived, offers Remove worktree in the toast, with the same check for lost work.
-- With dreaming on, each project may have a `dream` worktree on a `dream` branch, where the nightly [dream](./dreams.md#a-projects-dream) commits its proposals. Merge or remove it like any other.
 - Every hour, on the hour, Bica removes finished worktrees on its own, without a word: one whose pull request merged and that has sat idle for a day, or one unused for a week whose commits are all in the default branch. Use means a session there or a commit, checkout, or reset in it. Uncommitted files, a running session, or the check for lost work keep it, and its sessions go to Archived with the branch and pull request noted. Only worktrees in Bica's sibling folders, like `shop-sidebar`, are touched; other tools' worktrees can hold ignored files they need.
 
 ## Chats

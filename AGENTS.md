@@ -72,7 +72,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - Opening pull requests, and comparing a worktree against its branch base.
 - Push notifications in the native apps.
 - A file watcher instead of polling.
-- A Dreams page, and a per-project switch for dreaming.
+- A per-project switch for dreaming.
 - Live data in artifacts, and clicks inside one that send a prompt.
 - A file mode in the command palette: `/` searches the workspace's files, and ⌘P opens straight into it.
 - A new look after BoardUI's design, built up in `packages/ui`. Its basics exist and are measured against BoardUI's real components by `packages/ui-lab`'s parity suite; next come the complex components (combobox, command palette, date pickers, tables, trees), the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter), and moving the app onto it. Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
@@ -103,7 +103,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [agents.md](docs/agents.md): the Coding, Bot, and Dream agents, what an agent holds, and what Bica does around it. Read before changing what a kind of session gets.
 - [schedules.md](docs/schedules.md): reminders and routines, prompts that fire later, once or on a repeat, back into a session or as a new one; the Schedules page. Read before changing them.
 - [bots.md](docs/bots.md): the long-lived agents you make, each with a home, a workspace, and one session that gets work done through others; their Watching strip, memory files, and housekeeping. Read before changing bots or long-lived sessions.
-- [dreams.md](docs/dreams.md): the nightly dreams over recent sessions, the Dream agent, project proposals on a `dream` branch, bot memory edits committed in the home, your own dream, the digest, and dream logs. Read before changing dreams or what they read.
+- [dreams.md](docs/dreams.md): the nightly dreams over recent sessions, the Dream agent, proposals and the Dreams page, bot memory edits committed in the home, your own dream, the digest, and dream logs. Read before changing dreams or what they read.
 - [voice.md](docs/voice.md): voice calls, handoffs, hold music, and dictation.
 - [projects.md](docs/projects.md): projects, worktrees, chats, pull requests, the sidebar.
 - [layout.md](docs/layout.md): the sidebar, the centre, and the side panel on each screen size, and the side panel's tabs. Read before adding a side panel tab.

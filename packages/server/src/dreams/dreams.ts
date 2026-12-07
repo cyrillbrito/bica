@@ -1,4 +1,12 @@
-import { appendFile, mkdir, readdir, readFile, stat } from 'node:fs/promises';
+import {
+  appendFile,
+  cp,
+  mkdir,
+  readdir,
+  readFile,
+  rm,
+  stat,
+} from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ConversationId } from '@earendil-works/pi-durable';
@@ -9,11 +17,6 @@ import * as git from '../git/commands';
 import { context } from '../harness';
 import { listBots } from '../bots/store';
 import { listProjects } from '../projects/projects';
-import {
-  archiveWithWorktree,
-  createWorktree,
-  removeWorktree,
-} from '../projects/worktrees';
 import { createSession, type NewSession } from '../sessions/create';
 import { compactIfLong } from '../sessions/housekeeping';
 import { archive } from '../sessions/meta';
@@ -23,6 +26,7 @@ import { editSession, getConversation, listSessions } from '../sessions/store';
 import { settings } from '../settings';
 import { BICA_HOME, dataPath, jsonFile } from '../storage';
 import { DREAM_NOTE, localDate, writeDigest } from './digest';
+import { collect, pastProposals, recheck } from './proposals';
 import { botPrompt, projectPrompt, userPrompt } from './prompts';
 
 // Dreams: every night, Bica goes back over recent sessions and improves what
@@ -48,16 +52,14 @@ const MAX_DREAM = 2 * HOUR;
 /** `project:<id>`, `bot:<id>`, or `user`. */
 type TargetKey = string;
 
-// A commit a project's dream made, followed until it is merged or dropped.
-type DreamCommit = { hash: string; subject: string; night: string };
-
 type State = {
   // When the last night started, ISO.
   lastNight: string | null;
   targets: Record<
     TargetKey,
-    // `since`: where the next dream's window starts, ISO.
-    { since: string; commits?: DreamCommit[] }
+    // `since`: where the next dream's window starts, ISO. The user's dream
+    // has no window: its `since` is the newest dream log it read.
+    { since: string }
   >;
 };
 
@@ -157,8 +159,9 @@ async function earlierLogs(key: TargetKey, night: string) {
 type DreamStart = Pick<NewSession, 'projectId' | 'cwd' | 'prompt' | 'title'>;
 
 /**
- * Runs one dream session and waits for it. Its reply, or null when it
- * failed or ran too long, so its target keeps its window.
+ * Runs one dream session and waits for it. Null when it still runs after
+ * too long; a null reply when it failed. Either way its target keeps its
+ * window.
  */
 async function dream(key: TargetKey, night: string, start: DreamStart) {
   const { id } = await createSession({
@@ -177,30 +180,27 @@ async function dream(key: TargetKey, night: string, start: DreamStart) {
     return null;
   }
   const s = await readSession(id);
-  if ((s.status !== 'idle' && s.status !== 'done') || !s.reply) return null;
   return {
     id,
-    reply: s.reply,
-    quiet: /^nothing new\.?$/i.test(s.reply.trim()),
+    reply:
+      (s.status === 'idle' || s.status === 'done') && s.reply ? s.reply : null,
   };
 }
 
-/** The dream ended: the next window starts at this night. */
-async function finished(key: TargetKey, now: number, commits?: DreamCommit[]) {
+/** The dream ended: the next window starts at `at`. */
+async function finished(key: TargetKey, at: number) {
   await state.update((s) => {
-    s.targets[key] = {
-      since: new Date(now).toISOString(),
-      ...(commits?.length && { commits }),
-    };
+    s.targets[key] = { since: new Date(at).toISOString() };
   });
 }
 
 // ---------- projects ----------
 
 /**
- * A project's dream: proposals in its standing `dream` worktree, one commit
- * per finding, which the user merges or drops. An unmerged worktree from an
- * earlier night is reused, so proposals never pile up as branches.
+ * A project's dream: one commit per finding in a private copy of the
+ * default branch inside the dream's folder, which never shows as a
+ * worktree or branch. Bica turns the commits into proposals and removes
+ * the copy.
  */
 async function projectDream(project: Project, now: number) {
   if (!project.git) return;
@@ -211,111 +211,58 @@ async function projectDream(project: Project, now: number) {
       s.projectId === project.id && s.agent !== 'dream' && s.updatedAt >= since,
   );
   if (!sessions.length) return;
+  const base = await defaultBranch(project);
+  if (!base) return;
   const night = localDate(now);
   const digest = join(dreamFolder(key), `${night}.digest.md`);
   if (!(await writeDigest(digest, project.name, sessions, since, now))) return;
 
-  const bases = await defaultBranches(project);
-  const existing = project.workspaces.find(
-    (w) => !w.main && /^dream(-\d+)?$/.test(w.branch ?? ''),
-  );
-  const earlier = state.read().targets[key]?.commits ?? [];
-  const verdicts = await Promise.all(
-    earlier.map(async (c) => ({
-      c,
-      verdict: await outcome(project, bases, existing?.path, c),
-    })),
-  );
-  // Everything on it merged: a fresh branch from the default one, so the
-  // dream works on today's code and the old worktree doesn't linger.
-  let reuse = existing?.path;
-  if (reuse && bases.length && (await spent(reuse, bases))) {
-    await removeWorktree(project.id, reuse, true);
-    reuse = undefined;
-  }
-  const cwd = reuse ?? (await createWorktree(project.id, 'dream')).path;
-  const branch = (await git.currentBranch(cwd)) ?? 'dream';
-  // Tonight's report covers the whole branch, so earlier ones would only
-  // leave stale unread rows in the same worktree.
-  for (const s of await listSessions())
-    if (s.agent === 'dream' && s.cwd === cwd && !s.archivedAt)
-      await archive(s.id, true);
-
+  // Pending proposals that no longer apply are set aside first, so the
+  // dream may propose them afresh.
+  await recheck(key);
+  const copy = join(dreamFolder(key), 'checkout');
+  await rm(copy, { recursive: true, force: true });
+  const start = await git.detachedCopy(project.path, copy, base);
+  const log = join(dreamFolder(key), `${night}.md`);
   const ran = await dream(key, night, {
     projectId: project.id,
-    cwd,
+    cwd: copy,
     title: `Dream: ${project.name}`,
     prompt: projectPrompt({
       name: project.name,
       night,
       digest,
-      log: join(dreamFolder(key), `${night}.md`),
+      log,
       logs: await earlierLogs(key, night),
-      branch,
-      base: bases[0] ?? 'HEAD',
-      main: project.path,
-      outcomes: verdicts.map(
-        ({ c, verdict }) =>
-          `${c.hash.slice(0, 7)} "${c.subject}" (${c.night}): ${verdict}`,
-      ),
+      base,
+      proposals: pastProposals(key),
     }),
   });
+  // Still running: its copy stays until the next night replaces it.
   if (!ran) return;
-  // Accepted ones were reported once; the rest are still on the branch.
-  const decided = new Set(
-    verdicts.filter((v) => v.verdict !== 'pending').map((v) => v.c.hash),
-  );
-  const known = new Map(earlier.map((c) => [c.hash, c.night]));
-  const commits = bases.length
-    ? (await git.commitsNotIn(cwd, bases))
-        .filter((c) => !decided.has(c.hash))
-        .map((c) => ({ ...c, night: known.get(c.hash) ?? night }))
-    : [];
-  await finished(key, now, commits);
-  // Its worktree goes too, unless it holds commits or another session. With
-  // commits still waiting, the session stays as the morning's question.
-  if (ran.quiet && !commits.length) await archiveWithWorktree(ran.id, true);
-}
-
-/** Whether a dream worktree holds nothing the default branch lacks. */
-async function spent(path: string, bases: string[]) {
-  return (
-    !(await git.changedPaths(path)).length &&
-    !(await git.commitsNotIn(path, bases)).length
-  );
-}
-
-/** The default branch's names, remote first, as far as they exist. */
-async function defaultBranches(project: Project) {
-  const remote = await git.originDefault(project.path);
-  const local = remote?.replace(/^origin\//, '');
-  const main = project.workspaces.find((w) => w.main)?.branch;
-  const names = [remote];
-  for (const b of [local, main])
-    if (b && (await git.hasBranch(project.path, b))) names.push(b);
-  return [...new Set(names.filter((b): b is string => !!b))];
+  if (ran.reply) {
+    await collect(copy, start, {
+      target: key,
+      night,
+      session: ran.id,
+      log,
+      base,
+    });
+    await finished(key, now);
+    await archive(ran.id, true);
+  }
+  await rm(copy, { recursive: true, force: true });
 }
 
 /**
- * What became of an earlier dream commit: merged into the default branch
- * (by its history, or a squash or cherry-pick that kept its subject), still
- * on the dream branch, or gone without a merge.
+ * The branch proposals apply to: the local copy of origin's default branch,
+ * or with no origin, the branch the main folder is on.
  */
-async function outcome(
-  project: Project,
-  bases: string[],
-  worktree: string | undefined,
-  c: DreamCommit,
-) {
-  for (const base of bases) {
-    if (await git.isAncestor(project.path, c.hash, base)) return 'accepted';
-    const messages = await git.commitMessages(project.path, base, 300);
-    if (c.subject && messages.some((m) => m.includes(c.subject)))
-      return 'accepted';
-  }
-  if (worktree && (await git.isAncestor(worktree, c.hash, 'HEAD')))
-    return 'pending';
-  return 'rejected';
+async function defaultBranch(project: Project) {
+  const tracked = await git.originDefault(project.path);
+  const local = tracked?.replace(/^origin\//, '');
+  if (local && (await git.hasBranch(project.path, local))) return local;
+  return tracked ?? project.workspaces.find((w) => w.main)?.branch ?? null;
 }
 
 // ---------- bots ----------
@@ -369,7 +316,7 @@ async function botDream(bot: Bot, now: number) {
       cap: MEMORY_CAP,
     }),
   });
-  if (!ran) return;
+  if (!ran?.reply) return;
 
   const after = await memorySize(home);
   const broken =
@@ -433,8 +380,9 @@ const MIN_NIGHTS = 2;
 
 /**
  * The user's dream: proposals for `~/.bica`, from the past week's dream
- * logs alone, never transcripts. Its session stays open, so the user
- * approves changes there.
+ * logs alone, never transcripts. It edits a copy of `AGENTS.md` and the
+ * skills in a throwaway repo, so its commits become proposals like a
+ * project's, whether or not `~/.bica` is in git.
  */
 async function userDream(now: number) {
   const key = 'user';
@@ -448,22 +396,33 @@ async function userDream(now: number) {
   )
     return;
   const night = localDate(now);
-  const instructionsPath = join(BICA_HOME, 'AGENTS.md');
-  await mkdir(BICA_HOME, { recursive: true });
+  await recheck(key);
+  const copy = join(dreamFolder(key), 'checkout');
+  await rm(copy, { recursive: true, force: true });
+  await mkdir(copy, { recursive: true });
+  const instructions = join(BICA_HOME, 'AGENTS.md');
+  await cp(instructions, join(copy, 'AGENTS.md')).catch(() => {});
+  // A skill installed as a clone keeps its own .git out of the copy.
+  await cp(join(BICA_HOME, 'skills'), join(copy, 'skills'), {
+    recursive: true,
+    filter: (path) => !path.split('/').includes('.git'),
+  }).catch(() => {});
+  await git.initRepo(copy);
+  await git.commitFolder(copy, 'Before the dream');
+  const start = (await git.head(copy))!;
   const skills = (
-    await readdir(join(BICA_HOME, 'skills'), { withFileTypes: true }).catch(
-      () => [],
-    )
+    await readdir(join(copy, 'skills'), { withFileTypes: true }).catch(() => [])
   )
     .filter((e) => e.isDirectory())
     .map((e) => e.name);
+  const log = join(dreamFolder(key), `${night}.md`);
   const ran = await dream(key, night, {
     projectId: CHATS_ID,
-    cwd: BICA_HOME,
+    cwd: copy,
     title: 'Dream: you',
     prompt: userPrompt({
       night,
-      log: join(dreamFolder(key), `${night}.md`),
+      log,
       logs: (
         await Promise.all(
           logs.map(
@@ -474,15 +433,21 @@ async function userDream(now: number) {
       ).join('\n\n'),
       earlier: await earlierLogs(key, night),
       instructions: (
-        await readFile(instructionsPath, 'utf8').catch(() => '')
+        await readFile(join(copy, 'AGENTS.md'), 'utf8').catch(() => '')
       ).trim(),
-      instructionsPath,
       skills,
+      proposals: pastProposals(key),
     }),
   });
   if (!ran) return;
-  await finished(key, now);
-  if (ran.quiet) await archive(ran.id, true);
+  if (ran.reply) {
+    await collect(copy, start, { target: key, night, session: ran.id, log });
+    // The newest log read, not the night: project logs are written after
+    // the night starts, and would count as new again tomorrow.
+    await finished(key, Math.max(...logs.map((l) => l.written)));
+    await archive(ran.id, true);
+  }
+  await rm(copy, { recursive: true, force: true });
 }
 
 /** Every project's and bot's dream log of the past 7 days. */

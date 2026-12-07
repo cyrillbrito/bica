@@ -89,7 +89,9 @@ export function useCommands() {
   // The open one is skipped, so pressing again moves on.
   const needsYou = () =>
     sessions()
-      .filter((s) => !s.archivedAt && needsYouNow(s.status))
+      .filter(
+        (s) => !s.archivedAt && s.agent !== 'dream' && needsYouNow(s.status),
+      )
       .sort(
         (a, b) =>
           urgency(a.status) - urgency(b.status) || b.updatedAt - a.updatedAt,
@@ -379,7 +381,9 @@ export function useCommands() {
   const root: Page = {
     placeholder: 'Search sessions, projects, and actions…',
     items: (q) => {
-      const open = sessions().filter((s) => s.id !== sessionId());
+      const open = sessions().filter(
+        (s) => s.id !== sessionId() && s.agent !== 'dream',
+      );
       if (q)
         return [
           // Live sessions before archived ones, newest first in each.

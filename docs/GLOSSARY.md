@@ -156,9 +156,9 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Dream log**: The short file each dream writes: its changes with the signal each targets, verdicts on earlier changes, what it held back, and for bots what it forgot. _Avoid_: diary, journal, report (that is its reply)
 
-**Dream worktree**: A project's standing `dream` worktree and branch, where its dreams commit proposals for you to merge or drop. _Avoid_: dream branch (for the folder)
+**Proposal**: One change a project's dream or your dream suggests, a patch with a short message that you apply or dismiss on the Dreams page. _Avoid_: suggestion, dream commit, dream branch
 
-**Verdict**: What a dream log says became of an earlier change: worked, failed, too far, or unknown. A project's dream commits are also accepted, rejected, or pending by what git shows. _Avoid_: score, grade
+**Verdict**: What a dream log says became of an earlier change: worked, failed, too far, or unknown. A proposal is also accepted, rejected, or pending by what you did with it. _Avoid_: score, grade
 
 ## Schedules
 
