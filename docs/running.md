@@ -32,6 +32,8 @@ Terminals need [Rex](https://www.superlogical.com/rex) running on the same machi
 
 Each release carries the binary for Linux and Apple silicon Macs ([releasing.md](releasing.md)). `curl -fsSL https://bica.sh/install | sh` installs it in `~/.local/bin` and starts nothing, so running it at login is up to you. The script is `packages/site/public/install`.
 
+`BICA_POSTHOG_KEY` and `BICA_POSTHOG_HOST` at build time set where the binary's telemetry goes, and a build without the key sends nothing. With a key, hog's `HOG_HOST`, `HOG_PROJECT_ID`, and `HOG_PERSONAL_API_KEY` also upload the client's source maps to PostHog during the build ([telemetry.md](./telemetry.md#source-maps)).
+
 ## Remote access
 
 Phones and other machines reach Bica through [`tailscale serve`](https://tailscale.com/kb/1312/serve), which gives the port an HTTPS address inside your tailnet:

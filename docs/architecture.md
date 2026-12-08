@@ -58,7 +58,7 @@ Inside the client and the server, code is grouped by feature, and a feature has 
 - `requests/` (client): the frame of the cards a session waits on you with, questions and approvals; the server answers them from `sessions/requests.ts` ([requests.md](./requests.md)).
 - `bots/`: the bots you make, their store in `bots.json`, the Bot agent, the Watching strip, the dialog, and sidebar rows ([bots.md](./bots.md)). Each bot's workspace is listed as a project by `projects/`, which reads the store and nothing else of `bots/`.
 - `dreams/`: the nightly dreams, the Dream agent, its prompts, the digest, and the proposals on the server, and the Dreams page in the client ([dreams.md](./dreams.md)).
-- `terminals/`, `voice/`, `schedules/`, `context-usage/`: one feature each, with its doc. Bots define their agent in their own folder.
+- `terminals/`, `voice/`, `schedules/`, `context-usage/`, `telemetry/`: one feature each, with its doc. Bots define their agent in their own folder.
 
 A file goes to the feature that owns it, not the one that uses it first. Features import each other freely, with no layering between them. The pieces every feature touches stay in one place each: `packages/shared/src/protocol.ts`, the socket's table of calls in `packages/server/src/socket.ts`, the sidebar in `packages/client/src/app/sidebar/`, and ⌘K in `packages/client/src/app/palette/`. A piece of one moves into its feature only when it owns state there, as terminal and kept-file rows did.
 
@@ -92,6 +92,7 @@ Bica's data sits in a data folder: `~/.bica/data` for the Mac app, `bica`, and `
 | Terminals' parents and first commands, by Rex block id ([terminals.md](./terminals.md)) | `terminals.json` |
 | Bots' homes, unless one picked another folder: their files and memory | `bots/<id>/` |
 | Settings | `settings.json` |
+| The install id, and whether the telemetry notice was shown ([telemetry.md](./telemetry.md)) | `telemetry.json` |
 | Dreams: the last night and each target's window, the proposals, then each night's digest and dream log per target ([dreams.md](./dreams.md)) | `dreams/state.json`, `dreams/proposals.json`, `dreams/<target>/` |
 | Keys and sign-ins | `auth.json`, readable only by you |
 | Plan accounts' emails and order | `accounts.json` |

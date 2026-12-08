@@ -257,3 +257,17 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 **Background server**: The server the Mac app keeps running through launchd, which outlives the app. The picker calls it Keep running when I quit; the other choice, Only while the app is open, is the app's own server. _Avoid_: daemon, service (in the UI)
 
 **Server picker**: The app's own small page that each window opens on, to choose a saved server or run one on this Mac; the only page with native commands. _Avoid_: launcher (in the UI), connect screen
+
+## Telemetry
+
+[telemetry.md](./telemetry.md)
+
+**Telemetry**: The usage data, Bica's own errors, and screen recordings Bica sends to PostHog, while it's on. _Avoid_: analytics, tracking, metrics
+
+**Install id**: The random id of one data folder, the one PostHog person its server and browsers report as. _Avoid_: user id, device id, machine id
+
+**Relay**: The server's `/relay` route, which forwards the browser's PostHog traffic so nothing in the browser talks to PostHog. _Avoid_: proxy (that is Vite's dev forwarding)
+
+**Replay**: A screen recording of the app with all text hidden, off until the user turns it on. The setting says "Screen recordings". _Avoid_: session recording (a session is an agent conversation)
+
+**Release**: A published GitHub Release, with its version, the Mac app, and the binaries ([releasing.md](./releasing.md)). Telemetry's `release` property is PostHog's word for something else: the commit a build's code came from, with `-dirty` for uncommitted changes, sent with every event and error and naming its source maps. _Avoid_: version, for the commit
