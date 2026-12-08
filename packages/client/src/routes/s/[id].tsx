@@ -415,7 +415,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <div class="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={stick.scroller}
-          class="flex flex-1 flex-col overflow-y-auto overscroll-contain border-t border-line"
+          class="flex flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-t border-line"
           inert={!!open()}
         >
           <div
