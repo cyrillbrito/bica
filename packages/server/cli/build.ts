@@ -79,6 +79,8 @@ for (const target of values.target ?? [undefined]) {
     minify: true,
     // posthog-node loads it only to send emails, which Bica never does.
     external: ['@react-email/render'],
+    // Compiled into the binary, so error stacks name source files and lines.
+    sourcemap: 'linked',
     define: {
       'process.env.NODE_ENV': '"production"',
       // Built in, so the binary never reads them from where it runs.
@@ -89,4 +91,5 @@ for (const target of values.target ?? [undefined]) {
   if (!result.success) throw new AggregateError(result.logs, 'build failed');
   console.log(`built ${relative(process.cwd(), outfile)}`);
 }
-await $`rm ${entry}`;
+// The maps are inside the binary too; these copies beside it aren't needed.
+await $`rm -f ${entry} ${out}/**/*.map`;

@@ -132,7 +132,8 @@ type Exception = {
 
 /**
  * Drops the source lines posthog-node reads around each frame, which could
- * be any file's, and marks crashes as unhandled: captureException can't.
+ * be any file's, marks Bica's own frames, and marks crashes as unhandled:
+ * captureException can't.
  */
 function cleanException(properties: Record<string, unknown> = {}) {
   const list = properties.$exception_list as Exception[] | undefined;
@@ -153,7 +154,15 @@ function cleanException(properties: Record<string, unknown> = {}) {
             context_line: _line,
             post_context: _post,
             ...frame
-          }) => frame,
+          }) => ({
+            ...frame,
+            // The binary's frames name source files relative to the repo,
+            // which posthog-node doesn't count as the app's own.
+            in_app: !(
+              typeof frame.filename === 'string' &&
+              frame.filename.includes('node_modules')
+            ),
+          }),
         ),
       },
     })),
