@@ -16,12 +16,21 @@ const CALL_TIMEOUT_MS = 15_000;
 export const REX_MISSING =
   "Rex isn't running. Terminals run in Rex: open the Rex app, and Bica finds it within seconds.";
 
-/** Rex's local socket: the one a Rex terminal names, else the app's own. */
+/** Rex's local socket: the one `REX_SERVER` names, else the personal server's. */
 export function rexSocket() {
   const server = process.env.REX_SERVER;
   if (server?.startsWith('unix://'))
     return decodeURIComponent(new URL(server).pathname);
-  return join(homedir(), 'Library/Application Support/rex/server.sock');
+  if (server?.startsWith('/')) return server;
+  if (process.platform === 'darwin')
+    return join(homedir(), 'Library/Application Support/rex/server.sock');
+  // Rex's Linux layout: $XDG_RUNTIME_DIR/rex, or its state folder without one.
+  const runtime =
+    process.env.REX_RUNTIME_DIR ??
+    (process.env.XDG_RUNTIME_DIR
+      ? join(process.env.XDG_RUNTIME_DIR, 'rex')
+      : join(homedir(), '.local/state/rex/run'));
+  return join(runtime, 'server.sock');
 }
 
 // Bun's `ws+unix://` URLs can't hold a space, and the app's socket sits in

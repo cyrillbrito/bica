@@ -63,6 +63,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - `bun run dev:native` and `bun run build:native` run and build the Mac app. In `packages/native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
 - `bun run build` and `bun run start` run a built copy, see [docs/running.md](docs/running.md).
 - `bun run build:bica` compiles the server into the `bica` binary, `dist/bica/bica`, which the Mac app bundles, see the same doc.
+- The `release` workflow, run by hand from GitHub Actions, builds the signed Mac app and the binaries into a draft release, see [releasing.md](docs/releasing.md).
 - `bunx skills add <owner/repo> -a codex -y` adds a skill for agents working on this repo. `-a codex` keeps it in `.agents/skills` alone, with no `.claude/` link. The CLI also records it in `skills-lock.json`, so commit both.
 - Ports: 3141 for the Mac app's server, `bica`, and `bun run start`, 3142 for Vite in dev, 3143 for the dev server, 3144 for the website, 3145 for the UI lab. `BICA_PORT` moves the dev pair.
 
@@ -112,6 +113,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.
 - [running.md](docs/running.md): the ways to run Bica (the Mac app, the server alone, dev), the `bica` binary, ports, data folders, and Tailscale.
 - [native.md](docs/native.md): the Mac and iPhone apps: the server picker, running a server on the Mac, what native code may do, and building them. Read before changing `packages/native/`.
+- [releasing.md](docs/releasing.md): the release workflow, what a release holds, the Mac app's updater, the install script, and the secrets. Read before changing how Bica ships.
 - [UI.md](docs/UI.md): design rules, tokens, components, test data. Read before any UI work.
 - [website.md](docs/website.md): the home page, the user docs at bica.sh, how to write them, and the Cloudflare deploy. Read before changing the site, and update its pages when a feature changes.
 - [dependencies.md](docs/dependencies.md): the catalog, when to pin a version, and how to update. Read before adding, removing, or updating a package.

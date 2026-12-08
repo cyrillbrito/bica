@@ -15,7 +15,7 @@ Run `bun run --cwd packages/native doctor` in the repo. It checks Rust, Xcode's 
 
 ### macOS says Bica can't be opened
 
-The Mac app isn't signed by Apple. Right-click it in Applications and pick Open, once.
+A Mac app you built from the repo isn't signed by Apple. Right-click it in Applications and pick Open, once. The downloaded app is signed and opens directly.
 
 ### The server picker says Bica did not start
 
@@ -23,7 +23,7 @@ The server on This Mac didn't come up. Its log, `~/Library/Logs/Bica/sh.bica.ser
 
 ### The Mac app shows an older version
 
-A server that keeps running when you quit outlives the Mac app, so a rebuilt app still talks to the old server. Settings → Server shows which commit it runs. Restart it as [Update](/docs/setup/update-uninstall/#update) shows.
+A server that keeps running when you quit outlives the Mac app, so a rebuilt app still talks to the old server. Updates restart it, but a rebuild doesn't. Settings → Server shows which commit it runs. Restart it as [A build from the repo](/docs/setup/update-uninstall/#a-build-from-the-repo) shows.
 
 ### It says Port 3141 is in use
 

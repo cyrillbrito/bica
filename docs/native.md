@@ -31,6 +31,8 @@ Either way it uses the same data folder as every other way to run Bica ([running
 
 The File menu has New Window (⌘N), which opens another picker so each window can show a different server, and Switch Server… (⇧⌘S), which brings the picker back for the window in front.
 
+A released Mac app updates itself. It offers an update at launch and from Bica → Check for Updates…, and installing one restarts the app and the launchd server, since both run what's inside the app ([releasing.md](releasing.md#updates)).
+
 ## iPhone
 
 The phone runs no server, since iOS can't run Bun. Its picker is the same list without This Mac. Reach the Mac through `tailscale serve` ([running.md](running.md#remote-access)).
@@ -41,7 +43,7 @@ Server pages get no native access, because anything the Bica window could call, 
 
 ## Building
 
-- `bun run dev:native` runs the Mac app from source, and `bun run build:native` builds `Bica.app`. Both need `bun run build:bica` first.
+- `bun run dev:native` runs the Mac app from source, and `bun run build:native` builds `Bica.app`. Both need `bun run build:bica` first. Signed builds come from the release workflow ([releasing.md](releasing.md)).
 - `bun run --cwd packages/native ios` builds the iPhone app and installs it on a connected phone. It needs `APPLE_DEVELOPMENT_TEAM` set.
 - `bun run --cwd packages/native doctor` (`-- --ios` for the phone) checks the toolchain and prints a fix for each gap.
 - `bun run --cwd packages/native test` runs the Rust tests, which `bun run checks` leaves out.
@@ -51,5 +53,6 @@ Server pages get no native access, because anything the Bica window could call, 
 - `packages/native/launcher/`: the picker page.
 - `packages/native/src-tauri/src/lib.rs`: windows, the menu, link rules, and the picker's commands.
 - `packages/native/src-tauri/src/local.rs`: running the server on the Mac.
+- `packages/native/src-tauri/src/update.rs`: updates.
 - `packages/native/src-tauri/tauri.conf.json`: app identity and which window gets native commands.
 - `Info.plist` and `Info.ios.plist`: the microphone permission text, without which WebKit blocks calls and dictation.

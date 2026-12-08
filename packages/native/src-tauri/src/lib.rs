@@ -1,5 +1,7 @@
 #[cfg(desktop)]
 mod local;
+#[cfg(desktop)]
+mod update;
 
 use std::{collections::HashMap, sync::Mutex, time::Duration};
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -285,11 +287,16 @@ fn menu(app: &tauri::App) -> tauri::Result<()> {
         true,
         Some("CmdOrCtrl+Shift+S"),
     )?;
+    let updates = MenuItem::with_id(app, "check-updates", "Check for Updates…", true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    for item in menu.items()? {
-        if let Some(file) = item.as_submenu() {
-            if file.text()? == "File" {
-                file.insert_items(&[&new, &switch, &separator], 0)?;
+    for (index, item) in menu.items()?.iter().enumerate() {
+        if let Some(submenu) = item.as_submenu() {
+            // On macOS the first menu is the app's own, with About first.
+            if index == 0 && cfg!(target_os = "macos") {
+                submenu.insert(&updates, 1)?;
+            }
+            if submenu.text()? == "File" {
+                submenu.insert_items(&[&new, &switch, &separator], 0)?;
             }
         }
     }
@@ -298,6 +305,10 @@ fn menu(app: &tauri::App) -> tauri::Result<()> {
         let _ = match event.id().as_ref() {
             "new-window" => new_window(app),
             "switch-server" => switch_server(app),
+            "check-updates" => {
+                update::check(app.clone(), true);
+                Ok(())
+            }
             _ => Ok(()),
         };
     });
@@ -401,8 +412,16 @@ pub fn run() {
         ]);
     #[cfg(desktop)]
     let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
         .manage(local::OwnServer::default())
-        .setup(|app| Ok(menu(app)?));
+        .setup(|app| {
+            menu(app)?;
+            if update::enabled(app.handle()) {
+                update::check(app.handle().clone(), false);
+            }
+            Ok(())
+        });
     builder
         .build(tauri::generate_context!())
         .expect("Cannot start Bica")

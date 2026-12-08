@@ -51,6 +51,7 @@ registerBunOAuthFlows();
 
 await run({
   runs: 'binary',
+  version: ${JSON.stringify(process.env.BICA_VERSION ?? '0.0.0')},
   commit: ${JSON.stringify(await readCommit(root))},
   source: ${JSON.stringify(root)},
   load: () => import(${JSON.stringify(join(server, 'src/serve.ts'))}),

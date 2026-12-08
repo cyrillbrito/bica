@@ -10,6 +10,8 @@ import type { BuildCommit } from '@bica/shared/protocol';
 /** The server and the built app, and in the binary the paths of codemode's embedded files. */
 export interface Build {
   runs: 'start' | 'binary';
+  /** The release version, set by the release workflow; source builds are 0.0.0. */
+  version?: string;
   /** The commit the binary was built from; start.ts reads it at start. */
   commit?: BuildCommit;
   /** The repo it was built in, to count the commits it gained since. */
@@ -25,6 +27,7 @@ export interface Build {
 const HELP = `Usage: bica [--port <port>]
 
   --port <port>  port to listen on, default 3141
+  -v, --version  print the version
   -h, --help     show this
 
 Data lives in ~/.bica/data, or in BICA_DATA_DIR.`;
@@ -33,10 +36,12 @@ export async function run(build: Build) {
   const { values } = parseArgs({
     options: {
       port: { type: 'string', default: '3141' },
+      version: { type: 'boolean', short: 'v' },
       help: { type: 'boolean', short: 'h' },
     },
   });
   if (values.help) return console.log(HELP);
+  if (values.version) return console.log(build.version ?? '0.0.0');
   const port = Number(values.port);
   if (!Number.isInteger(port)) return fail(`Not a port: ${values.port}`);
 

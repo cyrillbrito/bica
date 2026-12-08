@@ -35,7 +35,7 @@ Each Mac app window opens on the server picker. When you pick This Mac and nothi
 
 Either way its log is `~/Library/Logs/Bica/sh.bica.server.log`, and Stop next to This Mac stops it. If a server already runs on 3141, the Mac app connects to that one instead and starts nothing.
 
-To restart the launchd server, for example after you rebuilt the Mac app:
+An update restarts the launchd server on its own. To restart it by hand, for example after you rebuilt the Mac app:
 
 ```sh
 launchctl kickstart -k gui/$(id -u)/sh.bica.server
@@ -43,11 +43,12 @@ launchctl kickstart -k gui/$(id -u)/sh.bica.server
 
 ## Running it yourself
 
-On a machine without the Mac app, start the `bica` file that `bun run build:bica` writes to `dist/bica/bica`. It logs to the terminal and runs until you stop it with Ctrl-C. Runs that were going continue the next time it starts, and [terminals](/docs/basics/terminals/) keep running in Rex.
+On a machine without the Mac app, run `bica`, from the [install script](/docs/start/install/#the-server-alone) or from `bun run build:bica`, which writes it to `dist/bica/bica`. It logs to the terminal and runs until you stop it with Ctrl-C. Runs that were going continue the next time it starts, and [terminals](/docs/basics/terminals/) keep running in Rex.
 
 | Flag | What it does | Default |
 | --- | --- | --- |
 | `--port <port>` | Listens on another port. If the port is taken, `bica` stops instead of picking another. | `3141` |
+| `-v`, `--version` | Prints the version and exits. A build from the repo is `0.0.0`. | |
 | `-h`, `--help` | Prints the usage and exits. | |
 
 ## Environment variables
