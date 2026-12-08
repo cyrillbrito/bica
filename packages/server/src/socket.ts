@@ -23,6 +23,7 @@ import {
   configure,
   push as pushSubmission,
   stop,
+  retry,
   submit,
   withdraw,
 } from './sessions/prompts';
@@ -172,6 +173,7 @@ const calls: Handlers = {
   'session.withdraw': async ({ id, submission }) => withdraw(id, submission),
   'session.push': async ({ id, submission }) => pushSubmission(id, submission),
   'session.stop': async ({ id }) => stop(id),
+  'session.retry': async ({ id }) => retry(id),
   'session.archive': async ({ id, archived }) => archive(id, archived),
   'session.rename': async ({ id, title }) => rename(id, title),
   'session.compact': async ({ id, instructions }) => compact(id, instructions),

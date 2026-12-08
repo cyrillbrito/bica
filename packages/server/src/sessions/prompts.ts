@@ -263,6 +263,12 @@ function input(prompt: string, images: PromptImage[]) {
   );
 }
 
+/** Answers again where a failed run stopped, with no new prompt. */
+export async function retry(id: string) {
+  const conversation = await getConversation(id);
+  await conversation.submit({ type: 'continue' }, context);
+}
+
 /** Switches the model or effort; the next request uses it. */
 export async function configure(id: string, choice: ModelChoice) {
   await (

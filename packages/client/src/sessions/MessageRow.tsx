@@ -30,6 +30,7 @@ import { contextMenu } from '../ui/ContextMenu';
 import type { ApprovalRequest } from '@bica/shared/requests';
 import { type Message, type Question } from '@bica/shared/transcript';
 import { promptArrived } from './queue-glide';
+import { retrySession } from './sessions';
 
 export default function MessageRow(props: {
   message: Message;
@@ -428,8 +429,20 @@ export default function MessageRow(props: {
             </div>
           )}
         </Match>
-        <Match when={props.message.kind === 'error'}>
-          <ErrorReply text={text()} />
+        <Match
+          when={props.message.kind === 'error' ? props.message : undefined}
+        >
+          {(e) => (
+            <ErrorReply
+              text={e().text}
+              tries={e().tries}
+              onRetry={
+                e().canRetry && session
+                  ? () => retrySession(session())
+                  : undefined
+              }
+            />
+          )}
         </Match>
       </Switch>
     </div>

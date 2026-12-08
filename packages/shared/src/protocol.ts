@@ -711,6 +711,8 @@ export interface Calls {
   'session.push': { args: { id: string; submission: number }; result: boolean };
   // Stops the run; returns the queued prompts the stop dropped.
   'session.stop': { args: { id: string }; result: QueuedPrompt[] };
+  // Runs a failed answer again from where it stopped.
+  'session.retry': { args: { id: string }; result: null };
   'session.archive': {
     args: { id: string; archived: boolean };
     // The worktree it left with no open session; null: none.

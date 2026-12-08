@@ -148,6 +148,10 @@ export function stopSession(id: string) {
   return request('session.stop', { id });
 }
 
+export function retrySession(id: string) {
+  return request('session.retry', { id });
+}
+
 export function configureSession(id: string, choice: ModelChoice) {
   return request('session.configure', { id, ...choice });
 }

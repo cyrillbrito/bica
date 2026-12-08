@@ -59,6 +59,7 @@ async function open(): Promise<Harness> {
         // Prompts and notes queued behind a failed run still run: many
         // sessions work unwatched, and a note left waiting is never read.
         afterFailedRun: 'continue',
+        retry,
         get stream() {
           return {
             cacheRetention: settings().longCache
@@ -74,6 +75,12 @@ async function open(): Promise<Harness> {
   harness.resume();
   return harness;
 }
+
+/**
+ * Pi's 3 retries give up after 14s; 8 ride out about 4 minutes offline, as
+ * on a train, before the run fails. Tests shorten the waits.
+ */
+export const retry = { maxRetries: 8, baseDelayMs: 2000 };
 
 export function getHarness() {
   return (harness ??= open());

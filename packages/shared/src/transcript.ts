@@ -60,7 +60,10 @@ export type Message = { key: string } & (
   | { kind: 'prune'; at: number; freed?: number }
   // Pruning asked for in this tab, until it lands.
   | { kind: 'pruning'; running: boolean }
-  | { kind: 'text' | 'error'; text: string }
+  | { kind: 'text'; text: string }
+  // `tries`: the attempts that failed, when the run retried. `canRetry`: the
+  // run ended on it, and a retry would answer where it stopped.
+  | { kind: 'error'; text: string; tries?: number; canRetry?: boolean }
   // Something the session waits on you for (packages/shared/src/requests.ts); `open`
   // while it waits. `answer`: the prompt that answered, shown in the card
   // instead of a row, with `value` when it was a choice made on the card.
@@ -242,6 +245,13 @@ export function toMessages(
 
   type Flat = { key: string } & (Exclude<Message, Activity> | Step);
   const messages: Flat[] = [];
+  // The last failed attempt, until a prompt: an answer after it is its retry.
+  let failed: { key: string; tries: number } | undefined;
+  // A retried attempt's error stays in the copy only; the newest one shows.
+  const dropFailed = () => {
+    const at = failed ? messages.findIndex((m) => m.key === failed!.key) : -1;
+    if (at >= 0) messages.splice(at, 1);
+  };
   // The questions a typed prompt answers: asked since your last prompt.
   let asking: string | undefined;
   /**
@@ -278,6 +288,8 @@ export function toMessages(
       });
   };
   const add = (message: PiMessage, key: string, sent?: Sent) => {
+    if (message.role === 'user') failed = undefined;
+    if (message.role === 'assistant') dropFailed();
     if (message.role === 'user') {
       const content = message.content;
       const { text, images } =
@@ -356,12 +368,18 @@ export function toMessages(
           });
       }
     });
-    if (message.errorMessage)
+    const tries = (failed?.tries ?? 0) + 1;
+    failed = undefined;
+    if (message.errorMessage) {
       messages.push({
         key: `${key}:error`,
         kind: 'error',
         text: message.errorMessage,
+        ...(tries > 1 && { tries }),
       });
+      if (message.stopReason === 'error')
+        failed = { key: `${key}:error`, tries };
+    }
   };
 
   // An answer ends where the next prompt starts, or at the end when idle.
@@ -455,8 +473,14 @@ export function toMessages(
       add(m, `${entry.id}:${i}`, SentEntry.is(entry) ? entry.data : undefined);
     });
   });
+  // Waiting to retry: the working line says so, with the reason.
+  if (live?.generation?.retry) dropFailed();
   const failure = !live?.run && failureText(live?.runFailure);
   if (failure) messages.push({ key: 'failure', kind: 'error', text: failure });
+  if (!live?.run && retryable(live?.runFailure)) {
+    const last = messages.at(-1);
+    if (last?.kind === 'error') last.canRetry = true;
+  }
   if (!live?.run) end(view.entries.at(-1)?.id);
   divider();
   const compaction = live?.compactions?.[0];
@@ -547,6 +571,11 @@ function failureText(failure: RunFailure | undefined) {
     case 'faulted':
       return `The run failed${detail}`;
   }
+}
+
+/** Failures a plain retry may get past, as the network comes back. */
+function retryable(failure: RunFailure | undefined) {
+  return failure?.reason === 'model_error' || failure?.reason === 'interrupted';
 }
 
 /**
