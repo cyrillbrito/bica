@@ -2,6 +2,7 @@ import type { EntryId } from '@earendil-works/pi-durable';
 
 import type { PromptImage } from '@bica/shared/protocol';
 import { withCallWords } from '@bica/shared/transcript';
+import { settings } from '../settings';
 import { heard } from './heard';
 import { APPEND_BYTES, chunks, connect, type LiveEvent } from './openai';
 import * as prompt from './prompt';
@@ -40,12 +41,11 @@ const calls = new Map<string, Call>();
  */
 export async function startCall(sessionId: string, sdp: string) {
   const session = await voiceSession(sessionId);
-  const [recent, settings, brief] = await Promise.all([
+  const [recent, brief] = await Promise.all([
     session.recent(6000),
-    session.settings(),
     session.brief(),
   ]);
-  const rules = prompt.rules(brief, settings);
+  const rules = prompt.rules(brief, settings().voice);
   // The ChatGPT route ignores the instructions sent at setup and refuses to
   // change them later, so the rules go again as silent commentary once the
   // call starts (openclaw#199052). Setup keeps them, as Codex sends them

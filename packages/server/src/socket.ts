@@ -15,7 +15,7 @@ import {
   type Topics,
   type WorkspaceRef,
 } from '@bica/shared/protocol';
-import { archive, markSeen, rename, setVoice } from './sessions/meta';
+import { archive, markSeen, rename } from './sessions/meta';
 import { removeWorktree } from './projects/worktrees';
 import {
   pruneContext,
@@ -180,7 +180,6 @@ const calls: Handlers = {
   'bot.delete': async ({ id }) => deleteBot(id),
   'bot.open': async ({ id }) => openBot(id),
   'bot.files': async ({ id }) => readBotFiles(id),
-  'session.voice': async ({ id, voice }) => setVoice(id, voice),
   'session.cleanup': async ({ id }) => {
     await pruneContext(id);
   },

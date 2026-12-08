@@ -18,14 +18,11 @@ Bica is a professional tool with a little warmth, never a cartoon. The warmth co
 - Settled: coffee lives in status. Today that is the working line (a cup with rising steam or filling, and phrases like "Pulling a shot") and the sounds.
 - Open: how far coffee goes past the working line. Calm keeps it there. Warm gives a few more states their own cup, drawn as Lucide's line cup in `currentColor` with the accent only on what moves: a puff and a hop when a run finishes, a cup that tips over when it fails, steam that holds while it waits on you, a tamper while compacting. Either way, a moment plays only when you saw the change, and one change gets one moment.
 
-The dev-only `/lab` page shows the same moments in calm and warm side by side. It is a brainstorm, and goes away once this settles.
-
 ## Stack
 
 - Tailwind v4 is configured in `packages/client/src/App.css` (`@theme`), with no config file. Design tokens live there, and reusable class groups as `@utility`.
 - There is no component library. Platform features come first: `<dialog>`, `popover`, CSS anchor positioning, `<details>`, `field-sizing: content`, view transitions.
 - Components live in their feature's folder, such as `packages/client/src/sessions/`, and building blocks with no app knowledge (buttons, inputs, menus, toasts, icons) in `packages/client/src/ui/`.
-- Every building block shows in light and dark side by side at `/ui` in development (`packages/client/src/playground/`). Add a new one there too.
 - Third-party views (`@pierre/diffs`, `@pierre/trees`) are themed through their CSS variables, not Tailwind classes. Files and diffs take their options from `packages/client/src/files/pierre.ts`, so a diff splits, numbers its lines, and themes the same everywhere, Markdown's code blocks included.
 
 ## Building blocks

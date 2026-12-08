@@ -42,7 +42,7 @@ What the voice is told at the start of a call comes from four places, in this or
 
 1. The session's [agent](./agents.md) says who the voice is, and gives the names you may say. To you, the voice and the agent are one: the voice speaks the agent's results as its own work, and takes its name. Without that, GPT-Live answers "who are you" by itself and says it is ChatGPT.
 2. The call's rules: when to talk, when to hand off, and how to speak results. Fillers and listening sounds are allowed now and then, not in every turn.
-3. The session's voice settings, in its ⋯ menu in the top bar: speed, and instructions such as "talk with me in simple French".
+3. The voice settings, in Settings → Voice calls, the same for every session: speed, and instructions such as "talk with me in simple French".
 4. The recent conversation, so "continue" makes sense.
 
 Each agent decides its own part:

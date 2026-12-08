@@ -26,6 +26,8 @@ import { motion, setMotion, type Motion } from '../ui/motion';
 import { setSoundOn, soundOn } from '../ui/sound';
 import { setTheme, theme, type Theme } from '../ui/theme';
 import { hideThinking, setHideThinking } from '../sessions/thinking';
+import VoiceSettings from '../voice/VoiceSettings';
+import { useVoiceReady } from '../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -50,6 +52,7 @@ export default function Settings() {
   );
   const catalog = useModels();
   const settings = useSettings();
+  const voiceReady = useVoiceReady();
   const hasKey = () =>
     catalog().providers.some((p) => p.id === settings().model.provider);
 
@@ -105,9 +108,7 @@ export default function Settings() {
             />
             <Toggle
               label="Sounds"
-              hint={
-                'A chime when a session finishes, a double tap when it asks you something, a low one when it fails.'
-              }
+              hint="A chime when a session finishes, a double tap when it asks you something, a low one when it fails."
               checked={soundOn()}
               onChange={setSoundOn}
             />
@@ -238,6 +239,12 @@ export default function Settings() {
               </Setting>
             </Show>
           </Card>
+
+          <Show when={voiceReady()}>
+            <div id="voice">
+              <VoiceSettings />
+            </div>
+          </Show>
 
           <div id="server">
             <ServerCard />

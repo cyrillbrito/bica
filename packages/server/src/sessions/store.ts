@@ -178,7 +178,6 @@ export async function summarize(
     cleanedUp: meta?.cleanedUp ?? null,
     agent: agentIdOf(meta),
     bot: meta?.bot ?? null,
-    voice: meta?.voice ?? null,
     stuck,
     cost: costOf(usage),
   };

@@ -570,6 +570,7 @@ export function fixtureSettings(): Settings {
     longCache: true,
     dreams: false,
     dreamTime: '02:00',
+    voice: { speed: 1, instructions: '' },
     fromEnv: { model: false, fastModel: false },
   };
 }

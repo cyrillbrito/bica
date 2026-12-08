@@ -46,7 +46,6 @@ export async function voiceSession(sessionId: string) {
   });
 
   return {
-    settings: async () => (await sessionMeta(id))?.voice,
     /**
      * Who the voice is and the names it should hear, from the session's
      * agent, which knows what its sessions are about (docs/agents.md).
