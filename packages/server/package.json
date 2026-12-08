@@ -13,14 +13,14 @@
     "@bica/shared": "workspace:*",
     "@earendil-works/chord": "catalog:",
     "@earendil-works/pi-ai": "catalog:",
-    "@earendil-works/pi-codemode": "^1.7.0",
+    "@earendil-works/pi-codemode": "^1.8.0",
     "@earendil-works/pi-durable": "catalog:",
-    "@earendil-works/pi-mcp": "^1.7.0",
-    "@earendil-works/pi-schema": "^1.7.0",
+    "@earendil-works/pi-mcp": "^1.8.0",
+    "@earendil-works/pi-schema": "^1.8.0",
     "@tailwindcss/browser": "^4.3.5",
     "echarts": "^6.1.0",
     "tailwindcss": "catalog:",
-    "valibot": "^1.5.0"
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "@types/bun": "catalog:"

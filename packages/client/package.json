@@ -14,7 +14,7 @@
     "@earendil-works/pi-ai": "catalog:",
     "@earendil-works/pi-durable": "catalog:",
     "@pierre/diffs": "1.7.2",
-    "@pierre/trees": "1.0.0",
+    "@pierre/trees": "1.1.1",
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "catalog:",
@@ -25,7 +25,7 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@solidjs/diagnostics": "^2.0.4",
+    "@solidjs/diagnostics": "^2.0.5",
     "@solidjs/vite-plugin": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/compression": "^1.8.1",
