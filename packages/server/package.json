@@ -19,6 +19,7 @@
     "@earendil-works/pi-schema": "catalog:",
     "@tailwindcss/browser": "catalog:",
     "echarts": "^6.1.0",
+    "posthog-node": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {

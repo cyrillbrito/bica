@@ -115,6 +115,11 @@ export interface Settings extends ModelChoice {
   dreams: boolean;
   // When the night's dreams start, `HH:MM` in the machine's local time.
   dreamTime: string;
+  // Usage data and Bica's own errors go to PostHog (docs/telemetry.md).
+  telemetry: boolean;
+  // Screen recordings of the app with all text hidden, off until turned on;
+  // nothing without `telemetry`.
+  replays: boolean;
   // Which defaults still come from the server's env (PI_MODEL, PI_FAST_MODEL)
   // because nothing was picked in Settings.
   fromEnv: { model: boolean; fastModel: boolean };
@@ -151,6 +156,30 @@ export interface ServerInfo {
   dataDir: string;
   /** In ms. */
   startedAt: number;
+}
+
+/**
+ * What the browser needs to send usage data and replays (docs/telemetry.md).
+ * While it's off, `key`, `uiHost`, and `installId` are null.
+ */
+export interface TelemetryConfig {
+  // null: on. Otherwise why it's off: this build has no PostHog key, an
+  // environment variable on the server, or the setting.
+  off: null | 'no-key' | 'DO_NOT_TRACK' | 'BICA_TELEMETRY' | 'setting';
+  // The PostHog project key, public by design.
+  key: string | null;
+  // Where posthog-js sends, on Bica's own origin: the server relays it.
+  relay: string;
+  // PostHog's app, for links such as the toolbar's.
+  uiHost: string | null;
+  // The PostHog person: one per data folder, shared with the server's events.
+  installId: string | null;
+  // Replays may record: telemetry is on, and so is the replays setting.
+  replays: boolean;
+  // How the server runs, and the commit it runs as `<hash>` or
+  // `<hash>-dirty`, sent with every event and error.
+  runs: ServerInfo['runs'];
+  release: string | null;
 }
 
 /** The providers with a key on the server, and the models they reach. */
@@ -895,6 +924,7 @@ export interface Topics {
   bots: { params: Record<string, never>; value: Bot[] };
   models: { params: Record<string, never>; value: ModelCatalog };
   settings: { params: Record<string, never>; value: Settings };
+  telemetry: { params: Record<string, never>; value: TelemetryConfig };
   accounts: { params: Record<string, never>; value: Accounts };
   connectors: { params: Record<string, never>; value: Connectors };
   // null: no such conversation.

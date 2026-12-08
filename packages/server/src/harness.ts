@@ -12,6 +12,7 @@ import { settings } from './settings';
 import { announceRuns } from './tools/tool-ran';
 import { timeTools } from './tools/tool-time';
 import { claimDataDir, dataPath } from './storage';
+import { captureError } from './telemetry/telemetry';
 
 export const context = BACKGROUND_CONTEXT;
 
@@ -48,8 +49,16 @@ async function open(): Promise<Harness> {
       models,
       registry,
       env: ({ cwd }) => new NodeExecutionEnv({ cwd: cwd ?? process.cwd() }),
-      onReport: (report) =>
-        console.error('[harness]', report.kind, report.error),
+      onReport: (report) => {
+        console.error('[harness]', report.kind, report.error);
+        captureError(report.error, {
+          source: 'harness',
+          report_type: report.kind,
+          task_kind: 'task' in report ? report.task?.kind : undefined,
+          extension: 'extension' in report ? report.extension : undefined,
+          callback: 'callback' in report ? report.callback : undefined,
+        });
+      },
       // Steers are corrections: every one waiting lands at the next step.
       // Follow-ups stay one per run.
       settings: {

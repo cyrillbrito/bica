@@ -25,6 +25,8 @@
       "@vitest/browser-playwright": "5.1.2",
       "@vitest/ui": "5.1.2",
       "playwright": "1.65.2",
+      "posthog-js": "^1.457.11",
+      "posthog-node": "^6.7.0",
       "solid-js": "^2.0.5",
       "tailwindcss": "^4.3.5",
       "vite": "^8.4.1",

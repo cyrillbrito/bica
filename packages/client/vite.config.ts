@@ -60,6 +60,8 @@ export default defineConfig({
       // Artifacts and their kit (packages/server/src/artifacts).
       '/artifact-page/': `http://127.0.0.1:${port + 1}`,
       '/artifact-kit/': `http://127.0.0.1:${port + 1}`,
+      // posthog-js, relayed to PostHog (docs/telemetry.md).
+      '/relay/': `http://127.0.0.1:${port + 1}`,
     },
   },
   build: {

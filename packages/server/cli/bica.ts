@@ -6,6 +6,7 @@ import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import type { BuildCommit } from '@bica/shared/protocol';
+import { TELEMETRY_DOCS } from '@bica/shared/telemetry';
 
 /** The server and the built app, and in the binary the paths of codemode's embedded files. */
 export interface Build {
@@ -32,6 +33,14 @@ const HELP = `Usage: bica [--port <port>]
 
 Data lives in ~/.bica/data, or in BICA_DATA_DIR.`;
 
+// Printed once per data folder, the first time telemetry is on.
+const NOTICE = `
+  Bica sends anonymous usage data and its own errors, to see what to fix
+  and build next: counts, durations, and which features run. Never your
+  prompts, code, file names, or paths.
+  Turn it off in Settings, or set DO_NOT_TRACK=1. More: ${TELEMETRY_DOCS}
+`;
+
 export async function run(build: Build) {
   const { values } = parseArgs({
     options: {
@@ -51,6 +60,8 @@ export async function run(build: Build) {
   if (build.worker) process.env.BICA_CODEMODE_WORKER = build.worker;
 
   const { serve } = await build.load();
+  // Loaded here, not at the top: it reads BICA_DATA_DIR as it loads.
+  const telemetry = await import('../src/telemetry/telemetry');
   try {
     serve(port, (req) => sendClient(build.client, req), {
       runs: build.runs,
@@ -65,6 +76,7 @@ export async function run(build: Build) {
     );
   }
   console.log(`Bica running on http://localhost:${port}`);
+  if (await telemetry.noticeDue()) console.log(NOTICE);
 }
 
 function fail(message: string): never {

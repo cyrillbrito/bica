@@ -33,6 +33,16 @@ export function setServerInfo(listening: number, info?: BuildInfo) {
       : readCommit(REPO).catch(() => undefined);
 }
 
+export function buildRuns() {
+  return build.runs;
+}
+
+/** The commit as telemetry's release: its hash, with `-dirty` for uncommitted changes. */
+export async function buildRelease() {
+  const from = await commit;
+  return from ? `${from.hash}${from.dirty ? '-dirty' : ''}` : null;
+}
+
 export async function serverInfo(): Promise<ServerInfo> {
   const [from, launchd] = await Promise.all([commit, launchdJob()]);
   const behind =
