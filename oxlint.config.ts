@@ -31,6 +31,14 @@ export default defineConfig({
     },
     { files: ['packages/server/**'], rules: { 'bica/git-commands': 'error' } },
     {
+      // PostHog's minified snippet, pasted as they ship it.
+      files: ['packages/site/src/analytics/PostHog.astro'],
+      rules: {
+        'no-unused-expressions': 'off',
+        'oxc/number-arg-out-of-range': 'off',
+      },
+    },
+    {
       // BoardUI's reference app is React and copies BoardUI's own classes.
       files: [
         'packages/ui-lab/reference/**',
