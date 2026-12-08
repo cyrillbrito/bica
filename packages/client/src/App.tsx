@@ -3,7 +3,6 @@ import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo, onSettled } from 'solid-js';
 
-import { HoldMusic } from './voice/CallBar';
 import CommandPalette from './app/palette/CommandPalette';
 import ContextMenu from './ui/ContextMenu';
 import Confirm from './ui/Confirm';
@@ -116,7 +115,6 @@ export default function App() {
             <Errored fallback={(error) => <Failed error={error()} />}>
               <Loading fallback={<nav class="flex-1 bg-panel" />}>
                 <Sidebar />
-                <HoldMusic />
               </Loading>
             </Errored>
           </div>

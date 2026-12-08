@@ -98,7 +98,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [schedules.md](docs/schedules.md): reminders and routines, prompts that fire later, once or on a repeat, back into a session or as a new one; the Schedules page. Read before changing them.
 - [bots.md](docs/bots.md): the long-lived agents you make, each with a home, a workspace, and one session that gets work done through others; their Watching strip, memory files, and housekeeping. Read before changing bots or long-lived sessions.
 - [dreams.md](docs/dreams.md): the nightly dreams over recent sessions, the Dream agent, proposals and the Dreams page, bot memory edits committed in the home, your own dream, the digest, and dream logs. Read before changing dreams or what they read.
-- [voice.md](docs/voice.md): voice calls, handoffs, hold music, and dictation.
+- [voice.md](docs/voice.md): voice calls, handoffs, and dictation.
 - [projects.md](docs/projects.md): projects, worktrees, chats, pull requests, the sidebar.
 - [layout.md](docs/layout.md): the sidebar, the centre, and the side panel on each screen size, and the side panel's tabs. Read before adding a side panel tab.
 - [files.md](docs/files.md): the workspace page, file and diff views, file lists.

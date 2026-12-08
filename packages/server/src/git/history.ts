@@ -94,7 +94,7 @@ async function commitUrlOf(dir: string) {
  * `git@host:owner/repo.git`, `ssh://git@host:22/owner/repo`,
  * `https://user@host/owner/repo.git`.
  */
-export function commitUrl(remote: string) {
+function commitUrl(remote: string) {
   const m =
     /^(?:[a-z+]+:\/\/)?(?:[^@/]+@)?([^/:]+)(?::\d+)?[:/](.+?)(?:\.git)?\/?$/i.exec(
       remote.trim(),

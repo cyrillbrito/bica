@@ -33,7 +33,7 @@ import {
   useSessions,
 } from './sessions';
 
-export type SessionActionId =
+type SessionActionId =
   | 'stop'
   | 'read'
   | 'unread'

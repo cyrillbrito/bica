@@ -6,7 +6,7 @@ import { parseFrontmatter } from './frontmatter';
 import { tagClass } from '../ui/Tag';
 
 // Obsidian keeps links in properties as quoted `"[[Note]]"` strings.
-export const WIKILINK = /^\[\[([^[\]|]+?)(?:\|([^[\]]+))?\]\]$/;
+const WIKILINK = /^\[\[([^[\]|]+?)(?:\|([^[\]]+))?\]\]$/;
 const URL = /^https?:\/\/\S+$/;
 // Deeper nesting than this shows as text: a cut-off beats a runaway layout.
 const DEPTH = 3;

@@ -15,8 +15,6 @@ import { THEMES } from './kit/themes';
 // themes, Tailwind, and ECharts, all served by Bica so pages work offline and
 // show what they depend on. The viewer only displays the page.
 
-export const KIT_URL = '/artifact-kit/kit.js';
-
 /** The include line, however the agent quoted or spaced it. */
 const KIT_SCRIPT =
   /<script\b[^>]*\bsrc\s*=\s*["']?\/artifact-kit\/kit\.js["']?[^>]*>\s*<\/script>/i;

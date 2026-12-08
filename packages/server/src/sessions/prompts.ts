@@ -123,7 +123,7 @@ async function label(id: string, prompt: string, from: Sender) {
 }
 
 /** Notes who sent the newest prompt, for session_read and notes. */
-export async function recordSender(id: ConversationId, from: Sender) {
+async function recordSender(id: ConversationId, from: Sender) {
   await editSession(id, (meta) => {
     meta.lastFrom = from;
   });
@@ -136,7 +136,7 @@ export async function recordSender(id: ConversationId, from: Sender) {
  * show the copies, so edits in between don't break the prompt cache. Every
  * prompt path calls it, voice included.
  */
-export async function keepCopies(id: ConversationId) {
+async function keepCopies(id: ConversationId) {
   const [agent, meta] = await Promise.all([
     (await getHarness()).snapshot(AgentDoc, id, context),
     sessionMeta(id),
@@ -171,7 +171,7 @@ export async function keepCopies(id: ConversationId) {
  * through another provider comes first, then the default; with neither, the
  * prompt is refused with what to sign in to.
  */
-export async function keepModel(id: ConversationId) {
+async function keepModel(id: ConversationId) {
   const agent = await (await getHarness()).snapshot(AgentDoc, id, context);
   const ref = agent?.model;
   if (ref && (await reachable(ref))) return;
@@ -255,7 +255,7 @@ function toPrompt(content: QueuedInput['content']) {
 }
 
 /** Plain text, or text and images as content blocks, each image saved. */
-export function input(prompt: string, images: PromptImage[]) {
+function input(prompt: string, images: PromptImage[]) {
   if (!images.length) return prompt;
   return promptBlocks(
     prompt,

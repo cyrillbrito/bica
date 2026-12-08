@@ -42,7 +42,3 @@ Everything else, such as the session list, git, and files, the server re-reads w
 There is no loading UI. Each area shows the last copy the browser has, or stays blank until its data lands, and pages switch at once.
 
 The browser keeps recent topics in memory and saves them in IndexedDB within a few seconds of their data arriving, and again when the page hides, so going back or reopening the app starts from the last copy, even after a phone killed the page. A cached copy is only shown, never patched: the first snapshot replaces it. Reads that must not act on old data, such as a diff picking which blobs to load, use `useLiveTopic`, which waits for that first snapshot. A conversation tells the server which entries it already holds, so only newer ones come again.
-
-## Logging the traffic
-
-Creating `~/.bica/ws-log.jsonl` makes the server log every message to it, and deleting the file stops it. `bun packages/server/scripts/ws-log.ts` sums the log by type and lists the largest messages.

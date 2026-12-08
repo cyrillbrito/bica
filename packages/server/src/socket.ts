@@ -50,7 +50,6 @@ import {
 } from './dreams/proposals';
 import { watchModels } from './models/models';
 import { updateSettings, watchSettings } from './settings';
-import { wsLogger } from './ws-log';
 import {
   addAccount,
   answer,
@@ -60,7 +59,6 @@ import {
   useFirst,
   watchAccounts,
 } from './models/accounts';
-import { voiceLog } from './voice/log';
 import {
   connectApp,
   disconnectApp,
@@ -189,9 +187,7 @@ const calls: Handlers = {
   'session.fork': async ({ id, at }) => fork(id, at),
   'session.detail': async ({ id, key }) => conversationDetail(id, key),
   'session.seen': async ({ id, seen }) => markSeen(id, seen !== false),
-  'voice.start': async ({ id, sdp, trace }) => startCall(id, sdp, trace),
-  'voice.log': async ({ trace, event, data }) =>
-    voiceLog(trace, 'browser', event, data),
+  'voice.start': async ({ id, sdp }) => startCall(id, sdp),
   'voice.transcribe': async ({ audio, mimeType }) =>
     transcribe(audio, mimeType),
   'voice.stop': async ({ callId }) => stopCall(callId),
@@ -348,12 +344,9 @@ export const websocket: WebSocketHandler<Socket['data']> = {
 
 function connect(ws: Socket) {
   const subs = new Map<number, () => void>();
-  const log = wsLogger();
   const send = (message: ServerMessage) => {
     if (ws.readyState !== WebSocket.OPEN) return;
-    const text = JSON.stringify(message);
-    log('out', text, message);
-    ws.send(text);
+    ws.send(JSON.stringify(message));
   };
 
   async function request({
@@ -439,7 +432,6 @@ function connect(ws: Socket) {
       let message: ClientMessage;
       try {
         message = JSON.parse(text);
-        log('in', text, message);
       } catch {
         ws.close(1003, 'Bad message');
         return;

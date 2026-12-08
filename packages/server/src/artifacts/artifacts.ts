@@ -13,7 +13,7 @@ import { THEMES } from './kit/themes';
 // file each in Bica's data folder. They belong to no project or session; the
 // agent writes and edits them with its usual tools.
 
-export const ARTIFACTS_DIR = dataPath('artifacts');
+const ARTIFACTS_DIR = dataPath('artifacts');
 
 const EXT = '.html';
 const LIST_MS = 2000;

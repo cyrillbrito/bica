@@ -197,7 +197,7 @@ export function terminalCall<T = any>(
 }
 
 /** A Rex message inside the terminal stream: resize, theme, child_exited. */
-export type StreamMessage = { type: string } & Record<string, unknown>;
+type StreamMessage = { type: string } & Record<string, unknown>;
 
 export interface StreamHandlers {
   // Once Rex's snapshot has gone by: from here on, the stream is plain output.

@@ -95,7 +95,7 @@ export async function retireSessions(
  * Detach: an archived parent hears nothing, so no one would lead them. It
  * isn't told, since a note would wake it.
  */
-export async function releaseChildren(parents: string[]) {
+async function releaseChildren(parents: string[]) {
   for (const s of await listSessions())
     if (s.parent && parents.includes(s.parent) && !s.archivedAt)
       await editSession(Number(s.id) as ConversationId, (meta) => {

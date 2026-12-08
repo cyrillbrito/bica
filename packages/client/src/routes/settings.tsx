@@ -59,7 +59,7 @@ export default function Settings() {
       <TopBar>
         <h1 class="truncate font-semibold">Settings</h1>
       </TopBar>
-      <div class="flex-1 overflow-y-auto overscroll-contain border-t border-line">
+      <div class="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain border-t border-line">
         <div class="chat-column flex flex-col gap-6 py-8">
           <Card title="Appearance" footer="Saved on this device.">
             <Setting label="Theme" hint="System follows your device.">
@@ -106,20 +106,7 @@ export default function Settings() {
             <Toggle
               label="Sounds"
               hint={
-                <>
-                  A chime when a session finishes, a double tap when it asks you
-                  something, a low one when it fails. During a call, Groove
-                  Salad from{' '}
-                  <a
-                    class="underline hover:text-fg"
-                    href="https://somafm.com"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    SomaFM
-                  </a>{' '}
-                  while the agent works.
-                </>
+                'A chime when a session finishes, a double tap when it asks you something, a low one when it fails.'
               }
               checked={soundOn()}
               onChange={setSoundOn}

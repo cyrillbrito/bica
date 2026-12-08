@@ -44,7 +44,7 @@ function plural(n: number, word: string) {
 }
 
 /** Asks before throwing changes away; new files get deleted. */
-export async function confirmDiscard(changes: GitChange[]) {
+async function confirmDiscard(changes: GitChange[]) {
   if (!changes.length) return false;
   const untracked = changes.filter((c) => c.status === 'U').length;
   const question =

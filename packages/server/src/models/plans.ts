@@ -21,7 +21,7 @@ import { limitWindows } from './known-providers';
  */
 
 // Past this share of any window, requests move to the next account.
-export const SWITCH_AT = 0.98;
+const SWITCH_AT = 0.98;
 // An account that failed without telling its limits is skipped this long.
 const COOL_DOWN_MS = 5 * 60_000;
 
@@ -75,9 +75,6 @@ function changed() {
   return listeners.forEach((listener) => listener());
 }
 
-export function limitsOf(id: string) {
-  return limits.get(id);
-}
 export function allLimits() {
   return [...limits];
 }
@@ -95,7 +92,7 @@ export function forgetLimits(id: string) {
 }
 
 /** Reads the plan's rate-limit headers off a reply, when it has them. */
-export function recordLimits(id: string, headers: Record<string, string>) {
+function recordLimits(id: string, headers: Record<string, string>) {
   const lower = Object.fromEntries(
     Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]),
   );
@@ -107,7 +104,7 @@ export function recordLimits(id: string, headers: Record<string, string>) {
 }
 
 /** The plan windows still running; extra usage is paid, so it never counts. */
-export function openWindows(id: string, now = Date.now()) {
+function openWindows(id: string, now = Date.now()) {
   return (limits.get(id)?.windows ?? []).filter(
     (w) => w.key !== 'overage' && (w.resetsAt === null || w.resetsAt > now),
   );

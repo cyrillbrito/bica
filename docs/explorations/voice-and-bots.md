@@ -25,7 +25,7 @@ The voice gives presence: full duplex, interruptions, timing. The bot gives judg
 - Responses delegation, which runs the backend on OpenAI. Bica's agents run on its own harness with any provider.
 - Dropping the bot on calls, with GPT-Live calling session tools itself. It has no memory between calls and no list of open work.
 - Starting work from half-heard sentences, which saves seconds on work that takes minutes.
-- A filler before every handoff. GPT-Live acknowledges on its own, and the hold music says the agent works.
+- A filler before every handoff. GPT-Live acknowledges on its own, and the call meter's wave says the agent works.
 
 ## Open questions
 

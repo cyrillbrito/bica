@@ -69,7 +69,7 @@ function fetchProblem(e: unknown) {
 }
 
 /** What removing a worktree would lose, in words; null: nothing. */
-export async function worktreeRisk(path: string, pr: PullRequest | null) {
+async function worktreeRisk(path: string, pr: PullRequest | null) {
   const changed = await git.changedPaths(path);
   if (changed.length)
     return `${changed.length} uncommitted file${changed.length > 1 ? 's' : ''}`;

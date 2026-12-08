@@ -182,8 +182,6 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Handoff**: Passing work on to an agent, as OpenAI's Agents SDK names it: the voice passing your words to the session, or a session starting a child session with a prompt that stands alone. _Avoid_: hand-off, request, delegation
 
-**Hold music**: The quiet radio stream that plays during a call while the agent works in silence.
-
 **Dictation**: Recording speech on the phone and writing its text into the composer. _Avoid_: voice input, transcription (that is the service behind it)
 
 ## Files and Git
