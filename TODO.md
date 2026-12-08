@@ -7,7 +7,6 @@ The one list of work still to do on Bica. Release is what ships before the next 
 - A new look after BoardUI, built up in `packages/ui`. Its basics exist and are measured against BoardUI's real components by `packages/ui-lab`'s parity suite. Left to do: the complex components (combobox, command palette, date pickers, tables, trees), the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter), and moving the app onto it. Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
 - The home page at bica.sh reworked for the release.
 - The user docs at bica.sh brought up to date with what Bica does now. See [website.md](docs/website.md).
-- Remove the Stage on view setting, which stages a file when its diff opens. See [git.md](docs/git.md).
 
 ## Next
 

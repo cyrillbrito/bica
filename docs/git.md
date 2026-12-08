@@ -9,8 +9,6 @@ The [side panel](./layout.md)'s Git tab is where you stage, commit, and push the
 - Staged and Changes list files with line counts. A click opens the diff ([files.md](./files.md)), and the menu stages, unstages, or discards.
 - Commits lists the branch's history below, see [Commits](#commits).
 
-Stage on view, a setting, stages a file when you open its diff, so staging marks what you reviewed. Whatever the agent writes afterwards shows under Changes as only the new part.
-
 A submodule gets its own section while it has changes or commits to push or pull.
 
 ## Commits

@@ -219,15 +219,6 @@ export default function Settings() {
 
           <ModelFavorites />
 
-          <Card title="Behavior">
-            <Toggle
-              label="Stage on view"
-              hint="Opening a diff under Changes stages the file. Staged is what you reviewed; whatever the agent writes after shows up under Changes again."
-              checked={settings().stageOnView}
-              onChange={(on) => void updateSettings({ stageOnView: on })}
-            />
-          </Card>
-
           <Card title="Dreams">
             <Toggle
               label="Dream every night"

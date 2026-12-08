@@ -567,7 +567,6 @@ export function fixtureSettings(): Settings {
     thinkingLevel: 'medium',
     enabled: [],
     fastModel: { provider: 'anthropic', modelId: 'claude-haiku-4-5' },
-    stageOnView: false,
     longCache: true,
     dreams: false,
     dreamTime: '02:00',

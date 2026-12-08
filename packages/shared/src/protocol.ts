@@ -100,15 +100,13 @@ export interface ModelChoice {
 
 /**
  * Bica's settings, the same on every device: the models new sessions and side
- * jobs use, and git habits.
+ * jobs use, the prompt cache, and dreams.
  */
 export interface Settings extends ModelChoice {
   // `provider/modelId`s; empty: every available model.
   enabled: string[];
   // The small model for titles and commit messages; null: none.
   fastModel: ModelRef | null;
-  // Opening a file's diff under Changes stages it: staged means reviewed.
-  stageOnView: boolean;
   // Ask for the long prompt cache: 1 hour on Claude, 24 hours on some OpenAI
   // models. False: the 5-minute default.
   longCache: boolean;

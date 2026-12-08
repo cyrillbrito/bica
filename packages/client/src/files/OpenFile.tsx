@@ -1,15 +1,8 @@
 import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import {
-  Show,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { Show, createMemo, createSignal } from 'solid-js';
 
 import { closeDrawer } from '../ui/layout';
-import { useSettings } from '../settings';
 import type { GitStatus, Workspace, WorkspaceRef } from '@bica/shared/protocol';
 import {
   closeKept,
@@ -19,7 +12,7 @@ import {
   workspaceHref,
   type Open,
 } from './files';
-import { repos, stage, useGitStatus, useLiveGitStatus } from '../git/git';
+import { repos, useGitStatus, useLiveGitStatus } from '../git/git';
 import CodeView from './CodeView';
 import type { MenuEntry } from '../ui/ContextMenu';
 import { IconButton } from '../ui/Button';
@@ -53,7 +46,6 @@ export default function OpenFile(props: {
   actions?: JSX.Element;
 }) {
   const navigate = useNavigate();
-  const settings = useSettings();
   const ref = () => props.workspace.ref;
   const status = useGitStatus(ref);
   const find = (s: GitStatus | null | undefined) => {
@@ -74,35 +66,6 @@ export default function OpenFile(props: {
   const shownChange = createMemo(
     () => (props.open.view === 'file' ? change() : find(liveStatus())),
     { name: 'shownChange' },
-  );
-
-  // Stage on view: seeing a change is reviewing it. The diff stays put,
-  // now as Staged; later agent edits land under Changes again.
-  createEffect(
-    () => {
-      const o = props.open;
-      const x = change();
-      if (!settings().stageOnView) return undefined;
-      // Staging a conflict would mark it resolved.
-      if (o.view !== 'changes' || !x || x.status === '!') return;
-      return o.path;
-    },
-    (path) => {
-      if (!path) return;
-      const r = untrack(ref);
-      const repo = untrack(() => change()?.repo);
-      stage(r, [path], repo).then(
-        () =>
-          navigate(
-            untrack(() => props.href({ path, view: 'staged' })),
-            {
-              replace: true,
-            },
-          ),
-        // Not staged: the diff stays under Changes, nothing lost.
-        () => {},
-      );
-    },
   );
 
   const o = () => props.open;

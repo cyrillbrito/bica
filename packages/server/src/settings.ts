@@ -42,7 +42,6 @@ export function settings(): Settings {
     // Long by default, like Claude Code on a subscription: pauses of 5 to 60
     // minutes are rare, but each one rewrites the whole context.
     longCache: saved.longCache ?? true,
-    stageOnView: saved.stageOnView ?? false,
     dreams: saved.dreams ?? false,
     // Late enough that the day's work is done, early enough to finish by morning.
     dreamTime: saved.dreamTime ?? '02:00',
@@ -74,8 +73,6 @@ export async function updateSettings(change: SettingsChange) {
     if (change.fastModel !== undefined)
       next.fastModel = change.fastModel && (await checkRef(change.fastModel));
     if (change.longCache !== undefined) next.longCache = !!change.longCache;
-    if (change.stageOnView !== undefined)
-      next.stageOnView = !!change.stageOnView;
     if (change.dreams !== undefined) next.dreams = !!change.dreams;
     if (change.dreamTime !== undefined) {
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(change.dreamTime))
