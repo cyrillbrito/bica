@@ -10,6 +10,7 @@ import { archive, setAgent } from '../sessions/meta';
 import { submit } from '../sessions/prompts';
 import { readSession } from '../sessions/read';
 import { editSession, listSessions, sessionMeta } from '../sessions/store';
+import { track } from '../telemetry/telemetry';
 
 // Schedules (docs/schedules.md): prompts that fire later, once or on a
 // repeat, back into the session that made them or as a new session each run.
@@ -89,6 +90,12 @@ export async function createSchedule(
   };
   await file.update((list) => void list.push(stored));
   await changed();
+  track('schedule_create', {
+    // The composer makes them for no session; an agent, for its own.
+    by: session ? 'agent' : 'user',
+    is_repeat: 'cron' in time,
+    is_new_session: !!start,
+  });
   return { ...stored, next: nextOf(stored) };
 }
 
@@ -190,6 +197,11 @@ async function fire(s: Stored, at: number, now: number) {
       ? ` It was due ${momentWords(at)}, while Bica was off or asleep.`
       : '';
   const requestId = `schedule:${s.id}:${at}`;
+  track('schedule_fire', {
+    is_repeat: 'cron' in s.time,
+    is_new_session: !!s.start,
+    is_late: !!late,
+  });
   if (!s.start) {
     const target = await liveTarget(s.session!);
     await submit(

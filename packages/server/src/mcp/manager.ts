@@ -19,6 +19,7 @@ import { McpOAuthAuthorizationRequiredError } from '@earendil-works/pi-mcp/oauth
 import { defineTool, type ToolRegistration } from '@earendil-works/pi-durable';
 import { unsafe } from '@earendil-works/pi-schema';
 import { jsonFile } from '../storage';
+import { track } from '../telemetry/telemetry';
 import {
   configurations,
   publicConfig,
@@ -406,7 +407,9 @@ async function closeServer(name: string) {
 }
 
 export async function saveMcp(name: string, config: Record<string, unknown>) {
+  const added = !Object.hasOwn(configurations(), name);
   await saveConfig(name, config);
+  if (added) track('mcp_server_add', { transport: transportOf(name) });
   await closeServer(name);
   schemas.delete(name);
   await catalogs.update((draft) => {
@@ -418,8 +421,13 @@ export async function saveMcp(name: string, config: Record<string, unknown>) {
 
 export async function enableMcp(name: string, enabled: boolean) {
   await setEnabled(name, enabled);
+  if (enabled) track('mcp_server_enable', { transport: transportOf(name) });
   await closeServer(name);
   refreshRegistry();
+}
+
+function transportOf(name: string) {
+  return 'url' in (configurations()[name] ?? {}) ? 'http' : 'local';
 }
 
 export async function removeMcp(name: string) {

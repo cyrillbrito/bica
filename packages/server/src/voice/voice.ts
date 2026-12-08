@@ -7,6 +7,7 @@ import { voiceLog } from './log';
 import { APPEND_BYTES, chunks, connect, type LiveEvent } from './openai';
 import * as prompt from './prompt';
 import { voiceSession } from './session';
+import { hashId, track } from '../telemetry/telemetry';
 
 export { transcribe } from './openai';
 
@@ -242,6 +243,7 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
     handle(event);
   });
 
+  const connected = Date.now();
   const call: Call = {
     photos: (images) => {
       photos.push(...images);
@@ -264,9 +266,14 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
       // Photos no handoff took still reach the agent, with what was said
       // about them, instead of being lost with the call.
       sendPhotos(prompt.PHOTOS_AFTER_CALL);
+      track('voice_call_end', {
+        session_hash: hashId(sessionId),
+        duration_ms: Date.now() - connected,
+      });
     },
   };
   calls.set(callId, call);
+  track('voice_call_start', { session_hash: hashId(sessionId) });
   line.socket.addEventListener('close', ({ code, reason }) => {
     log('sideband closed', { code, reason });
     call.stop('sideband');

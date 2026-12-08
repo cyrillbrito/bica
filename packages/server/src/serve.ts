@@ -18,6 +18,7 @@ import { closeMcp } from './mcp/manager';
 import { serveHealth, setServerInfo, type BuildInfo } from './server-info';
 import { startHeartbeat } from './telemetry/heartbeat';
 import { relay } from './telemetry/relay';
+import { watchRunTelemetry } from './telemetry/runs';
 import {
   RELAY,
   shutdownTelemetry,
@@ -102,5 +103,8 @@ export function serve(
   // follows them at once: a parent hears when one ends, open tab or not.
   onRunEnd(reportRunEnd);
   void watchRuns().catch((error) => console.error('[sessions]', error));
+  void watchRunTelemetry().catch((error) =>
+    console.error('[telemetry]', error),
+  );
   return server;
 }
