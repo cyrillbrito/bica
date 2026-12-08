@@ -36,19 +36,13 @@ All run in `packages/site/`, or from the root with `bun run --cwd packages/site 
 
 ## Analytics
 
-The site counts visits with PostHog, in the same project as the app (see [telemetry.md](telemetry.md)), so it shows whether people who read about Bica go on to install it. It is off unless the build has a project key: with no `PUBLIC_POSTHOG_KEY`, no page carries any PostHog script. `PUBLIC_POSTHOG_HOST` names the project's region and defaults to EU cloud, `https://eu.i.posthog.com`. Both are read at build time, from the environment or `packages/site/.env`, and the `site` workflow fills them from the repo variables `POSTHOG_KEY` and `POSTHOG_HOST`.
+The site counts visits in the app's PostHog project ([telemetry.md](telemetry.md)), to show whether readers go on to install Bica. A build without `PUBLIC_POSTHOG_KEY` has no PostHog script; the `site` workflow sets it and `PUBLIC_POSTHOG_HOST` from the repo variables `POSTHOG_KEY` and `POSTHOG_HOST`.
 
-`packages/site/src/analytics/PostHog.astro` adds PostHog's snippet to the home page and, through an override of Starlight's `Head`, to every docs page. It runs in cookieless mode, so it stores nothing in the browser and the site needs no cookie banner. PostHog drops cookieless events unless the project has cookieless tracking turned on, under Settings, Project, Web analytics. Visitors with Do Not Track or Global Privacy Control on don't load the script at all, since PostHog's own `respect_dnt` does nothing in cookieless mode. There is no session replay on the site.
-
-Every event carries `app: 'site'`. PostHog captures pageviews, page leaves, clicks with heatmaps, and web vitals by itself, and the script adds two events:
-
-- `install_command_copy`, when the Copy button on the home page or a code block's copy button in the docs copies the install commands.
-- `github_link_click`, for any link to the repo, with `link_url`.
-
-The docs search has no event: Pagefind's search box exposes no hook for it.
-
-On bica.sh the page sends to `/relay` on its own domain, and a small Worker, `packages/site/src/analytics/relay.ts`, forwards it to PostHog, so blockers that list PostHog's hosts let it through. It strips cookies and passes the visitor's IP on, which cookieless mode needs to tell visitors apart. `astro dev` has no Worker, so there the page talks to the PostHog host directly.
+- It runs in [cookieless mode](https://posthog.com/docs/libraries/js/persistence), so the site stores nothing and needs no cookie banner. PostHog drops those events until the project turns on cookieless tracking, under Settings → Project → Web analytics.
+- Visitors with Do Not Track or Global Privacy Control on don't load the script, since PostHog's `respect_dnt` does nothing in cookieless mode.
+- There are no replays. Besides PostHog's own page views and clicks, the script sends `install_command_copy` and `github_link_click` ([PostHog.astro](../packages/site/src/analytics/PostHog.astro)).
+- On bica.sh the page sends to `/relay`, and the site's Worker forwards it to PostHog without cookies but with the visitor's IP, which cookieless mode needs to tell visitors apart. `astro dev` has no Worker, so it sends to PostHog directly.
 
 ## Deploy
 
-`packages/site/wrangler.jsonc` deploys the site as static assets on a Cloudflare Worker named `bica-site`, on the custom domain `bica.sh`, with Starlight's 404 page for unknown paths. The Worker's code runs only for `/relay/*`, and the deploy script hands it `PUBLIC_POSTHOG_HOST` from the environment, not from `packages/site/.env`. The `site` workflow runs the deploy on every push to `main` that touches the site, the client's source (demos import it), or the lockfile. It stays skipped until the repo has the `CLOUDFLARE_ACCOUNT_ID` variable and the `CLOUDFLARE_API_TOKEN` secret, a token made from Cloudflare's "Edit Cloudflare Workers" template. The `bica.sh` zone must be on the same Cloudflare account. From a machine, `bunx wrangler login` once, then `bun run deploy:site`.
+`packages/site/wrangler.jsonc` deploys the site as static assets on a Cloudflare Worker named `bica-site`, on the custom domain `bica.sh`, with Starlight's 404 page for unknown paths. The Worker's code runs only for `/relay/*`, and takes `PUBLIC_POSTHOG_HOST` from the deploy's environment, not from `packages/site/.env`. The `site` workflow runs the deploy on every push to `main` that touches the site, the client's source (demos import it), or the lockfile. It stays skipped until the repo has the `CLOUDFLARE_ACCOUNT_ID` variable and the `CLOUDFLARE_API_TOKEN` secret, a token made from Cloudflare's "Edit Cloudflare Workers" template. The `bica.sh` zone must be on the same Cloudflare account. From a machine, `bunx wrangler login` once, then `bun run deploy:site`.

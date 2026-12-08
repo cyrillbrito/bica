@@ -270,4 +270,4 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Replay**: A screen recording of the app with all text hidden, off until the user turns it on. The setting says "Screen recordings". _Avoid_: session recording (a session is an agent conversation)
 
-**Release**: A published GitHub Release, with its version, the Mac app, and the binaries ([releasing.md](./releasing.md)). Telemetry's `release` property is PostHog's word for something else: the commit a build's code came from, with `-dirty` for uncommitted changes, sent with every event and error and naming its source maps. _Avoid_: version, for the commit
+**Release**: A published GitHub Release with the Mac app and the binaries ([releasing.md](./releasing.md)). Telemetry's `release` property is PostHog's word for the commit a build came from, with `-dirty` for uncommitted changes. _Avoid_: version, for the commit

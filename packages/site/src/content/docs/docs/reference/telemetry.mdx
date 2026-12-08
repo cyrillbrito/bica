@@ -1,63 +1,40 @@
 ---
 title: 'Telemetry'
-description: 'What Bica sends to its author, what it never sends, what screen recordings show, and how to turn it all off.'
+description: 'What Bica sends to its author, what it never sends, and how to turn it off.'
 sidebar:
   order: 5
 ---
 
-Bica can send anonymous usage data and its own errors to PostHog, an analytics service, plus screen recordings with every text hidden if you turn them on. Its author uses them to see which features and tools get used and what breaks. It never includes your prompts, code, or file names, and you can turn it all off.
-
-## When it's on
-
-The Mac app and the `bica` server from the install steps come with a PostHog project key, so telemetry is on until you turn it off. The first start prints a short notice with a link to this page. A Bica you build from source has no key and sends nothing, unless you give it one of your own.
+The Mac app and the `bica` server send anonymous usage data and Bica's own errors to PostHog, an analytics service, so Bica's author can see which features get used and what breaks. Screen recordings are sent too, but only if you turn them on. Your prompts, code, and file names are never sent. The first start prints a notice that links here. A Bica you build from source sends nothing.
 
 ## Turn it off
 
-- In Settings → Telemetry, turn off Usage data and errors, and Bica sends nothing at all.
-- Screen recordings start off. Turning them on records the app with every text hidden, and needs Usage data and errors on.
-- Set `DO_NOT_TRACK=1` or `BICA_TELEMETRY=0` where the server starts, and it sends nothing, whatever Settings says. Settings then shows both switches off and says why.
-
-Off means nothing leaves the machine: no events, no errors, no recordings, and no PostHog script in the app.
+- In Settings → Telemetry, turn off Usage data and errors. Bica then sends nothing at all.
+- Or set `DO_NOT_TRACK=1` or `BICA_TELEMETRY=0` where the server starts. This wins over Settings.
 
 ## What is sent
 
-Each install gets a random id, kept in `telemetry.json` in [the data folder](/docs/reference/server/#the-data-folder). Sessions and runs go as scrambled ids that can be counted but not traced back to anything on your machine. Every event says which commit of Bica sent it, how it runs (the Mac app's `bica`, or from the repo), and the system and processor.
+- Counts and timings: sessions started and archived, prompts, runs, tool calls and their errors, tokens, and cost.
+- Which features you use, such as worktrees, the Git tab, terminals, voice, bots, schedules, dreams, connected apps, and MCP servers, by kind and never by name.
+- Which page kinds you open and which commands, shortcuts, and settings you use. Clicks are sent without their text.
+- Bica's own bugs, with home folders, machine names, emails, and keys removed.
 
-Bica sends an event when:
-
-- it starts, and once a day while it runs, with how many projects, worktrees, and sessions you have
-- a session is created or archived, with its agent and where it came from: you, another session, a bot, a schedule, a dream, or a fork
-- a prompt is sent: by whom, whether it steers or waits in the queue, whether it has images, and roughly how long it is
-- a run ends: the model and effort, how it ended, how long it took, its turns, tool calls and errors, tokens, and cost
-- a run used a tool: how often, how many calls failed, and how long they took. Tools from MCP servers count together, without their names
-- you create or remove a worktree, commit, open a terminal, start or end a voice call, connect a provider, create or delete a bot, or add or turn on an MCP server
-- a schedule is made or fires, a dream ends, or you apply or dismiss a dream's proposal
-- an agent uses a connected app, sent as the app's kind, such as Gmail, never what it did there
-- you open a page in the app, sent as its kind, such as a session, an artifact, or Settings
-- you click something (without its text), open the command palette or run a command, use a shortcut, open a side panel tab, a file, or a diff, change a setting (by its name), change the theme, or start dictation
-- Bica hits one of its own bugs, with home folders, machine names, emails, and keys taken out of the error
-
-The app sends through your own Bica server, which forwards it without cookies or your browser's address. PostHog sees the requests come from your machine's internet address, as any web request does.
+Each install has a random id, kept in `telemetry.json` in [the data folder](/docs/reference/server/#the-data-folder). The app sends everything through your own Bica server, which strips cookies and your browser's address.
 
 ## What is never sent
 
-- What you and the agents write: prompts, replies, thinking, notes, tool input and output, and terminal content.
-- Names from your work: file paths and names, projects, worktrees, folders, branches, titles of sessions, bots, schedules, and artifacts, commit messages, and pull request titles.
-- Bica's address, page titles, and links with ids or paths in them.
-- Account names, emails, keys, environment values, skill names, MCP server names, and your instructions.
-- Error messages from tools, git, providers, connected apps, MCP servers, or the shell. A failed tool call is counted, never described.
+- What you and the agents write: prompts, replies, notes, tool input and output, and terminal content.
+- Names from your work: files, projects, folders, branches, titles, commit messages, and pull requests.
+- Bica's address, accounts, emails, keys, environment values, skills, MCP servers, and your instructions.
+- Error messages from tools, git, providers, connected apps, or the shell.
 
-## What screen recordings show
+## Screen recordings
 
-A recording replays the app's page as it changed: the layout and styles, where each part sits and how big it is, the pointer's moves and clicks, scrolling, the window size, and what opens or gets selected.
-
-Every text shows as asterisks, every input as masked, and links, titles, and labels lose their values. Images, video, and canvases show as empty boxes, and terminals draw on canvas, so they do too. No console logs or network requests are recorded.
-
-Recordings can't hide the length of each text, so a hidden title still shows how long it is, and they show how many rows a list has. That's why they stay off until you turn them on.
+Screen recordings start off and need Usage data and errors on. A recording shows the app's layout, the pointer, and what opens. Every text is shown as asterisks, inputs are masked, and images, terminals, and other canvases are blank boxes. A recording still shows how long each hidden text is, which is why it stays off until you turn it on.
 
 ## The website
 
-bica.sh counts visits with PostHog in cookieless mode: no cookies, no banner, and no recordings. Browsers with Do Not Track or Global Privacy Control on don't load it at all.
+bica.sh counts visits without cookies and records no screens. Browsers with Do Not Track or Global Privacy Control on don't load it.
 
 ## Next
 

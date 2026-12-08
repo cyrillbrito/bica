@@ -28,7 +28,7 @@ function compress(): Plugin {
 }
 
 // A build that reports to PostHog uploads source maps for its errors
-// (docs/telemetry.md#source-maps), when hog, PostHog's CLI, can sign in: with
+// (docs/telemetry.md#errors), when hog, PostHog's CLI, can sign in: with
 // a personal key in HOG_PERSONAL_API_KEY, or in GitHub Actions with the job's
 // OIDC token, once posthog.json names the project. The build makes hidden
 // maps, uploads them, and deletes them, since the server serves everything in

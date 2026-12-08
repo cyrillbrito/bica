@@ -110,7 +110,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [mcp.md](docs/mcp.md): native MCP servers, trust, configuration, and HTTP OAuth. Read before changing MCP settings or tools.
 - [connectors.md](docs/connectors.md): connected apps through Composio, their tools in code mode, the apps line in the prompt, and approval cards. Read before changing them.
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
-- [telemetry.md](docs/telemetry.md): usage data, errors, and replays sent to PostHog, how they turn off, the relay, source maps, what is never sent, and the event catalog. Read before adding an event or anything that could send data.
+- [telemetry.md](docs/telemetry.md): usage data, errors, and replays sent to PostHog, how they turn off, and what is never sent. Read before adding an event or anything that could send data.
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.
 - [running.md](docs/running.md): the ways to run Bica (the Mac app, the server alone, dev), the `bica` binary, ports, data folders, and Tailscale.
 - [native.md](docs/native.md): the Mac and iPhone apps: the server picker, running a server on the Mac, what native code may do, and building them. Read before changing `packages/native/`.
