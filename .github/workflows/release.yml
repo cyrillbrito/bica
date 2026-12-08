@@ -33,6 +33,9 @@ jobs:
     timeout-minutes: 60
     permissions:
       contents: read # to check out the repo and read its tags
+      # The token hog trades works only on error tracking, in the project
+      # posthog.json names.
+      id-token: write # for hog to upload the client's source maps to PostHog
     outputs:
       version: ${{ steps.version.outputs.next }}
       prev: ${{ steps.version.outputs.prev }}
@@ -64,12 +67,25 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
 
+      # hog, PostHog's CLI, uploads source maps (docs/telemetry.md). The
+      # version and checksum are pinned, since hog writes into the bundle.
+      - uses: PostHog/setup-hog@2ba71d7be6836a4140f4a16a3e98860c709f1986 # v1.0.0
+        if: vars.POSTHOG_KEY != ''
+        with:
+          version: 1.1.1
+          sha256: 3a1e1f64ecb15f791df170eee36eedda71e3f9d3100fef594e70a62e4f95af22 # hog-darwin-arm64.tar.gz
+          cache: false
+
       # Types, lint, format, and tests, so a broken main never ships.
       - run: bun run checks
 
       - name: Build bica and the Mac app
         env:
           BICA_VERSION: ${{ steps.version.outputs.next }}
+          # Telemetry's project, built into bica and the app. Unset in forks,
+          # whose builds then send nothing and upload no source maps.
+          BICA_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+          BICA_POSTHOG_HOST: ${{ vars.POSTHOG_HOST }}
         run: |
           bun run build:bica --target bun-darwin-arm64 --target bun-linux-x64 --target bun-linux-arm64
           test "$(dist/bica/darwin-arm64/bica --version)" = "$BICA_VERSION"
