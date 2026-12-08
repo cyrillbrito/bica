@@ -37,11 +37,17 @@ const wasm = embed(
   Bun.resolveSync('quickjs-wasi/quickjs.wasm', dirname(codemode)),
 );
 
+// pi-ai loads sign-in flows through a runtime path the binary doesn't embed.
+const oauth = Bun.resolveSync('@earendil-works/pi-ai/bun-oauth', server);
+
 const entry = join(out, 'entry.js');
 await Bun.write(
   entry,
   `${imports.join('\n')}
+import { registerBunOAuthFlows } from ${JSON.stringify(oauth)};
 import { run } from ${JSON.stringify(join(server, 'cli/bica.ts'))};
+
+registerBunOAuthFlows();
 
 await run({
   runs: 'binary',
