@@ -1,5 +1,5 @@
-// Runs and tools as `run_end` and `tool_use`
-// (docs/telemetry.md), counted from what the harness commits: its entries say
+// Runs and tools as `run_end` and `tool_use`, and as AI observability's
+// traces, generations, and spans (docs/telemetry.md), counted from what the harness commits: its entries say
 // every model response and tool result, the ones Pi Durable writes itself
 // (invalid arguments, unknown tools, interrupted calls) too, and `pi.live`
 // says when a run starts and ends. Arguments are hashed here only to spot
@@ -23,9 +23,10 @@ import {
 import type { ThinkingLevel } from '@bica/shared/protocol';
 import { context, getHarness, registry } from '../harness';
 import { agentIdOf, sessionMeta } from '../sessions/store';
-import type { RunOutcome } from './events';
+import type { AgentId } from '@bica/shared/agents';
+import type { AiEvents, RunOutcome } from './events';
 import { publicModel } from './models';
-import { hashId, offForGood, telemetryOn, track } from './telemetry';
+import { hashId, offForGood, telemetryOn, track, trackAi } from './telemetry';
 
 // The tool that ends a run waiting for the user's answer (tools/ask.ts).
 const ASK = 'ask';
@@ -47,6 +48,8 @@ interface ToolTally extends Tally {
 interface Run {
   // The run's first input: Pi Durable's run identity (`pi.live` run.inputs[0]).
   key: string;
+  trace: { $ai_trace_id: string; $ai_session_id: string };
+  agent: Promise<AgentId>;
   startedAt: number;
   resumed: boolean;
   turns: number;
@@ -59,8 +62,12 @@ interface Run {
     cost: number;
   };
   model?: { provider: string; id: string; thinkingLevel?: string };
-  // The model's tool calls by id: their tool, and their arguments' hash.
-  calls: Map<string, { name: string; repeat: number | bigint }>;
+  // The model's tool calls by id: their tool, their arguments' hash, and the
+  // generation's span.
+  calls: Map<
+    string,
+    { name: string; repeat: number | bigint; generation: string }
+  >;
   repeats: Map<number | bigint, number>;
   all: Tally;
   tools: Map<string, ToolTally>;
@@ -129,8 +136,13 @@ function live(id: ConversationId, run: LiveState['run']) {
     );
   }
   if (key === undefined) return;
+  const agent = agentOf(id);
+  // `ended` reports a failure; until then it mustn't count as unhandled.
+  agent.catch(() => {});
   runs.set(id, {
     key,
+    trace: { $ai_trace_id: hashId(key), $ai_session_id: hashId(String(id)) },
+    agent,
     startedAt: Date.now(),
     resumed: !placed.has(key),
     turns: 0,
@@ -170,15 +182,85 @@ function answered(run: Run, message: AssistantMessage) {
     thinkingLevel: message.thinkingLevel,
   };
   run.last = { stopReason: message.stopReason };
+  const generation = crypto.randomUUID();
   for (const block of message.content ?? [])
     if (block.type === 'toolCall')
       run.calls.set(block.id, {
         name: block.name,
         repeat: repeatKey(block.name, JSON.stringify(block.arguments ?? {})),
+        generation,
       });
+  const model = publicModel(message.provider, message.model);
+  sendAi(run, '$ai_generation', {
+    $ai_span_id: generation,
+    $ai_model: model.id,
+    $ai_provider: model.provider,
+    $ai_input_tokens: usage.input ?? 0,
+    $ai_output_tokens: usage.output ?? 0,
+    $ai_total_tokens: usage.totalTokens ?? 0,
+    $ai_cache_read_input_tokens: usage.cacheRead ?? 0,
+    $ai_cache_creation_input_tokens: usage.cacheWrite ?? 0,
+    $ai_cache_reporting_exclusive: true,
+    $ai_input_cost_usd: usage.cost?.input ?? 0,
+    $ai_output_cost_usd: usage.cost?.output ?? 0,
+    $ai_total_cost_usd: usage.cost?.total ?? 0,
+    $ai_latency: seconds(message.durationMs),
+    $ai_stop_reason: STOP_REASONS[message.stopReason] ?? message.stopReason,
+    $ai_is_error: message.stopReason === 'error',
+  });
+}
+
+// pi-ai's stop reasons as PostHog's, mapped as @posthog/pi maps them.
+const STOP_REASONS: Record<string, string> = {
+  toolUse: 'tool_calls',
+  aborted: 'stop',
+};
+
+function seconds(ms: number | undefined) {
+  return ms === undefined ? null : ms / 1000;
+}
+
+/** Sends an AI event once the run's agent is known, with the run's trace. */
+function sendAi<E extends '$ai_generation' | '$ai_span'>(
+  run: Run,
+  event: E,
+  properties: Omit<
+    AiEvents[E],
+    '$ai_trace_id' | '$ai_session_id' | '$ai_agent_name'
+  >,
+) {
+  void run.agent.then(
+    (agent) =>
+      trackAi(event, {
+        ...run.trace,
+        $ai_agent_name: agent,
+        ...properties,
+      } as AiEvents[E]),
+    () => {},
+  );
+}
+
+function toolSpan(
+  run: Run,
+  name: string,
+  span: string,
+  parent: string | undefined,
+  isError: boolean,
+  durationMs: number | undefined,
+) {
+  sendAi(run, '$ai_span', {
+    $ai_span_id: span,
+    $ai_parent_id: parent ?? null,
+    $ai_span_name: publicTool(name),
+    $ai_span_type: 'tool',
+    $ai_latency: seconds(durationMs),
+    $ai_is_error: isError,
+  });
 }
 
 function toolDone(run: Run, message: ToolResultMessage) {
+  const call = run.calls.get(message.toolCallId);
+  const span = crypto.randomUUID();
   // A code mode script's calls ran before its own result.
   const details = message.details as { calls?: unknown } | undefined;
   if (Array.isArray(details?.calls))
@@ -188,17 +270,35 @@ function toolDone(run: Run, message: ToolResultMessage) {
       status?: unknown;
       durationMs?: unknown;
     }[])
-      if (typeof call?.name === 'string')
+      if (typeof call?.name === 'string') {
+        const durationMs =
+          typeof call.durationMs === 'number' ? call.durationMs : undefined;
         count(run, call.name, {
           nested: true,
           isError: call.status === 'error',
-          durationMs: typeof call.durationMs === 'number' ? call.durationMs : 0,
+          durationMs: durationMs ?? 0,
           repeat:
             typeof call.args === 'string'
               ? repeatKey(call.name, call.args)
               : undefined,
         });
-  const call = run.calls.get(message.toolCallId);
+        toolSpan(
+          run,
+          call.name,
+          crypto.randomUUID(),
+          span,
+          call.status === 'error',
+          durationMs,
+        );
+      }
+  toolSpan(
+    run,
+    message.toolName,
+    span,
+    call?.generation,
+    message.isError,
+    message.durationMs,
+  );
   count(run, message.toolName, {
     nested: false,
     isError: message.isError,
@@ -243,7 +343,7 @@ function count(
 async function ended(id: ConversationId, run: Run) {
   const harness = await getHarness();
   const [agent, choice] = await Promise.all([
-    agentOf(id),
+    run.agent,
     harness.snapshot(AgentDoc, id, context),
   ]);
   const ref = run.model ?? {
@@ -252,10 +352,19 @@ async function ended(id: ConversationId, run: Run) {
   };
   const model = publicModel(ref.provider, ref.id);
   const outcome = outcomeOf(run);
-  const runHash = hashId(run.key);
+  const runHash = run.trace.$ai_trace_id;
+  const durationMs = Date.now() - run.startedAt;
+  trackAi('$ai_trace', {
+    ...run.trace,
+    $ai_agent_name: agent,
+    $ai_latency: durationMs / 1000,
+    $ai_total_input_tokens: run.usage.input,
+    $ai_total_output_tokens: run.usage.output,
+    $ai_is_error: outcome === 'error',
+  });
   track('run_end', {
     agent,
-    session_hash: hashId(String(id)),
+    session_hash: run.trace.$ai_session_id,
     run_hash: runHash,
     model_provider: model.provider,
     model_id: model.id,
@@ -264,7 +373,7 @@ async function ended(id: ConversationId, run: Run) {
       | undefined,
     outcome,
     is_resumed: run.resumed,
-    duration_ms: Date.now() - run.startedAt,
+    duration_ms: durationMs,
     turn_count: run.turns,
     tool_call_count: run.all.calls,
     nested_tool_call_count: run.all.nested,

@@ -68,11 +68,14 @@ The server's [events.ts](../packages/server/src/telemetry/events.ts) and the bro
 | `prompt_send` | Who sends prompts, and do they steer or queue? |
 | `run_end` | How do runs go, and what do they cost? |
 | `tool_use` | Which tools make agents flail? |
+| `$ai_trace`, `$ai_generation`, `$ai_span` | What does each run look like, call by call, in PostHog's AI observability? |
 | `worktree_*`, `commit_create`, `terminal_start` | How often do people use worktrees, the Git tab, and terminals? |
 | `voice_call_*`, `bot_*`, `mcp_server_*` | How many people use voice, bots, and MCP servers? |
 | `provider_connect`, `connected_app_use` | Which providers and connected apps get used? |
 | `schedule_*`, `dream_*` | Do schedules fire on time, and do dreams' proposals get applied? |
 | `$exception` | Which of Bica's own bugs do people hit? |
+
+Runs also go to [AI observability](https://posthog.com/docs/ai-observability/basics), shaped as PostHog's own [Pi extension](https://posthog.com/docs/ai-observability/installation/pi) sends them: a trace per run, a generation per model call, and a span per tool call under the call that made it, with the same hashed ids as `run_end`. They always go as its privacy mode does, with no prompt, output, tool input or output, or error text, and tool names follow the same rules as `tool_use`.
 
 ## Sources
 

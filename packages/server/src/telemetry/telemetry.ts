@@ -9,7 +9,13 @@ import { live } from '../live';
 import { buildRelease, buildRuns } from '../server-info';
 import { settings } from '../settings';
 import { jsonFile } from '../storage';
-import type { ErrorProperties, EventName, Events } from './events';
+import type {
+  AiEventName,
+  AiEvents,
+  ErrorProperties,
+  EventName,
+  Events,
+} from './events';
 import { scrubDeep, scrubError } from './scrub';
 
 // Read once. The `bica` binary has both built in (cli/build.ts), so
@@ -177,6 +183,28 @@ export function track<E extends EventName>(event: E, properties: Events[E]) {
       distinctId: installId(),
       event,
       properties: { ...superProperties(), ...properties },
+    });
+  } catch (error) {
+    console.error('[telemetry]', error);
+  }
+}
+
+/** Sends an AI observability event from events.ts, on PostHog's AI endpoint. */
+export function trackAi<E extends AiEventName>(
+  event: E,
+  properties: AiEvents[E],
+) {
+  try {
+    if (off()) return;
+    posthog().captureAi({
+      distinctId: installId(),
+      event,
+      properties: {
+        ...superProperties(),
+        $ai_lib: 'bica',
+        $ai_framework: 'pi',
+        ...properties,
+      },
     });
   } catch (error) {
     console.error('[telemetry]', error);

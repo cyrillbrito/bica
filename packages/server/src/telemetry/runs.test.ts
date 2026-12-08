@@ -109,6 +109,46 @@ test("runs reach PostHog as counts of turns, tools, errors, and repeats, without
   expect(tools.other).toMatchObject({ call_count: 1, error_count: 1 });
   expect(tools.codemode).toMatchObject({ call_count: 1, error_count: 0 });
 
+  // AI observability: one trace per run, a generation per model call, and a
+  // span per tool call under the call that made it.
+  const ai = events.filter((e) => e.properties.$ai_trace_id === done.run_hash);
+  const of = (name: string) => ai.filter((e) => e.event === name);
+  expect(of('$ai_trace')).toHaveLength(1);
+  expect(of('$ai_trace')[0]!.properties).toMatchObject({
+    $ai_session_id: done.session_hash,
+    $ai_agent_name: 'coding',
+    $ai_is_error: false,
+  });
+  const generations = of('$ai_generation');
+  expect(generations).toHaveLength(5);
+  expect(generations[0]!.properties).toMatchObject({
+    $ai_model: 'custom',
+    $ai_stop_reason: 'tool_calls',
+  });
+  const spans = of('$ai_span');
+  expect(spans.map((e) => String(e.properties.$ai_span_name)).sort()).toEqual([
+    'bash',
+    'bash',
+    'bash',
+    'codemode',
+    'other',
+  ]);
+  const ids = new Set(generations.map((e) => e.properties.$ai_span_id));
+  const codemode = spans.find(
+    (e) => e.properties.$ai_span_name === 'codemode',
+  )!;
+  const nested = spans.filter(
+    (e) => e.properties.$ai_parent_id === codemode.properties.$ai_span_id,
+  );
+  expect(nested.map((e) => e.properties.$ai_span_name)).toEqual(['bash']);
+  for (const span of spans)
+    if (span !== nested[0])
+      expect(ids.has(span.properties.$ai_parent_id as string)).toBe(true);
+  for (const e of ai) {
+    expect(e.properties).not.toHaveProperty('$ai_input');
+    expect(e.properties).not.toHaveProperty('$ai_output_choices');
+  }
+
   const sent = JSON.stringify(posthog.requests);
   expect(sent).not.toContain('zebra');
   expect(sent).not.toContain(cwd);

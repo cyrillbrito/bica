@@ -137,6 +137,55 @@ export interface Events {
 export type EventName = keyof Events;
 
 /** Where one of Bica's own errors came from, sent with its `$exception`. */
+// PostHog's AI observability events, shaped as its Pi extension (@posthog/pi)
+// sends them: a trace per run, a generation per model call, and a span per
+// tool call under the call that made it. Always as its privacy mode does, so
+// no prompt, output, tool input or output, or error text.
+interface AiEvent {
+  $ai_trace_id: Hash;
+  $ai_session_id: Hash;
+  $ai_agent_name: AgentId;
+}
+
+export interface AiEvents {
+  $ai_generation: AiEvent & {
+    $ai_span_id: string;
+    $ai_model: string;
+    $ai_provider: string;
+    $ai_input_tokens: number;
+    $ai_output_tokens: number;
+    $ai_total_tokens: number;
+    $ai_cache_read_input_tokens: number;
+    $ai_cache_creation_input_tokens: number;
+    // Pi-ai counts input without the cached tokens, for every provider.
+    $ai_cache_reporting_exclusive: true;
+    $ai_input_cost_usd: number;
+    $ai_output_cost_usd: number;
+    $ai_total_cost_usd: number;
+    $ai_latency: number | null;
+    $ai_stop_reason: string;
+    $ai_is_error: boolean;
+  };
+  $ai_span: AiEvent & {
+    $ai_span_id: string;
+    // The generation that made the call, or the code mode call whose script did.
+    $ai_parent_id: string | null;
+    // Bica's own tool names, as `tool_use` sends them.
+    $ai_span_name: string;
+    $ai_span_type: 'tool';
+    $ai_latency: number | null;
+    $ai_is_error: boolean;
+  };
+  $ai_trace: AiEvent & {
+    $ai_latency: number;
+    $ai_total_input_tokens: number;
+    $ai_total_output_tokens: number;
+    $ai_is_error: boolean;
+  };
+}
+
+export type AiEventName = keyof AiEvents;
+
 export interface ErrorProperties {
   source:
     | 'uncaught_exception'
