@@ -36,7 +36,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 
 - Bun 1.4.3 or newer runs the server, installs packages, type-checks, and runs the tests. Vite runs on Node, its tested runtime, and `bun run` falls back to Bun when Node isn't installed.
 - Server, scripts, and tests use Bun's own APIs before Node's or a package: `Bun.spawn`, `Bun.sleep`, `Bun.file`, `Bun.serve`, `bun:sqlite`, and so on. The client runs in the browser, so it has none of them.
-- Bun workspace packages in `packages/`, with shared versions in the root `package.json`'s catalog. Three make up Bica: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
+- Bun workspace packages in `packages/`, with shared versions in the root `package.json`'s catalog, see [dependencies.md](docs/dependencies.md). Three make up Bica: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
 - `native` is the Mac and iPhone apps: a Tauri 2 shell in Rust that loads the web app from a server, see [native.md](docs/native.md).
 - `ui` is a component kit on trial: BoardUI's look on UI SDK's behavior, with its behavior tests. The app doesn't use it yet. Read [packages/ui/AGENTS.md](packages/ui/AGENTS.md) before working there. The `boardui` and `ui-sdk` skills are for this package; the client keeps its own components in `packages/client/src/ui/`.
 - `ui-lab` judges `ui`: its stories, a playground, BoardUI's real React components as twins of them, and Vitest suites for errors and axe, screenshots, and parity with BoardUI. See [packages/ui-lab/AGENTS.md](packages/ui-lab/AGENTS.md).
@@ -114,6 +114,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [native.md](docs/native.md): the Mac and iPhone apps: the server picker, running a server on the Mac, what native code may do, and building them. Read before changing `packages/native/`.
 - [UI.md](docs/UI.md): design rules, tokens, components, test data. Read before any UI work.
 - [website.md](docs/website.md): the home page, the user docs at bica.sh, how to write them, and the Cloudflare deploy. Read before changing the site, and update its pages when a feature changes.
+- [dependencies.md](docs/dependencies.md): the catalog, when to pin a version, and how to update. Read before adding, removing, or updating a package.
 - [testing.md](docs/testing.md): what gets a test, how to write one, and the test server. Read before adding or changing a test.
 - [writing.md](docs/writing.md): how to write docs, comments, and commit messages.
 

@@ -9,15 +9,26 @@
     "catalog": {
       "@earendil-works/chord": "^1.8.0",
       "@earendil-works/pi-ai": "^1.8.0",
+      "@earendil-works/pi-codemode": "^1.8.0",
       "@earendil-works/pi-durable": "^1.8.0",
+      "@earendil-works/pi-mcp": "^1.8.0",
+      "@earendil-works/pi-schema": "^1.8.0",
+      "@fontsource-variable/inter": "^5.3.1",
+      "@solidjs/diagnostics": "^2.0.5",
       "@solidjs/vite-plugin": "^3.0.1",
       "@solidjs/web": "^2.0.5",
+      "@tailwindcss/browser": "^4.3.5",
       "@tailwindcss/vite": "^4.3.5",
       "@types/bun": "^1.4.5",
-      "lucide": "^1.88.0",
+      "@ui-sdk/core": "0.1.0-beta.19",
+      "@ui-sdk/solid": "0.1.0-beta.19",
+      "@vitest/browser-playwright": "5.1.2",
+      "@vitest/ui": "5.1.2",
+      "playwright": "1.65.2",
       "solid-js": "^2.0.5",
       "tailwindcss": "^4.3.5",
-      "vite": "^8.4.1"
+      "vite": "^8.4.1",
+      "vitest": "5.1.2"
     }
   },
   "type": "module",
@@ -41,7 +52,7 @@
   },
   "devDependencies": {
     "@oxlint/plugins": "^1.96.0",
-    "eslint-plugin-solid": "~0.20.1",
+    "eslint-plugin-solid": "^0.20.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009"

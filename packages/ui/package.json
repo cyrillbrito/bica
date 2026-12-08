@@ -11,20 +11,20 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/inter": "catalog:",
     "@solidjs/web": "catalog:",
-    "@ui-sdk/core": "0.1.0-beta.19",
-    "@ui-sdk/solid": "0.1.0-beta.19",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:",
     "remixicon": "4.9.1",
     "solid-js": "catalog:"
   },
   "devDependencies": {
     "@solidjs/vite-plugin": "catalog:",
     "@tailwindcss/vite": "catalog:",
-    "@vitest/browser-playwright": "^5.1.2",
-    "playwright": "^1.65.2",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
     "tailwindcss": "catalog:",
     "vite": "catalog:",
-    "vitest": "^5.1.2"
+    "vitest": "catalog:"
   }
 }

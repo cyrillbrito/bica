@@ -35,7 +35,7 @@ Every package lives in `packages/`, each with its own `package.json`. Three of t
 
 The client can't import the server, because its `package.json` doesn't list it. Bun installs each package's dependencies apart, so a package sees only what it lists.
 
-Dependencies that several packages share, such as Solid, Tailwind, and Pi Durable, take their version from the catalog in the root `package.json` and list it as `"catalog:"`, so they move together. `bunfig.toml` skips versions published less than a day ago.
+Dependencies that several packages share, such as Solid, Tailwind, and Pi Durable, take their version from the catalog in the root `package.json`, so they move together. [dependencies.md](./dependencies.md) has the catalog and the rules for versions.
 
 `native` holds the Mac and iPhone apps, a Tauri shell that imports neither: it loads the client from a server, see [native.md](native.md). `site` is the website.
 
