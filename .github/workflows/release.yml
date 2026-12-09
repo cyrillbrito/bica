@@ -218,8 +218,9 @@ jobs:
       - name: Sign the update
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-        # The CLI version matches packages/native's lockfile.
-        run: bunx @tauri-apps/cli@2.13.0 signer sign --password '' signed/Bica-arm64.app.tar.gz
+        # The CLI version matches packages/native's lockfile. Node comes with
+        # the runner, so this job installs no Bun.
+        run: npx --yes @tauri-apps/cli@2.13.0 signer sign --password '' signed/Bica-arm64.app.tar.gz
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
