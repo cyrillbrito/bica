@@ -45,6 +45,9 @@ export function settings(): Settings {
     dreams: saved.dreams ?? false,
     // Late enough that the day's work is done, early enough to finish by morning.
     dreamTime: saved.dreamTime ?? '02:00',
+    telemetry: saved.telemetry ?? true,
+    // Opt-in: a recording shows more than counts do, even with every text hidden.
+    replays: saved.replays ?? false,
     voice: saved.voice ?? { speed: 1, instructions: '' },
     fromEnv: {
       model: !saved.model,
@@ -75,6 +78,8 @@ export async function updateSettings(change: SettingsChange) {
       next.fastModel = change.fastModel && (await checkRef(change.fastModel));
     if (change.longCache !== undefined) next.longCache = !!change.longCache;
     if (change.dreams !== undefined) next.dreams = !!change.dreams;
+    if (change.telemetry !== undefined) next.telemetry = !!change.telemetry;
+    if (change.replays !== undefined) next.replays = !!change.replays;
     if (change.dreamTime !== undefined) {
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(change.dreamTime))
         throw new Error(`${change.dreamTime} isn't a time like 02:00`);

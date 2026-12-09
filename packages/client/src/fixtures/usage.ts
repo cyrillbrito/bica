@@ -570,6 +570,8 @@ export function fixtureSettings(): Settings {
     longCache: true,
     dreams: false,
     dreamTime: '02:00',
+    telemetry: true,
+    replays: false,
     voice: { speed: 1, instructions: '' },
     fromEnv: { model: false, fastModel: false },
   };

@@ -9,6 +9,7 @@ import type {
 } from '@bica/shared/protocol';
 import { getProject, listProjects } from '../projects/projects';
 import { jsonFile } from '../storage';
+import { track } from '../telemetry/telemetry';
 import {
   REX_MISSING,
   onRexEvent,
@@ -696,6 +697,7 @@ export async function createTerminal(
   const t = byBlock.get(block);
   if (!t) throw new Error('Rex closed the terminal at once');
   announce();
+  track('terminal_start', { by: options.startedBy ? 'agent' : 'user' });
   return t.id;
 }
 

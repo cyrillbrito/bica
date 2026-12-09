@@ -52,6 +52,13 @@ import {
 import { watchModels } from './models/models';
 import { updateSettings, watchSettings } from './settings';
 import {
+  captureError,
+  isBug,
+  noticeSeen,
+  refreshTelemetry,
+  watchTelemetry,
+} from './telemetry/telemetry';
+import {
   addAccount,
   answer,
   cancel,
@@ -150,7 +157,13 @@ const calls: Handlers = {
   'dream.apply': async ({ id }) => applyProposal(id),
   'dream.dismiss': async ({ id }) => dismissProposal(id),
   'session.configure': async ({ id, ...choice }) => configure(id, choice),
-  'settings.update': async (change) => updateSettings(change),
+  // Here because telemetry reads settings, so settings can't call it.
+  'settings.update': async (change) => {
+    await updateSettings(change);
+    if (change.telemetry !== undefined || change.replays !== undefined)
+      await refreshTelemetry();
+  },
+  'telemetry.noticeSeen': async () => noticeSeen(),
   'project.add': async ({ path }) => addProject(path),
   'project.reorder': async ({ ids }) => reorderProjects(ids),
   'project.pin': async ({ id, pinned }) => pinProject(id, pinned),
@@ -293,6 +306,7 @@ const topics: {
   bots: (_params, sink) => watchBots(sink.snapshot),
   models: (_params, sink) => watchModels(sink.snapshot),
   settings: (_params, sink) => watchSettings(sink.snapshot),
+  telemetry: (_params, sink) => watchTelemetry(sink.snapshot),
   accounts: (_params, sink) => watchAccounts(sink.snapshot),
   connectors: (_params, sink) => watchConnectors(sink.snapshot),
   'plan.usage': (_params, sink) => watchPlanUsage(sink.snapshot),
@@ -369,6 +383,7 @@ function connect(ws: Socket) {
       const value = (await run(String(id), call, args ?? {})) ?? null;
       send({ type: 'reply', id, ok: true, value });
     } catch (error) {
+      if (isBug(error)) captureError(error, { source: 'socket_request', call });
       send({ type: 'reply', id, ok: false, error: messageOf(error) });
     }
   }
@@ -424,6 +439,8 @@ function connect(ws: Socket) {
       });
     } catch (error) {
       subs.delete(sub);
+      if (isBug(error))
+        captureError(error, { source: 'socket_topic', call: topic });
       if (live) send({ type: 'error', sub, error: messageOf(error) });
     }
   }

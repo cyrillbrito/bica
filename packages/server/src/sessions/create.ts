@@ -24,6 +24,7 @@ import { getBot } from '../bots/store';
 import { createWorktree } from '../projects/worktrees';
 import { checkChoice } from '../models/registry';
 import { fastModelId } from '../models/fast-model';
+import { telemetryOn, track } from '../telemetry/telemetry';
 import { VOICE_TITLE, nameSession, promptTitle, retitle } from './names';
 import { submit } from './prompts';
 import type { SessionMeta } from './session-doc';
@@ -134,6 +135,26 @@ export async function createSession({
     },
     context,
   );
+  // Only telemetry asks who started it.
+  const starter =
+    startedBy &&
+    telemetryOn() &&
+    agentIdOf(await sessionMeta(Number(startedBy) as ConversationId));
+  track('session_create', {
+    agent: agentId,
+    session: conversation.id,
+    is_child: !detached && !!startedBy,
+    origin: dream
+      ? 'dream'
+      : schedule
+        ? 'schedule'
+        : starter === 'bot'
+          ? 'bot'
+          : starter
+            ? 'session'
+            : 'user',
+    is_worktree: !!worktree,
+  });
   // Nothing to send: started for a voice call, whose first handoff names it.
   if (prompt || images.length)
     await submit(
@@ -261,6 +282,13 @@ export async function fork(id: string, at?: number) {
     },
     context,
   );
+  track('session_create', {
+    agent: agentIdOf(await sessionMeta(forked.id)),
+    session: forked.id,
+    is_child: false,
+    origin: 'fork',
+    is_worktree: false,
+  });
   await sessions.refresh();
   return String(forked.id);
 }

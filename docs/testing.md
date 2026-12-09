@@ -9,7 +9,7 @@ A test guards a behavior that would hurt if it quietly broke: a prompt gets its 
 Everything else goes without one. Helpers, components, and code that is easy to see working in the app don't get tests, and neither do the shapes of data or the steps a feature takes. Fewer tests that each guard something real beat many that restate the code.
 
 - Test through the socket, the way the browser uses Bica. Assert on what a user would see, such as text in the transcript or a file in the Git tab, not on where it sits in the data.
-- Fake only the model. The server, SQLite, git, the disk, and the shells are real, in a scratch folder. Terminal tests are the exception to scratch-only: they use the running Rex app, in Rex sessions labelled with their scratch folders, which they destroy at the end. They skip when Rex isn't running. Other tests start Bica with no Rex, and `startBica({ rex: true })` opts in.
+- Fake only the model, and PostHog for the telemetry tests. Telemetry is off in tests unless `startBica({ env })` points it at the fake in `testing/posthog.ts`. The server, SQLite, git, the disk, and the shells are real, in a scratch folder. Terminal tests are the exception to scratch-only: they use the running Rex app, in Rex sessions labelled with their scratch folders, which they destroy at the end. They skip when Rex isn't running. Other tests start Bica with no Rex, and `startBica({ rex: true })` opts in.
 - One test per behavior. A new case of the same behavior is a new input to that test, not a copy of it.
 - Expected values come from the behavior, never computed the way the code computes them.
 - Wait for a state, never for a fixed time. Each `until` names the condition it waits for.

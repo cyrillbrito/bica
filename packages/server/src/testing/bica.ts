@@ -32,12 +32,14 @@ export type Tab = Awaited<ReturnType<typeof connect>>;
  * Starts Bica on a free port. `root` holds its data and home folders; pass
  * the same one again to restart it on the same data. With `rex`, it uses
  * the Rex app's server for terminals; without, it finds no Rex, so agents'
- * bash leaves no Rex sessions behind.
+ * bash leaves no Rex sessions behind. Telemetry is off unless `env` turns
+ * it on, against a fake PostHog (`testing/posthog.ts`).
  */
 export async function startBica({
   root,
   rex = false,
-}: { root?: string; rex?: boolean } = {}) {
+  env = {},
+}: { root?: string; rex?: boolean; env?: Record<string, string> } = {}) {
   const owned = !root;
   root ??= await realpath(await mkdtemp(join(tmpdir(), 'bica-test-')));
   // Before any server module loads: they read these once, on import.
@@ -55,6 +57,14 @@ export async function startBica({
   if (!rex) process.env.REX_SERVER = `unix://${join(root, 'no-rex.sock')}`;
   // Unset, sessions are named from the prompt without a model call.
   delete process.env.PI_FAST_MODEL;
+  for (const name of [
+    'BICA_POSTHOG_KEY',
+    'BICA_POSTHOG_HOST',
+    'DO_NOT_TRACK',
+    'BICA_TELEMETRY',
+  ])
+    delete process.env[name];
+  Object.assign(process.env, env);
 
   const faux = fauxProvider({ tokensPerSecond: 0 });
   const { models } = await import('../models/registry');
@@ -62,6 +72,7 @@ export async function startBica({
   // Retries wait milliseconds, so a test that runs them out stays quick.
   (await import('../harness')).retry.baseDelayMs = 10;
   const { serve } = await import('../serve');
+  const { shutdownTelemetry } = await import('../telemetry/telemetry');
 
   const server = serve(0);
   const port = server.port!;
@@ -148,9 +159,11 @@ export async function startBica({
         cwd,
       };
     },
+    /** Stops it, sending what telemetry still holds, as quitting does. */
     async stop() {
       for (const ws of sockets) ws.close();
       await server.stop(true);
+      await shutdownTelemetry();
       if (owned) await rm(root!, { recursive: true, force: true });
     },
   };

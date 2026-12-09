@@ -1,0 +1,390 @@
+> AI agents: this is one page from PostHog's docs. Full index of Markdown docs for LLMs: https://posthog.com/llms.txt
+
+# JavaScript web configuration
+
+Canonical URL: https://posthog.com/docs/libraries/js/config
+
+> **Cloud region:** This page uses US Cloud hosts. For an EU Cloud project, use `https://eu.i.posthog.com` instead of `https://us.i.posthog.com` (ingestion host).
+
+## On this page
+
+- [Configuration builder](#configuration-builder)
+- [Customize reverse proxy request paths](#customize-reverse-proxy-request-paths)
+- [HTML snippet and script versioning](#html-snippet-and-script-versioning)
+- [Tracing headers](#tracing-headers)
+- [Configuring autocapture](#configuring-autocapture)
+- [Configuring rageclick](#configuring-rageclick)
+- [Configuring logs](#configuring-logs)
+- [Init config and project settings](#init-config-and-project-settings)
+- [Configuring metrics](#configuring-metrics)
+- [Configuring traces](#configuring-traces)
+- [How the SDK sends data](#how-the-sdk-sends-data)
+- [Advanced configuration](#advanced-configuration)
+
+When calling `posthog.init`, there are various configuration options you can set to customize and control the behavior of PostHog.
+
+## Configuration builder
+
+Use this interactive builder to generate your `posthog.init` configuration. Select the options you need and copy the generated code.
+
+Where is PostHog hosted?
+
+Use recommended defaults
+
+Sets defaults to the latest recommended behaviors
+
+Enable autocapture
+
+Automatically capture clicks, form submissions, and other interactions
+
+Single-page app (SPA)
+
+Detect page changes via history API instead of page loads
+
+Enable session recording
+
+Record user sessions for replay
+
+Project token
+
+Show advanced options
+
+Generated configurationReset
+
+posthog-init.js
+
+```javascript
+posthog.init('<ph_project_token>', {
+    api_host: 'https://us.i.posthog.com',
+})
+```
+
+### Next steps
+
+1.  Copy the generated code and add it to your app where PostHog is initialized.
+2.  See the [full JavaScript SDK docs](https://posthog.com/docs/libraries/js.md) for more features like identifying users, capturing custom events, and using feature flags.
+
+You can also use the `posthog.set_config` method to change the configuration after initialization.
+
+```typescript
+posthog.set_config({
+  persistence: 'localStorage+cookie',
+})
+```
+
+There are many configuration options, most of which you do not have to ever worry about. This page covers the most relevant ones; the [`PostHogConfig` specification](https://posthog.com/docs/references/posthog-js/types/PostHogConfig.md) is generated from the SDK source and lists every supported public option with its description.
+
+Some of the most relevant options are:
+
+| Attribute | Description |
+| --- | --- |
+| `api_host` **Type:** String **Default:** `https://us.i.posthog.com` | URL of your PostHog instance. |
+| `ui_host` **Type:** String **Default:** undefined | If using a [reverse proxy](https://posthog.com/docs/advanced/proxy.md) for `api_host` then this should be the actual PostHog app URL (e.g. `https://us.posthog.com`). This ensures that links to PostHog point to the correct host. |
+| `autocapture` **Type:** Boolean or AutocaptureConfig **Default:** `true` | Determines if PostHog should [autocapture](https://posthog.com/docs/product-analytics/autocapture.md) events. This setting does not affect capturing pageview events (see `capture_pageview`). [See below for `AutocaptureConfig`](#configuring-autocapture) |
+| `before_send` **Type:** Function **Default:** `function () {}` | A function that allows you to amend or reject events before they are sent to PostHog. [See below for more information](https://posthog.com/docs/libraries/js/usage.md#amending-or-sampling-events) |
+| `bootstrap` **Type:** Object **Default:** `{}` | Seeds identity (`distinctID`, `isIdentifiedID`), session (`sessionID`), and feature flag state (`featureFlags`, `featureFlagPayloads`) during initialization. See [SDK bootstrapping](https://posthog.com/docs/libraries/bootstrapping.md). |
+| `capture_pageview` **Type:** Boolean or String **Default:** `true` | Determines if PostHog should automatically capture pageview events. The default is to capture using page load events. If the special string `history_change` is provided, PostHog will capture pageviews based on path changes by listening to the browser's history API which is useful for single page apps. `history_change` is the default if you choose to set `defaults: '2025-05-24'` or later. |
+| `capture_pageleave` **Type:** Boolean or String **Default:** `'if_capture_pageview'` | Determines if PostHog should automatically capture pageleave events. If set to `true`, PostHog captures pageleave events on all pages. If set to `'if_capture_pageview'`, PostHog captures pageleave events only when `capture_pageview` is enabled. |
+| `capture_dead_clicks` **Type:** Boolean or DeadClicksAutoCaptureConfig **Default:** `true` | Determines if PostHog should automatically capture dead click events. See [dead clicks autocapture](https://posthog.com/docs/product-analytics/autocapture.md#dead-clicks-autocapture) for configuration details. |
+| `capture_exceptions` **Type:** Boolean or ExceptionAutoCaptureConfig **Default:** `undefined` | Determines if PostHog should automatically capture exceptions for [error tracking](https://posthog.com/docs/error-tracking.md). When `undefined`, falls back to the remote configuration from your project settings. |
+| `capture_heatmaps` **Type:** Boolean or HeatmapConfig **Default:** `undefined` | Determines if [heatmap](https://posthog.com/docs/toolbar/heatmaps.md) data should be captured. When `undefined`, falls back to the remote configuration from your project settings. Replaces the deprecated `enable_heatmaps` option. |
+| `capture_performance` **Type:** Boolean or PerformanceCaptureConfig **Default:** `undefined` | Determines if performance metrics should be captured: network timing (used by session replay) and [web vitals](https://posthog.com/docs/web-analytics/web-vitals.md). When `undefined`, falls back to the remote configuration from your project settings. If `false`, neither network timing nor web vitals are captured. |
+| `cross_subdomain_cookie` **Type:** Boolean **Default:** `true` | Determines if cookie should be set on the top level domain (example.com). If `posthog-js` is loaded on a subdomain (`test.example.com`), *and* `cross_subdomain_cookie` is set to false, it'll set the cookie on the subdomain only (`test.example.com`). |
+| `cookieWinsOnConflict` **Type:** Boolean **Default:** `false` (or `true` when `defaults: '2026-08-29'` or later) | With `localStorage+cookie` persistence, makes shared cookie values take precedence over stale per-origin `localStorage` values. The SDK also synchronizes cookie-backed identity and session changes in open sibling-subdomain tabs before captures and persistence writes. See [persistence](https://posthog.com/docs/libraries/js/persistence.md#synchronize-identity-and-sessions-across-subdomains) for details. |
+| `cookie_expiration` **Type:** Number **Default:** `365` | The number of days to store cookies for. |
+| `cookieless_mode` **Type:** Enum: `always`, `on_reject` **Default:** `undefined` | Enables cookieless tracking: PostHog sets no cookies and uses no session or local storage, with user identity handled by a privacy-preserving hash generated on PostHog's servers. Use `always` to enable it immediately on startup (no cookie banner needed), or `on_reject` to enable it only when a user rejects cookies. Cookieless mode must also be enabled in your PostHog project settings, otherwise cookieless events are ignored. |
+| [`custom_blocked_useragents`](https://posthog.com/docs/libraries/js/usage.md#blocking-bad-actors) **Type:** Array **Default:** `[]` | A list of user agents to block when sending events. |
+| `defaults` **Type:** String **Default:** `unset` | Configuration defaults for breaking changes. When set to a specific date, enables new default behaviors that were introduced on that date. Set to `'<ph_posthog_js_defaults>'` to use the most recent defaults. Options: `'unset'` (legacy behaviors), `'2025-05-24'` (`capture_pageview` defaults to `'history_change'`), `'2025-11-30'` (includes 2025-05-24 changes plus `session_recording.strictMinimumDuration` and `rageclick.content_ignorelist` enabled by default), `'2026-01-30'` (includes 2025-11-30 changes plus `external_scripts_inject_target` defaults to `'head'` to avoid SSR hydration errors), `'2026-05-30'` (includes 2026-01-30 changes plus `persistence_save_debounce_ms: 250`, `split_storage: true`, `detect_google_search_app: true`, and expanded rageclick defaults), `'2026-06-25'` (includes 2026-05-30 changes plus `session_recording.streamNetworkBody: true`), `'2026-08-29'` (includes 2026-06-25 changes plus `cookieWinsOnConflict: true`), `'2026-08-30'` (includes 2026-08-29 changes plus `session_recording.captureJsonLd: true`). |
+| `debug` **Type:** Boolean **Default:** `false` | Enables debug mode with more detailed console logging. You can also enable it on a page by appending `?__posthog_debug=true` to the URL, or at runtime with `posthog.debug()`. |
+| `disable_persistence` **Type:** Boolean **Default:** `false` | Disable persisting user data across pages. This will disable cookies, session storage and local storage. |
+| `disable_beacon` **Type:** Boolean **Default:** `false` | Prevents PostHog from using the browser `navigator.sendBeacon` API to send events. This replaces the deprecated `__preview_disable_beacon` option and can reduce `$pageleave` delivery reliability. |
+| `disable_surveys` **Type:** Boolean **Default:** `false` | Determines if surveys script should load which controls whether they show up for users, and whether requests for API surveys return valid data |
+| `disable_session_recording` **Type:** Boolean **Default:** `false` | Determines if users should be opted out of session recording. |
+| `enable_recording_console_log` **Type:** Boolean **Default:** `undefined` | Determines if console logs should be recorded as part of the session recording. When `undefined`, falls back to the remote configuration from your project settings. [More information](https://posthog.com/docs/session-replay/manual.md#console-logs-recording). |
+| `error_tracking` **Type:** Object **Default:** `{}` | [Error tracking](https://posthog.com/docs/error-tracking.md) options, such as suppression rules for filtering out unwanted exceptions. See `ErrorTrackingOptions` in the [`PostHogConfig` specification](https://posthog.com/docs/references/posthog-js/types/PostHogConfig.md). |
+| `evaluation_contexts` **Type:** Array of Strings **Default:** `undefined` | Evaluation context tags that constrain which feature flags are evaluated. When set, only flags with matching evaluation contexts (or no evaluation contexts) will be returned. This helps reduce unnecessary flag evaluations and improves performance. See [evaluation contexts documentation](https://posthog.com/docs/feature-flags/evaluation-contexts.md) for more details. Available in version 1.331.0+. The legacy parameter `evaluation_environments` (version 1.269.0+) is also supported for backward compatibility. |
+| `flag_keys` **Type:** Array of Strings **Default:** `undefined` | Feature flag keys to include in this SDK instance's `/flags` requests. When set, PostHog scopes evaluation and the response to these keys. Dependency flags required to evaluate requested flags may also be evaluated and returned. Leave unset to evaluate all eligible flags. |
+| `external_scripts_inject_target` **Type:** Enum: `'body'`, `'head'` **Default:** `'body'` (or `'head'` when `defaults: '2026-01-30'` or later) | Controls where PostHog injects external dependency scripts (for session recording, surveys, etc.) in the DOM. Use `'head'` to avoid SSR hydration errors when using frameworks like Next.js, TanStack Router, or other React-based SSR setups. The `'body'` option maintains legacy behavior. This addresses [hydration errors](https://github.com/PostHog/posthog-js/issues/2781) that can occur when PostHog modifies the DOM before the framework completes hydration. |
+| `strict_script_versioning` **Type:** Boolean or String **Default:** `'fallback'` | Determines how PostHog loads external dependency scripts. Set to `true` to use only versioned asset paths, such as `/static/1.370.0/recorder.js`. Set to `false` to use only legacy query-string URLs, such as `/static/recorder.js?v=1.370.0`. Set to `'fallback'` to try the versioned path first and retry with the legacy path if it fails. Use `true` when your setup can serve versioned `/static/*` asset paths, so feature scripts load from the same SDK version as `array.js`. |
+| `require_subresource_integrity` **Type:** Boolean **Default:** `false` | Requires `posthog-js` 1.452.0 or later. Loads feature scripts, such as `lazy-recorder.js` and `surveys.js`, only from exact-version `/static/<version>/` paths with [Subresource Integrity](https://posthog.com/docs/libraries/js/security.md#require-integrity-for-extension-scripts), using hashes built into the SDK bundle. A feature whose script fails the check stays off, and the SDK never retries with a mutable URL. This option also refuses the toolbar and disables JS snippets, even with `opt_in_site_apps: true`. |
+| `asset_host` **Type:** String or null **Default:** `null` | Optional host override for static assets loaded by PostHog, such as `recorder.js`, `surveys.js`, or `toolbar.js`. Only applies to `/static/*` assets. |
+| `flags_api_host` **Type:** String **Default:** `null` | A separate reverse proxy host for feature flag requests. If set, all feature flag evaluation requests will use this host instead of `api_host`. This requires setting up your own [reverse proxy](https://posthog.com/docs/advanced/proxy.md) and creates a logical separation between feature flags and analytics, which can help prevent feature flags from being blocked by ad blockers. See [preventing feature flags from being blocked](https://posthog.com/tutorials/flags-adblock-prevention.md) for more details. |
+| [`rewriteRequestPath`](#customize-reverse-proxy-request-paths) **Type:** `(url: URL) => URL` **Default:** `undefined` | Rewrites fully resolved PostHog API, Feature Flags, remote config, and asset request URLs. Use it when your reverse proxy exposes custom paths. UI links are not rewritten. |
+| [`tracing_headers`](#tracing-headers) **Type:** Array of strings **Default:** `undefined` | Hostnames for which PostHog should add tracing headers to `fetch` and `XMLHttpRequest` calls. Use hostnames only (for example, `api.example.com` or `localhost`), not full URLs. Matching requests include `X-POSTHOG-DISTINCT-ID` and `X-POSTHOG-SESSION-ID`, which lets backend events, logs, errors, and LLM traces link back to frontend sessions and replays. Deprecated aliases: `addTracingHeaders` and `__add_tracing_headers`. |
+| `loaded` **Type:** Function **Default:** `function () {}` | A function to be called once the PostHog scripts have loaded successfully. |
+| `mask_all_text` **Type:** Boolean **Default:** `false` | Prevent PostHog autocapture from capturing any text from your elements. |
+| `mask_all_element_attributes` **Type:** Boolean **Default:** `false` | Prevent PostHog autocapture from capturing any attributes from your elements. |
+| `opt_out_capturing_by_default` **Type:** Boolean **Default:** `false` | Determines if users should be opted out of PostHog tracking by default, requiring additional logic to opt them into capturing by calling `posthog.opt_in_capturing`. |
+| `opt_out_capturing_persistence_type` **Type:** Enum: `localStorage`, `cookie` **Default:** `localStorage` | Selects where PostHog stores consent decisions, separately from analytics `persistence`. Use `cookie` to share consent across sibling subdomains when `cross_subdomain_cookie` is enabled (the default). See [share consent across subdomains](https://posthog.com/docs/privacy/data-collection.md#share-consent-across-subdomains). |
+| `opt_out_persistence_by_default` **Type:** Boolean **Default:** `false` | Determines if users should be opted out of browser data storage by this PostHog instance by default, requiring additional logic to opt them into capturing by calling `posthog.opt_in_capturing`. |
+| `opt_out_useragent_filter` **Type:** Boolean **Default:** `false` | Determines if users should be opted out of user agent filtering such as googlebot or other bots. By default we don't send events that match this filter. If set to `true`, PostHog will set `$browser_type` to either `bot` or `browser` instead of dropping those events. |
+| `respect_dnt` **Type:** Boolean **Default:** `false` | Determines whether PostHog should respect the browser's Do Not Track setting when computing consent. When `true`, users with Do Not Track enabled are treated as opted out. The DNT signal is deprecated and no longer sent by all modern browsers, so treat this as best-effort rather than a compliance guarantee. |
+| `persistence` **Type:** Enum: `localStorage`, `sessionStorage`, `cookie`, `memory`, or `localStorage+cookie` **Default:** `localStorage+cookie` | Determines how PostHog stores information about the user. See [persistence](https://posthog.com/docs/libraries/js/persistence.md) for details. |
+| `persistence_save_debounce_ms` **Type:** Number **Default:** `0` (or `250` when `defaults: '2026-05-30'` or later) | Debounces rapid persistence writes to localStorage or cookies. In-memory state updates immediately, and pending writes flush on page unload. |
+| `split_storage` **Type:** Boolean **Default:** `false` (or `true` when `defaults: '2026-05-30'` or later) | Stores large feature flag and survey payloads in separate localStorage entries instead of the main persistence blob. Applies to `localStorage` and `localStorage+cookie` persistence. |
+| `detect_google_search_app` **Type:** Boolean **Default:** `false` (or `true` when `defaults: '2026-05-30'` or later) | Detects Google Search App webviews as `$browser: 'Google Search App'` instead of attributing them to Mobile Safari or Chrome. |
+| Attribute | Description |
+| \--- | \--- |
+| `property_denylist` **Type:** Array **Default:** `[]` | A list of properties that should never be sent with `capture` calls. |
+| `person_profiles` **Type:** Enum: `always`, `identified_only`, `never` **Default:** `identified_only` | Set whether events should capture identified events and process person profiles. |
+| `reuseAnonymousId` **Type:** Boolean **Default:** `false` | When `true`, `identify()` does not send the previous anonymous ID as `$anon_distinct_id`, so events captured before `identify()` are not merged into the identified person. Useful with `memory` or `sessionStorage` persistence when your app already has a stable user ID. |
+| `rate_limiting` **Type:** Object **Default:** `{ events_per_second: 10, events_burst_limit: events_per_second * 10 }` | Controls event rate limiting to help you avoid accidentally sending too many events. `events_per_second` determines how many events can be sent per second on average (default: 10). `events_burst_limit` sets the maximum events that can be sent at once (default: 10 times the `events_per_second` value). Events over the limit are dropped in the browser. See [troubleshooting client rate limiting](https://posthog.com/docs/product-analytics/troubleshooting.md#why-do-i-see-this-capture-call-is-ignored-due-to-client-rate-limiting). |
+| `logs` **Type:** Object **Default:** `undefined` | Configuration options for browser logs. See [configuring logs](#configuring-logs) below. |
+| `session_recording` **Type:** Object **Default:** [See here.](https://github.com/PostHog/posthog-js/blob/96fa9339b9c553a1c69ec5db9d282f31a65a1c25/src/posthog-core.js#L1032) | Configuration options for recordings. More details [found here](https://posthog.com/docs/session-replay/manual.md). When `defaults: '2025-11-30'` or later is set, `strictMinimumDuration` is enabled by default, which checks the minimum duration against actual buffer data rather than session duration. |
+| `session_idle_timeout_seconds` **Type:** Integer **Default:** `1800` | The maximum amount of time a session can be inactive before it is split into a new session. |
+| `surveys` **Type:** Object **Default:** `undefined` | [Survey](https://posthog.com/docs/surveys.md)\-specific configuration: `prefillFromUrl` (prefill responses from URL parameters), `autoSubmitIfComplete`, and `autoSubmitDelay`. |
+| `xhr_headers` **Type:** Object **Default:** `{}` | Any additional headers you wish to pass with the XHR requests to the PostHog API. |
+| `rageclick` **Type:** Boolean or RageclickConfig **Default:** `true` | Determines if PostHog should automatically capture rage click events when users rapidly click on non-responsive elements. When `defaults: '2025-11-30'` or later is set, `content_ignorelist` is enabled by default to ignore elements with navigation-related text. [See below for `RageclickConfig`](#configuring-rageclick). |
+
+## Customize reverse proxy request paths
+
+Use `rewriteRequestPath` when your reverse proxy exposes different paths from the standard PostHog paths. This option requires `posthog-js` version `1.416.0` or later.
+
+The function receives a fully resolved `URL` after the SDK selects `api_host`, `flags_api_host`, or the asset host. If a host setting includes a path, such as `api_host: '/ingest'`, `url.pathname` includes that prefix. Mutate this object or return a new `URL`.
+
+```javascript
+const pathRewrites = [
+  ['/i/v0/e/', '/a1/'],
+  ['/e/', '/a2/'],
+  ['/s/', '/a3/'],
+  ['/flags/', '/a4/'],
+  ['/array/', '/a5/'],
+  ['/static/', '/a6/'],
+]
+
+posthog.init('<ph_project_token>', {
+  api_host: 'https://e.yourdomain.com',
+  ui_host: 'https://us.posthog.com', // Use https://eu.posthog.com for EU projects.
+  rewriteRequestPath: (url) => {
+    const rewrite = pathRewrites.find(([posthogPath]) => url.pathname.startsWith(posthogPath))
+
+    if (rewrite) {
+      const [posthogPath, proxyPath] = rewrite
+      url.pathname = proxyPath + url.pathname.slice(posthogPath.length)
+    }
+
+    return url
+  },
+})
+```
+
+This example rewrites event API, Session Replay ingestion, Feature Flags, remote config, and static asset paths. Other PostHog API paths keep their standard path on `api_host`. Because the function changes only `url.pathname`, each URL keeps its resolved origin and query parameters.
+
+Configure your proxy to reverse every mapping:
+
+| Browser path | PostHog path | PostHog upstream |
+| --- | --- | --- |
+| `/a1/*` | `/i/v0/e/*` | API host |
+| `/a2/*` | `/e/*` | API host |
+| `/a3/*` | `/s/*` | API host |
+| `/a4/*` | `/flags/*` | API host |
+| `/a5/*` | `/array/*` | Asset host |
+| `/a6/*` | `/static/*` | Asset host |
+
+The proxy routes must preserve query parameters and match every path that the function returns. See the [self-hosted proxy reference](https://posthog.com/docs/advanced/proxy/proxy-reference.md) for upstream hosts and other requirements.
+
+`rewriteRequestPath` does not replace `api_host`, `flags_api_host`, `asset_host`, or `ui_host`. The SDK does not apply it to PostHog UI links.
+
+## HTML snippet and script versioning
+
+If you install PostHog with the HTML snippet, the snippet loads the latest v1 version of `posthog-js` from a CDN. When you need to make the major version explicit or pin an exact SDK script, edit the script path (`/static/array.js` by default) to a supported major or exact version path, such as `/static/1/array.js` or `/static/1.380.0/array.js`. See [HTML snippet versioning](https://posthog.com/docs/libraries/js/snippet-versioning.md) for when to pin versions and how this interacts with caching.
+
+We recommend setting `strict_script_versioning: true` whenever your CDN or reverse proxy can serve versioned `/static/*` asset paths. This is useful whether or not the snippet itself is pinned, because it keeps feature scripts on the same SDK version as the loaded `array.js` instead of relying on query-string URLs such as `/static/recorder.js?v=1.380.0`. If you use a reverse proxy, route `/static/*` to `https://us-assets.i.posthog.com` or `https://eu-assets.i.posthog.com`; [PostHog's managed reverse proxy](https://posthog.com/docs/advanced/proxy/managed-reverse-proxy.md) supports this out of the box. Use `asset_host` only when `/static/*` assets need a separate host from `api_host`.
+
+## Tracing headers
+
+Use `tracing_headers` to add PostHog session and distinct ID headers to browser requests sent to your backend. This lets server-side SDKs link backend events, logs, errors, and LLM traces back to frontend sessions and replays.
+
+```javascript
+posthog.init('<ph_project_token>', {
+    api_host: 'https://us.i.posthog.com',
+    tracing_headers: ['api.example.com'],
+})
+```
+
+Use hostnames only (for example, `api.example.com` or `localhost`), not full URLs with protocols, paths, ports, or wildcard subdomains. Matching `fetch` and `XMLHttpRequest` calls include `X-POSTHOG-DISTINCT-ID` and `X-POSTHOG-SESSION-ID`.
+
+Requires `posthog-js` version `1.380.0` or later. In earlier versions, this option was named `__add_tracing_headers`. Deprecated aliases: `addTracingHeaders` and `__add_tracing_headers`.
+
+## Configuring autocapture
+
+The `autocapture` config takes an object providing full control of autocapture's behavior.
+
+| Attribute | Description |
+| --- | --- |
+| `url_allowlist` **Type:** Array of Strings or Regexp **Default:** `undefined` | List of URLs to enable autocapture on, can be string or regex matches e.g. `['https://example.com', 'test.com/.*']`. An empty list means no URLs are allowed for capture, `undefined` means all URLs are. |
+| `dom_event_allowlist` **Type:** Array of Strings **Default:** `undefined` | An array of DOM events, like **click**, **change**, **submit**, to enable autocapture on. An empty array means no events are enable for capture, `undefined` means all are. |
+| `element_allowlist` **Type:** Array of Strings **Default:** `undefined` | An array of DOM elements, like **a**, **button**, **form**, **input**, **select**, **textarea**, or **label** to allow autocapture on. An empty array means no elements are enabled for capture, `undefined` means all elements are enabled. |
+| `css_selector_allowlist` **Type:** Array of Strings **Default:** `undefined` | An array of CSS selectors to enable autocapture on. An empty array means no CSS selectors are allowed for capture, `undefined` means all CSS selectors are. |
+| `css_selector_ignorelist` **Type:** Array of Strings **Default:** `undefined` | An array of CSS selectors to ignore autocapture on. If unset, PostHog ignores `.ph-no-autocapture` and `[data-ph-no-autocapture]` by default. An empty array ignores nothing. Providing any custom list replaces the defaults, so include them explicitly if you still want them honored. |
+| `element_attribute_ignorelist` **Type:** Array of Strings **Default:** `undefined` | An array of element attributes that autocapture will not capture. Both an empty array and `undefined` mean any of the attributes from the element are captured. |
+| `capture_copied_text` **Type:** Boolean **Default:** `false` | When set to true, autocapture will capture the text of any element that is cut or copied. |
+
+## Configuring rageclick
+
+We provide a convenient `.ph-no-rageclick` class that automatically excludes elements from rage click tracking.
+
+But if you need more control, we also provide a `rageclick` config that takes an object providing control over rage click event detection.
+
+| Attribute | Description |
+| --- | --- |
+| `css_selector_ignorelist` **Type:** Array of Strings **Default:** `undefined` | List of CSS selectors to ignore rage clicks on, e.g. `['.carousel-button', '.next-button']`. Elements matching these selectors (or their parents) won't trigger rage click events. An empty array disables rage click events all together. Providing any value overrides the defaults, so PostHog will *only* ignore the selectors you explicitly provide in the array. |
+| `content_ignorelist` **Type:** Boolean or Array of Strings **Default:** `true` when `defaults: '2025-11-30'` or later | Excludes elements from rage click tracking based on their text content or aria-label. When `true`, uses default keywords \['next', 'previous', 'prev', '>', '<'\]. With `defaults: '2026-05-30'` or later, the default list also excludes `+`, `-`, `−`, and `–`, and text-selection surfaces are ignored. When set to an array of strings (max 10 items), uses custom keywords. Set to `false` to disable content-based exclusion. Useful for preventing false positives on navigation elements. |
+| `ignore_text_selection` **Type:** Boolean **Default:** `false` (`true` when `defaults: '2026-05-30'` or later) | Excludes text-editing surfaces (textareas, text-like inputs, and `contenteditable` elements) from rage click detection, since rapid repeated clicks there are usually double- or triple-click text selection rather than rage. |
+| `threshold_px` **Type:** Number **Default:** `30` | Maximum pixel distance between consecutive clicks for them to still count toward a rage click. |
+| `click_count` **Type:** Number **Default:** `3` | Number of consecutive clicks within the timeout required to trigger a rage click. |
+| `timeout_ms` **Type:** Number **Default:** `1000` | Maximum time (in milliseconds) allowed between consecutive clicks. |
+
+## Configuring logs
+
+The `logs` config controls how browser log records are captured and sent to PostHog via OpenTelemetry. You can send structured records with `posthog.logger` (or `posthog.captureLog` for full control), autocapture `console.*` calls, or both. See the [JavaScript web Logs installation guide](https://posthog.com/docs/logs/installation/javascript.md) for a walkthrough.
+
+| Attribute | Description |
+| --- | --- |
+| `captureConsoleLogs` **Type:** Boolean **Default:** `undefined` | When enabled, automatically captures `console.log`, `console.warn`, `console.error`, and friends, and sends them to PostHog as structured log records. Takes effect from `init()`, including calls made before the logs script finishes loading. Independent of the **Capture console logs to Logs product** project setting – either one enables capture, and the project setting does not switch this option off. Review your app's console output before enabling – overriding `console` can forward passwords, tokens, or user input written to the console by your code or by third-party libraries. |
+| `serviceName` **Type:** String **Default:** `'unknown_service'` | The service name applied to all log records. Maps to the [OpenTelemetry resource attribute](https://opentelemetry.io/docs/specs/semconv/resource/) `service.name`. Set this to distinguish records from different frontend apps or environments when viewing them in PostHog. |
+| `environment` **Type:** String **Default:** `undefined` | Deployment environment, e.g. `'production'` or `'staging'`. Maps to the OpenTelemetry resource attribute `deployment.environment`. |
+| `serviceVersion` **Type:** String **Default:** `undefined` | Release version, e.g. `'1.2.3'`. Maps to the OpenTelemetry resource attribute `service.version`. |
+| `resourceAttributes` **Type:** Object **Default:** `undefined` | Additional OpenTelemetry resource attributes applied to every record, e.g. `{ 'host.name': 'web-01' }`. Named fields above are applied first and can be overridden here. |
+| `flushIntervalMs` **Type:** Number **Default:** `3000` | How often batched log records are flushed, in milliseconds. |
+| `maxBufferSize` **Type:** Number **Default:** `100` | Buffer size before forcing a flush. |
+| `maxLogsPerInterval` **Type:** Number **Default:** `1000` | Rate limit per flush window. Excess records are dropped with a single warning, protecting against runaway loggers flooding the network. |
+
+Example:
+
+```javascript
+posthog.init('<ph_project_token>', {
+  api_host: 'https://us.i.posthog.com',
+  logs: {
+    serviceName: 'checkout-web',
+    environment: 'production',
+    serviceVersion: '1.2.3',
+  },
+})
+```
+
+## Init config and project settings
+
+Some features can be turned on in `posthog.init` and in your project settings. Which one wins depends on the feature. In all of these, the SDK reads project settings from the remote config it fetches when it loads.
+
+| Feature | Init option | Project setting | Result |
+| --- | --- | --- | --- |
+| Exception autocapture | `capture_exceptions` | **Enable exception autocapture** (error tracking settings) | The init option wins when you set it (`true`, `false`, or an object). When you leave it `undefined`, the project setting decides. |
+| Heatmaps | `capture_heatmaps` (or `enable_heatmaps`) | **Enable heatmaps for web** | The init option wins when you set it, including `false`. When you leave it unset, the project setting decides. |
+| Web vitals | `capture_performance.web_vitals` (or `capture_performance: true/false`) | **Enable web vitals autocapture** | The init option wins when it's a boolean. Otherwise the project setting decides. |
+| Session replay | `disable_session_recording` | **Record user sessions** | Both must allow it. Recording runs only when the project setting is on and `disable_session_recording` isn't `true`. |
+| Autocapture | `autocapture` | **Enable autocapture for web** | Either can turn it off. Autocapture runs only when neither the init option nor the project setting disables it. |
+| Console logs | `logs.captureConsoleLogs` | **Capture console logs to Logs product** | Either can turn it on. The project setting doesn't switch the init option off. |
+
+A new project has replay, exception autocapture, heatmaps, and web vitals off in project settings. Setting the init option is enough for exception autocapture, heatmaps, and web vitals. Session replay needs the project setting on as well.
+
+## Configuring metrics
+
+The `metrics` config controls the `posthog.metrics` API (`count`, `gauge`, and `histogram`) and optional automatic network timing. Requires `posthog-js` version `1.399.0` or later. See the [JavaScript web metrics installation guide](https://posthog.com/docs/metrics/installation/javascript.md) for a walkthrough.
+
+| Attribute | Description |
+| --- | --- |
+| `serviceName` **Type:** String **Default:** `'unknown_service'` | Sent as the `service.name` resource attribute. |
+| `environment` **Type:** String **Default:** `undefined` | Sent as `deployment.environment`. |
+| `serviceVersion` **Type:** String **Default:** `undefined` | Sent as `service.version`. |
+| `resourceAttributes` **Type:** Object **Default:** `undefined` | Extra resource attributes attached to every batch. Takes precedence over the named fields above. |
+| `flushIntervalMs` **Type:** Number **Default:** `10000` | How often the aggregated window is flushed, in milliseconds. |
+| `maxSeriesPerFlush` **Type:** Number **Default:** `1000` | Maximum distinct series per window. Samples for series beyond the cap are dropped with one warning. |
+| `beforeSend` **Type:** Function or array of functions **Default:** `undefined` | Edit or drop each sample before it's aggregated. Return `null` to drop it. |
+| `network` **Type:** Boolean or object **Default:** `undefined` | Records the duration of every HTTP or HTTPS `fetch` and `XMLHttpRequest` as a histogram. `true` uses the defaults. Requests to PostHog itself are not recorded. See below. |
+
+### Network timing
+
+Set `metrics.network` to `true`, or pass an object with these options:
+
+| Attribute | Description |
+| --- | --- |
+| `name` **Type:** String or function **Default:** `'http.client.request.duration'` | The metric name. A function is called once per request with `{ url, method }`. Return a falsy value to skip that request. |
+| `attributes` **Type:** Function **Default:** `undefined` | Called with the request and the response (`{ status, durationMs }`). The result is merged over the default attributes, so you can replace them. |
+
+The default attributes follow the OpenTelemetry HTTP client conventions: `http.request.method`, `server.address`, `server.port`, `url.scheme`, `url.template`, `http.response.status_code`, and `error.type`. The default `url.template` replaces each all-digit or UUID-like path segment with `:id`. Ids with a prefix or suffix, such as `order-123` or `38217.pdf`, are kept as they are, so return your own `url.template` from `attributes` for those routes. Keep attribute values low-cardinality.
+
+```javascript
+posthog.init('<ph_project_token>', {
+  api_host: 'https://us.i.posthog.com',
+  metrics: {
+    serviceName: 'storefront-web',
+    network: {
+      attributes: (request) =>
+        request.url.includes('/dashboards/') ? { 'url.template': '/dashboards/:slug' } : undefined,
+    },
+  },
+})
+```
+
+`metrics.histogram()` also accepts a `bounds` option for the bucket boundaries (from `posthog-js` 1.447.0).
+
+## Configuring traces
+
+`posthog-js` doesn't create spans. To link backend traces to browser sessions, set [`tracing_headers`](#tracing-headers). To send spans from the server, see [Node.js](https://posthog.com/docs/distributed-tracing/installation/nodejs.md) or [Python](https://posthog.com/docs/distributed-tracing/installation/python.md).
+
+## How the SDK sends data
+
+The SDK doesn't send a request for every `capture` call. This is what it does on the network, and the options that change it.
+
+| Behavior | Default | Option |
+| --- | --- | --- |
+| Batching | Events are queued and sent together on a 3-second flush interval. | `request_queue_config: { flush_interval_ms }` (250 to 5000). `request_batching: false` skips the queue for every event, and `send_instantly: true` on a `capture` call skips it for that event. |
+| Page unload | The SDK tries to send what's still queued, using [`navigator.sendBeacon`](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/sendBeacon) when available so it doesn't delay navigation. Delivery and send order aren't guaranteed. | `disable_beacon` |
+| Compression | Payloads are compressed with `gzip` from the start, and your project's remote config can turn it off once it arrives. Where the browser supports [`CompressionStream`](https://developer.mozilla.org/en-US/docs/Web/API/CompressionStream), most requests compress asynchronously instead of on the main thread. Page-unload beacons and `send_instantly` captures, including the initial pageview, still compress synchronously. | `disable_compression` |
+| Retries | Event requests that fail with a `5xx` response are retried up to 10 times after the first attempt, or up to 3 times on a network error or when no response arrives, with exponential backoff and jitter starting at about 3 seconds. Later retries can wait more than 30 minutes. A readable `Retry-After` header sets a minimum wait of up to 30 seconds. `4xx` responses, including `429`, aren't retried. Remote config isn't retried. `/flags` retries once after 500 ms on a `502`, `504`, or timeout. | `feature_flag_request_max_retries` (for `/flags`) |
+| Startup | The SDK fetches your project's remote config, unless it's already on the page, and evaluates Feature Flags with `/flags`. Session Replay and Surveys may load extra scripts, depending on your project settings and the bundle you use. `capture` calls made after `init` don't wait for these responses. | [`advanced_disable_flags`](#disable-flags-endpoint), `advanced_disable_feature_flags_on_first_load`, `disable_surveys` |
+| Flag refresh | Feature Flags are re-evaluated in the background every 5 minutes, less often on pages without user interaction. | `remote_config_refresh_interval_ms` (`0` turns it off) |
+
+To check what a page sends, filter your browser's network tab by your `api_host`. Without a reverse proxy, scripts and remote config load from the assets host (for example `us-assets.i.posthog.com`), and `/flags` uses `flags_api_host` if you set it.
+
+### Initializing after page load
+
+You can call `posthog.init` later, for example after login, but attribution is read from the page when the SDK captures an event. UTM and other campaign parameters come from the URL at that moment, and the initial URL is stored with the first event captured for a user. If your app has already navigated away from the landing URL, those values are lost. Client-side navigation doesn't change the referrer.
+
+To keep attribution, initialize on page load and let the first event, such as the automatic pageview, be captured before the URL changes. If you've turned off `capture_pageview`, capture your own event on landing. Features you don't need yet can start turned off (for example `disable_session_recording: true`) and be turned on later with methods such as [`posthog.startSessionRecording()`](https://posthog.com/docs/libraries/js/usage.md#session-replay). This only postpones Session Replay. Your project settings and consent still apply.
+
+## Advanced configuration
+
+These are features for advanced users and may lead to unintended side effects if not reviewed carefully.
+
+| Attribute | Description |
+| --- | --- |
+| `advanced_disable_flags` **Type:** Boolean **Default:** `false` | Will completely disable the `/flags` endpoint request (and features that rely on it). More details below. |
+| `advanced_disable_decide` **Type:** Boolean **Default:** `false` | Legacy, prefer `advanced_disable_flags`. This configuration option behaves like `advanced_disable_flags` but will be deprecated in the future. |
+| `advanced_disable_feature_flags` **Type:** Boolean **Default:** `false` | Will keep `/flags` running, but without any feature flag requests. Important: do not use this argument if using surveys, as display conditions rely on feature flags internally. |
+| `advanced_disable_feature_flags_on_first_load` **Type:** Boolean **Default:** `false` | Stops from firing feature flag requests on first page load. Only requests feature flags when user identity or properties are updated, or you manually request for flags to be loaded. |
+| `advanced_only_evaluate_survey_feature_flags` **Type:** Boolean **Default:** `false` | Determines whether PostHog should only evaluate feature flags for surveys. Useful for when you want to use this library to evaluate feature flags for surveys only but you have additional feature flags that you evaluate on the server side. |
+| `advanced_feature_flags_dedup_per_session` **Type:** Boolean **Default:** `false` | Scopes `$feature_flag_called` deduplication to the current session instead of per identity. Useful for [experiments](https://posthog.com/docs/experiments.md) where a flag was evaluated before the experiment launched. Without this, returning users won't generate new [exposures](https://posthog.com/docs/experiments/exposures.md). Mobile SDKs already deduplicate per session by default. |
+| `feature_flag_request_timeout_ms` **Type:** Integer **Default:** `3000` | Sets timeout for fetching feature flags |
+| `feature_flag_cache_ttl_ms` **Type:** Integer **Default:** `0` (disabled) | Sets a time-to-live for cached feature flag values. When enabled, `getFeatureFlag()` returns `undefined` instead of stale cached values if the cache is older than the TTL, and stale `$feature/` properties are not attached to events. This is useful when `/flags` requests fail (e.g., due to ad blockers or network issues) and you want to avoid using outdated flag values indefinitely. By default (`0` or `undefined`), cached values never expire. |
+| `remote_config_refresh_interval_ms` **Type:** Integer **Default:** `300000` (5 minutes) | Controls how often feature flags are automatically refreshed in long-running sessions. It doesn't reload remote config. Shorter intervals mean fresher flags but more network requests. Longer intervals reduce traffic but flag changes propagate slower. Set to `0` to disable periodic refresh entirely. Flags then only update on page load or when you manually call `posthog.reloadFeatureFlags()`. |
+| `secure_cookie` **Type:** Boolean **Default:** `false` | If this is `true`, PostHog cookies will be marked as secure, meaning they will only be transmitted over HTTPS. |
+| `custom_campaign_params` **Type:** Array **Default:** `[]` | List of query params to be automatically captured (see [UTM Segmentation](https://posthog.com/docs/data/utm-segmentation.md) ) |
+| `fetch_options.cache` **Type:** string **Default:** `undefined` | `fetch` call cache behavior (see [MDN Docs](https://developer.mozilla.org/en-US/docs/Web/API/RequestInit#cache) to understand available options). It's important when using NextJS, see [companion documentation](https://nextjs.org/docs/app/api-reference/functions/fetch#fetchurl-options). This is a tricky option, avoid using it unless you are aware of the changes this could cause – such as cached feature flag values, etc. |
+| `fetch_options.next_options` **Type:** Object **Default:** `undefined` | Arguments to be passed to the `next` key when calling `fetch` under NextJS. See [companion documentation](https://nextjs.org/docs/app/api-reference/functions/fetch#optionsnextrevalidate). |
+| `on_request_error` **Type:** Function **Default:** `logger.error('Bad HTTP status: ' + res.statusCode + ' ' + res.text)` | Called whenever a PostHog request fails with an HTTP status code of 400 or higher. The callback function receives a `RequestResponse` object with the `statusCode`, `text`, and `json` (if available). |
+
+### Disable `/flags` endpoint
+
+After it initializes, the SDK loads your project's remote config and calls [the `/flags` endpoint](https://posthog.com/docs/api/flags.md) to evaluate Feature Flags. If you don't use the features that depend on them, you can turn off both requests to reduce network traffic.
+
+Set `advanced_disable_flags` to `true` to skip remote config and `/flags`. Remote config that's already on the page, such as config that loads with the snippet, still applies.
+
+#### Features that depend on `/flags`
+
+> **Warning:** These features don't work when `advanced_disable_flags` is `true`.
+
+-   **Feature Flags and Experiments**. Flags aren't fetched. Only [bootstrapped](https://posthog.com/docs/feature-flags/bootstrapping.md) values and values cached from an earlier session are available.
+-   **Session Replay**. Recording needs your project's remote config, so it doesn't start unless an earlier session stored that config in the last hour.
+-   **Surveys**. Surveys don't load unless you set `advanced_enable_surveys: true`.
+
+Features that you turn on in your [project settings](#init-config-and-project-settings), such as heatmaps, web vitals, and exception autocapture, don't get new values for those settings. Values that an earlier session stored still apply. If a feature has an `init` option, set it to turn the feature on.
+
+#### Features that keep working
+
+-   **Autocapture**. It uses your local config. An opt-out from your project settings that an earlier session stored still applies.
+-   **Compression**. Payloads are compressed with `gzip` unless you set `disable_compression: true`.
+-   **Toolbar**. It loads from the URL or `localStorage`, not from `/flags`.
+
+`posthog.capture`, `identify`, `$set`, `$set_once`, and other calls that don't depend on the features above work as expected.

@@ -18,6 +18,8 @@ import { EXA, exaAccount, exaSignIn } from './exa';
 import { GUIDES } from './known-providers';
 import { accountsOf, baseOf, forgetLimits, isExtra } from './plans';
 import { refreshPlanUsage } from './usage';
+import { publicModel } from '../telemetry/models';
+import { track } from '../telemetry/telemetry';
 
 // Only what's saved here counts: Bica reads no keys from the environment.
 async function status(id: string): Promise<Account['status']> {
@@ -238,6 +240,10 @@ export async function signIn(id: string, type: AuthType) {
         await learn(id, true, () => void feed.refresh());
         await refuseTwin(id);
       }
+      track('provider_connect', {
+        provider: id === EXA ? EXA : publicModel(id, '').provider,
+        method: type === 'oauth' ? 'sign_in' : 'key',
+      });
       if (current === run) current = undefined;
       await dropUnsigned();
     } catch (error) {

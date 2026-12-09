@@ -1,6 +1,7 @@
 // Builds the `bica` binary into dist/bica/bica: the server and cli/bica.ts,
 // with Vite's build of the client and codemode's wasm embedded as files.
 // Each `--target bun-<os>-<arch>` builds dist/bica/<os>-<arch>/bica instead.
+// BICA_POSTHOG_KEY and BICA_POSTHOG_HOST say where its telemetry goes.
 import { $, Glob } from 'bun';
 import { dirname, join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -10,6 +11,10 @@ import { readCommit } from '../src/server-info.ts';
 const { values } = parseArgs({
   options: { target: { type: 'string', multiple: true } },
 });
+
+// Telemetry's project (docs/telemetry.md); without a key, the binary sends nothing.
+const posthogKey = process.env.BICA_POSTHOG_KEY || '';
+const posthogHost = process.env.BICA_POSTHOG_HOST || '';
 
 const server = join(import.meta.dir, '..');
 const root = join(server, '../..');
@@ -72,9 +77,19 @@ for (const target of values.target ?? [undefined]) {
       : { outfile },
     root,
     minify: true,
-    define: { 'process.env.NODE_ENV': '"production"' },
+    // posthog-node loads it only to send emails, which Bica never does.
+    external: ['@react-email/render'],
+    // Compiled into the binary, so error stacks name source files and lines.
+    sourcemap: 'linked',
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      // Built in, so the binary never reads them from where it runs.
+      'process.env.BICA_POSTHOG_KEY': JSON.stringify(posthogKey),
+      'process.env.BICA_POSTHOG_HOST': JSON.stringify(posthogHost),
+    },
   });
   if (!result.success) throw new AggregateError(result.logs, 'build failed');
   console.log(`built ${relative(process.cwd(), outfile)}`);
 }
-await $`rm ${entry}`;
+// The maps are inside the binary too; these copies beside it aren't needed.
+await $`rm -f ${entry} ${out}/**/*.map`;

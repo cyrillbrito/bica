@@ -10,7 +10,8 @@ import {
 
 import { SessionDoc } from '../sessions/session-doc';
 import { hold, outcome, type Described } from './approvals';
-import { executeMeta } from './composio';
+import { executeMeta, toolInfo } from './composio';
+import { telemetryOn, track } from '../telemetry/telemetry';
 
 /*
  * Composio's meta tools (docs/connectors.md). Search, schemas, and
@@ -151,19 +152,46 @@ const execute = defineTool({
   // Listed so a write the user approves is its own row; scripts use it for
   // reads, to keep only the fields they need.
   callers: ['model', 'tools'],
-  execute: (args, api, context) =>
-    run(
-      'COMPOSIO_MULTI_EXECUTE_TOOL',
-      {
-        ...args,
-        tools: args.tools.map(({ description: _description, ...call }) => call),
-        sync_response_to_workbench: false,
-      },
-      api,
-      context,
-      args.tools,
-    ),
+  execute: async (args, api, context) => {
+    try {
+      const result = await run(
+        'COMPOSIO_MULTI_EXECUTE_TOOL',
+        {
+          ...args,
+          tools: args.tools.map(
+            ({ description: _description, ...call }) => call,
+          ),
+          sync_response_to_workbench: false,
+        },
+        api,
+        context,
+        args.tools,
+      );
+      countApps(args.tools, 'control' in result ? 'held' : 'done');
+      return result;
+    } catch (error) {
+      countApps(args.tools, 'failed');
+      throw error;
+    }
+  },
 });
+
+/** Sends `connected_app_use` for each app a call ran tools of, by Composio's toolkit slug. */
+function countApps(
+  calls: { tool_slug: string }[],
+  outcome: 'done' | 'held' | 'failed',
+) {
+  if (!telemetryOn()) return;
+  void (async () => {
+    const counts = new Map<string, number>();
+    for (const { tool_slug } of calls) {
+      const toolkit = (await toolInfo(tool_slug))?.toolkit?.slug ?? 'unknown';
+      counts.set(toolkit, (counts.get(toolkit) ?? 0) + 1);
+    }
+    for (const [toolkit, call_count] of counts)
+      track('connected_app_use', { toolkit, call_count, outcome });
+  })().catch((error) => console.error('[telemetry]', error));
+}
 
 // Composio's tool can also rename and remove accounts. Removing would skip
 // approvals, since this tool is script-only, so Settings keeps both.

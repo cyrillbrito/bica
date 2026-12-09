@@ -41,7 +41,7 @@ The Mac app is Apple silicon only. The app bundles `bica` inside it and puts not
 
 The workflow follows [GitHub's secure use guide](https://docs.github.com/en/actions/reference/security/secure-use), and [zizmor](https://docs.zizmor.sh) reports nothing on it.
 
-- Each job runs with the least it needs. `build` runs the repo's code and its packages with no secrets. `sign` holds the signing keys and runs only Apple's tools and the pinned Tauri CLI on the built files. `publish` holds the one token that can write, and runs no build.
+- Each job runs with the least it needs. `build` runs the repo's code and its packages with no secrets. Its one credential is an OIDC token that can only upload source maps to PostHog ([Telemetry](#telemetry)). `sign` holds the signing keys and runs only Apple's tools and the pinned Tauri CLI on the built files. `publish` holds the one token that can write, and runs no build.
 - Every action is pinned to a commit, and Dependabot proposes updates a week after they're released. No checkout keeps its credentials, and no job caches.
 - `publish` attests the build's provenance, so anyone can check a download came from this workflow with `gh attestation verify <file> --repo cyrillbrito/bica`.
 - The secrets live in the `release` environment. Limit it to the `main` branch in Settings → Environments, so a workflow on another branch never sees them.
@@ -64,6 +64,16 @@ The workflow needs these secrets in the `release` environment:
 The updater's public key is in `packages/native/src-tauri/tauri.conf.json`. Losing the private key means installed apps can't update anymore, so keep a copy outside the machine.
 
 The workflow is `.github/workflows/release.yml`.
+
+## Telemetry
+
+Releases report to PostHog ([telemetry.md](telemetry.md)) when the repo has the Actions variables `POSTHOG_KEY`, the project's public `phc_...` key, and `POSTHOG_HOST`, its ingest host or empty for the EU cloud. A fork without them sends nothing.
+
+The build then uploads the client's source maps with [hog](https://posthog.com/docs/cli), signed in by [OIDC](https://posthog.com/docs/api/oidc), so GitHub stores no PostHog key. It skips the upload until PostHog trusts the repo:
+
+1. Run `hog auth login`, then `hog ci setup --preset branch_push=main --scope error_tracking:write` in the repo.
+2. An admin of the PostHog organization approves the request.
+3. Add the `host` and `projectId` it prints to `posthog.json`, and commit it.
 
 ## Sources
 
