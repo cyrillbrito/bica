@@ -15,7 +15,7 @@ import {
   type Topics,
   type WorkspaceRef,
 } from '@bica/shared/protocol';
-import { archive, markSeen, rename, setVoice } from './sessions/meta';
+import { archive, markSeen, rename } from './sessions/meta';
 import { removeWorktree } from './projects/worktrees';
 import {
   pruneContext,
@@ -23,6 +23,7 @@ import {
   configure,
   push as pushSubmission,
   stop,
+  retry,
   submit,
   withdraw,
 } from './sessions/prompts';
@@ -56,7 +57,6 @@ import {
   refreshTelemetry,
   watchTelemetry,
 } from './telemetry/telemetry';
-import { wsLogger } from './ws-log';
 import {
   addAccount,
   answer,
@@ -66,7 +66,6 @@ import {
   useFirst,
   watchAccounts,
 } from './models/accounts';
-import { voiceLog } from './voice/log';
 import {
   connectApp,
   disconnectApp,
@@ -185,6 +184,7 @@ const calls: Handlers = {
   'session.withdraw': async ({ id, submission }) => withdraw(id, submission),
   'session.push': async ({ id, submission }) => pushSubmission(id, submission),
   'session.stop': async ({ id }) => stop(id),
+  'session.retry': async ({ id }) => retry(id),
   'session.archive': async ({ id, archived }) => archive(id, archived),
   'session.rename': async ({ id, title }) => rename(id, title),
   'session.compact': async ({ id, instructions }) => compact(id, instructions),
@@ -193,16 +193,13 @@ const calls: Handlers = {
   'bot.delete': async ({ id }) => deleteBot(id),
   'bot.open': async ({ id }) => openBot(id),
   'bot.files': async ({ id }) => readBotFiles(id),
-  'session.voice': async ({ id, voice }) => setVoice(id, voice),
   'session.cleanup': async ({ id }) => {
     await pruneContext(id);
   },
   'session.fork': async ({ id, at }) => fork(id, at),
   'session.detail': async ({ id, key }) => conversationDetail(id, key),
   'session.seen': async ({ id, seen }) => markSeen(id, seen !== false),
-  'voice.start': async ({ id, sdp, trace }) => startCall(id, sdp, trace),
-  'voice.log': async ({ trace, event, data }) =>
-    voiceLog(trace, 'browser', event, data),
+  'voice.start': async ({ id, sdp }) => startCall(id, sdp),
   'voice.transcribe': async ({ audio, mimeType }) =>
     transcribe(audio, mimeType),
   'voice.stop': async ({ callId }) => stopCall(callId),
@@ -360,12 +357,9 @@ export const websocket: WebSocketHandler<Socket['data']> = {
 
 function connect(ws: Socket) {
   const subs = new Map<number, () => void>();
-  const log = wsLogger();
   const send = (message: ServerMessage) => {
     if (ws.readyState !== WebSocket.OPEN) return;
-    const text = JSON.stringify(message);
-    log('out', text, message);
-    ws.send(text);
+    ws.send(JSON.stringify(message));
   };
 
   async function request({
@@ -454,7 +448,6 @@ function connect(ws: Socket) {
       let message: ClientMessage;
       try {
         message = JSON.parse(text);
-        log('in', text, message);
       } catch {
         ws.close(1003, 'Bad message');
         return;

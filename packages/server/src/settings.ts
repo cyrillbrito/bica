@@ -48,6 +48,7 @@ export function settings(): Settings {
     telemetry: saved.telemetry ?? true,
     // Opt-in: a recording shows more than counts do, even with every text hidden.
     replays: saved.replays ?? false,
+    voice: saved.voice ?? { speed: 1, instructions: '' },
     fromEnv: {
       model: !saved.model,
       fastModel: saved.fastModel === undefined && !!env.PI_FAST_MODEL,
@@ -84,6 +85,11 @@ export async function updateSettings(change: SettingsChange) {
         throw new Error(`${change.dreamTime} isn't a time like 02:00`);
       next.dreamTime = change.dreamTime;
     }
+    if (change.voice)
+      next.voice = {
+        speed: Math.min(1.5, Math.max(0.25, change.voice.speed)),
+        instructions: change.voice.instructions.trim().slice(0, 4000),
+      };
   });
   await feed.refresh();
 }

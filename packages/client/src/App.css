@@ -808,6 +808,8 @@
     --r: var(--panel-w);
   }
   --room: max(0px, (100cqw - 45rem) / 2);
+  /* WebKit counts the shifted margin box as overflow, so every scroller
+     around a column sets overflow-x-hidden, or Safari scrolls sideways. */
   translate: clamp(-1 * var(--room), (var(--r) - var(--l)) / 4, var(--room)) 0;
 }
 

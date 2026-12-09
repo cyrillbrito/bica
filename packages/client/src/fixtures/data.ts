@@ -135,7 +135,6 @@ function session(
     cleanedUp: null,
     agent: 'coding',
     bot: null,
-    voice: null,
     stuck: false,
     // Varied, so costs in a bot's Watching strip differ.
     cost: ((n * 37) % 290) / 100,

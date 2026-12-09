@@ -29,6 +29,8 @@ import { hideThinking, setHideThinking } from '../sessions/thinking';
 import { useTelemetry } from '../telemetry/telemetry';
 import { TELEMETRY_DOCS } from '@bica/shared/telemetry';
 import type { TelemetryConfig } from '@bica/shared/protocol';
+import VoiceSettings from '../voice/VoiceSettings';
+import { useVoiceReady } from '../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -63,6 +65,7 @@ export default function Settings() {
   const settings = useSettings();
   const telemetry = useTelemetry();
   const forcedOff = () => FORCED_OFF[telemetry()?.off ?? 'setting'];
+  const voiceReady = useVoiceReady();
   const hasKey = () =>
     catalog().providers.some((p) => p.id === settings().model.provider);
 
@@ -72,7 +75,7 @@ export default function Settings() {
       <TopBar>
         <h1 class="truncate font-semibold">Settings</h1>
       </TopBar>
-      <div class="flex-1 overflow-y-auto overscroll-contain border-t border-line">
+      <div class="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain border-t border-line">
         <div class="chat-column flex flex-col gap-6 py-8">
           <Card title="Appearance" footer="Saved on this device.">
             <Setting label="Theme" hint="System follows your device.">
@@ -118,22 +121,7 @@ export default function Settings() {
             />
             <Toggle
               label="Sounds"
-              hint={
-                <>
-                  A chime when a session finishes, a double tap when it asks you
-                  something, a low one when it fails. During a call, Groove
-                  Salad from{' '}
-                  <a
-                    class="underline hover:text-fg"
-                    href="https://somafm.com"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    SomaFM
-                  </a>{' '}
-                  while the agent works.
-                </>
-              }
+              hint="A chime when a session finishes, a double tap when it asks you something, a low one when it fails."
               checked={soundOn()}
               onChange={setSoundOn}
             />
@@ -298,6 +286,11 @@ export default function Settings() {
               onChange={(on) => void updateSettings({ replays: on })}
             />
           </Card>
+          <Show when={voiceReady()}>
+            <div id="voice">
+              <VoiceSettings />
+            </div>
+          </Show>
 
           <div id="server">
             <ServerCard />

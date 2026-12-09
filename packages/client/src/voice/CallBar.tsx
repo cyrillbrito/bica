@@ -1,19 +1,9 @@
 import type { JSX } from '@solidjs/web';
-import { For, Show, createEffect, createMemo, onSettled } from 'solid-js';
+import { For, Show, createEffect, onSettled } from 'solid-js';
 
-import { useSessions } from '../sessions/sessions';
-import { soundOn } from '../ui/sound';
-import {
-  addPhotos,
-  call,
-  endCall,
-  holdMusic,
-  level,
-  toggleMute,
-} from './voice';
+import { addPhotos, call, endCall, level, toggleMute } from './voice';
 import { IconButton } from '../ui/Button';
 import { HangUpIcon, ImageIcon, MicIcon, MicOffIcon } from '../ui/icons';
-import { isBusy } from '@bica/shared/status';
 
 // Each bar's share of the level, so the meter has a shape at rest and moving.
 const BARS = [0.5, 0.85, 1, 0.75, 0.45];
@@ -105,25 +95,6 @@ function Caption(props: { text: string }) {
       </p>
     </div>
   );
-}
-
-/**
- * Plays the hold music while the call's session works in silence, wherever
- * you are in the app: the call goes on when you leave its page, so the
- * music does too.
- */
-export function HoldMusic() {
-  const sessions = useSessions();
-  const on = createMemo(
-    () => {
-      const c = call();
-      if (!c || c.phase !== 'live' || c.talking || !soundOn()) return false;
-      return isBusy(sessions().find((s) => s.id === c.sessionId)?.status);
-    },
-    { name: 'holdMusicOn' },
-  );
-  createEffect(on, (on) => holdMusic(on));
-  return null;
 }
 
 export default function CallBar(props: {

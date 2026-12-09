@@ -205,7 +205,7 @@ export function WrapButton() {
 }
 
 /** Keeps a file in the sidebar and shows it there, on its workspace page. */
-export function keepAndShow(
+function keepAndShow(
   navigate: (href: string) => void,
   ref: WorkspaceRef,
   open: Open,

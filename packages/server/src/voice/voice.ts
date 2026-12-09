@@ -2,8 +2,8 @@ import type { EntryId } from '@earendil-works/pi-durable';
 
 import type { PromptImage } from '@bica/shared/protocol';
 import { withCallWords } from '@bica/shared/transcript';
+import { settings } from '../settings';
 import { heard } from './heard';
-import { voiceLog } from './log';
 import { APPEND_BYTES, chunks, connect, type LiveEvent } from './openai';
 import * as prompt from './prompt';
 import { voiceSession } from './session';
@@ -29,7 +29,7 @@ const CLAIM_MS = 2000;
 const ALIVE_MS = 20_000;
 
 type Call = {
-  stop: (by: string) => void;
+  stop: () => void;
   // Resolves once the photos go to the agent.
   photos: (images: PromptImage[]) => Promise<void>;
 };
@@ -40,17 +40,13 @@ const calls = new Map<string, Call>();
  * returns OpenAI's answer. Audio then flows browser ↔ OpenAI; the events
  * come here.
  */
-export async function startCall(sessionId: string, sdp: string, trace: string) {
-  const log = (event: string, data?: Record<string, unknown>) =>
-    voiceLog(trace, 'server', event, data);
-  log('start', { session: sessionId });
+export async function startCall(sessionId: string, sdp: string) {
   const session = await voiceSession(sessionId);
-  const [recent, settings, brief] = await Promise.all([
+  const [recent, brief] = await Promise.all([
     session.recent(6000),
-    session.settings(),
     session.brief(),
   ]);
-  const rules = prompt.rules(brief, settings);
+  const rules = prompt.rules(brief, settings().voice);
   // The ChatGPT route ignores the instructions sent at setup and refuses to
   // change them later, so the rules go again as silent commentary once the
   // call starts (openclaw#199052). Setup keeps them, as Codex sends them
@@ -60,7 +56,6 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
     [rules, recent && prompt.recentContext(recent)]
       .filter(Boolean)
       .join('\n\n'),
-    log,
   );
   const { callId, append, open } = line;
 
@@ -105,13 +100,10 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
   const sendPhotos = (why: string) => {
     const images = takePhotos();
     if (!images.length) return;
-    log('photos alone', { count: images.length });
     // The reply comes back as a run the call didn't start.
     session
       .ask(withCallWords(why, said.take()), 'Photos from a call', images)
-      .catch((error: unknown) =>
-        log('photos alone failed', { error: String(error) }),
-      );
+      .catch((error: unknown) => console.error('[voice] photos alone', error));
   };
   const photosLater = () => {
     clearTimeout(photosTimer);
@@ -159,13 +151,6 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
         images,
       );
       const covered = !!ending.answer && answered.has(ending.answer);
-      log('answered', {
-        ms: Date.now() - started,
-        chars: ending.text.length,
-        waits: ending.waits.length || undefined,
-        photos: images.length || undefined,
-        covered: covered || undefined,
-      });
       if (ending.answer) answered.add(ending.answer);
       await result(
         delegation,
@@ -179,22 +164,16 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
     }
   }
 
-  const seen = new Set<string>();
   const handle = (event: LiveEvent) => {
     const { type, item } = event;
-    if (!type) return;
-    if (!seen.has(type)) {
-      seen.add(type);
-      log('event', { type });
-      if (type === 'session.started') {
+    switch (type) {
+      case 'session.started': {
         const parts = chunks(rules, APPEND_BYTES - 120);
         parts.forEach((part, i) =>
           append(prompt.setupPart(part, i, parts.length), null, 'commentary'),
         );
-        log('rules sent', { chars: rules.length, parts: parts.length });
+        return;
       }
-    }
-    switch (type) {
       case 'input_transcript.added':
         if (item?.text) said.piece('you', item.text);
         return;
@@ -213,10 +192,9 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
           .map((c) => c.text ?? '')
           .join('\n')
           .trim();
-        log('handoff', { request: request.slice(0, 200) });
         if (!request) return;
         delegate(item.id, request).catch((error: unknown) => {
-          log('handoff failed', { error: String(error) });
+          console.error('[voice] handoff', error);
           return result(
             item.id,
             prompt.finalMessage(
@@ -228,7 +206,7 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
         return;
       }
       case 'error':
-        log('error', { event });
+        console.error('[voice]', event);
     }
   };
   line.socket.addEventListener('message', ({ data }) => {
@@ -247,14 +225,12 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
   const call: Call = {
     photos: (images) => {
       photos.push(...images);
-      log('photos', { count: images.length, waiting: photos.length });
       append(prompt.photosAdded(images.length), null);
       photosLater();
       return new Promise<void>((resolve) => photosSent.push(resolve));
     },
-    stop: (by) => {
+    stop: () => {
       if (!calls.has(callId)) return;
-      log('stop', { by, events: [...seen] });
       // Hung up mid-sentence: keep what was said so far.
       said.done('you');
       said.done('voice');
@@ -274,21 +250,14 @@ export async function startCall(sessionId: string, sdp: string, trace: string) {
   };
   calls.set(callId, call);
   track('voice_call_start', { session_hash: hashId(sessionId) });
-  line.socket.addEventListener('close', ({ code, reason }) => {
-    log('sideband closed', { code, reason });
-    call.stop('sideband');
-  });
-  // The event says nothing more; the close that follows has the code.
-  line.socket.addEventListener('error', () => {
-    log('sideband error');
-    call.stop('sideband');
-  });
+  line.socket.addEventListener('close', call.stop);
+  line.socket.addEventListener('error', call.stop);
 
   return { sdp: line.sdp, callId };
 }
 
 export function stopCall(callId: string) {
-  calls.get(callId)?.stop('browser');
+  calls.get(callId)?.stop();
 }
 
 /** Adds photos to a call; resolves once they go to the agent. */

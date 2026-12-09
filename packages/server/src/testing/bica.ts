@@ -69,6 +69,8 @@ export async function startBica({
   const faux = fauxProvider({ tokensPerSecond: 0 });
   const { models } = await import('../models/registry');
   models.setProvider(faux.provider);
+  // Retries wait milliseconds, so a test that runs them out stays quick.
+  (await import('../harness')).retry.baseDelayMs = 10;
   const { serve } = await import('../serve');
   const { shutdownTelemetry } = await import('../telemetry/telemetry');
 

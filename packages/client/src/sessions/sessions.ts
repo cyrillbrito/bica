@@ -2,7 +2,6 @@ import type {
   ModelChoice,
   PromptImage,
   SessionSummary,
-  VoiceSettings,
   WorkspaceRef,
 } from '@bica/shared/protocol';
 import { removeEmptied } from '../projects/remove';
@@ -149,8 +148,8 @@ export function stopSession(id: string) {
   return request('session.stop', { id });
 }
 
-export function setVoiceSettings(id: string, voice: VoiceSettings) {
-  return request('session.voice', { id, voice });
+export function retrySession(id: string) {
+  return request('session.retry', { id });
 }
 
 export function configureSession(id: string, choice: ModelChoice) {

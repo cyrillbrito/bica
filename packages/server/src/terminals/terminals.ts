@@ -109,7 +109,7 @@ const attached = new Map<string, string>();
 let workspaces = new Map<string, string>();
 
 /** A Rex session's label for a workspace: its path, with ~ for home. */
-export function sessionLabel(cwd: string) {
+function sessionLabel(cwd: string) {
   const home = homedir();
   return cwd.startsWith(`${home}/`) ? `~${cwd.slice(home.length)}` : cwd;
 }

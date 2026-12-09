@@ -40,7 +40,7 @@ export type SectionKey =
  * The extensions an agent can pick, by the names Durable stores for them.
  * extensions.ts holds the extensions behind the names.
  */
-export type ExtensionName =
+type ExtensionName =
   | 'coding-tools'
   | 'terminal-tools'
   | 'web'
@@ -77,9 +77,7 @@ export interface VoiceBrief {
 }
 
 type Rendered = string | null | undefined;
-export type Section =
-  | string
-  | ((s: SectionInput) => Rendered | Promise<Rendered>);
+type Section = string | ((s: SectionInput) => Rendered | Promise<Rendered>);
 
 /**
  * What goes into a session that runs as this agent, and nothing else: what

@@ -53,8 +53,6 @@ export interface SessionSummary {
   agent: AgentId;
   // The bot whose own session this is (docs/bots.md); null: not a bot's.
   bot: string | null;
-  // How its voice calls sound; null: the defaults.
-  voice: VoiceSettings | null;
   // Work Pi Durable won't run, as its code is gone (docs/sessions.md).
   stuck: boolean;
   // Dollars spent at list prices, even on a plan: its models and tools, not
@@ -68,8 +66,7 @@ export interface SessionSummary {
  */
 export type InCharge = { at: number; to: 'you' | 'parent' };
 
-/** A session's voice calls (docs/voice.md). */
-// A type, not an interface: session docs only take plain JSON shapes.
+/** How voice calls sound, in every session (docs/voice.md). */
 export type VoiceSettings = {
   // How fast the voice talks, 0.25 to 1.5; 1 is normal. Asked for in its
   // instructions: GPT-Live has no speed setting.
@@ -100,7 +97,7 @@ export interface ModelChoice {
 
 /**
  * Bica's settings, the same on every device: the models new sessions and side
- * jobs use, the prompt cache, and dreams.
+ * jobs use, the prompt cache, dreams, and voice calls.
  */
 export interface Settings extends ModelChoice {
   // `provider/modelId`s; empty: every available model.
@@ -120,6 +117,7 @@ export interface Settings extends ModelChoice {
   // Screen recordings of the app with all text hidden, off until turned on;
   // nothing without `telemetry`.
   replays: boolean;
+  voice: VoiceSettings;
   // Which defaults still come from the server's env (PI_MODEL, PI_FAST_MODEL)
   // because nothing was picked in Settings.
   fromEnv: { model: boolean; fastModel: boolean };
@@ -742,6 +740,8 @@ export interface Calls {
   'session.push': { args: { id: string; submission: number }; result: boolean };
   // Stops the run; returns the queued prompts the stop dropped.
   'session.stop': { args: { id: string }; result: QueuedPrompt[] };
+  // Runs a failed answer again from where it stopped.
+  'session.retry': { args: { id: string }; result: null };
   'session.archive': {
     args: { id: string; archived: boolean };
     // The worktree it left with no open session; null: none.
@@ -768,7 +768,6 @@ export interface Calls {
   // Its files' current text, '' for a missing one.
   'bot.files': { args: { id: string }; result: BotFiles };
   // Applies from the next call.
-  'session.voice': { args: { id: string; voice: VoiceSettings }; result: null };
   // A new session with the history up to entry `at` (absent: all); its id.
   'session.fork': { args: { id: string; at?: number }; result: string };
   // Opened in a browser: its answers so far are read.
@@ -779,9 +778,8 @@ export interface Calls {
     result: StepDetail | null;
   };
   // A voice call on a session: the browser's WebRTC offer in, the answer out.
-  // `trace` keys the call's lines in the voice log (packages/server/src/voice/log.ts).
   'voice.start': {
-    args: { id: string; sdp: string; trace: string };
+    args: { id: string; sdp: string };
     result: { sdp: string; callId: string };
   };
   'voice.stop': { args: { callId: string }; result: null };
@@ -789,11 +787,6 @@ export interface Calls {
   // a few quiet seconds. Answers once they have gone to the agent.
   'voice.photos': {
     args: { callId: string; images: PromptImage[] };
-    result: null;
-  };
-  // A step of a call in the browser, for the voice log.
-  'voice.log': {
-    args: { trace: string; event: string; data?: Record<string, unknown> };
     result: null;
   };
   // Dictation: a recording in, its text out. `audio` is base64.

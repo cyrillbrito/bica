@@ -19,7 +19,7 @@ import { nameOf, type Group } from './groups';
 import SessionRow from './SessionRow';
 
 /** The one indent step under a project or branch, with a guide line. */
-export const INDENT = 'ml-2.5 border-l border-line pl-1';
+const INDENT = 'ml-2.5 border-l border-line pl-1';
 
 function gone(g: Group) {
   return isRemoving(g.target?.cwd) && 'pointer-events-none opacity-40';

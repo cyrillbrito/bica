@@ -27,7 +27,7 @@ export default function Document(props: ParentProps) {
         />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <meta name="color-scheme" content="light dark" />
-        {/* SomaFM refuses streams to a localhost referrer, see docs/voice.md. */}
+        {/* Links out don't tell other sites this server's address. */}
         <meta name="referrer" content="no-referrer" />
         {/* oxlint-disable-next-line solid/no-innerhtml -- a constant of ours, no user input */}
         <script innerHTML={themeBootScript + motionBootScript} />

@@ -14,7 +14,7 @@ import { BackIcon, CommitIcon, CopyIcon, ExternalIcon } from '../ui/icons';
 import { Tag } from '../ui/Tag';
 import { commitHref, showCommit, type OpenCommit } from './git';
 
-export function shortHash(hash: string) {
+function shortHash(hash: string) {
   return hash.slice(0, 7);
 }
 

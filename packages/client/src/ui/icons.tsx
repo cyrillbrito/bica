@@ -10,7 +10,6 @@ import ArrowLeft from 'lucide/dist/esm/icons/arrow-left.mjs';
 import Check from 'lucide/dist/esm/icons/check.mjs';
 import ChevronRight from 'lucide/dist/esm/icons/chevron-right.mjs';
 import ChevronsUpDown from 'lucide/dist/esm/icons/chevrons-up-down.mjs';
-import CornerDownLeft from 'lucide/dist/esm/icons/corner-down-left.mjs';
 import CornerLeftUp from 'lucide/dist/esm/icons/corner-left-up.mjs';
 import ChevronsUp from 'lucide/dist/esm/icons/chevrons-up.mjs';
 import CircleAlert from 'lucide/dist/esm/icons/circle-exclamation-point.mjs';
@@ -238,7 +237,6 @@ export const ThemeIcon = icon(SunMoon);
 // The app shell: the sidebar's menu, the command menu, themes.
 export const ChevronsUpDownIcon = icon(ChevronsUpDown);
 export const CommandIcon = icon(Command);
-export const EnterIcon = icon(CornerDownLeft);
 export const InboxIcon = icon(Inbox);
 export const SunIcon = icon(Sun);
 export const MoonIcon = icon(Moon);
