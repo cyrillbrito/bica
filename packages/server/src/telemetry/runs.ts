@@ -55,7 +55,8 @@ interface Run {
   id: ConversationId;
   // Telemetry was on as it started: a run is reported whole or not at all.
   reported: boolean;
-  agent: Promise<AgentId>;
+  // Read only for a run that's reported.
+  agent?: Promise<AgentId>;
   startedAt: number;
   resumed: boolean;
   turns: number;
@@ -144,13 +145,14 @@ function live(id: ConversationId, run: LiveState['run']) {
     );
   }
   if (key === undefined) return;
-  const agent = agentOf(id);
+  const reported = telemetryOn();
+  const agent = reported ? agentOf(id) : undefined;
   // `ended` reports a failure; until then it mustn't count as unhandled.
-  agent.catch(() => {});
+  agent?.catch(() => {});
   runs.set(id, {
     key,
     id,
-    reported: telemetryOn(),
+    reported,
     agent,
     startedAt: Date.now(),
     resumed: !placed.has(key),
@@ -237,8 +239,9 @@ function traceOf(run: Run) {
   };
 }
 
+/** The run's agent, while it's still to be reported. */
 function reporting(run: Run) {
-  return run.reported && telemetryOn();
+  return run.reported && telemetryOn() ? run.agent : undefined;
 }
 
 /** Sends an AI event once the run's agent is known, with the run's trace. */
@@ -250,8 +253,7 @@ function sendAi<E extends '$ai_generation' | '$ai_span'>(
     '$ai_trace_id' | '$ai_session_id' | '$ai_agent_name'
   >,
 ) {
-  if (!reporting(run)) return;
-  void run.agent.then(
+  void reporting(run)?.then(
     (agent) =>
       trackAi(event, {
         ...traceOf(run),
@@ -354,10 +356,11 @@ function count(
 }
 
 async function ended(id: ConversationId, run: Run) {
-  if (!reporting(run)) return;
+  const reportedAgent = reporting(run);
+  if (!reportedAgent) return;
   const harness = await getHarness();
   const [agent, choice] = await Promise.all([
-    run.agent,
+    reportedAgent,
     harness.snapshot(AgentDoc, id, context),
   ]);
   const ref = run.model ?? {

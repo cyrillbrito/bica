@@ -11,7 +11,7 @@ const ROOT = import.meta.dir.endsWith(
   ? join(import.meta.dir, '../../../..')
   : undefined;
 
-/** Text from an error, safe to send: no home folder, hosts, emails, or keys, and at most `max` long. */
+/** Text from an error, safe to send: no file paths, hosts, emails, or keys, and at most `max` long. */
 export function scrub(text: string, max = 2000) {
   const home = homedir();
   let out = ROOT ? text.split(ROOT).join('bica') : text;

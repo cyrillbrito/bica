@@ -81,7 +81,7 @@ function escape(text: string) {
 
 /**
  * Text safe to send: this Bica's address as `http://bica`, its pages as
- * route patterns, and no home folder, tailnet name, email, or key.
+ * route patterns, and no file path, tailnet name, email, or key.
  */
 export function scrubText(text: string, max = 2000) {
   let out = text.split(location.origin).join(ORIGIN);

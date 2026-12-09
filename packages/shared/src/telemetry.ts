@@ -11,15 +11,23 @@ const RULES: [RegExp, string][] = [
   // Before hosts, so `name@machine.tailnet.ts.net` goes whole. The last part
   // must be letters, so versions such as `pkg@1.2.3` stay.
   [/[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b/gi, '<email>'],
-  // An absolute or home path of two parts or more, at the start of a word or
-  // after `file://`. A URL's path follows its host, so it stays, and so do
-  // Bica's own frames, already made relative as `bica/...`, and the binary's
-  // in `/$bunfs/`.
+  // Paths may hold spaces where something closes them: a stack frame's
+  // `(path:line:col)`, or quotes.
+  [/(?<=\()(?:~|\/(?![/$])|[a-z]:[\\/])[^()\n]*?(?=:\d+:\d+\)|\))/gi, '<path>'],
   [
-    /(?:(?<=^|[\s'"`(\[=,])|(?<=file:\/\/))(?:~|\/(?!\$bunfs\/))[^\s'"`:)\]]*\/[^\s'"`:)\]]+/g,
+    /(?<=(['"`]))(?:~|\/(?![/$])|[a-z]:[\\/])[^'"`\n]*?[\\/][^'"`\n]*?(?=\1)/gi,
     '<path>',
   ],
-  [/(?<=^|[\s'"`(\[=,])[a-z]:\\[^\s'"`:)\]]+/gi, '<path>'],
+  // A Windows path, with either slash.
+  [/(?<=^|[\s'"`(\[=,:@<>]|file:\/\/\/)[a-z]:[\\/][^\s'"`:)\]]+/gi, '<path>'],
+  // Any other absolute or home path of two parts or more, at the start of a
+  // word or after `file://`. A URL's path follows its `//host`, so it stays,
+  // and so do Bica's own frames, already made relative as `bica/...`, and
+  // the binary's in `/$bunfs/`.
+  [
+    /(?<=^|[\s'"`(\[=,:@<>]|file:\/\/)(?:~|\/(?![/$]))[^\s'"`:)\]]*\/[^\s'"`:)\]]+/g,
+    '<path>',
+  ],
   [TAILNET_HOST, '<host>'],
   [
     /\b(?:sk|phc|phx|phs|ghp|gho|ghs|github_pat|xox[abpr])[-_][\w-]{12,}/g,

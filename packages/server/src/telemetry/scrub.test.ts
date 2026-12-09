@@ -19,6 +19,14 @@ test('errors lose paths, tailnet hosts, emails, and keys before they leave', () 
       "task faulted: open '<path>'",
     ],
     ['C:\\Users\\carol\\code\\x.ts', '<path>'],
+    ['at C:/Users/carol/code/x.ts', 'at <path>'],
+    // Spaces inside a frame or quotes, and paths after a colon.
+    [
+      'at run (/Users/alice/My Projects/acme/app.ts:3:7)',
+      'at run (<path>:3:7)',
+    ],
+    ["open '/srv/My Docs/a b.txt'", "open '<path>'"],
+    ['PATH=/usr/bin:/srv/acme/bin', 'PATH=<path>:<path>'],
     [
       'fetch https://studio.tail1a2b.ts.net:3141/s/12 failed',
       'fetch https://<host>:3141/s/12 failed',
@@ -28,6 +36,10 @@ test('errors lose paths, tailnet hosts, emails, and keys before they leave', () 
     ['key sk-ant-api03-abcdefghijklmnop refused', 'key <key> refused'],
     // A route, and the binary's own frames, stay.
     ['GET /relay failed', 'GET /relay failed'],
+    [
+      'fetch https://api.example.com/v1/messages failed',
+      'fetch https://api.example.com/v1/messages failed',
+    ],
     ['at run (/$bunfs/root/bica:3:7)', 'at run (/$bunfs/root/bica:3:7)'],
     // Bica's own names stay.
     [
