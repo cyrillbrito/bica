@@ -17,6 +17,7 @@ flowchart TD
 
 - Run the `release` workflow from the Actions tab on `main` and pick which part of the version to raise. It counts up from the newest `v*` tag.
 - Check the draft, edit its notes, which list the commits since the last tag, and publish it.
+- Untick Apple signing to release without the Apple secrets. The app then gets an ad-hoc signature and no notarization, so macOS blocks a downloaded copy until `xattr -dr com.apple.quarantine /Applications/Bica.app` clears it, and the release notes say so. The updater still works, since it checks its own key.
 
 The version lives only in the tag. The workflow writes it into the app and the binary while it builds, so the repo stays at `0.0.0`. A build from source keeps that version and never updates itself, so a release can't replace your own build.
 
@@ -50,7 +51,7 @@ In the repo's settings, also turn on immutable releases, so a published release'
 
 ## Secrets
 
-The workflow needs these secrets in the `release` environment:
+The workflow needs these secrets in the `release` environment. A run without Apple signing needs only `TAURI_SIGNING_PRIVATE_KEY`:
 
 | Secret | What it is |
 | --- | --- |

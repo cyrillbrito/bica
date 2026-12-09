@@ -13,6 +13,10 @@ on:
         type: choice
         options: [patch, minor, major]
         default: patch
+      apple:
+        description: Sign and notarize with the Apple Developer ID (off gives an app Gatekeeper blocks)
+        type: boolean
+        default: true
 
 # Each job asks for what it needs.
 permissions: {}
@@ -139,6 +143,7 @@ jobs:
           tar -xzf out/bica.tar.gz -C build
 
       - name: Import the signing certificate
+        if: inputs.apple
         env:
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -156,10 +161,16 @@ jobs:
 
       - name: Sign bica and the app
         env:
+          APPLE: ${{ inputs.apple }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: |
           entitlements=packages/native/src-tauri
-          sign() { codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$@"; }
+          if [ "$APPLE" = true ]; then
+            sign() { codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$@"; }
+          else
+            # Apple silicon runs nothing unsigned, so an ad-hoc signature stands in.
+            sign() { codesign --force --options runtime --sign - "$@"; }
+          fi
           # Bun's JIT needs these entitlements under the hardened runtime, and
           # notarization needs every executable in the app signed.
           sign --entitlements "$entitlements/bica.entitlements" build/darwin-arm64/bica
@@ -167,7 +178,15 @@ jobs:
           sign --entitlements "$entitlements/app.entitlements" build/Bica.app
           codesign --verify --strict --deep build/Bica.app
 
+      - name: Make the disk image
+        run: |
+          mkdir -p signed dmg
+          ditto build/Bica.app dmg/Bica.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Bica -srcfolder dmg -format UDZO signed/Bica-arm64.dmg
+
       - name: Notarize
+        if: inputs.apple
         env:
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
@@ -176,10 +195,6 @@ jobs:
         run: |
           key="$RUNNER_TEMP/AuthKey.p8"
           echo "$APPLE_API_KEY_P8" > "$key"
-          mkdir -p signed dmg
-          ditto build/Bica.app dmg/Bica.app
-          ln -s /Applications dmg/Applications
-          hdiutil create -volname Bica -srcfolder dmg -format UDZO signed/Bica-arm64.dmg
           codesign --force --timestamp --sign "$APPLE_SIGNING_IDENTITY" signed/Bica-arm64.dmg
           # One submission covers the disk image and the app inside it.
           status=$(xcrun notarytool submit signed/Bica-arm64.dmg \
@@ -214,7 +229,7 @@ jobs:
           retention-days: 1
 
       - name: Remove the keychain
-        if: always()
+        if: always() && inputs.apple
         run: security delete-keychain "$RUNNER_TEMP/bica.keychain-db" || true
 
   publish:
@@ -265,12 +280,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PREV: ${{ needs.build.outputs.prev }}
           TAG: v${{ needs.build.outputs.version }}
+          APPLE: ${{ inputs.apple }}
         run: |
+          : > notes.md
+          if [ "$APPLE" != true ]; then
+            printf '%s\n\n' '> The Mac app in this release is not notarized. After moving it to Applications, run `xattr -dr com.apple.quarantine /Applications/Bica.app` before opening it.' >> notes.md
+          fi
           if [ -n "$PREV" ]; then
-            git log --format='- %s' "$PREV..$GITHUB_SHA" > notes.md
+            git log --format='- %s' "$PREV..$GITHUB_SHA" >> notes.md
             printf '\nhttps://github.com/%s/compare/%s...%s\n' "$GITHUB_REPOSITORY" "$PREV" "$TAG" >> notes.md
           else
-            git log --format='- %s' "$GITHUB_SHA" > notes.md
+            git log --format='- %s' "$GITHUB_SHA" >> notes.md
           fi
           # The API makes the tag, so the checkout keeps no credentials.
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
