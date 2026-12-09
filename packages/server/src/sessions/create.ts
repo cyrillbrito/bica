@@ -24,7 +24,7 @@ import { getBot } from '../bots/store';
 import { createWorktree } from '../projects/worktrees';
 import { checkChoice } from '../models/registry';
 import { fastModelId } from '../models/fast-model';
-import { hashId, track } from '../telemetry/telemetry';
+import { telemetryOn, track } from '../telemetry/telemetry';
 import { VOICE_TITLE, nameSession, promptTitle, retitle } from './names';
 import { submit } from './prompts';
 import type { SessionMeta } from './session-doc';
@@ -135,12 +135,14 @@ export async function createSession({
     },
     context,
   );
+  // Only telemetry asks who started it.
   const starter =
     startedBy &&
+    telemetryOn() &&
     agentIdOf(await sessionMeta(Number(startedBy) as ConversationId));
   track('session_create', {
     agent: agentId,
-    session_hash: hashId(String(conversation.id)),
+    session: conversation.id,
     is_child: !detached && !!startedBy,
     origin: dream
       ? 'dream'
@@ -282,7 +284,7 @@ export async function fork(id: string, at?: number) {
   );
   track('session_create', {
     agent: agentIdOf(await sessionMeta(forked.id)),
-    session_hash: hashId(String(forked.id)),
+    session: forked.id,
     is_child: false,
     origin: 'fork',
     is_worktree: false,

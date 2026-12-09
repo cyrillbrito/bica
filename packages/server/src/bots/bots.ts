@@ -13,7 +13,7 @@ import { SessionDoc } from '../sessions/session-doc';
 import { archive } from '../sessions/meta';
 import { stop } from '../sessions/prompts';
 import { allTerminals, removeTerminal } from '../terminals/terminals';
-import { hashId, track } from '../telemetry/telemetry';
+import { track } from '../telemetry/telemetry';
 import {
   editSession,
   getConversation,
@@ -217,7 +217,7 @@ export async function openBot(id: string) {
   );
   track('session_create', {
     agent: 'bot',
-    session_hash: hashId(String(conversation.id)),
+    session: conversation.id,
     is_child: false,
     origin: 'user',
     is_worktree: false,

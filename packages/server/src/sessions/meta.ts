@@ -7,7 +7,7 @@ import { context } from '../harness';
 import { getAgent, selection } from '../agents/registry';
 import { getProject } from '../projects/projects';
 import { allTerminals, removeTerminal } from '../terminals/terminals';
-import { hashId, track } from '../telemetry/telemetry';
+import { track } from '../telemetry/telemetry';
 import {
   agentIdOf,
   editSession,
@@ -128,8 +128,7 @@ export async function archive(
     } else delete meta.archivedAt;
     return archived && !was && agentIdOf(meta);
   });
-  if (newly)
-    track('session_archive', { agent: newly, session_hash: hashId(id) });
+  if (newly) track('session_archive', { agent: newly, session: id });
   if (!archived) return null;
   // The dev servers and shells it leads go with it; detached ones stay.
   await Promise.all(

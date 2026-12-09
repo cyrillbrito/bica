@@ -8,16 +8,15 @@ export const HOST = 'bica';
 const ORIGIN = `http://${HOST}`;
 
 // The pages named by their first segment (routes/), so anything else is the
-// not-found page and its path stays home. Artifacts and dreams have a page
-// per item too, whose name or id goes.
+// not-found page and its path stays home. A list, not the router's, on
+// purpose: a new page reports as `not_found` until it's added here. Artifacts
+// and dreams have a page per item too, whose name or id goes.
 const NAMED = {
   '': 'home',
   settings: 'settings',
   schedules: 'schedules',
   artifacts: 'artifacts',
   dreams: 'dreams',
-  lab: 'lab',
-  ui: 'ui',
 } as const;
 const ITEMS: Partial<Record<string, PageKind>> = {
   artifacts: 'artifact',

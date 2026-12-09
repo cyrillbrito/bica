@@ -54,6 +54,7 @@ import { updateSettings, watchSettings } from './settings';
 import {
   captureError,
   isBug,
+  noticeSeen,
   refreshTelemetry,
   watchTelemetry,
 } from './telemetry/telemetry';
@@ -162,6 +163,7 @@ const calls: Handlers = {
     if (change.telemetry !== undefined || change.replays !== undefined)
       await refreshTelemetry();
   },
+  'telemetry.noticeSeen': async () => noticeSeen(),
   'project.add': async ({ path }) => addProject(path),
   'project.reorder': async ({ ids }) => reorderProjects(ids),
   'project.pin': async ({ id, pinned }) => pinProject(id, pinned),

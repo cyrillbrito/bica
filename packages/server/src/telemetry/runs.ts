@@ -19,6 +19,10 @@ import {
   type LiveState,
   ToolResultEntry,
 } from '@earendil-works/pi-durable';
+import {
+  CODEMODE_TOOL_NAME,
+  type CodemodeToolDetails,
+} from '@earendil-works/pi-durable/codemode';
 
 import type { ThinkingLevel } from '@bica/shared/protocol';
 import { context, getHarness, registry } from '../harness';
@@ -48,7 +52,9 @@ interface ToolTally extends Tally {
 interface Run {
   // The run's first input: Pi Durable's run identity (`pi.live` run.inputs[0]).
   key: string;
-  trace: { $ai_trace_id: string; $ai_session_id: string };
+  id: ConversationId;
+  // Telemetry was on as it started: a run is reported whole or not at all.
+  reported: boolean;
   agent: Promise<AgentId>;
   startedAt: number;
   resumed: boolean;
@@ -89,7 +95,9 @@ export function watchRunTelemetry() {
     harness.observeCommits({
       advance: ({ changes }) => {
         try {
-          if (telemetryOn()) committed(changes);
+          // Counted even while off, so a run that ends after telemetry
+          // turns back on isn't reported from stale counts.
+          committed(changes);
         } catch (error) {
           console.error('[telemetry]', error);
         }
@@ -141,7 +149,8 @@ function live(id: ConversationId, run: LiveState['run']) {
   agent.catch(() => {});
   runs.set(id, {
     key,
-    trace: { $ai_trace_id: hashId(key), $ai_session_id: hashId(String(id)) },
+    id,
+    reported: telemetryOn(),
     agent,
     startedAt: Date.now(),
     resumed: !placed.has(key),
@@ -220,6 +229,18 @@ function seconds(ms: number | undefined) {
   return ms === undefined ? null : ms / 1000;
 }
 
+/** The run's trace, hashed only as it's sent, so nothing is made while off. */
+function traceOf(run: Run) {
+  return {
+    $ai_trace_id: hashId(run.key),
+    $ai_session_id: hashId(String(run.id)),
+  };
+}
+
+function reporting(run: Run) {
+  return run.reported && telemetryOn();
+}
+
 /** Sends an AI event once the run's agent is known, with the run's trace. */
 function sendAi<E extends '$ai_generation' | '$ai_span'>(
   run: Run,
@@ -229,10 +250,11 @@ function sendAi<E extends '$ai_generation' | '$ai_span'>(
     '$ai_trace_id' | '$ai_session_id' | '$ai_agent_name'
   >,
 ) {
+  if (!reporting(run)) return;
   void run.agent.then(
     (agent) =>
       trackAi(event, {
-        ...run.trace,
+        ...traceOf(run),
         $ai_agent_name: agent,
         ...properties,
       } as AiEvents[E]),
@@ -262,35 +284,26 @@ function toolDone(run: Run, message: ToolResultMessage) {
   const call = run.calls.get(message.toolCallId);
   const span = crypto.randomUUID();
   // A code mode script's calls ran before its own result.
-  const details = message.details as { calls?: unknown } | undefined;
-  if (Array.isArray(details?.calls))
-    for (const call of details.calls as {
-      name?: unknown;
-      args?: unknown;
-      status?: unknown;
-      durationMs?: unknown;
-    }[])
-      if (typeof call?.name === 'string') {
-        const durationMs =
-          typeof call.durationMs === 'number' ? call.durationMs : undefined;
-        count(run, call.name, {
-          nested: true,
-          isError: call.status === 'error',
-          durationMs: durationMs ?? 0,
-          repeat:
-            typeof call.args === 'string'
-              ? repeatKey(call.name, call.args)
-              : undefined,
-        });
-        toolSpan(
-          run,
-          call.name,
-          crypto.randomUUID(),
-          span,
-          call.status === 'error',
-          durationMs,
-        );
-      }
+  const nested =
+    message.toolName === CODEMODE_TOOL_NAME
+      ? ((message.details as CodemodeToolDetails | undefined)?.calls ?? [])
+      : [];
+  for (const call of nested) {
+    count(run, call.name, {
+      nested: true,
+      isError: call.status === 'error',
+      durationMs: call.durationMs ?? 0,
+      repeat: repeatKey(call.name, call.args),
+    });
+    toolSpan(
+      run,
+      call.name,
+      crypto.randomUUID(),
+      span,
+      call.status === 'error',
+      call.durationMs,
+    );
+  }
   toolSpan(
     run,
     message.toolName,
@@ -341,6 +354,7 @@ function count(
 }
 
 async function ended(id: ConversationId, run: Run) {
+  if (!reporting(run)) return;
   const harness = await getHarness();
   const [agent, choice] = await Promise.all([
     run.agent,
@@ -352,10 +366,11 @@ async function ended(id: ConversationId, run: Run) {
   };
   const model = publicModel(ref.provider, ref.id);
   const outcome = outcomeOf(run);
-  const runHash = run.trace.$ai_trace_id;
+  const trace = traceOf(run);
+  const runHash = trace.$ai_trace_id;
   const durationMs = Date.now() - run.startedAt;
   trackAi('$ai_trace', {
-    ...run.trace,
+    ...trace,
     $ai_agent_name: agent,
     $ai_latency: durationMs / 1000,
     $ai_total_input_tokens: run.usage.input,
@@ -364,7 +379,7 @@ async function ended(id: ConversationId, run: Run) {
   });
   track('run_end', {
     agent,
-    session_hash: run.trace.$ai_session_id,
+    session_hash: trace.$ai_session_id,
     run_hash: runHash,
     model_provider: model.provider,
     model_id: model.id,

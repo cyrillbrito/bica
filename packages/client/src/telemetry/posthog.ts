@@ -7,7 +7,7 @@ import 'posthog-js/dist/web-vitals';
 import 'posthog-js/dist/dead-clicks-autocapture';
 import type { CaptureResult } from 'posthog-js';
 
-import type { TelemetryConfig } from '@bica/shared/protocol';
+import type { TelemetryOnConfig } from '@bica/shared/protocol';
 import { HOST, isBug, pageInfo, scrubProperties, scrubUrl } from './scrub';
 
 // Attributes a replay may keep: layout and state, never a value, label,
@@ -92,12 +92,12 @@ let started = false;
 let sending = false;
 
 /** Loads what `turnOn` needs: the recorder only when replays may record, since it's most of the weight. */
-export async function prepare(config: TelemetryConfig) {
+export async function prepare(config: TelemetryOnConfig) {
   if (config.replays) await import('posthog-js/dist/posthog-recorder');
 }
 
 /** Starts capturing, or follows a change to the config once started. */
-export function turnOn(config: TelemetryConfig) {
+export function turnOn(config: TelemetryOnConfig) {
   sending = true;
   if (!started) {
     started = true;
@@ -112,11 +112,11 @@ export function turnOn(config: TelemetryConfig) {
     posthog._send_retriable_request = (options, transport) => {
       if (sending) sendRetriable(options, transport);
     };
-    posthog.init(config.key!, {
+    posthog.init(config.key, {
       api_host: new URL(config.relay, location.origin).href,
       ui_host: config.uiHost,
       defaults: '2026-08-30',
-      bootstrap: { distinctID: config.installId!, isIdentifiedID: true },
+      bootstrap: { distinctID: config.installId, isIdentifiedID: true },
       person_profiles: 'identified_only',
       persistence: 'localStorage',
       // Kept per install, so a new data folder on the same address doesn't

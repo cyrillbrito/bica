@@ -1,11 +1,5 @@
 import { HOST, RELAY, telemetryOn } from './telemetry';
 
-// PostHog Cloud serves its script from a host of its own.
-const ASSETS = HOST.replace(
-  /^https:\/\/(eu|us)\.i\.posthog\.com$/,
-  'https://$1-assets.i.posthog.com',
-);
-
 // Only what PostHog needs to read the body: no cookies, no client address.
 const REQUEST_HEADERS = ['content-type', 'content-encoding'];
 // Fetch already undid the content encoding, so its header stays behind.
@@ -28,7 +22,9 @@ export async function relay(req: Request) {
   if (!telemetryOn()) return new Response(null, { status: 404 });
   const url = new URL(req.url);
   const path = url.pathname.slice(RELAY.length) || '/';
-  const target = `${path.startsWith('/static/') ? ASSETS : HOST}${path}${url.search}`;
+  // posthog-js is bundled without its loader (posthog.ts), so nothing comes
+  // from PostHog's assets host.
+  const target = `${HOST}${path}${url.search}`;
   try {
     const res = await fetch(target, {
       method: req.method,

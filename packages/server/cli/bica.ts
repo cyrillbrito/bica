@@ -33,7 +33,7 @@ const HELP = `Usage: bica [--port <port>]
 
 Data lives in ~/.bica/data, or in BICA_DATA_DIR.`;
 
-// Printed once per data folder, the first time telemetry is on.
+// Printed on each start until the app has shown its own notice.
 const NOTICE = `
   Bica sends anonymous usage data and its own errors, to see what to fix
   and build next: counts, durations, and which features run. Never your
@@ -76,7 +76,7 @@ export async function run(build: Build) {
     );
   }
   console.log(`Bica running on http://localhost:${port}`);
-  if (await telemetry.noticeDue()) console.log(NOTICE);
+  if (telemetry.noticeDue()) console.log(NOTICE);
 }
 
 function fail(message: string): never {

@@ -156,29 +156,40 @@ export interface ServerInfo {
   startedAt: number;
 }
 
-/**
- * What the browser needs to send usage data and replays (docs/telemetry.md).
- * While it's off, `key`, `uiHost`, and `installId` are null.
- */
-export interface TelemetryConfig {
-  // null: on. Otherwise why it's off: this build has no PostHog key, an
-  // environment variable on the server, or the setting.
-  off: null | 'no-key' | 'DO_NOT_TRACK' | 'BICA_TELEMETRY' | 'setting';
-  // The PostHog project key, public by design.
-  key: string | null;
-  // Where posthog-js sends, on Bica's own origin: the server relays it.
-  relay: string;
-  // PostHog's app, for links such as the toolbar's.
-  uiHost: string | null;
-  // The PostHog person: one per data folder, shared with the server's events.
-  installId: string | null;
-  // Replays may record: telemetry is on, and so is the replays setting.
-  replays: boolean;
+/** Why telemetry is off: this build has no PostHog key, an environment variable on the server, or the setting. */
+export type TelemetryOff =
+  | 'no-key'
+  | 'DO_NOT_TRACK'
+  | 'BICA_TELEMETRY'
+  | 'setting';
+
+/** What the browser needs to send usage data and replays (docs/telemetry.md). */
+export type TelemetryConfig = {
   // How the server runs, and the commit it runs as `<hash>` or
   // `<hash>-dirty`, sent with every event and error.
   runs: ServerInfo['runs'];
   release: string | null;
-}
+} & (
+  | {
+      off: null;
+      // The PostHog project key, public by design.
+      key: string;
+      // Where posthog-js sends, on Bica's own origin: the server relays it.
+      relay: string;
+      // PostHog's app, for links such as the toolbar's.
+      uiHost: string;
+      // The PostHog person: one per data folder, shared with the server's events.
+      installId: string;
+      // Replays may record: the replays setting is on too.
+      replays: boolean;
+      // The app hasn't shown the first-run notice on this data folder yet.
+      notice: boolean;
+    }
+  | { off: TelemetryOff }
+);
+
+/** The config while telemetry is on. */
+export type TelemetryOnConfig = Extract<TelemetryConfig, { off: null }>;
 
 /** The providers with a key on the server, and the models they reach. */
 export interface ModelCatalog {
@@ -697,6 +708,8 @@ export interface Calls {
   'schedule.delete': { args: { id: string }; result: null };
   'dream.apply': { args: { id: string }; result: null };
   'dream.dismiss': { args: { id: string }; result: null };
+  // The app showed the first-run telemetry notice.
+  'telemetry.noticeSeen': { args: Record<string, never>; result: null };
   'session.configure': { args: { id: string } & ModelChoice; result: null };
   'settings.update': { args: SettingsChange; result: null };
   'project.add': { args: { path: string }; result: string };

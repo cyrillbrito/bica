@@ -8,10 +8,10 @@ test('DO_NOT_TRACK=1 keeps everything on the machine, even with a key', async ()
     BICA_POSTHOG_HOST: host,
     DO_NOT_TRACK: '1',
   }));
-  expect(sent.config).toMatchObject({
+  expect(sent.config).toEqual({
     off: 'DO_NOT_TRACK',
-    key: null,
-    installId: null,
+    runs: 'dev',
+    release: null,
   });
   expect(sent.relay).toBe(404);
   expect(sent.requests).toEqual([]);

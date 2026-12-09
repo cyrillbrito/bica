@@ -46,7 +46,7 @@ function forbidden() {
  * telemetry relay.
  * `fallback` answers every other URL with the built app in production; in
  * dev, Vite serves the app and forwards the rest here, and anything else is
- * a 404. GET routes answer HEAD too, and other methods get a 404. Bica's
+ * a 404. GET routes answer HEAD too, and other methods get a 404, except at the relay, which forwards any method. Bica's
  * background work starts only once the port is taken, so a port in use
  * fails before any run resumes. `build` is absent in dev.
  */

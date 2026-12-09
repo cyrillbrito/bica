@@ -1,10 +1,11 @@
-import { useLocation } from '@solidjs/router';
+import { useLocation, useNavigate } from '@solidjs/router';
 import { createEffect, createMemo } from 'solid-js';
 
-import type { TelemetryConfig } from '@bica/shared/protocol';
+import type { TelemetryOnConfig } from '@bica/shared/protocol';
 import { openFromSearch } from '../files/files';
 import { hideThinking } from '../sessions/thinking';
-import { useTopicWhenReady } from '../socket/socket';
+import { request, useTopicWhenReady } from '../socket/socket';
+import { toast } from '../ui/Toast';
 import { motion } from '../ui/motion';
 import { soundOn } from '../ui/sound';
 import { theme } from '../ui/theme';
@@ -25,10 +26,10 @@ export function useTelemetry() {
 // Set while telemetry is on and posthog-js has loaded; until then, and
 // once it's off, events go nowhere.
 let client: PostHog | undefined;
-let wanted: TelemetryConfig | undefined;
+let wanted: TelemetryOnConfig | undefined;
 let loading: Promise<PostHog> | undefined;
 
-async function turnOn(config: TelemetryConfig) {
+async function turnOn(config: TelemetryOnConfig) {
   wanted = config;
   loading ??= import('./posthog');
   const posthog = await loading;
@@ -84,9 +85,7 @@ export function Telemetry() {
   const on = createMemo(
     () => {
       const config = telemetry();
-      return config && !config.off && config.key && config.installId
-        ? config
-        : undefined;
+      return config?.off === null ? config : undefined;
     },
     { name: 'telemetryOn' },
   );
@@ -94,6 +93,21 @@ export function Telemetry() {
     if (config) void turnOn(config).catch(() => {});
     else turnOff();
   });
+
+  // Once per data folder: the server's own notice prints only to a terminal,
+  // which the Mac app's server has none of.
+  const navigate = useNavigate();
+  let noticed = false;
+  createEffect(
+    () => on()?.notice ?? false,
+    (due) => {
+      if (!due || noticed) return;
+      noticed = true;
+      // A toast flushes, which an effect's callback can't.
+      queueMicrotask(() => showNotice(navigate));
+      void request('telemetry.noticeSeen', {}).catch(() => {});
+    },
+  );
 
   // One page view per page: a session, a workspace, Settings. A file opened
   // over it isn't another page.
@@ -160,4 +174,21 @@ export function Telemetry() {
   );
 
   return null;
+}
+
+function showNotice(navigate: (to: string) => void) {
+  toast(
+    {
+      title: 'Bica sends usage data',
+      description:
+        'Counts, timings, and its own errors, to see what to fix next. Never your prompts, code, file names, or paths.',
+    },
+    {
+      duration: Infinity,
+      action: {
+        label: 'Settings',
+        onClick: () => navigate('/settings#telemetry'),
+      },
+    },
+  );
 }

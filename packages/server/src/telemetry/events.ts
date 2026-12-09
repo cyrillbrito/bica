@@ -8,6 +8,9 @@ import type { ThinkingLevel } from '@bica/shared/protocol';
 /** A hashed session or run id, from `hashId`: never the raw id. */
 export type Hash = string;
 
+/** A raw session id. `track` sends it as `session_hash`, hashed. */
+export type SessionRef = string | number;
+
 /** A text's length as a coarse bucket, from `lengthBucket`. */
 export type LengthBucket = '0' | '1-99' | '100-999' | '1k-9k' | '10k+';
 
@@ -26,7 +29,7 @@ export interface Events {
 
   session_create: {
     agent: AgentId;
-    session_hash: Hash;
+    session: SessionRef;
     // Has a parent session that hears of it.
     is_child: boolean;
     // Who started it: the user, another session (`bot` when that is a bot's
@@ -34,10 +37,10 @@ export interface Events {
     origin: 'user' | 'session' | 'bot' | 'schedule' | 'dream' | 'fork';
     is_worktree: boolean;
   };
-  session_archive: { agent: AgentId; session_hash: Hash };
+  session_archive: { agent: AgentId; session: SessionRef };
   prompt_send: {
     agent: AgentId;
-    session_hash: Hash;
+    session: SessionRef;
     sender: 'user' | 'agent' | 'bica';
     mode: 'prompt' | 'steer' | 'queue';
     has_images: boolean;
@@ -94,9 +97,9 @@ export interface Events {
   worktree_remove: { is_forced: boolean };
   commit_create: { is_amend: boolean };
   terminal_start: { by: 'user' | 'agent' };
-  voice_call_start: { session_hash: Hash };
+  voice_call_start: { session: SessionRef };
   // Hung up by either side, or dropped.
-  voice_call_end: { session_hash: Hash; duration_ms: number };
+  voice_call_end: { session: SessionRef; duration_ms: number };
   provider_connect: { provider: string; method: 'key' | 'sign_in' };
   bot_create: Record<string, never>;
   bot_delete: Record<string, never>;
@@ -136,7 +139,6 @@ export interface Events {
 
 export type EventName = keyof Events;
 
-/** Where one of Bica's own errors came from, sent with its `$exception`. */
 // PostHog's AI observability events, shaped as its Pi extension (@posthog/pi)
 // sends them: a trace per run, a generation per model call, and a span per
 // tool call under the call that made it. Always as its privacy mode does, so
@@ -186,6 +188,7 @@ export interface AiEvents {
 
 export type AiEventName = keyof AiEvents;
 
+/** Where one of Bica's own errors came from, sent with its `$exception`. */
 export interface ErrorProperties {
   source:
     | 'uncaught_exception'

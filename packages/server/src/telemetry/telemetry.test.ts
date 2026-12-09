@@ -50,18 +50,24 @@ test("the server's events and its own errors reach PostHog scrubbed, until the s
   const config = tab.watch('telemetry', {});
   // The release comes once the commit is read, and server_start with it.
   const on = await config.until((c) => c.off === null && c.release !== null);
+  if (on.off !== null) throw new Error('telemetry is off');
   expect(on).toMatchObject({
     key: 'phc_test',
     relay: '/relay',
     // Replays wait until the user turns them on.
     replays: false,
+    // The app shows its notice once, then says so.
+    notice: true,
     runs: 'dev',
   });
+  await tab.request('telemetry.noticeSeen', {});
+  await config.until((c) => c.off === null && !c.notice);
 
   await causeBug(tab);
   await tab.request('settings.update', { telemetry: false });
   const off = await config.until((c) => c.off === 'setting');
-  expect(off).toMatchObject({ key: null, installId: null, replays: false });
+  expect(off).not.toHaveProperty('key');
+  expect(off).not.toHaveProperty('installId');
   const relay = await fetch(`http://127.0.0.1:${bica.port}/relay/e/`, {
     method: 'POST',
     body: '{}',
@@ -75,7 +81,7 @@ test("the server's events and its own errors reach PostHog scrubbed, until the s
   const start = events.find((e) => e.event === 'server_start');
   expect(start).toMatchObject({
     api_key: 'phc_test',
-    distinct_id: on.installId!,
+    distinct_id: on.installId,
     properties: {
       app: 'bica',
       install_kind: 'dev',
@@ -88,7 +94,7 @@ test("the server's events and its own errors reach PostHog scrubbed, until the s
   const errors = events.filter((e) => e.event === '$exception');
   expect(errors).toHaveLength(1);
   expect(errors[0]).toMatchObject({
-    distinct_id: on.installId!,
+    distinct_id: on.installId,
     properties: {
       source: 'socket_request',
       call: 'session.submit',

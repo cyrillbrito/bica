@@ -1,6 +1,6 @@
 # Website
 
-The website at bica.sh is the `site` package: an Astro home page, and the user docs at `/docs` built with Starlight. It is static, and Cloudflare serves it.
+The website at bica.sh is the `site` package: an Astro home page, and the user docs at `/docs` built with Starlight. It is static, and Cloudflare serves it, with a Worker only for `/relay/*`, which forwards the page's analytics to PostHog ([analytics](#analytics)).
 
 ## Home page
 

@@ -17,7 +17,7 @@ import { connectedAppsLine } from '../connectors/apps';
 import { defaultChoice, getCatalog } from '../models/models';
 import { checkChoice, models, reachable } from '../models/registry';
 import { lengthBucket } from '../telemetry/events';
-import { hashId, track } from '../telemetry/telemetry';
+import { telemetryOn, track } from '../telemetry/telemetry';
 import { SentEntry, type Sent } from '@bica/shared/transcript';
 import { lastSender, named, readSession } from './read';
 import { readActive } from './active-view';
@@ -68,9 +68,11 @@ export async function submit(
   await keepCopies(conversation.id);
   await keepModel(conversation.id);
   await recordSender(conversation.id, from);
-  const busy = !!(
-    await (await getHarness()).snapshot(LiveDoc, conversation.id, context)
-  )?.run;
+  // Only telemetry asks whether it queues.
+  const busy =
+    telemetryOn() &&
+    !!(await (await getHarness()).snapshot(LiveDoc, conversation.id, context))
+      ?.run;
   // Pi Durable returns the existing submission for a repeated requestId.
   const submission = await conversation.submit(
     {
@@ -86,7 +88,7 @@ export async function submit(
   );
   track('prompt_send', {
     agent: agentIdOf(meta),
-    session_hash: hashId(id),
+    session: id,
     sender: from === 'user' ? 'user' : from === 'bica' ? 'bica' : 'agent',
     mode: whenBusy === 'steer' ? 'steer' : busy ? 'queue' : 'prompt',
     has_images: images.length > 0,

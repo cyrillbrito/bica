@@ -4,7 +4,12 @@
 import { arch, platform } from 'node:os';
 import { PostHog } from 'posthog-node';
 
-import type { ServerInfo, TelemetryConfig } from '@bica/shared/protocol';
+import type {
+  ServerInfo,
+  TelemetryConfig,
+  TelemetryOff,
+} from '@bica/shared/protocol';
+import { posthogHosts } from '@bica/shared/telemetry';
 import { live } from '../live';
 import { buildRelease, buildRuns } from '../server-info';
 import { settings } from '../settings';
@@ -15,21 +20,21 @@ import type {
   ErrorProperties,
   EventName,
   Events,
+  SessionRef,
 } from './events';
 import { scrubDeep, scrubError } from './scrub';
 
 // Read once. The `bica` binary has both built in (cli/build.ts), so
 // forks and dev runs only report where their own environment says.
 const KEY = process.env.BICA_POSTHOG_KEY || '';
+const HOSTS = posthogHosts(process.env.BICA_POSTHOG_HOST || '');
 /** Where events go: PostHog's ingest host, EU cloud unless set. */
-export const HOST = (
-  process.env.BICA_POSTHOG_HOST || 'https://eu.i.posthog.com'
-).replace(/\/+$/, '');
+export const HOST = HOSTS.ingest;
 
 /** Where posthog-js sends from the browser; serve.ts relays it to `HOST`. */
 export const RELAY = '/relay';
 
-type Off = TelemetryConfig['off'];
+type Off = TelemetryOff | null;
 
 // What only a restart changes: the key and the environment.
 const fixedOff: Off = !KEY
@@ -86,11 +91,12 @@ function installId() {
   return made;
 }
 
-/** What a session or run id becomes before it's sent, so it can't be matched to the data. */
+/**
+ * What a session or run id becomes before it's sent, so it can't be matched
+ * to the data. Only for ids sent while telemetry is on: it makes the install
+ * id. Outside this folder, `track` takes a raw `session` and hashes it.
+ */
 export function hashId(raw: string) {
-  // Callers hash before `track` drops the event, and an install id is only
-  // made while telemetry is on.
-  if (off()) return '';
   return new Bun.CryptoHasher('sha256')
     .update(`${installId()}:${raw}`)
     .digest('hex')
@@ -175,14 +181,22 @@ function cleanException(properties: Record<string, unknown> = {}) {
   };
 }
 
-/** Sends an event from the catalog in events.ts. */
+/**
+ * Sends an event from the catalog in events.ts. A raw `session` id goes as
+ * its hash, `session_hash`.
+ */
 export function track<E extends EventName>(event: E, properties: Events[E]) {
   try {
     if (off()) return;
+    const { session, ...rest } = properties as { session?: SessionRef };
     posthog().capture({
       distinctId: installId(),
       event,
-      properties: { ...superProperties(), ...properties },
+      properties: {
+        ...superProperties(),
+        ...rest,
+        ...(session !== undefined && { session_hash: hashId(String(session)) }),
+      },
     });
   } catch (error) {
     console.error('[telemetry]', error);
@@ -290,41 +304,39 @@ export function startTelemetry() {
 }
 
 /**
- * True once per data folder, the first time it starts with telemetry on;
- * the CLI prints its notice then.
+ * Whether the first-run notice is still to show: telemetry is on, and the
+ * app hasn't shown it on this data folder. The CLI prints it too, but only
+ * the app marks it seen, since the Mac app's server has no terminal.
  */
-export async function noticeDue() {
+export function noticeDue() {
   try {
-    if (off() || file.read().noticeShown) return false;
-    const made = installId();
-    await file.update((draft) => {
-      draft.installId ??= made;
-      draft.noticeShown = true;
-    });
-    return true;
+    return !off() && !file.read().noticeShown;
   } catch (error) {
     console.error('[telemetry]', error);
     return false;
   }
 }
 
-// The PostHog app for an ingest host, for posthog-js's toolbar links.
-function uiHost() {
-  const cloud = /^https:\/\/(eu|us)\.i\.posthog\.com$/.exec(HOST);
-  return cloud ? `https://${cloud[1]}.posthog.com` : HOST;
+/** After the app showed the first-run notice. */
+export async function noticeSeen() {
+  await file.update((draft) => void (draft.noticeShown = true));
+  await feed.refresh();
 }
 
 function config(): TelemetryConfig {
+  const { runs, release } = about;
   const why = off();
+  if (why) return { off: why, runs, release };
   return {
-    off: why,
-    key: why ? null : KEY,
+    off: null,
+    key: KEY,
     relay: RELAY,
-    uiHost: why ? null : uiHost(),
-    installId: why ? null : installId(),
-    replays: !why && settings().replays,
-    runs: about.runs,
-    release: about.release,
+    uiHost: HOSTS.app,
+    installId: installId(),
+    replays: settings().replays,
+    notice: noticeDue(),
+    runs,
+    release,
   };
 }
 
