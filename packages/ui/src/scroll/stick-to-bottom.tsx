@@ -2,11 +2,6 @@ import { createEffect, onSettled, type Accessor } from 'solid-js';
 
 // Within this of the end counts as "at the bottom" (fractional zoom offsets).
 const SLACK = 4;
-// The glide's spring, per 60 fps frame: use-stick-to-bottom's defaults.
-const DAMPING = 0.7;
-const STIFFNESS = 0.05;
-const MASS = 1.25;
-const FRAME_MS = 1000 / 60;
 
 // Where each transcript was left, for the tab's lifetime. Absent is at the
 // end. Measured from the top, so messages that land meanwhile don't move it.
@@ -50,47 +45,13 @@ export function createStickToBottom(key: Accessor<string>) {
   const distance = (el: HTMLElement) =>
     el.scrollHeight - el.scrollTop - el.clientHeight;
 
-  let frame: number | undefined;
-  let lastFrame = 0;
-  let velocity = 0;
-  // Movement too small for the browser to apply yet, as it rounds scrollTop.
-  let carry = 0;
-
+  // Before paint, so a streamed line shows in the frame it lands. A spring
+  // here wrote scrollTop every frame, which WebKit takes as cancelling a
+  // wheel or trackpad scroll, so the view wouldn't let go.
   const pin = () => {
     if (!scroller) return;
-    if (frame !== undefined) cancelAnimationFrame(frame);
-    frame = undefined;
-    velocity = carry = 0;
     scroller.scrollTop = scroller.scrollHeight;
     lastTop = scroller.scrollTop;
-  };
-
-  // A streamed line jumping the view up by its height reads as a jolt; the
-  // view springs to the end instead. Its speed carries from line to line, so
-  // a steady stream scrolls as one motion. Kept under reduced motion: it
-  // moves the page less than the jumps it replaces.
-  const step = (now: number) => {
-    frame = undefined;
-    const el = scroller;
-    const left = el && following ? distance(el) : 0;
-    if (!el || left <= 1) {
-      velocity = carry = 0;
-      return;
-    }
-    const ticks = Math.min(now - lastFrame, 100) / FRAME_MS;
-    lastFrame = now;
-    velocity = (DAMPING * velocity + STIFFNESS * left) / MASS;
-    carry += velocity * ticks;
-    const before = el.scrollTop;
-    el.scrollTop = before + carry;
-    if (el.scrollTop !== before) carry = 0;
-    lastTop = el.scrollTop;
-    frame = requestAnimationFrame(step);
-  };
-  const glide = () => {
-    if (frame !== undefined) return;
-    lastFrame = performance.now();
-    frame = requestAnimationFrame(step);
   };
 
   const onScroll = () => {
@@ -100,6 +61,18 @@ export function createStickToBottom(key: Accessor<string>) {
     else if (el.scrollTop < lastTop) following = false;
     lastTop = el.scrollTop;
     remember();
+  };
+
+  // Lets go before the first scroll event: the next streamed line would pin
+  // the view and cancel the wheel's smooth scroll first.
+  const onWheel = (e: WheelEvent) => {
+    if (e.deltaY >= 0 || !scroller) return;
+    for (let n = e.target as Element | null; n && n !== scroller;) {
+      // A box inside, such as the composer, that scrolls up itself.
+      if (n.scrollTop > 0) return;
+      n = n.parentElement;
+    }
+    following = false;
   };
 
   const onClick = (e: MouseEvent) => {
@@ -117,19 +90,13 @@ export function createStickToBottom(key: Accessor<string>) {
       following = distance(scroller) <= SLACK;
       return;
     }
-    if (!following || !scroller) return;
-    // Big changes, such as a session opening, land at once.
-    if (distance(scroller) > scroller.clientHeight / 2) pin();
-    else glide();
+    if (following) pin();
   };
   // Made on first use: refs only run in the browser, the hook may not.
   let observer: ResizeObserver | undefined;
   const observe = (el: HTMLElement) =>
     (observer ??= new ResizeObserver(onResize)).observe(el);
-  onSettled(() => () => {
-    observer?.disconnect();
-    if (frame !== undefined) cancelAnimationFrame(frame);
-  });
+  onSettled(() => () => observer?.disconnect());
 
   const follow = () => {
     release();
@@ -154,6 +121,7 @@ export function createStickToBottom(key: Accessor<string>) {
     scroller: (el: HTMLElement) => {
       scroller = el;
       el.addEventListener('scroll', onScroll, { passive: true });
+      el.addEventListener('wheel', onWheel, { passive: true });
       el.addEventListener('click', onClick, true);
       for (const type of INPUT)
         el.addEventListener(type, release, { passive: true });
