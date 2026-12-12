@@ -53,6 +53,7 @@ import {
   PencilIcon,
   SessionIcon,
 } from '../../ui/icons';
+import { buttonClass } from '@bica/ui/button/Button';
 import { drawer, setNoPanels } from '../../ui/layout';
 import {
   openFromSearch,
@@ -320,8 +321,22 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       when={!!summary()}
       fallback={
         <>
+          <Title>Session not found</Title>
           <TopBar />
-          <Empty>Session not found</Empty>
+          <Empty
+            icon={<SessionIcon />}
+            title="Session not found"
+            action={
+              <a
+                href={paths()}
+                class={buttonClass({ variant: 'secondary', size: 'small' })}
+              >
+                <span class="px-0.5">Go home</span>
+              </a>
+            }
+          >
+            It was deleted, or the link is old.
+          </Empty>
         </>
       }
     >

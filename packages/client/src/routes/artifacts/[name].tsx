@@ -3,7 +3,6 @@ import { type RouteProps } from '@solidjs/router';
 import { For, Show, createMemo } from 'solid-js';
 
 import { buttonClass } from '@bica/ui/button/Button';
-import { PagesIcon } from '@bica/ui/icons/icons';
 
 import ArtifactViewer from '../../artifacts/ArtifactViewer';
 import {
@@ -18,10 +17,13 @@ import {
 import TopBar from '../../app/TopBar';
 import { paths } from '../../router';
 import { IconButton } from '../../ui/Button';
+import { MenuButton } from '../../ui/ContextMenu';
 import Empty from '../../ui/Empty';
 import Select from '../../ui/Select';
 import { Segmented, segmentClass } from '../../ui/Segmented';
 import {
+  ArtifactIcon,
+  CheckIcon,
   DownloadIcon,
   ExternalIcon,
   MoonIcon,
@@ -54,7 +56,7 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
           <Title>Artifact not found</Title>
           <TopBar />
           <Empty
-            icon={<PagesIcon />}
+            icon={<ArtifactIcon />}
             title="Artifact not found"
             action={
               <a
@@ -76,40 +78,46 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
           <TopBar
             actions={
               <>
-                <Select
-                  title="Theme"
-                  aria-label="Theme"
-                  onChange={(e) => setArtifactTheme(e.currentTarget.value)}
-                >
-                  <For each={artifacts().themes}>
-                    {(t) => (
-                      // `selected`, not the select's `value`, which is set
-                      // before the options exist.
-                      <option value={t.id} selected={t.id === artifactTheme()}>
-                        {t.label}
-                      </option>
-                    )}
-                  </For>
-                </Select>
-                <Segmented class="mr-1">
-                  <For each={MODES}>
-                    {(m) => (
-                      <button
-                        type="button"
-                        class={[segmentClass, 'px-1.5 touch:px-2.5']}
-                        title={m.label}
-                        aria-label={m.label}
-                        data-on={artifactMode() === m.id || undefined}
-                        aria-pressed={
-                          artifactMode() === m.id ? 'true' : 'false'
-                        }
-                        onClick={() => setArtifactMode(m.id)}
-                      >
-                        <m.icon />
-                      </button>
-                    )}
-                  </For>
-                </Segmented>
+                {/* On the phone these two go into the ⋯ menu. */}
+                <div class="contents max-md:hidden">
+                  <Select
+                    title="Theme"
+                    aria-label="Theme"
+                    onChange={(e) => setArtifactTheme(e.currentTarget.value)}
+                  >
+                    <For each={artifacts().themes}>
+                      {(t) => (
+                        // `selected`, not the select's `value`, which is set
+                        // before the options exist.
+                        <option
+                          value={t.id}
+                          selected={t.id === artifactTheme()}
+                        >
+                          {t.label}
+                        </option>
+                      )}
+                    </For>
+                  </Select>
+                  <Segmented class="mr-1">
+                    <For each={MODES}>
+                      {(m) => (
+                        <button
+                          type="button"
+                          class={[segmentClass, 'px-1.5 touch:px-2.5']}
+                          title={m.label}
+                          aria-label={m.label}
+                          data-on={artifactMode() === m.id || undefined}
+                          aria-pressed={
+                            artifactMode() === m.id ? 'true' : 'false'
+                          }
+                          onClick={() => setArtifactMode(m.id)}
+                        >
+                          <m.icon />
+                        </button>
+                      )}
+                    </For>
+                  </Segmented>
+                </div>
                 <IconButton
                   title="Open in a new tab"
                   class="max-md:hidden"
@@ -130,6 +138,24 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
                 >
                   <DownloadIcon />
                 </IconButton>
+                <MenuButton
+                  size="lg"
+                  class="md:hidden"
+                  title="Theme"
+                  items={() => [
+                    ...artifacts().themes.map((t) => ({
+                      label: t.label,
+                      icon: t.id === artifactTheme() ? <CheckIcon /> : <span />,
+                      onSelect: () => setArtifactTheme(t.id),
+                    })),
+                    'separator' as const,
+                    ...MODES.map((m) => ({
+                      label: m.label,
+                      icon: artifactMode() === m.id ? <CheckIcon /> : <span />,
+                      onSelect: () => setArtifactMode(m.id),
+                    })),
+                  ]}
+                />
               </>
             }
           >

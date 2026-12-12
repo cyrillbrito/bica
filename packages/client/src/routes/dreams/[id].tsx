@@ -3,7 +3,6 @@ import { useNavigate, type RouteProps } from '@solidjs/router';
 import { Show, createMemo } from 'solid-js';
 
 import { buttonClass } from '@bica/ui/button/Button';
-import { MoonClearIcon } from '@bica/ui/icons/icons';
 import PatchView from '../../dreams/PatchView';
 import ProposalActions from '../../dreams/ProposalActions';
 import ProposalMeta from '../../dreams/ProposalMeta';
@@ -11,6 +10,7 @@ import { useProposals } from '../../dreams/dreams';
 import TopBar from '../../app/TopBar';
 import { paths } from '../../router';
 import Empty from '../../ui/Empty';
+import { MoonIcon } from '../../ui/icons';
 
 /** One proposal: its message and why over its whole diff, full size. */
 export default function ProposalPage(props: RouteProps<'/dreams/:id'>) {
@@ -29,7 +29,7 @@ export default function ProposalPage(props: RouteProps<'/dreams/:id'>) {
           <Title>Proposal not found</Title>
           <TopBar />
           <Empty
-            icon={<MoonClearIcon />}
+            icon={<MoonIcon />}
             title="Proposal not found"
             action={
               <a

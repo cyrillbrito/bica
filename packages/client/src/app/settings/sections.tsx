@@ -1,14 +1,14 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 
+import type { Icon } from '@bica/ui/icons/icons';
 import {
-  CpuIcon,
-  Key2Icon,
-  PaletteIcon,
-  PlugIcon,
+  AppearanceIcon,
+  ConnectionIcon,
+  ModelIcon,
+  ProviderIcon,
   ServerIcon,
-  type Icon,
-} from '@bica/ui/icons/icons';
+} from '../../ui/icons';
 import Accounts, { WebAccess } from '../../models/Accounts';
 import ConnectedApps from '../../connectors/ConnectedApps';
 import McpServers from '../../mcp/McpServers';
@@ -318,28 +318,28 @@ export const SECTIONS: SettingsSection[] = [
     id: 'general',
     label: 'General',
     hint: 'Theme, sounds, voice calls, dreams, and telemetry.',
-    icon: PaletteIcon,
+    icon: AppearanceIcon,
     content: General,
   },
   {
     id: 'providers',
     label: 'Providers',
     hint: 'Where models come from: plans you sign in to, and API keys.',
-    icon: Key2Icon,
+    icon: ProviderIcon,
     content: Accounts,
   },
   {
     id: 'models',
     label: 'Models',
     hint: 'The model new sessions start with, and the ones the picker offers.',
-    icon: CpuIcon,
+    icon: ModelIcon,
     content: Models,
   },
   {
     id: 'tools',
     label: 'Tools',
     hint: 'Web access, apps, and MCP servers the agent can use.',
-    icon: PlugIcon,
+    icon: ConnectionIcon,
     content: () => (
       <>
         <WebAccess />
