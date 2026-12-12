@@ -146,10 +146,12 @@ function UsageRing(props: { window: PlanWindow }) {
 /**
  * The sidebar's foot, the one place for who and where you are: the server
  * this page talks to and the plan account in use, with a ring for the
- * tightest limit beside it, on one filled card, as BoardUI's sidebar ends in
- * its team card. Each opens its own panel, upward, so checking usage never
- * means going through the menu: the account opens Settings, Providers, and
- * Server; the ring opens every limit of every account with when it resets.
+ * tightest limit beside it. The server and account sit on a filled card, as
+ * BoardUI's sidebar ends in its team card, and the ring stays outside it so
+ * the card reads as one button. Each opens its own panel, upward, so checking
+ * usage never means going through the menu: the card opens Settings,
+ * Providers, and Server; the ring opens every limit of every account with
+ * when it resets.
  */
 export default function ServerMenu() {
   const id = createUniqueId();
@@ -161,7 +163,6 @@ export default function ServerMenu() {
   const [usageOpen, setUsageOpen] = createSignal(false, {
     name: 'usagePanelOpen',
   });
-  const open = () => menuOpen() || usageOpen();
   const usage = useTopic('plan.usage', () => ({}));
   const limit = createMemo(() => tightest(usage() ?? []), {
     name: 'planTightest',
@@ -180,17 +181,17 @@ export default function ServerMenu() {
   };
   return (
     <div
-      class={[
-        'flex items-center gap-0.5 rounded-card border-2 bg-field pr-1 transition-colors hover:border-line-strong',
-        open() ? 'border-line-strong' : 'border-transparent',
-      ]}
+      class="flex items-center gap-1"
       style={{ 'anchor-name': `--${id}, --${usageId}` }}
     >
       <button
         type="button"
         popovertarget={id}
         aria-expanded={menuOpen() ? 'true' : 'false'}
-        class="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-lg pl-1.5 text-left touch:h-13"
+        class={[
+          'flex h-12 min-w-0 flex-1 items-center gap-2 rounded-card border-2 bg-field pl-1.5 text-left transition-colors hover:border-line-strong touch:h-13',
+          menuOpen() ? 'border-line-strong' : 'border-transparent',
+        ]}
       >
         <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-surface shadow-raised">
           <Logo size={16} />
@@ -215,7 +216,7 @@ export default function ServerMenu() {
               aria-expanded={usageOpen() ? 'true' : 'false'}
               title={`Plan usage ${percent(w())}%`}
               aria-label={`Plan usage ${percent(w())}%`}
-              class="grid size-8 shrink-0 place-items-center rounded-md transition-colors hover:bg-hover touch:size-11"
+              class="grid size-8 shrink-0 place-items-center rounded-md transition-colors hover:bg-hover aria-expanded:bg-hover touch:size-11"
             >
               <UsageRing window={w()} />
             </button>

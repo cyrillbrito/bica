@@ -249,6 +249,14 @@
     --diffs-dark-bg: var(--color-bg);
   }
 
+  /* The app scrolls inside its panels, never as a page, so a scroll that
+     reaches an edge, or starts where nothing scrolls, mustn't rubber-band
+     the whole window in Safari and the Mac app. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
   body {
     @apply bg-bg font-ui text-ui text-fg antialiased;
   }
