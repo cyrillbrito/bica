@@ -2,7 +2,6 @@ import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
-import { Button } from '@bica/ui/button/Button';
 import { needsYou } from '@bica/shared/status';
 import { paths } from '../router';
 import { useSessions } from '../sessions/sessions';
@@ -14,6 +13,7 @@ import {
 } from '../ui/layout';
 import CallPill from '../voice/CallPill';
 import { useInWorkspace } from './Shell';
+import { Button } from '../ui/Button';
 import { SidebarIcon, SidePanelIcon } from '../ui/icons';
 import { ToolButton } from './sidebar/Sidebar';
 
@@ -43,22 +43,28 @@ function SidebarButton() {
       ? `Show the sidebar, ${count()} need you (⌘B)`
       : 'Show the sidebar (⌘B)';
   return (
-    <Button
-      variant="ghost"
-      size="small"
-      square={!count()}
-      icon={SidebarIcon}
-      aria-label={label()}
-      title={label()}
-      class="text-muted hover:text-fg"
-      onClick={toggleSidebar}
+    <Show
+      when={count()}
+      fallback={
+        <ToolButton
+          icon={SidebarIcon}
+          label={label()}
+          onClick={toggleSidebar}
+        />
+      }
     >
-      <Show when={count()}>
-        <span class="text-caption-1-semibold text-accent-ink tabular-nums">
+      <Button
+        aria-label={label()}
+        title={label()}
+        class="gap-1 px-2"
+        onClick={toggleSidebar}
+      >
+        <SidebarIcon class="size-4.5" />
+        <span class="text-meta font-semibold text-accent-ink tabular-nums">
           {count()}
         </span>
-      </Show>
-    </Button>
+      </Button>
+    </Show>
   );
 }
 

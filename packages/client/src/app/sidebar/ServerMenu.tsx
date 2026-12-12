@@ -1,17 +1,19 @@
-import { For, Loading, Show, createMemo, createSignal } from 'solid-js';
+import {
+  For,
+  Loading,
+  Show,
+  createMemo,
+  createSignal,
+  createUniqueId,
+} from 'solid-js';
 
 import type { PlanWindow, ProviderUsage } from '@bica/shared/protocol';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@bica/ui/popover/Popover';
-import { Progress } from '@bica/ui/progress/Progress';
 import { paths } from '../../router';
 import { useTopic } from '../../socket/socket';
 import { closeDrawer } from '../../ui/layout';
 import { Logo } from '../../ui/Logo';
+import { Popover } from '../../ui/Popover';
+import { Progress } from '../../ui/Progress';
 import {
   ChevronsUpDownIcon,
   KeyIcon,
@@ -61,8 +63,14 @@ function Usage(props: { list: ProviderUsage[] }) {
             <For each={u().windows} keyed={(w) => w.key}>
               {(w) => (
                 <Progress
-                  size="sm"
                   value={percent(w())}
+                  tone={
+                    w().limited
+                      ? 'danger'
+                      : w().utilization >= 0.8
+                        ? 'warn'
+                        : 'plain'
+                  }
                   label={
                     <>
                       {w().label}
@@ -108,18 +116,26 @@ function MenuLink(props: {
  * the menu lists every limit of every account, with when it resets.
  */
 export default function ServerMenu() {
+  const id = createUniqueId();
+  let popover: HTMLDivElement | undefined;
   const [open, setOpen] = createSignal(false, { name: 'serverMenuOpen' });
   const usage = useTopic('plan.usage', () => ({}));
   const limit = createMemo(() => tightest(usage() ?? []), {
     name: 'planTightest',
   });
   const go = () => {
-    setOpen(false);
+    popover?.hidePopover();
     closeDrawer();
   };
   return (
-    <Popover open={open()} onOpenChange={setOpen}>
-      <PopoverTrigger class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-panel-hover data-open:bg-panel-hover">
+    <>
+      <button
+        type="button"
+        popovertarget={id}
+        style={{ 'anchor-name': `--${id}` }}
+        aria-expanded={open() ? 'true' : 'false'}
+        class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-panel-hover aria-expanded:bg-panel-hover"
+      >
         <span class="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-surface">
           <Logo size={16} />
         </span>
@@ -142,9 +158,16 @@ export default function ServerMenu() {
           </span>
         </span>
         <ChevronsUpDownIcon class="size-4 shrink-0 text-muted" />
-      </PopoverTrigger>
-      <PopoverContent align="start" class="w-68">
-        <PopoverTitle>Bica on {location.hostname}</PopoverTitle>
+      </button>
+      <Popover
+        ref={(el) => (popover = el)}
+        id={id}
+        label={`Bica on ${location.hostname}`}
+        width="sm"
+        card="gap-3 p-3"
+        onToggle={setOpen}
+      >
+        <h2 class="text-body-medium text-fg">Bica on {location.hostname}</h2>
         <Loading>
           <Usage list={usage() ?? []} />
         </Loading>
@@ -162,7 +185,7 @@ export default function ServerMenu() {
             onClick={go}
           />
         </div>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </>
   );
 }

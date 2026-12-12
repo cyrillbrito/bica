@@ -11,8 +11,6 @@ import {
 
 import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
-import { Button } from '@bica/ui/button/Button';
-import { Kbd } from '@bica/ui/kbd/Kbd';
 import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
 import { kept } from '../../files/files';
@@ -47,6 +45,8 @@ import {
   ClockIcon,
   type Icon,
 } from '../../ui/icons';
+import { IconButton } from '../../ui/Button';
+import Kbd from '../../ui/Kbd';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -109,8 +109,6 @@ function createSidebarData() {
 }
 type Data = ReturnType<typeof createSidebarData>;
 
-const ICON_BUTTON = 'text-muted hover:text-fg';
-
 /** A toolbar button: transparent, one icon, named by its label. */
 export function ToolButton(props: {
   icon: Icon;
@@ -119,16 +117,13 @@ export function ToolButton(props: {
   class?: string;
 }) {
   return (
-    <Button
-      variant="ghost"
-      size="small"
-      square
-      icon={props.icon}
-      aria-label={props.label}
+    <IconButton
       title={props.label}
-      class={props.class ? `${ICON_BUTTON} ${props.class}` : ICON_BUTTON}
-      onClick={props.onClick}
-    />
+      class={props.class}
+      onClick={(e) => props.onClick?.(e)}
+    >
+      {props.icon({ class: 'size-4.5' })}
+    </IconButton>
   );
 }
 
@@ -157,7 +152,7 @@ function SearchButton() {
     >
       <SearchIcon class="size-5" />
       <span class="flex-1 truncate">Search</span>
-      <Kbd subtle>⌘K</Kbd>
+      <Kbd>⌘K</Kbd>
     </button>
   );
 }
