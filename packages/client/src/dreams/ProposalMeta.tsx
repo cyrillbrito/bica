@@ -7,12 +7,12 @@ import { Tag } from '../ui/Tag';
 import { nightWords, placeWords } from './dreams';
 
 const LINK =
-  'text-fg/80 underline decoration-line underline-offset-2 hover:text-fg';
+  'text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg';
 
 /** The line under a proposal: its night, where it applies, and the dream's session and log. */
 export default function ProposalMeta(props: { p: DreamProposal }) {
   return (
-    <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-meta text-muted">
+    <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption-1-regular text-muted">
       <Show when={props.p.status === 'conflicting'}>
         <Tag
           tone="warn"

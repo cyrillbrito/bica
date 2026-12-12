@@ -18,6 +18,7 @@ import {
   ArrowLeftSIcon,
   ArrowRightSIcon,
   LayoutLeftIcon,
+  MoonClearIcon,
   ChatNewIcon,
   Folder3Icon,
   FolderOpenIcon,
@@ -40,6 +41,7 @@ import { useSessions } from '../../sessions/sessions';
 import StatusDot, { StatusTag } from '../../sessions/StatusDot';
 import { useSchedules } from '../../schedules/schedules';
 import { useArtifacts } from '../../artifacts/artifacts';
+import { useProposals } from '../../dreams/dreams';
 import { useTerminals } from '../../terminals/terminals';
 import { contextMenu } from '../../ui/ContextMenu';
 import { closeDrawer, toggleSidebar } from '../../ui/layout';
@@ -199,7 +201,7 @@ function NavItem(props: {
       {props.icon({})}
       <span class="flex-1 truncate">{props.label}</span>
       <Show when={props.count}>
-        <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums group-aria-[current=page]:bg-on-fill/20 group-aria-[current=page]:text-on-fill">
+        <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums">
           {props.count}
         </span>
       </Show>
@@ -207,12 +209,14 @@ function NavItem(props: {
   );
 }
 
-// Schedules and Artifacts join the nav once there's one of them, so a new
-// install starts with less to read; ⌘K reaches both before that.
+// Schedules and Artifacts join the nav once there's one of them, and Dreams
+// while a proposal waits for review, so a new install starts with less to
+// read; ⌘K's Go to reaches all three before that.
 function MainNav() {
   const location = useLocation();
   const schedules = useSchedules();
   const artifacts = useArtifacts();
+  const dreams = useProposals();
   const on = (path: string) => location.pathname.startsWith(path);
   return (
     <div class="flex flex-col gap-0.5">
@@ -239,6 +243,18 @@ function MainNav() {
             icon={PagesIcon}
             label="Artifacts"
             current={on('/artifacts')}
+          />
+        </Show>
+      </Loading>
+      <Loading>
+        <Show when={dreams().length || on('/dreams')}>
+          <NavItem
+            href={String(paths.dreams())}
+            icon={MoonClearIcon}
+            label="Dreams"
+            count={dreams().length}
+            countLabel={`${dreams().length} to review`}
+            current={on('/dreams')}
           />
         </Show>
       </Loading>

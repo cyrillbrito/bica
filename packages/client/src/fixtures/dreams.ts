@@ -39,7 +39,7 @@ const BUN = `diff --git a/AGENTS.md b/AGENTS.md
 index 3b18e51..9d2a4c7 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -12,7 +12,7 @@ It runs on the dev machine as a Mac app, and works from the iPhone app or any browser.
+@@ -12,5 +12,5 @@ It runs on the dev machine as a Mac app, and works from the iPhone app or any browser.
  ## Commands
  
 -- \`npm test\` runs the tests.
@@ -52,7 +52,7 @@ const PORTS = `diff --git a/AGENTS.md b/AGENTS.md
 index 9d2a4c7..1f0e7aa 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -40,9 +40,6 @@ Each package owns its scripts.
+@@ -40,7 +40,3 @@ Each package owns its scripts.
  - Ports: 3141 for the Mac app's server, 3142 for Vite in dev, 3143 for the dev server.
 -
 -## Old ports
@@ -83,7 +83,7 @@ const SHORT = `diff --git a/AGENTS.md b/AGENTS.md
 index 0a1b2c3..4d5e6f7 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -1,6 +1,6 @@
+@@ -1,4 +1,4 @@
  # Me
  
 -Explain your reasoning in detail before every answer.
