@@ -66,7 +66,6 @@ import Coffee from 'lucide/dist/esm/icons/coffee.mjs';
 import PanelRight from 'lucide/dist/esm/icons/panel-right.mjs';
 import Pencil from 'lucide/dist/esm/icons/pencil.mjs';
 import PhoneOff from 'lucide/dist/esm/icons/phone-off.mjs';
-import Pin from 'lucide/dist/esm/icons/pin.mjs';
 import Plus from 'lucide/dist/esm/icons/plus.mjs';
 import RotateCcw from 'lucide/dist/esm/icons/rotate-ccw.mjs';
 import RefreshCw from 'lucide/dist/esm/icons/refresh-cw.mjs';
@@ -237,7 +236,6 @@ export const PouringIcon = icon([
 export const QueueIcon = icon(ListPlus);
 export const QuestionIcon = icon(MessageCircleQuestion);
 /** Keeping a file open in the sidebar. */
-export const PinIcon = icon(Pin);
 export const KeyboardIcon = icon(Keyboard);
 export const ThemeIcon = icon(SunMoon);
 // Settings sections.

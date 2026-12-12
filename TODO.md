@@ -4,7 +4,6 @@ The one list of work still to do on Bica. Release is what ships before the next 
 
 ## Release
 
-- Kept files and Pin project do nothing visible in the sidebar: Keep open and Pin project are still offered, but the sidebar lists no kept files and has no Parked section to keep a project out of. Bring kept files back under their workspace, or drop both actions.
 - The home page at bica.sh reworked for the release.
 - The user docs at bica.sh brought up to date with what Bica does now. See [website.md](docs/website.md).
 

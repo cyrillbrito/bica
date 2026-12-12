@@ -276,12 +276,6 @@ export function fixture(topic: Topic, params: unknown) {
   }
 }
 
-/** Reactive: files kept open on this device, which aren't a topic. */
-export function fixtureKept() {
-  const m = import.meta.env.DEV ? mode() : undefined;
-  return m && dataset(m).kept;
-}
-
 /** Not reactive: whether test data is on, for code that writes. */
 export function testing() {
   return !!(import.meta.env.DEV && untrack(mode));

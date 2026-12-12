@@ -16,7 +16,6 @@ import {
 } from './git';
 import { openHref, type View } from '../files/files';
 import ChangeList from '../files/ChangeList';
-import { keepOpenItem } from '../files/OpenFile';
 import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
 import { Button, IconButton } from '../ui/Button';
@@ -385,11 +384,6 @@ function Repo(props: {
               },
             ]
           : []),
-        ...keepOpenItem(
-          navigate,
-          props.workspace,
-          one && { path: one.path, view: p.view },
-        ),
         {
           label: one ? 'Copy path' : 'Copy paths',
           icon: <CopyIcon />,

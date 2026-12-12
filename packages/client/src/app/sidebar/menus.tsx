@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from '@solidjs/router';
 import type { SessionSummary } from '@bica/shared/protocol';
 import { openInEditor, workspaceHref } from '../../files/files';
 import { openEditProject } from '../../projects/EditProject';
-import { CHATS_ID, pinProject, type Target } from '../../projects/projects';
+import { CHATS_ID, type Target } from '../../projects/projects';
 import { removeWorktreeAsking } from '../../projects/remove';
 import { menuItem, useSessionActions } from '../../sessions/actions';
 import { isWorkspacePage, paths } from '../../router';
@@ -14,14 +14,12 @@ import {
   CopyIcon,
   DeleteIcon,
   DiffIcon,
-  PinIcon,
   PlusIcon,
   SettingsIcon,
   TerminalIcon,
 } from '../../ui/icons';
 import { closeDrawer } from '../../ui/layout';
 import { confirmAction } from '../../ui/Confirm';
-import { toast } from '../../ui/Toast';
 import { nameOf, type Group } from './groups';
 import { useRex } from '../../terminals/terminals';
 
@@ -112,14 +110,6 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
             label: 'Edit project',
             icon: <SettingsIcon />,
             onSelect: () => openEditProject(g.projectKey),
-          },
-          {
-            label: g.pinned ? 'Unpin project' : 'Pin project',
-            icon: <PinIcon />,
-            onSelect: () =>
-              void pinProject(g.projectKey, !g.pinned).catch((e) =>
-                toast.error(e),
-              ),
           },
         ] satisfies MenuEntry[])
       : []),
