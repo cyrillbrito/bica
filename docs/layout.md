@@ -36,7 +36,7 @@ Each section has its own address, such as `/settings/models`, and opens with its
 
 In the Mac app the window has no title bar. The window buttons sit in the sidebar's top row, followed by the toggle and Back and Forward, and dragging the row moves the window. With the sidebar hidden, the page's header holds them ([native.md](./native.md#mac)).
 
-Drag the sidebar's inner edge to resize it, or use the arrow keys once the edge has focus. Double-click resets it. Its width stays on the device, and the centre always keeps 400px.
+Drag the inner edge of the sidebar or of the side panel's column to resize it, or use the arrow keys once the edge has focus. Double-click resets it. Each width stays on the device, and the centre always keeps 400px.
 
 ## Side panel tabs
 
