@@ -2,9 +2,9 @@ import { Title } from '@solidjs/meta';
 import { useLocation, useNavigate } from '@solidjs/router';
 import { For, Show, createEffect, onSettled } from 'solid-js';
 
-import { ArrowLeftSIcon, ArrowRightSIcon } from '@bica/ui/icons/icons';
 import { paths } from '../../router';
 import TopBar from '../TopBar';
+import { ChevronLeftIcon, ChevronIcon } from '../../ui/icons';
 import {
   SECTIONS,
   movedSection,
@@ -31,7 +31,7 @@ function SectionList() {
             <span class="min-w-0 flex-1 truncate text-body-medium">
               {s.label}
             </span>
-            <ArrowRightSIcon class="text-faint" />
+            <ChevronIcon class="text-faint" />
           </a>
         )}
       </For>
@@ -70,7 +70,7 @@ export default function SettingsPage(props: { section?: string }) {
             aria-label="All settings"
             class="-ml-1 grid size-8 place-items-center rounded-md text-muted hover:text-fg md:hidden"
           >
-            <ArrowLeftSIcon class="size-5" />
+            <ChevronLeftIcon class="size-5" />
           </a>
         </Show>
         {/* From md the page's own header carries the title. */}

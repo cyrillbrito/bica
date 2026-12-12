@@ -13,21 +13,6 @@ import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import { Button } from '@bica/ui/button/Button';
 import { Kbd } from '@bica/ui/kbd/Kbd';
-import {
-  AddIcon,
-  ArrowLeftSIcon,
-  LayoutLeftIcon,
-  ChatNewIcon,
-  Folder3Icon,
-  FolderOpenIcon,
-  GitBranchIcon,
-  PagesIcon,
-  SearchIcon,
-  Settings3Icon,
-  TerminalBoxIcon,
-  TimeIcon,
-  type Icon,
-} from '@bica/ui/icons/icons';
 import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
 import { kept } from '../../files/files';
@@ -47,6 +32,21 @@ import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from './groups';
 import { createSidebarMenus } from './menus';
 import ServerMenu from './ServerMenu';
+import {
+  PlusIcon,
+  ChevronLeftIcon,
+  SidebarIcon,
+  SessionIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  BranchIcon,
+  ArtifactIcon,
+  SearchIcon,
+  SettingsIcon,
+  TerminalIcon,
+  ClockIcon,
+  type Icon,
+} from '../../ui/icons';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -137,7 +137,7 @@ function TopRow() {
     <div class="box-content flex h-12 shrink-0 items-center gap-0.5 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))]">
       <ServerMenu />
       <ToolButton
-        icon={LayoutLeftIcon}
+        icon={SidebarIcon}
         label="Hide the sidebar (⌘B)"
         class="max-md:hidden"
         onClick={toggleSidebar}
@@ -209,7 +209,7 @@ function MainNav() {
     <div class="flex flex-col gap-0.5">
       <NavItem
         href={paths()}
-        icon={ChatNewIcon}
+        icon={SessionIcon}
         label="New session"
         current={location.pathname === '/'}
       />
@@ -217,7 +217,7 @@ function MainNav() {
         <Show when={schedules().length || on('/schedules')}>
           <NavItem
             href={paths.schedules()}
-            icon={TimeIcon}
+            icon={ClockIcon}
             label="Schedules"
             current={on('/schedules')}
           />
@@ -227,7 +227,7 @@ function MainNav() {
         <Show when={artifacts().list.length || on('/artifacts')}>
           <NavItem
             href={paths.artifacts()}
-            icon={PagesIcon}
+            icon={ArtifactIcon}
             label="Artifacts"
             current={on('/artifacts')}
           />
@@ -311,7 +311,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
             }
             onClick={closeDrawer}
           >
-            <TerminalBoxIcon class="size-4 shrink-0" />
+            <TerminalIcon class="size-4 shrink-0" />
             <span class="flex-1 truncate">{t().title}</span>
           </a>
         )}
@@ -334,7 +334,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
         onClick={closeDrawer}
         {...contextMenu(() => menus.workspaceMenu(g()))}
       >
-        <GitBranchIcon class="size-4 shrink-0" />
+        <BranchIcon class="size-4 shrink-0" />
         <span class="flex-1 truncate">
           {g().branch ?? g().folder ?? 'main'}
         </span>
@@ -386,10 +386,7 @@ function ProjectTree(props: {
             )
           }
         >
-          <Show
-            when={open()}
-            fallback={<Folder3Icon class="size-5 shrink-0" />}
-          >
+          <Show when={open()} fallback={<FolderIcon class="size-5 shrink-0" />}>
             <FolderOpenIcon class="size-5 shrink-0" />
           </Show>
           <span class="truncate">{props.section.name}</span>
@@ -399,7 +396,7 @@ function ProjectTree(props: {
         </button>
         <Show when={main()?.target}>
           <ToolButton
-            icon={AddIcon}
+            icon={PlusIcon}
             label={`New session in ${props.section.name}`}
             class="size-6! opacity-0 group-hover:opacity-100 touch:opacity-100"
             onClick={() => {
@@ -472,7 +469,7 @@ function Footer() {
         }
         onClick={closeDrawer}
       >
-        <Settings3Icon />
+        <SettingsIcon />
         <span class="flex-1">Settings</span>
       </a>
     </div>
@@ -494,7 +491,7 @@ function SettingsNav(props: { data: Data }) {
     <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
       <NavItem
         href={lastAppPath()}
-        icon={ArrowLeftSIcon}
+        icon={ChevronLeftIcon}
         label="Back to app"
         count={props.data.attention().length}
       />

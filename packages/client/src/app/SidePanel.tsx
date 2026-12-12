@@ -2,7 +2,6 @@ import { useLocation } from '@solidjs/router';
 import { Dynamic } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo } from 'solid-js';
 
-import { CloseIcon, FileList3Icon, GitCommitIcon } from '@bica/ui/icons/icons';
 import { PanelHeader, PillTabs } from './chrome';
 import { openFromSearch } from '../files/files';
 import { filesTab } from '../files/FilesTab';
@@ -12,6 +11,7 @@ import Empty from '../ui/Empty';
 import Failed from '../ui/Failed';
 import { stored } from '../ui/stored';
 import { ToolButton } from './sidebar/Sidebar';
+import { CloseIcon, FilesIcon, CommitIcon } from '../ui/icons';
 import { reportError } from '../telemetry/telemetry';
 
 export type PanelTab = 'files' | 'git';
@@ -75,8 +75,8 @@ export default function SidePanel(props: {
           value={picked()}
           onChange={setPicked}
           tabs={[
-            { value: 'git', label: 'Changes', icon: GitCommitIcon },
-            { value: 'files', label: 'Files', icon: FileList3Icon },
+            { value: 'git', label: 'Changes', icon: CommitIcon },
+            { value: 'files', label: 'Files', icon: FilesIcon },
           ]}
         />
       </PanelHeader>

@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 
-import type { Icon } from '@bica/ui/icons/icons';
 import { moveFocus } from '../ui/listKeys';
+import { type Icon } from '../ui/icons';
 
 /**
  * BoardUI's pill tabs, from its AI chat's side panel: icon and label in a

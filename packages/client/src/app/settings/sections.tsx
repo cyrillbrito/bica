@@ -1,14 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 
-import {
-  CpuIcon,
-  Key2Icon,
-  PaletteIcon,
-  PlugIcon,
-  ServerIcon,
-  type Icon,
-} from '@bica/ui/icons/icons';
 import Accounts, { WebAccess } from '../../models/Accounts';
 import ConnectedApps from '../../connectors/ConnectedApps';
 import McpServers from '../../mcp/McpServers';
@@ -37,6 +29,14 @@ import { useTelemetry } from '../../telemetry/telemetry';
 import { TELEMETRY_DOCS } from '@bica/shared/telemetry';
 import type { TelemetryOff } from '@bica/shared/protocol';
 import VoiceSettings from '../../voice/VoiceSettings';
+import {
+  CpuIcon,
+  KeyIcon,
+  PaletteIcon,
+  PlugIcon,
+  ServerIcon,
+  type Icon,
+} from '../../ui/icons';
 import { useVoiceReady } from '../../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -325,7 +325,7 @@ export const SECTIONS: SettingsSection[] = [
     id: 'providers',
     label: 'Providers',
     hint: 'Where models come from: plans you sign in to, and API keys.',
-    icon: Key2Icon,
+    icon: KeyIcon,
     content: Accounts,
   },
   {

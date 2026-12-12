@@ -2,12 +2,6 @@ import { For, Loading, Show, createMemo, createSignal } from 'solid-js';
 
 import type { PlanWindow, ProviderUsage } from '@bica/shared/protocol';
 import {
-  ExpandUpDownIcon,
-  Key2Icon,
-  ServerIcon,
-  type Icon,
-} from '@bica/ui/icons/icons';
-import {
   Popover,
   PopoverContent,
   PopoverTitle,
@@ -18,6 +12,12 @@ import { paths } from '../../router';
 import { useTopic } from '../../socket/socket';
 import { closeDrawer } from '../../ui/layout';
 import { Logo } from '../../ui/Logo';
+import {
+  ChevronsUpDownIcon,
+  KeyIcon,
+  ServerIcon,
+  type Icon,
+} from '../../ui/icons';
 import { timeUntil } from '../../ui/time';
 
 function percent(w: PlanWindow) {
@@ -141,7 +141,7 @@ export default function ServerMenu() {
             </Loading>
           </span>
         </span>
-        <ExpandUpDownIcon class="size-4 shrink-0 text-muted" />
+        <ChevronsUpDownIcon class="size-4 shrink-0 text-muted" />
       </PopoverTrigger>
       <PopoverContent align="start" class="w-68">
         <PopoverTitle>Bica on {location.hostname}</PopoverTitle>
@@ -151,7 +151,7 @@ export default function ServerMenu() {
         <div class="-mx-1.5 -mb-1.5 flex flex-col border-t border-line pt-1">
           <MenuLink
             href={paths.settings('providers')()}
-            icon={Key2Icon}
+            icon={KeyIcon}
             label="Accounts"
             onClick={go}
           />

@@ -2,7 +2,6 @@ import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
-import { LayoutLeftIcon, LayoutRightIcon } from '@bica/ui/icons/icons';
 import { Button } from '@bica/ui/button/Button';
 import { needsYou } from '@bica/shared/status';
 import { paths } from '../router';
@@ -15,6 +14,7 @@ import {
 } from '../ui/layout';
 import CallPill from '../voice/CallPill';
 import { useInWorkspace } from './Shell';
+import { SidebarIcon, SidePanelIcon } from '../ui/icons';
 import { ToolButton } from './sidebar/Sidebar';
 
 // The sessions that need you, which the sidebar shows when it's in sight.
@@ -47,7 +47,7 @@ function SidebarButton() {
       variant="ghost"
       size="small"
       square={!count()}
-      icon={LayoutLeftIcon}
+      icon={SidebarIcon}
       aria-label={label()}
       title={label()}
       class="text-muted hover:text-fg"
@@ -83,7 +83,7 @@ export default function TopBar(props: {
         <Loading
           fallback={
             <ToolButton
-              icon={LayoutLeftIcon}
+              icon={SidebarIcon}
               label="Show the sidebar (⌘B)"
               onClick={toggleSidebar}
             />
@@ -100,7 +100,7 @@ export default function TopBar(props: {
       <Loading>
         <Show when={!noPanels() && inWorkspace()}>
           <ToolButton
-            icon={LayoutRightIcon}
+            icon={SidePanelIcon}
             label="Files and changes (⌥⌘B)"
             onClick={toggleSidePanel}
           />
