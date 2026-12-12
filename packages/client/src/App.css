@@ -57,11 +57,13 @@
   --color-frame: light-dark(#0a0a0a14, #ffffff12);
   /* The page, where you read. */
   --color-bg: light-dark(#ffffff, #1c1c20);
-  /* Solid, for what must hide what's behind it: toolbars, and the tray of a
-     floating menu or dialog. */
-  --color-panel: light-dark(#f7f7f7, #212125);
+  /* Solid, for what must hide what's behind it: toolbars, and the grey tray
+     that holds a white card (a settings section, a side panel section, a
+     menu). In dark, the page, the tray, and the card each step up about
+     the same, so a tray reads on the page and its card reads in the tray. */
+  --color-panel: light-dark(#f7f7f7, #25252a);
   /* Raised things: cards, menus, the composer. */
-  --color-surface: light-dark(#ffffff, #2a2a2f);
+  --color-surface: light-dark(#ffffff, #2f2f34);
   /* A wash, so it reads as one step in on any layer: code blocks, inline
      code, table heads, and BoardUI's grey tray that holds a white card (a
      settings section, a question, a menu's foot). */
@@ -71,7 +73,7 @@
   --color-field: light-dark(#ebebeb, #ffffff14);
   /* A white control under the pointer (BoardUI's background-primary-hover):
      solid, so a raised button stays opaque on a tray. */
-  --color-surface-hover: light-dark(#f7f7f7, #323237);
+  --color-surface-hover: light-dark(#f7f7f7, #37373c);
   /* Behind a dialog, a drawer, or the command palette. */
   /* A page that brings its own colors, like an HTML preview. */
   --color-paper: #ffffff;
@@ -104,7 +106,7 @@
   --color-added: light-dark(#0969da, #58a6ff);
   --color-removed: light-dark(#bc4c00, #f0883e);
   /* The raised thumb of a segmented control or a switch, on a `field` track. */
-  --color-thumb: light-dark(#ffffff, #3a3a40);
+  --color-thumb: light-dark(#ffffff, #404046);
   /* Text and icons on a filled button, and on one that can't be used. */
   /* BoardUI's tinted button, `soft` here: a blue wash by state, with
      accent-ink text. */
