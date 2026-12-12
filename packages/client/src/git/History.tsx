@@ -134,12 +134,12 @@ export default function History(props: {
 
   return (
     <>
-      <ul class="pb-2">
+      <ul class="px-2 pb-2">
         <For each={commits()} keyed={(c) => c.hash}>
           {(c) => (
             <li>
               <button
-                class="context-target flex h-7 w-full items-center gap-2 rounded-md pr-2 pl-2.5 text-left text-muted transition-colors hover:bg-hover aria-current:bg-active touch:h-11"
+                class="context-target flex h-7 w-full items-center gap-2 rounded-lg px-1.5 text-left text-muted transition-colors hover:bg-panel-hover aria-current:bg-field touch:h-11"
                 aria-current={openHash() === c().hash ? 'true' : undefined}
                 title={`${c().hash.slice(0, 7)} · ${new Date(c().time).toLocaleString()}${c().unpushed ? ' · Not pushed' : ''}`}
                 onClick={() => {
@@ -160,7 +160,7 @@ export default function History(props: {
                   }
                 >
                   <span
-                    class="shrink-0 text-accent [&_svg]:size-3"
+                    class="shrink-0 text-fg [&_svg]:size-3"
                     aria-label="Not pushed"
                   >
                     <ArrowUpIcon />

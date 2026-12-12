@@ -2,13 +2,7 @@ import { useLocation } from '@solidjs/router';
 import { Dynamic } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo } from 'solid-js';
 
-import {
-  CloseIcon,
-  FileList3Icon,
-  GitCommitIcon,
-  LayoutRightIcon,
-} from '@bica/ui/icons/icons';
-import { toggleSidePanel } from '../ui/layout';
+import { CloseIcon, FileList3Icon, GitCommitIcon } from '@bica/ui/icons/icons';
 import { PanelHeader, PillTabs } from './chrome';
 import { openFromSearch } from '../files/files';
 import { filesTab } from '../files/FilesTab';
@@ -31,7 +25,7 @@ const [picked, setPicked] = stored<PanelTab>('sidePanel.tab', 'git', [
 // The workspace's files and changes, for the side column and the phone's
 // sheet.
 export default function SidePanel(props: {
-  // In the side column, with a button to hide it.
+  // In the side column on the grey ground; the page's header hides it.
   column?: boolean;
   onClose?: () => void;
   class?: string;
@@ -39,7 +33,6 @@ export default function SidePanel(props: {
   const location = useLocation();
   const current = useCurrentWorkspace();
   const tab = () => TABS[picked()];
-  // Only Git has header buttons.
   const open = createMemo(
     () =>
       /^\/[ps]\//.test(location.pathname)
@@ -51,6 +44,11 @@ export default function SidePanel(props: {
     <aside
       class={[
         'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
+        // What it sits on, for sticky rows and trees that must be opaque:
+        // the grey ground as a column, the sheet's white as a sheet.
+        props.column
+          ? '[--side-bg:var(--color-ground)]'
+          : '[--side-bg:var(--color-bg)]',
         props.class,
       ]}
       aria-label="Workspace"
@@ -58,15 +56,9 @@ export default function SidePanel(props: {
       <PanelHeader
         end={
           <>
+            {/* Only Changes has header buttons. */}
             <Show when={'actions' in tab() ? gitTab.actions : undefined}>
               {(actions) => <Dynamic component={actions()} />}
-            </Show>
-            <Show when={props.column}>
-              <ToolButton
-                icon={LayoutRightIcon}
-                label="Hide the side panel (⌥⌘B)"
-                onClick={toggleSidePanel}
-              />
             </Show>
             <Show when={props.onClose}>
               <ToolButton
