@@ -513,7 +513,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
 }
 
 const [openProjects, setOpenProjects] = stored<string[]>(
-  'next.openProjects',
+  'sidebar.openProjects',
   [],
 );
 
