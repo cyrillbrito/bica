@@ -4,7 +4,6 @@ import { For, Show } from 'solid-js';
 import {
   CpuIcon,
   Key2Icon,
-  MoonClearIcon,
   PaletteIcon,
   PlugIcon,
   ServerIcon,
@@ -118,6 +117,7 @@ function General() {
       <Show when={voiceReady()}>
         <VoiceSettings />
       </Show>
+      <Dreams />
       <Card
         title="Telemetry"
         footer={
@@ -317,7 +317,7 @@ export const SECTIONS: SettingsSection[] = [
   {
     id: 'general',
     label: 'General',
-    hint: 'Theme, motion, sounds, voice, and telemetry.',
+    hint: 'Theme, sounds, voice calls, dreams, and telemetry.',
     icon: PaletteIcon,
     content: General,
   },
@@ -349,13 +349,6 @@ export const SECTIONS: SettingsSection[] = [
     ),
   },
   {
-    id: 'dreams',
-    label: 'Dreams',
-    hint: 'The nightly look back over your sessions.',
-    icon: MoonClearIcon,
-    content: Dreams,
-  },
-  {
     id: 'server',
     label: 'Server',
     hint: 'The machine Bica runs on, and how to reach it.',
@@ -377,6 +370,7 @@ const OLD_ANCHORS: Record<string, string> = {
 // Sections that were renamed or folded into another keep their old address.
 const MOVED: Record<string, string> = {
   connections: 'tools',
+  dreams: 'general',
 };
 
 export function movedSection(id: string) {
