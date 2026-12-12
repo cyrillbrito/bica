@@ -30,10 +30,11 @@ export function Dialog(props: {
       }}
       aria-labelledby={id}
       class={[
-        'flex flex-col overflow-hidden border border-line bg-panel text-fg shadow-sheet backdrop:bg-backdrop not-open:hidden',
+        // BoardUI's modal: a white panel on a hairline, round and lifted.
+        'flex flex-col overflow-hidden border border-line bg-surface text-fg shadow-sheet backdrop:bg-backdrop not-open:hidden',
         // Phone: a sheet from the bottom, reachable with the thumb.
-        'mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-sheet max-md:sheet',
-        'md:pop md:m-auto md:max-h-[min(44rem,85dvh)] md:w-[32rem] md:rounded-card',
+        'mx-0 mt-auto mb-0 max-h-[85dvh] w-full max-w-none rounded-t-tray max-md:sheet',
+        'md:pop md:m-auto md:max-h-[min(44rem,85dvh)] md:w-[32rem] md:rounded-tray',
         props.class,
       ]}
       onToggle={(e) => e.newState === 'open' && props.onOpen?.()}
@@ -41,8 +42,8 @@ export function Dialog(props: {
       // Clicks on the backdrop land on the dialog itself.
       onClick={(e) => e.target === e.currentTarget && dialog.close()}
     >
-      <header class="flex h-12 shrink-0 items-center gap-1 border-b border-line pr-2 pl-4">
-        <h2 id={id} class="min-w-0 flex-1 truncate font-semibold">
+      <header class="flex h-13 shrink-0 items-center gap-1 pr-2.5 pl-4">
+        <h2 id={id} class="min-w-0 flex-1 truncate font-medium">
           {props.title}
         </h2>
         <IconButton title="Close" onClick={() => dialog.close()}>
@@ -51,7 +52,7 @@ export function Dialog(props: {
       </header>
       {props.children}
       <Show when={props.footer}>
-        <footer class="flex shrink-0 justify-end gap-2 border-t border-line p-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
+        <footer class="flex shrink-0 justify-end gap-2 border-t border-line bg-well p-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
           {props.footer}
         </footer>
       </Show>

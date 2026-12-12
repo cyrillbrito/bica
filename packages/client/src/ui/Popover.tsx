@@ -52,7 +52,7 @@ export function Popover(props: {
     >
       <div
         class={[
-          'flex min-h-0 flex-col overflow-hidden rounded-sheet border border-line bg-surface',
+          'flex min-h-0 flex-col overflow-hidden rounded-sheet border border-line bg-surface shadow-card',
           props.card,
         ]}
       >

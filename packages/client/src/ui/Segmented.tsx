@@ -68,14 +68,14 @@ export function Segmented(props: { children: JSX.Element; class?: string }) {
     <div
       ref={(el) => (track = el)}
       class={[
-        'group/seg relative flex shrink-0 rounded-lg bg-active p-0.5 text-meta',
+        'group/seg relative flex shrink-0 rounded-lg bg-field p-0.5 text-meta shadow-sunk',
         props.class,
       ]}
     >
       <span
         ref={(el) => (thumb = el)}
         aria-hidden="true"
-        class="glide pointer-events-none absolute inset-y-0.5 left-0 right-full rounded-md bg-thumb opacity-0 shadow-control group-has-[>[data-on]:active]/seg:motion-safe:scale-97"
+        class="glide pointer-events-none absolute inset-y-0.5 left-0 right-full rounded-md bg-thumb opacity-0 shadow-thumb group-has-[>[data-on]:active]/seg:motion-safe:scale-97"
       />
       {props.children}
     </div>
@@ -85,7 +85,7 @@ export function Segmented(props: { children: JSX.Element; class?: string }) {
 // Until the thumb has landed, the picked option paints its own fill, so the
 // first paint is right even before any script measures.
 export const segmentClass =
-  'group/segment relative inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-0.5 text-fg/65 transition-colors hover:text-fg data-on:bg-thumb data-on:text-fg group-data-ready/seg:data-on:bg-transparent touch:px-3 touch:py-1.5';
+  'group/segment relative inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-0.5 text-muted transition-colors hover:text-fg data-on:bg-thumb data-on:text-fg group-data-ready/seg:data-on:bg-transparent touch:px-3 touch:py-1.5';
 
 /** A small count after a segment's label, e.g. how many files changed. */
 export function SegmentCount(props: { value: number }) {
