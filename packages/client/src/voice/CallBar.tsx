@@ -61,8 +61,9 @@ export function Meter(props: {
     <span
       class={[
         'flex h-5 shrink-0 items-center gap-0.5 transition-colors duration-200',
+        // Green while your mic carries you, as a phone shows a live mic.
         props.who === 'voice'
-          ? 'text-accent'
+          ? 'text-fg'
           : props.who === 'you'
             ? 'text-running'
             : 'text-muted',
@@ -120,7 +121,8 @@ export default function CallBar(props: {
         let picker!: HTMLInputElement;
         return (
           <div
-            class="appear flex flex-col gap-1 rounded-sheet border border-line bg-surface pt-3.5 pr-2.5 pb-2.5 pl-4 shadow-raised"
+            // The composer's frame: the panel takes its place during a call.
+            class="appear flex flex-col gap-1 rounded-tray border border-rim bg-surface py-2.5 pr-2.5 pl-3 shadow-sidebar"
             role="group"
             aria-label="Voice call"
           >
@@ -139,7 +141,7 @@ export default function CallBar(props: {
                       c().phase === 'error' ||
                       c().micSilent ||
                       c().photoNote?.failed
-                        ? 'text-danger'
+                        ? 'text-danger-ink'
                         : props.busy &&
                             c().phase === 'live' &&
                             !c().muted &&
@@ -188,7 +190,7 @@ export default function CallBar(props: {
                   round
                   title={c().muted ? 'Unmute' : 'Mute'}
                   aria-pressed={c().muted ? 'true' : 'false'}
-                  class={c().muted ? 'bg-active text-danger' : undefined}
+                  class={c().muted ? 'bg-active text-danger-ink' : undefined}
                   onClick={toggleMute}
                 >
                   <Show when={c().muted} fallback={<MicIcon />}>

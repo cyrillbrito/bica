@@ -83,7 +83,7 @@ export default function Queue(props: {
                 <span
                   class={[
                     'grid size-4 shrink-0 place-items-center [&_svg]:size-3.5',
-                    steer() ? 'text-accent' : 'text-muted',
+                    steer() ? 'text-fg' : 'text-muted',
                   ]}
                   title={
                     steer()

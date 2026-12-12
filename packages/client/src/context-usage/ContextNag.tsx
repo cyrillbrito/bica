@@ -31,7 +31,7 @@ import { tick } from '../ui/time';
 import type { Message } from '@bica/shared/transcript';
 import { Button, IconButton } from '../ui/Button';
 import { toast } from '../ui/Toast';
-import { PruneIcon, CloseIcon, CompactIcon } from '../ui/icons';
+import { PruneIcon, CloseIcon, ColdIcon, CompactIcon } from '../ui/icons';
 
 type Compaction = Extract<Message, { kind: 'compaction' }>;
 type Prune = Extract<Message, { kind: 'prune' }>;
@@ -168,13 +168,13 @@ export default function ContextNag(props: {
     <div>
       <Show when={shown()}>
         {(h) => (
-          <div
-            class={[
-              'appear mb-1 flex min-h-8 items-center gap-2 py-0.5 pr-0.5 pl-2.5 text-ui',
-            ]}
-          >
-            <span class="flex min-w-0 flex-1 items-center">
-              <span class="min-w-0 py-1 text-pretty">
+          // A Strip's look, but the sentence wraps instead of truncating.
+          <div class="appear flex min-h-8 items-center gap-2 py-0.5 pr-1 pl-1.5 touch:min-h-11">
+            <span class="flex min-w-0 flex-1 items-start gap-1 py-1 text-meta text-muted [&_svg]:mt-px [&_svg]:size-3.5 [&_svg]:shrink-0">
+              <Show when={h().kind === 'cold'} fallback={<CompactIcon />}>
+                <ColdIcon />
+              </Show>
+              <span class="min-w-0 text-pretty">
                 <Text hint={h()} usage={props.usage} />
               </span>
             </span>
