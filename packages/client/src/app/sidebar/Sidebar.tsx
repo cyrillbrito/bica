@@ -15,6 +15,7 @@ import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
 import { kept } from '../../files/files';
 import PullRequestBadge from '../../projects/PullRequestBadge';
+import { isRemoving } from '../../projects/remove';
 import { useProjects, whereOf } from '../../projects/projects';
 import { paths } from '../../router';
 import { useChimes } from '../../sessions/alerts';
@@ -293,7 +294,7 @@ function FoldHeading(props: {
 // A row in the bots list and the project tree, with its age in a small
 // pill at the end, or what it needs from you.
 const TREE_ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
 
 // The tree tells its levels apart by type more than by indent, after Linear
 // and Conductor: a guide line and 26px a level cut session titles short.
@@ -302,7 +303,7 @@ const INDENT = ['pl-2', 'pl-5', 'pl-7'] as const;
 type Depth = 1 | 2;
 
 const ROW =
-  'flex h-8 w-full min-w-0 items-center rounded-card pr-2 text-left transition-colors hover:bg-hover aria-[current=page]:bg-active touch:h-11';
+  'flex h-8 w-full min-w-0 items-center rounded-lg pr-2 text-left transition-colors hover:bg-hover aria-[current=page]:bg-active touch:h-11';
 // Sessions and terminals read in full colour; the branch above them is
 // smaller and muted.
 const LEAF_ROW = `${ROW} gap-2 text-ui text-fg`;
@@ -384,26 +385,35 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
     </>
   );
   return (
-    <Show when={props.named} fallback={items(1)}>
-      <a
-        href={href()}
-        class={[BRANCH_ROW, INDENT[1], 'context-target']}
-        aria-current={
-          href() && location.pathname + location.search === href()
-            ? 'page'
-            : undefined
-        }
-        onClick={closeDrawer}
-        {...contextMenu(() => menus.workspaceMenu(g()))}
-      >
-        <BranchIcon class="size-3.5 shrink-0" />
-        <span class="flex-1 truncate">
-          {g().branch ?? g().folder ?? 'main'}
-        </span>
-        <Show when={g().pr}>{(pr) => <PullRequestBadge pr={pr()} />}</Show>
-      </a>
-      {items(2)}
-    </Show>
+    <div
+      class={[
+        'flex flex-col gap-px transition-opacity',
+        isRemoving(g().target?.cwd) && 'pointer-events-none opacity-40',
+      ]}
+    >
+      <Show when={props.named} fallback={items(1)}>
+        <a
+          href={href()}
+          class={[BRANCH_ROW, INDENT[1], 'context-target']}
+          aria-current={
+            href() && location.pathname + location.search === href()
+              ? 'page'
+              : undefined
+          }
+          onClick={closeDrawer}
+          {...contextMenu(() => menus.workspaceMenu(g()))}
+        >
+          <BranchIcon class="size-3.5 shrink-0" />
+          <span class="flex-1 truncate">
+            {g().branch ?? g().folder ?? 'main'}
+          </span>
+          <Show when={g().pr}>
+            {(pr) => <PullRequestBadge pr={pr()} plain />}
+          </Show>
+        </a>
+        {items(2)}
+      </Show>
+    </div>
   );
 }
 
@@ -417,22 +427,33 @@ function ProjectTree(props: {
   section: { key: string; name: string; groups: Group[] };
 }) {
   const menus = createSidebarMenus({ rename: () => {} });
-  const live = () =>
-    props.section.groups.some((g) =>
-      g.sessions.some((s) => props.data.statusOf(s) !== 'idle'),
-    );
-  // Closed by default, so a long list stays short; one with work going on,
-  // or the one you're in, opens itself.
+  const location = useLocation();
+  const statuses = () =>
+    props.section.groups.flatMap((g) => g.sessions.map(props.data.statusOf));
+  // On a folded project, what its sessions hold: blue when one needs you,
+  // as everywhere, and green while one only runs.
+  const dot = () =>
+    statuses().some(needsYou)
+      ? 'bg-accent'
+      : statuses().some(isBusy)
+        ? 'bg-running'
+        : undefined;
+  // Closed by default, so a long list stays short; the one you're in, by a
+  // session or a terminal, opens itself.
   const open = () =>
     openProjects().includes(props.section.key) ||
-    props.section.groups.some((g) => g.sessions.some(props.data.isOpen));
+    props.section.groups.some(
+      (g) =>
+        g.sessions.some(props.data.isOpen) ||
+        g.terminals.some((t) => location.pathname === paths.t(t.id)()),
+    );
   const main = () => props.section.groups.find((g) => !g.worktree);
   const named = () =>
     props.section.groups.length > 1 || !!props.section.groups[0]?.worktree;
   return (
     <div class="flex flex-col gap-px">
       <div
-        class="group context-target flex h-9 items-center rounded-card pr-1 text-fg transition-colors hover:bg-hover touch:h-11"
+        class="group context-target flex h-9 items-center rounded-lg pr-1 text-fg transition-colors hover:bg-hover touch:h-11"
         {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
       >
         <button
@@ -453,8 +474,10 @@ function ProjectTree(props: {
             <FolderOpenIcon class="size-4.5 shrink-0 text-muted" />
           </Show>
           <span class="truncate">{props.section.name}</span>
-          <Show when={live() && !open()}>
-            <span class="size-1.5 shrink-0 rounded-full bg-accent" />
+          <Show when={!open() && dot()}>
+            {(tint) => (
+              <span class={['size-1.5 shrink-0 rounded-full', tint()]} />
+            )}
           </Show>
         </button>
         <Show when={main()?.target}>
