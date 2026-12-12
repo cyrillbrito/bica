@@ -1,11 +1,16 @@
 import { Title } from '@solidjs/meta';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { For, Show, onSettled } from 'solid-js';
+import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { ArrowLeftSIcon, ArrowRightSIcon } from '@bica/ui/icons/icons';
 import { paths } from '../../router';
 import TopBar from '../TopBar';
-import { SECTIONS, sectionById, sectionFromAnchor } from './sections';
+import {
+  SECTIONS,
+  movedSection,
+  sectionById,
+  sectionFromAnchor,
+} from './sections';
 
 // The phone's first settings screen: a list of sections, each opening its
 // own page, as iOS Settings does. Desktop goes straight to General, since
@@ -41,6 +46,14 @@ export default function SettingsPage(props: { section?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const section = () => sectionById(props.section);
+
+  createEffect(
+    () => props.section && movedSection(props.section),
+    (moved) => {
+      if (moved) navigate(paths.settings(moved)(), { replace: true });
+    },
+    { name: 'redirectMovedSection' },
+  );
 
   onSettled(() => {
     if (props.section) return;

@@ -336,8 +336,8 @@ export const SECTIONS: SettingsSection[] = [
     content: Accounts,
   },
   {
-    id: 'connections',
-    label: 'Connections',
+    id: 'tools',
+    label: 'Tools',
     hint: 'Web access, apps, and MCP servers the agent can use.',
     icon: PlugIcon,
     content: () => (
@@ -366,13 +366,22 @@ export const SECTIONS: SettingsSection[] = [
 
 // Links into the old single page used anchors such as #providers.
 const OLD_ANCHORS: Record<string, string> = {
-  connectors: 'connections',
-  web: 'connections',
+  connectors: 'tools',
+  web: 'tools',
   telemetry: 'general',
   voice: 'general',
-  mcp: 'connections',
+  mcp: 'tools',
   server: 'server',
 };
+
+// Sections that were renamed or folded into another keep their old address.
+const MOVED: Record<string, string> = {
+  connections: 'tools',
+};
+
+export function movedSection(id: string) {
+  return MOVED[id];
+}
 
 export function sectionFromAnchor(hash: string) {
   const anchor = hash.slice(1);
