@@ -1,27 +1,23 @@
 import { Title } from '@solidjs/meta';
-import { onSettled } from 'solid-js';
 
 import ProposalList from '../../dreams/ProposalList';
 import TopBar from '../../app/TopBar';
-import { MoonIcon } from '../../ui/icons';
-import { setNoPanels } from '../../ui/layout';
+import PageBody from '../../ui/PageBody';
+import PageHeader from '../../ui/PageHeader';
 
-/** What dreams propose, to apply or dismiss (docs/dreams.md). They belong to no workspace, so no side panel. */
+/** What dreams propose, to apply or dismiss (docs/dreams.md). */
 export default function DreamsPage() {
-  onSettled(() => {
-    setNoPanels(true);
-    return () => setNoPanels(false);
-  });
   return (
     <>
       <Title>Dreams</Title>
-      <TopBar>
-        <span class="text-muted">
-          <MoonIcon />
-        </span>
-        <h1 class="font-semibold">Dreams</h1>
-      </TopBar>
-      <ProposalList />
+      <TopBar bare />
+      <PageBody>
+        <PageHeader
+          title="Dreams"
+          description="Each night, Bica reads the day’s sessions and proposes small fixes to your instructions."
+        />
+        <ProposalList />
+      </PageBody>
     </>
   );
 }

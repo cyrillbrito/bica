@@ -11,7 +11,8 @@ import StatusDot, { STATUS } from '../sessions/StatusDot';
 import { stored } from '../ui/stored';
 import Chevron from '../ui/Chevron';
 
-const [stripOpen, setStripOpen] = stored('watchingOpen', true);
+// Folded by default: one line above the transcript, which opens to the list.
+const [stripOpen, setStripOpen] = stored('watchingList', false);
 
 /**
  * Above a bot's session: the sessions it hears from, its child sessions and
@@ -41,22 +42,26 @@ export default function WatchingStrip(props: { sessionId: string }) {
   return (
     <Show when={watching().length}>
       <details
-        class="group/watching expand shrink-0 border-t border-line"
+        class="group/watching expand shrink-0"
         open={stripOpen()}
         onToggle={(e) => setStripOpen(e.currentTarget.open)}
       >
-        <summary class="chat-column flex h-10 items-center gap-2 text-meta text-muted hover:text-fg touch:h-11">
-          <Chevron class="group-open/watching:rotate-90" />
-          <span class="font-medium text-fg">Watching</span>
+        <summary class="chat-column flex min-h-8 items-center gap-1.5 text-caption-1-regular text-muted transition-colors hover:text-fg touch:min-h-11 [&::-webkit-details-marker]:hidden">
+          <Chevron class="group-open/watching:rotate-90 [&_svg]:size-3.5" />
+          <span class="text-caption-1-medium text-fg">Watching</span>
+          <span class="tabular-nums">{watching().length}</span>
           <span class="min-w-0 flex-1 truncate">
+            <Show when={waiting()}>
+              {' · '}
+              <span class="text-accent-ink">{waiting()} need you</span>
+            </Show>
             {[
-              waiting() && `${waiting()} need you`,
               running() && `${running()} running`,
-              `${watching().length} open`,
               spent() >= 0.01 && `${formatCost(spent())} spent`,
             ]
               .filter(Boolean)
-              .join(' · ')}
+              .map((part) => ` · ${part}`)
+              .join('')}
           </span>
         </summary>
         <ul class="chat-column max-h-[38dvh] overflow-y-auto overscroll-contain pb-2">

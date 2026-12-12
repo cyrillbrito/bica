@@ -42,15 +42,15 @@ function FileBlock(props: { diffs: Diffs; file: FileDiffMetadata }) {
   let instance: InstanceType<Diffs['FileDiff']> | undefined;
   onSettled(() => () => instance?.cleanUp());
   createEffect(
-    () => props.file,
-    (file) => {
+    () => ({ file: props.file, diffs: props.diffs }),
+    ({ file, diffs }) => {
       if (!host) return;
       const options = {
         ...diffOptions(file.name, host.clientWidth, true),
         // Wrapped, not scrolled: a proposal is mostly prose.
         overflow: 'wrap' as const,
       };
-      instance ??= new props.diffs.FileDiff(options);
+      instance ??= new diffs.FileDiff(options);
       instance.setOptions(options);
       instance.render({
         fileDiff: file,
@@ -58,6 +58,7 @@ function FileBlock(props: { diffs: Diffs; file: FileDiffMetadata }) {
         forceRender: true,
       });
     },
+    { name: 'patchRender' },
   );
   return (
     <section class="border-b border-line last:border-b-0">
