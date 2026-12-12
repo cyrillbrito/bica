@@ -1,0 +1,3 @@
+# tabs-variants: what differs from BoardUI, apart from what parts.ts accepts.
+# 28 accepted. Sheets: light-desktop 0.2%, dark-desktop 0.3%, in screenshots/parity/tabs-variants/.
+
