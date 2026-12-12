@@ -3,8 +3,11 @@ import type { VoiceLine } from '@bica/shared/transcript';
 // What was said since the last handoff, newest kept.
 const CALL_WORDS_CHARS = 4000;
 // How long without a new piece of the user's transcript counts as them having
-// stopped, when GPT-Live never closes their turn.
+// stopped. A closed turn isn't enough: people pause and go on.
 const QUIET_MS = 3000;
+// The same while GPT-Live keeps their turn open, as it can for minutes after
+// a trailing "um": a result held until then reads as the call hanging.
+const OPEN_TURN_MS = 10_000;
 
 /**
  * What was said in a call. Each line goes to the transcript once its turn is
@@ -22,14 +25,22 @@ export function heard(save: (line: VoiceLine) => void) {
   let carried = '';
 
   const talking = () =>
-    !!turns.you.text || Date.now() - turns.you.heard < QUIET_MS;
+    Date.now() - turns.you.heard < (turns.you.text ? OPEN_TURN_MS : QUIET_MS);
 
   return {
     talking,
 
     /** Resolves once the user isn't talking, so a result isn't spoken over them. */
     async quiet(open: () => boolean) {
-      while (turns.you.text && talking() && open()) await Bun.sleep(250);
+      while (talking() && open()) await Bun.sleep(250);
+    },
+
+    /**
+     * The user started a turn. Their first transcript piece lags their
+     * voice by a second or more, so this is the earliest sign of them talking.
+     */
+    started() {
+      turns.you.heard = Date.now();
     },
 
     piece(who: VoiceLine['who'], piece: string) {

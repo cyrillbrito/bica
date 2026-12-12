@@ -31,3 +31,4 @@ The one list of work still to do on Bica. Release is what ships before the next 
 - Editor color themes. See [themes.md](docs/explorations/themes.md).
 - What the side panel next to a session belongs to. See [ui-hierarchy.md](docs/explorations/ui-hierarchy.md).
 - What's left from OpenAI's GPT-Live and Codex voice for calls and bots. See [voice-and-bots.md](docs/explorations/voice-and-bots.md).
+- A bot viewer: a canvas of widgets the bot arranges, tying its voice call, its own work, and the sessions it started together. See [agent-ui.md](docs/explorations/agent-ui.md).
