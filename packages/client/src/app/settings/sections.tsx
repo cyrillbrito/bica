@@ -311,7 +311,7 @@ export interface SettingsSection {
   content: () => JSX.Element;
 }
 
-// Today's single list, split so each part fits a screen. The ids are the
+// In the order a new install needs them: a provider before a model. The ids are the
 // URL's last segment: /settings/models.
 export const SECTIONS: SettingsSection[] = [
   {
@@ -322,18 +322,18 @@ export const SECTIONS: SettingsSection[] = [
     content: General,
   },
   {
-    id: 'models',
-    label: 'Models',
-    hint: 'What new sessions run on, and the models you pick from.',
-    icon: CpuIcon,
-    content: Models,
-  },
-  {
     id: 'providers',
     label: 'Providers',
-    hint: 'Plans you sign in to, and API keys.',
+    hint: 'Where models come from: plans you sign in to, and API keys.',
     icon: Key2Icon,
     content: Accounts,
+  },
+  {
+    id: 'models',
+    label: 'Models',
+    hint: 'The model new sessions start with, and the ones the picker offers.',
+    icon: CpuIcon,
+    content: Models,
   },
   {
     id: 'tools',
@@ -351,7 +351,7 @@ export const SECTIONS: SettingsSection[] = [
   {
     id: 'server',
     label: 'Server',
-    hint: 'The machine Bica runs on, and how to reach it.',
+    hint: 'Which server this page talks to, and the code it runs.',
     icon: ServerIcon,
     content: Server,
   },
