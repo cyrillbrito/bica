@@ -174,6 +174,9 @@ export async function startCall(sessionId: string, sdp: string) {
         );
         return;
       }
+      case 'turn.created':
+        if (event.turn?.role === 'user') said.started();
+        return;
       case 'input_transcript.added':
         if (item?.text) said.piece('you', item.text);
         return;
