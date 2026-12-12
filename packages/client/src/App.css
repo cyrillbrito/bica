@@ -291,6 +291,9 @@
 /* Touch: 44px hit areas, and 16px inputs so iOS doesn't zoom on focus. */
 @custom-variant touch (@media (pointer: coarse));
 
+/* The Mac app's window, whose title bar is hidden (ui/layout.ts). */
+@custom-variant mac (&:where([data-shell='mac'] *));
+
 /* Motion follows Settings → Appearance (ui/motion.ts): `data-motion` on
    <html> wins over the system's reduced-motion setting. */
 @custom-variant motion-safe {

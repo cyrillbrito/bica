@@ -167,6 +167,27 @@ fn is_bica(body: &[u8]) -> bool {
     serde_json::from_slice::<Health>(body).is_ok_and(|h| h.app == "bica")
 }
 
+/// The page runs up under the window buttons, which sit in the sidebar's
+/// top row, and the page learns it is in the Mac app from the user agent
+/// alone, with no native call (docs/native.md).
+#[cfg(target_os = "macos")]
+fn mac_chrome<'a, R: tauri::Runtime, M: Manager<R>>(
+    builder: WebviewWindowBuilder<'a, R, M>,
+    version: &str,
+) -> WebviewWindowBuilder<'a, R, M> {
+    builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true)
+        .traffic_light_position(tauri::LogicalPosition::new(18.0, 32.0))
+        .user_agent(&mac_user_agent(version))
+}
+
+#[cfg(any(target_os = "macos", test))]
+/// WKWebView's own user agent, which Apple froze, plus Bica's token.
+fn mac_user_agent(version: &str) -> String {
+    format!("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) BicaMac/{version}")
+}
+
 #[tauri::command]
 fn connect(
     app: tauri::AppHandle,
@@ -192,6 +213,8 @@ fn connect(
         // A fixed size on the phone makes the page wider than the screen.
         #[cfg(desktop)]
         let builder = builder.title("Bica").inner_size(1280.0, 840.0);
+        #[cfg(target_os = "macos")]
+        let builder = mac_chrome(builder, &app.package_info().version.to_string());
         builder
             .on_navigation(move |target| {
                 let origins = handle.state::<Origins>();
@@ -364,6 +387,13 @@ mod tests {
         for label in ["launcherx", "launcher-", "launcher-x", "bica-2", "bica"] {
             assert_eq!(suffix(label, PICKER), None, "{label}");
         }
+    }
+
+    #[test]
+    fn marks_the_mac_window_in_its_user_agent() {
+        let agent = mac_user_agent("1.2.3");
+        assert!(agent.starts_with("Mozilla/5.0 (Macintosh;"));
+        assert!(agent.ends_with(" BicaMac/1.2.3"));
     }
 
     #[test]

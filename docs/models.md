@@ -14,7 +14,7 @@ Exa isn't a model provider, so its card, Web access, sits in Settings → Tools,
 
 ## More than one account
 
-Add provider offers a signed-in plan again as Another account. Each request goes to the first account not near its limits, and moves to the next when one runs out or loses its sign-in. Use first sets the order. A switch resends the conversation once, since accounts don't share a prompt cache. The Bica menu at the top of the sidebar shows how much of the account in use is spent, and opens to every account's limits ([layout.md](./layout.md)).
+Add provider offers a signed-in plan again as Another account. Each request goes to the first account not near its limits, and moves to the next when one runs out or loses its sign-in. Use first sets the order. A switch resends the conversation once, since accounts don't share a prompt cache. The Bica menu at the foot of the sidebar shows how much of the account in use is spent, and opens to every account's limits ([layout.md](./layout.md)).
 
 ## Which model does what
 
