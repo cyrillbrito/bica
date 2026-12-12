@@ -94,23 +94,25 @@ export default function NewSessionForm(props: { at?: WorkspaceRef }) {
                 worktree: chat() || t().worktree,
               }}
               draft={props.at ? `new:${props.at.cwd}` : 'new'}
+              bottom={
+                <div class="flex min-h-8 min-w-0 flex-wrap items-center gap-1 px-1 pt-0.5">
+                  <ProjectSelect
+                    project={t().project}
+                    onChange={pick}
+                    onAdd={openProjectPicker}
+                  />
+                  {/* A bot's workspace holds many repos: no worktrees. */}
+                  <Show when={t().project.git && !chat() && !t().project.bot}>
+                    <WorkspaceSelect
+                      project={t().project}
+                      workspace={t().workspace}
+                      worktree={t().worktree}
+                      onChange={pick}
+                    />
+                  </Show>
+                </div>
+              }
             />
-            <div class="flex min-w-0 flex-wrap items-center gap-2 px-1">
-              <ProjectSelect
-                project={t().project}
-                onChange={pick}
-                onAdd={openProjectPicker}
-              />
-              {/* A bot's workspace holds many repos: no worktrees. */}
-              <Show when={t().project.git && !chat() && !t().project.bot}>
-                <WorkspaceSelect
-                  project={t().project}
-                  workspace={t().workspace}
-                  worktree={t().worktree}
-                  onChange={pick}
-                />
-              </Show>
-            </div>
           </div>
         );
       }}

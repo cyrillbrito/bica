@@ -6,7 +6,7 @@ import { buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
 import Empty from '@bica/ui/empty/Empty';
 import { MoonIcon } from '@bica/ui/icons/icons';
-import { listClass, rowClass } from '@bica/ui/list/List';
+import { List, rowClass } from '@bica/ui/list/List';
 import { useSettings } from '../settings';
 import ProposalActions from './ProposalActions';
 import ProposalMeta from './ProposalMeta';
@@ -45,6 +45,7 @@ export default function ProposalList() {
       when={proposals().length}
       fallback={
         <Empty
+          tray
           class="py-12"
           icon={<MoonIcon />}
           title={settings().dreams ? 'Nothing to review' : 'Dreams are off'}
@@ -71,17 +72,18 @@ export default function ProposalList() {
     >
       <For each={sections()} keyed={(s) => s.key}>
         {(s) => (
-          <section class="flex flex-col gap-2">
-            <h2 class="flex items-center gap-1.5 px-1 text-meta font-medium text-muted">
-              <span class="truncate">{s().name}</span>
-              <span class="font-normal tabular-nums">{s().list.length}</span>
-            </h2>
-            <ul class={listClass}>
-              <For each={s().list} keyed={(p) => p.id}>
-                {(p) => <Row p={p()} />}
-              </For>
-            </ul>
-          </section>
+          <List
+            title={<span class="block truncate">{s().name}</span>}
+            aside={
+              <span class="text-meta text-muted tabular-nums">
+                {s().list.length}
+              </span>
+            }
+          >
+            <For each={s().list} keyed={(p) => p.id}>
+              {(p) => <Row p={p()} />}
+            </For>
+          </List>
         )}
       </For>
     </Show>

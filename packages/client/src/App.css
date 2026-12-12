@@ -314,8 +314,13 @@
       @apply rounded-sm bg-well px-1 py-px font-mono;
       font-size: max(0.85em, var(--text-meta));
     }
+    /* BoardUI's code tray: a grey tray holding a white card (the kit's
+       CodeBlock). */
     & pre {
-      @apply overflow-x-auto overscroll-x-contain rounded-card border border-line bg-well px-3.5 py-3 font-mono text-code [scrollbar-width:thin];
+      @apply code-tray font-mono text-code;
+    }
+    & pre > code {
+      @apply code-card block overflow-x-auto overscroll-x-contain px-3.5 py-3 [scrollbar-width:thin];
     }
     & :is(ul, ol) {
       @apply flex flex-col gap-1 pl-5;

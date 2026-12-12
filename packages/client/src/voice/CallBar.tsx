@@ -9,6 +9,7 @@ import {
   MicIcon,
   MicOffIcon,
 } from '@bica/ui/icons/icons';
+import { trayClass } from '@bica/ui/settings-card/SettingsCard';
 
 // Each bar's share of the level, so the meter has a shape at rest and moving.
 const BARS = [0.5, 0.85, 1, 0.75, 0.45];
@@ -125,99 +126,101 @@ export default function CallBar(props: {
           props.busy && c().phase === 'live' && !c().talking;
         let picker!: HTMLInputElement;
         return (
-          <div
-            // The composer's frame: the panel takes its place during a call.
-            class="appear flex flex-col gap-1 rounded-tray border border-surface bg-surface py-2.5 pr-2.5 pl-3 shadow-float"
-            role="group"
-            aria-label="Voice call"
-          >
-            <div class="flex min-h-8 items-center gap-3 py-1" role="status">
-              <Meter
-                who={c().talking}
-                still={c().phase !== 'live' || c().muted}
-                working={working()}
-              />
-              <Show
-                when={c().talking === 'you' ? c().caption : undefined}
-                fallback={
-                  <span
-                    class={[
-                      'text-read',
-                      c().phase === 'error' ||
-                      c().micSilent ||
-                      c().photoNote?.failed
-                        ? 'text-danger-ink'
-                        : props.busy &&
-                            c().phase === 'live' &&
-                            !c().muted &&
-                            c().talking !== 'voice'
-                          ? 'shimmer text-muted'
-                          : 'text-muted',
-                    ]}
-                  >
-                    {state()}
-                  </span>
-                }
-              >
-                {(caption) => <Caption text={caption()} />}
-              </Show>
-            </div>
-            <div class="-ml-1.5 flex items-center gap-0.5">
-              {/* Where the composer has it. Shown while connecting too, so the
+          // The composer's tray and box: the panel takes its place during a call.
+          <div class={[trayClass, 'appear shadow-float']}>
+            <div
+              class="flex flex-col gap-1 rounded-sheet border border-line bg-surface py-2.5 pr-2.5 pl-3 shadow-raised"
+              role="group"
+              aria-label="Voice call"
+            >
+              <div class="flex min-h-8 items-center gap-3 py-1" role="status">
+                <Meter
+                  who={c().talking}
+                  still={c().phase !== 'live' || c().muted}
+                  working={working()}
+                />
+                <Show
+                  when={c().talking === 'you' ? c().caption : undefined}
+                  fallback={
+                    <span
+                      class={[
+                        'text-read',
+                        c().phase === 'error' ||
+                        c().micSilent ||
+                        c().photoNote?.failed
+                          ? 'text-danger-ink'
+                          : props.busy &&
+                              c().phase === 'live' &&
+                              !c().muted &&
+                              c().talking !== 'voice'
+                            ? 'shimmer text-muted'
+                            : 'text-muted',
+                      ]}
+                    >
+                      {state()}
+                    </span>
+                  }
+                >
+                  {(caption) => <Caption text={caption()} />}
+                </Show>
+              </div>
+              <div class="-ml-1.5 flex items-center gap-0.5">
+                {/* Where the composer has it. Shown while connecting too, so the
                   model picker doesn't move once the call is live. On a phone,
                   the picker offers the camera. */}
-              <Button
-                square
-                variant="ghost"
-                size="compact"
-                title="Add a photo"
-                disabled={c().phase !== 'live'}
-                onClick={() => picker.click()}
-              >
-                <ImageIcon />
-              </Button>
-              <input
-                ref={(el) => (picker = el)}
-                type="file"
-                accept="image/*"
-                multiple
-                hidden
-                onChange={(e) => {
-                  const files = [...(e.currentTarget.files ?? [])];
-                  // Cleared so picking the same file again still fires.
-                  e.currentTarget.value = '';
-                  void addPhotos(files);
-                }}
-              />
-              {props.controls}
-              <div class="ml-auto" />
-              <Show when={c().phase === 'live'}>
                 <Button
                   square
                   variant="ghost"
                   size="compact"
-                  round
-                  title={c().muted ? 'Unmute' : 'Mute'}
-                  aria-pressed={c().muted ? 'true' : 'false'}
-                  class={c().muted ? 'bg-active text-danger-ink' : undefined}
-                  onClick={toggleMute}
+                  title="Add a photo"
+                  disabled={c().phase !== 'live'}
+                  onClick={() => picker.click()}
                 >
-                  <Show when={c().muted} fallback={<MicIcon />}>
-                    <MicOffIcon />
-                  </Show>
+                  <ImageIcon />
                 </Button>
-              </Show>
-              <Button
-                square
-                class="ml-1 [&_svg]:size-3.5 [&_svg]:stroke-[2.25]"
-                variant="danger"
-                size="compact"
-                round
-                title={c().phase === 'error' ? 'Close' : 'End call'}
-                onClick={endCall}
-              >
-                <HangUpIcon />
-              </Button>
+                <input
+                  ref={(el) => (picker = el)}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  onChange={(e) => {
+                    const files = [...(e.currentTarget.files ?? [])];
+                    // Cleared so picking the same file again still fires.
+                    e.currentTarget.value = '';
+                    void addPhotos(files);
+                  }}
+                />
+                {props.controls}
+                <div class="ml-auto" />
+                <Show when={c().phase === 'live'}>
+                  <Button
+                    square
+                    variant="ghost"
+                    size="compact"
+                    round
+                    title={c().muted ? 'Unmute' : 'Mute'}
+                    aria-pressed={c().muted ? 'true' : 'false'}
+                    class={c().muted ? 'bg-active text-danger-ink' : undefined}
+                    onClick={toggleMute}
+                  >
+                    <Show when={c().muted} fallback={<MicIcon />}>
+                      <MicOffIcon />
+                    </Show>
+                  </Button>
+                </Show>
+                <Button
+                  square
+                  class="ml-1 [&_svg]:size-3.5 [&_svg]:stroke-[2.25]"
+                  variant="danger"
+                  size="compact"
+                  round
+                  title={c().phase === 'error' ? 'Close' : 'End call'}
+                  onClick={endCall}
+                >
+                  <HangUpIcon />
+                </Button>
+              </div>
             </div>
           </div>
         );

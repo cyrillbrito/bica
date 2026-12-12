@@ -10,7 +10,7 @@ import { paths } from '../router';
 import { confirmAction } from '@bica/ui/confirm/Confirm';
 import Empty from '@bica/ui/empty/Empty';
 import { ClockIcon, DeleteIcon, SessionIcon } from '@bica/ui/icons/icons';
-import { listClass, noteClass, rowClass } from '@bica/ui/list/List';
+import { List, rowClass } from '@bica/ui/list/List';
 import { timeUntil } from '@bica/ui/time/time';
 import { toast } from '@bica/ui/toast/Toast';
 import { deleteSchedule, useSchedules } from './schedules';
@@ -26,6 +26,7 @@ export default function ScheduleList() {
       when={schedules().length}
       fallback={
         <Empty
+          tray
           class="py-12"
           icon={<ClockIcon />}
           title="No schedules yet"
@@ -48,15 +49,18 @@ export default function ScheduleList() {
         </Empty>
       }
     >
-      <ul class={listClass}>
+      <List
+        footer={
+          <>
+            Times are the dev machine’s. A schedule due while it sleeps or Bica
+            is off fires once it’s back.
+          </>
+        }
+      >
         <For each={schedules()} keyed={(s) => s.id}>
           {(s) => <Row s={s()} />}
         </For>
-      </ul>
-      <p class={noteClass}>
-        Times are the dev machine’s. A schedule due while it sleeps or Bica is
-        off fires once it’s back.
-      </p>
+      </List>
     </Show>
   );
 }

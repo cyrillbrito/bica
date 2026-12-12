@@ -1,3 +1,4 @@
+import type { JSX } from '@solidjs/web';
 import { useNavigate } from '@solidjs/router';
 import { createSignal } from 'solid-js';
 
@@ -30,6 +31,8 @@ export default function StartComposer(props: {
   // Where the typed draft is kept, e.g. "new" on the home page.
   draft: string;
   placeholder?: string;
+  // On the composer's tray under the box, e.g. the project and folder.
+  bottom?: JSX.Element;
 }) {
   const navigate = useNavigate();
   const settings = useSettings();
@@ -91,6 +94,7 @@ export default function StartComposer(props: {
           icon: <ClockIcon />,
         }}
         controls={<ModelPicker value={choice()} onChange={setChoice} />}
+        bottom={props.bottom}
       />
       <ScheduleDialog
         ref={(p) => (picker = p)}

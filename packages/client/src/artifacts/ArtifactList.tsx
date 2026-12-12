@@ -4,7 +4,7 @@ import { buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
 import Empty from '@bica/ui/empty/Empty';
 import { ArtifactIcon, SessionIcon } from '@bica/ui/icons/icons';
-import { listClass, rowClass } from '@bica/ui/list/List';
+import { List, rowClass } from '@bica/ui/list/List';
 import { age, clockTime } from '@bica/ui/time/time';
 import { artifactHref, useArtifacts } from './artifacts';
 
@@ -16,6 +16,7 @@ export default function ArtifactList() {
       when={artifacts().list.length}
       fallback={
         <Empty
+          tray
           class="py-12"
           icon={<ArtifactIcon />}
           title="No artifacts yet"
@@ -38,7 +39,7 @@ export default function ArtifactList() {
         </Empty>
       }
     >
-      <ul class={listClass}>
+      <List>
         <For each={artifacts().list} keyed={(a) => a.name}>
           {(a) => (
             <li>
@@ -64,7 +65,7 @@ export default function ArtifactList() {
             </li>
           )}
         </For>
-      </ul>
+      </List>
     </Show>
   );
 }

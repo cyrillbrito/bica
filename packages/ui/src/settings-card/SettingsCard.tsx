@@ -42,21 +42,11 @@ export function SettingsCard(props: {
 }) {
   return (
     <section class={[trayClass, props.class]}>
-      <Show when={props.title || props.description || props.aside}>
-        <header class="flex min-h-10 items-center gap-3 px-3 pt-2 pb-2.5">
-          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <Show when={props.title}>
-              <h2 class="text-body-medium text-fg">{props.title}</h2>
-            </Show>
-            <Show when={props.description}>
-              <p class="text-caption-1-regular text-pretty text-muted">
-                {props.description}
-              </p>
-            </Show>
-          </div>
-          {props.aside}
-        </header>
-      </Show>
+      <TrayHeader
+        title={props.title}
+        description={props.description}
+        aside={props.aside}
+      />
       <Show when={props.children}>
         <div class={trayCardClass}>{props.children}</div>
       </Show>
@@ -64,13 +54,40 @@ export function SettingsCard(props: {
         <div class="px-3 pb-2">{props.bare}</div>
       </Show>
       <Show when={props.footer}>
-        <div class="px-3 pt-2 pb-1.5 text-caption-1-regular text-pretty text-muted">
-          {props.footer}
-        </div>
+        <div class={trayFooterClass}>{props.footer}</div>
       </Show>
     </section>
   );
 }
+
+/** A tray's title, its grey line, and what sits at the end; nothing when all are empty. */
+export function TrayHeader(props: {
+  title?: JSX.Element;
+  description?: JSX.Element;
+  aside?: JSX.Element;
+}) {
+  return (
+    <Show when={props.title || props.description || props.aside}>
+      <header class="flex min-h-10 items-center gap-3 px-3 pt-2 pb-2.5">
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <Show when={props.title}>
+            <h2 class="text-body-medium text-fg">{props.title}</h2>
+          </Show>
+          <Show when={props.description}>
+            <p class="text-caption-1-regular text-pretty text-muted">
+              {props.description}
+            </p>
+          </Show>
+        </div>
+        {props.aside}
+      </header>
+    </Show>
+  );
+}
+
+/** The grey note under a tray's card. */
+export const trayFooterClass =
+  'px-3 pt-2 pb-1.5 text-caption-1-regular text-pretty text-muted';
 
 function Label(props: { label: JSX.Element; hint?: JSX.Element }) {
   return (
