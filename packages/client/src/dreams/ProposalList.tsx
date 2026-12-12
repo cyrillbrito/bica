@@ -3,9 +3,9 @@ import { For, Show, createMemo } from 'solid-js';
 import type { DreamProposal } from '@bica/shared/protocol';
 import { useProjects } from '../projects/projects';
 import { buttonClass } from '@bica/ui/button/Button';
-import { MoonClearIcon } from '@bica/ui/icons/icons';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
+import { MoonIcon } from '../ui/icons';
 import { listClass, rowClass } from '../ui/PageBody';
 import { useSettings } from '../settings';
 import ProposalActions from './ProposalActions';
@@ -46,7 +46,7 @@ export default function ProposalList() {
       fallback={
         <Empty
           class="py-12"
-          icon={<MoonClearIcon />}
+          icon={<MoonIcon />}
           title={settings().dreams ? 'Nothing to review' : 'Dreams are off'}
           action={
             settings().dreams ? undefined : (

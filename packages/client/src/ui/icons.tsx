@@ -37,6 +37,12 @@ import type { IconNode } from 'lucide';
 import Image from 'lucide/dist/esm/icons/image.mjs';
 import Info from 'lucide/dist/esm/icons/info.mjs';
 import Keyboard from 'lucide/dist/esm/icons/keyboard.mjs';
+import KeyRound from 'lucide/dist/esm/icons/key-round.mjs';
+import Palette from 'lucide/dist/esm/icons/palette.mjs';
+import Cpu from 'lucide/dist/esm/icons/cpu.mjs';
+import Plug from 'lucide/dist/esm/icons/plug.mjs';
+import Server from 'lucide/dist/esm/icons/server.mjs';
+import ChevronLeft from 'lucide/dist/esm/icons/chevron-left.mjs';
 import Lightbulb from 'lucide/dist/esm/icons/lightbulb.mjs';
 import List from 'lucide/dist/esm/icons/list.mjs';
 import ListFilter from 'lucide/dist/esm/icons/list-filter.mjs';
@@ -98,10 +104,11 @@ function drawn(node: IconNode) {
 }
 
 // Lucide's shapes, drawn by us: `lucide-solid` is built for Solid 1.
+// `class` sizes or hides one, as the kit's Button does with its icon.
 function icon(node: IconNode, extra?: string) {
-  return () => (
+  return (props: { class?: string } = {}) => (
     <svg
-      class={['size-4 shrink-0', extra]}
+      class={['size-4 shrink-0', extra, props.class]}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -233,6 +240,13 @@ export const QuestionIcon = icon(MessageCircleQuestion);
 export const PinIcon = icon(Pin);
 export const KeyboardIcon = icon(Keyboard);
 export const ThemeIcon = icon(SunMoon);
+// Settings sections.
+export const AppearanceIcon = icon(Palette);
+export const ProviderIcon = icon(KeyRound);
+export const ModelIcon = icon(Cpu);
+export const ConnectionIcon = icon(Plug);
+export const ServerIcon = icon(Server);
+export const ChevronLeftIcon = icon(ChevronLeft);
 
 // The app shell: the sidebar's menu, the command menu, themes.
 export const ChevronsUpDownIcon = icon(ChevronsUpDown);

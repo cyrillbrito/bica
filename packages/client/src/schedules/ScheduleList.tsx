@@ -1,14 +1,16 @@
-import { For, Show } from 'solid-js';
+import { For, Show, createSignal } from 'solid-js';
 
-import { Button, buttonClass } from '@bica/ui/button/Button';
-import { ChatNewIcon, DeleteBinIcon, TimeIcon } from '@bica/ui/icons/icons';
+import { buttonClass } from '@bica/ui/button/Button';
 import type { Schedule } from '@bica/shared/protocol';
 import { momentWords, timeWords } from '@bica/shared/schedules';
 import { useBots } from '../bots/bots';
 import { useProjects } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { paths } from '../router';
+import { IconButton } from '../ui/Button';
+import { confirmAction } from '../ui/Confirm';
 import Empty from '../ui/Empty';
+import { ClockIcon, DeleteIcon, SessionIcon } from '../ui/icons';
 import { listClass, noteClass, rowClass } from '../ui/PageBody';
 import { timeUntil } from '../ui/time';
 import { toast } from '../ui/Toast';
@@ -26,14 +28,14 @@ export default function ScheduleList() {
       fallback={
         <Empty
           class="py-12"
-          icon={<TimeIcon />}
+          icon={<ClockIcon />}
           title="No schedules yet"
           action={
             <a
               href={paths()}
               class={buttonClass({ variant: 'secondary', size: 'small' })}
             >
-              <ChatNewIcon />
+              <SessionIcon />
               <span class="px-0.5">New session</span>
             </a>
           }
@@ -58,6 +60,24 @@ export default function ScheduleList() {
 
 function Row(props: { s: Schedule }) {
   const repeat = () => 'cron' in props.s.time;
+  const [deleting, setDeleting] = createSignal(false, {
+    name: 'scheduleDeleting',
+  });
+  const remove = async () => {
+    const yes = await confirmAction({
+      title: 'Delete schedule?',
+      message: `“${props.s.prompt.slice(0, 120)}${props.s.prompt.length > 120 ? '…' : ''}” won’t run again.`,
+      action: 'Delete',
+    });
+    if (!yes) return;
+    setDeleting(true);
+    try {
+      await deleteSchedule(props.s.id);
+    } catch (error) {
+      toast.error(error);
+      setDeleting(false);
+    }
+  };
   return (
     <li class={[rowClass, 'items-start']}>
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -79,16 +99,15 @@ function Row(props: { s: Schedule }) {
         </span>
         <Where s={props.s} />
       </span>
-      <Button
-        variant="ghost"
-        size="small"
-        square
-        icon={DeleteBinIcon}
-        aria-label="Delete schedule"
+      <IconButton
         title="Delete schedule"
-        class="-my-1 -mr-2"
-        onClick={() => deleteSchedule(props.s.id).catch(toast.error)}
-      />
+        size="md"
+        class="-my-1 -mr-1.5"
+        loading={deleting()}
+        onClick={() => void remove()}
+      >
+        <DeleteIcon />
+      </IconButton>
     </li>
   );
 }

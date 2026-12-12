@@ -1,9 +1,9 @@
 import { For, Show } from 'solid-js';
 
 import { buttonClass } from '@bica/ui/button/Button';
-import { ChatNewIcon, PagesIcon } from '@bica/ui/icons/icons';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
+import { ArtifactIcon, SessionIcon } from '../ui/icons';
 import { listClass, rowClass } from '../ui/PageBody';
 import { age, clockTime } from '../ui/time';
 import { artifactHref, useArtifacts } from './artifacts';
@@ -17,14 +17,14 @@ export default function ArtifactList() {
       fallback={
         <Empty
           class="py-12"
-          icon={<PagesIcon />}
+          icon={<ArtifactIcon />}
           title="No artifacts yet"
           action={
             <a
               href={paths()}
               class={buttonClass({ variant: 'secondary', size: 'small' })}
             >
-              <ChatNewIcon />
+              <SessionIcon />
               <span class="px-0.5">New session</span>
             </a>
           }

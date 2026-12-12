@@ -1,10 +1,10 @@
 import { Title } from '@solidjs/meta';
 
 import { buttonClass } from '@bica/ui/button/Button';
-import { SearchIcon } from '@bica/ui/icons/icons';
 import TopBar from '../app/TopBar';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
+import { SearchIcon } from '../ui/icons';
 
 export default function NotFound() {
   return (
