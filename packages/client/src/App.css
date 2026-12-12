@@ -2,7 +2,7 @@
 @layer ui-sdk;
 
 @import 'tailwindcss';
-/* The layout spike: packages/ui's look under :root[data-layout='next']. */
+/* packages/ui's look, under :root[data-layout='next'] (set in Document.tsx). */
 @import '@fontsource-variable/inter';
 @source '../../ui/src';
 

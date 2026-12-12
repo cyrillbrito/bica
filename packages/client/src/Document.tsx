@@ -8,7 +8,7 @@ import { themeBootScript } from './ui/theme';
 // its <body> in the browser.
 export default function Document(props: ParentProps) {
   return (
-    <html lang="en">
+    <html lang="en" data-layout="next">
       <head>
         <meta charset="utf-8" />
         <meta

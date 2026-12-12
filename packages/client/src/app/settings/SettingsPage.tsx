@@ -1,34 +1,11 @@
 import { Title } from '@solidjs/meta';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { For, Show, createEffect, onSettled } from 'solid-js';
+import { For, Show, onSettled } from 'solid-js';
 
 import { ArrowLeftSIcon, ArrowRightSIcon } from '@bica/ui/icons/icons';
 import { paths } from '../../router';
 import TopBar from '../TopBar';
-import { isNext } from '../next/mode';
 import { SECTIONS, sectionById, sectionFromAnchor } from './sections';
-
-// The old layout's single page: every section, one after another.
-function AllSections() {
-  const location = useLocation();
-  createEffect(
-    () => location.hash,
-    (hash) => {
-      const id = sectionFromAnchor(hash) ?? hash.slice(1);
-      document.getElementById(id)?.scrollIntoView();
-    },
-    { name: 'settingsSection' },
-  );
-  return (
-    <For each={SECTIONS}>
-      {(s) => (
-        <div id={s.id} class="flex flex-col gap-6">
-          {s.content()}
-        </div>
-      )}
-    </For>
-  );
-}
 
 // The phone's first settings screen: a list of sections, each opening its
 // own page, as iOS Settings does. Desktop goes straight to General, since
@@ -66,7 +43,7 @@ export default function SettingsPage(props: { section?: string }) {
   const section = () => sectionById(props.section);
 
   onSettled(() => {
-    if (!isNext() || props.section) return;
+    if (props.section) return;
     const fromAnchor = sectionFromAnchor(location.hash);
     if (fromAnchor) navigate(paths.settings(fromAnchor)(), { replace: true });
     else if (matchMedia('(min-width: 768px)').matches)
@@ -76,8 +53,8 @@ export default function SettingsPage(props: { section?: string }) {
   return (
     <>
       <Title>{section() ? `${section()!.label} · Settings` : 'Settings'}</Title>
-      <TopBar bare={isNext()}>
-        <Show when={isNext() && section()}>
+      <TopBar bare>
+        <Show when={section()}>
           <a
             href={paths.settings()}
             aria-label="All settings"
@@ -88,21 +65,9 @@ export default function SettingsPage(props: { section?: string }) {
         </Show>
         <h1 class="truncate font-semibold">{section()?.label ?? 'Settings'}</h1>
       </TopBar>
-      <div
-        class={[
-          'flex-1 overflow-y-auto overscroll-contain',
-          !isNext() && 'border-t border-line',
-        ]}
-      >
+      <div class="flex-1 overflow-y-auto overscroll-contain">
         <div class="chat-column flex flex-col gap-6 py-8">
-          <Show
-            when={section()}
-            fallback={
-              <Show when={isNext()} fallback={<AllSections />}>
-                <SectionList />
-              </Show>
-            }
-          >
+          <Show when={section()} fallback={<SectionList />}>
             {(s) => <>{s().content()}</>}
           </Show>
         </div>

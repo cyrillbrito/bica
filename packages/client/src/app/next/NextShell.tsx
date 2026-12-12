@@ -14,7 +14,6 @@ import {
   sliding,
 } from '../../ui/layout';
 import { reportError } from '../../telemetry/telemetry';
-import { centreView, panelMode } from './mode';
 import NextPanel from './NextPanel';
 import NextSidebar from './NextSidebar';
 
@@ -58,24 +57,13 @@ export default function NextShell(props: { children: JSX.Element }) {
         ]}
         style={{ '--sidebar-w': '0px', '--panel-w': '0px' }}
       >
-        <div class="flex min-h-0 flex-1">
-          {/* Inline mode: the files or changes sit beside the page they open
-              into, inside the card, so a diff gets the card's full width. */}
-          <Show when={panelMode() === 'tabs' && centreView() !== 'chat'}>
-            <div class="hidden w-80 shrink-0 border-r border-line md:flex">
-              <Loading fallback={<aside class="flex-1" />}>
-                <NextPanel tabs={false} />
-              </Loading>
-            </div>
-          </Show>
-          <div class="@container flex min-w-0 flex-1 flex-col">
-            {props.children}
-          </div>
+        <div class="@container flex min-w-0 flex-1 flex-col">
+          {props.children}
         </div>
       </main>
 
-      {/* Side mode: a column on the ground from xl, like the sidebar. */}
-      <Show when={panelMode() === 'side' && !noPanels() && inWorkspace()}>
+      {/* From xl, files and changes are a column, like the sidebar. */}
+      <Show when={!noPanels() && inWorkspace()}>
         <div
           class={[
             'hidden shrink-0 overflow-hidden xl:flex',

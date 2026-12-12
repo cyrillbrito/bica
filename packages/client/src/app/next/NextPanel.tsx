@@ -18,6 +18,7 @@ import Empty from '../../ui/Empty';
 import Failed from '../../ui/Failed';
 import { stored } from '../../ui/stored';
 import { ToolButton } from './NextSidebar';
+import { reportError } from '../../telemetry/telemetry';
 
 export type PanelTab = 'files' | 'git';
 const TABS = { files: filesTab, git: gitTab } as const;
@@ -26,15 +27,10 @@ const [picked, setPicked] = stored<PanelTab>('next.panelTab', 'git', [
   'files',
   'git',
 ]);
-export { picked as panelTab, setPicked as setPanelTab };
 
-/**
- * The workspace's files and changes, for the side column, the phone's sheet,
- * and the inline column. `tabs` false: a parent picks the tab (the inline
- * column, where the centre header holds the switch).
- */
+// The workspace's files and changes, for the side column and the phone's
+// sheet.
 export default function NextPanel(props: {
-  tabs?: boolean;
   // In the side column: the sidebar's card, so the two match.
   card?: boolean;
   onClose?: () => void;
@@ -83,26 +79,17 @@ export default function NextPanel(props: {
           </>
         }
       >
-        <Show
-          when={props.tabs !== false}
-          fallback={
-            <span class="px-1 text-body-medium">
-              {picked() === 'git' ? 'Changes' : 'Files'}
-            </span>
-          }
-        >
-          <PillTabs
-            label="Side panel"
-            value={picked()}
-            onChange={setPicked}
-            tabs={[
-              { value: 'git', label: 'Changes', icon: GitCommitIcon },
-              { value: 'files', label: 'Files', icon: FileList3Icon },
-            ]}
-          />
-        </Show>
+        <PillTabs
+          label="Side panel"
+          value={picked()}
+          onChange={setPicked}
+          tabs={[
+            { value: 'git', label: 'Changes', icon: GitCommitIcon },
+            { value: 'files', label: 'Files', icon: FileList3Icon },
+          ]}
+        />
       </PanelHeader>
-      <Errored fallback={(error) => <Failed error={error()} />}>
+      <Errored fallback={(error) => <Failed error={reportError(error())} />}>
         <Loading on={[location.pathname, current()?.workspace.path, picked()]}>
           <Show
             when={current()}

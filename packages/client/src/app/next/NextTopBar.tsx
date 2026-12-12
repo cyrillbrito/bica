@@ -1,17 +1,8 @@
-import { useLocation, useNavigate } from '@solidjs/router';
+import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
-import {
-  ArrowLeftSIcon,
-  ArrowRightSIcon,
-  LayoutLeftIcon,
-  LayoutRightIcon,
-} from '@bica/ui/icons/icons';
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@bica/ui/segmented-control/SegmentedControl';
+import { LayoutLeftIcon, LayoutRightIcon } from '@bica/ui/icons/icons';
 import { needsYou } from '@bica/shared/status';
 import { paths } from '../../router';
 import { useSessions } from '../../sessions/sessions';
@@ -22,15 +13,7 @@ import {
   toggleSidebar,
 } from '../../ui/layout';
 import CallPill from '../../voice/CallPill';
-import {
-  centreView,
-  macChrome,
-  panelMode,
-  setCentreView,
-  type CentreView,
-} from './mode';
-import { setPanelTab } from './NextPanel';
-import { MacLights, ToolButton } from './NextSidebar';
+import { ToolButton } from './NextSidebar';
 
 function AttentionCount() {
   const sessions = useSessions();
@@ -52,9 +35,8 @@ function AttentionCount() {
   );
 }
 
-// The centre card's header: the page's title and where it runs on the left,
-// its own actions on the right. When the sidebar hides, the window buttons
-// and the sidebar's own toggles move here, so they stay in one corner.
+// The page's header: its title on the left, its own actions on the right.
+// When the sidebar hides, its toggle moves here.
 export default function NextTopBar(props: {
   children?: JSX.Element;
   actions?: JSX.Element;
@@ -63,14 +45,7 @@ export default function NextTopBar(props: {
   bare?: boolean;
 }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const onWorkspacePage = () => /^\/[ps]\//.test(location.pathname);
-  const pick = (v: CentreView) => {
-    setCentreView(v);
-    if (v !== 'chat') setPanelTab(v);
-    // Back to the chat closes the file over it too.
-    else if (location.search) navigate(location.pathname);
-  };
   return (
     <header
       class={[
@@ -78,11 +53,6 @@ export default function NextTopBar(props: {
         props.bare && !sidebarHidden() && 'md:hidden',
       ]}
     >
-      <Show when={sidebarHidden() && macChrome()}>
-        <span class="max-md:hidden">
-          <MacLights />
-        </span>
-      </Show>
       <span class={['relative', !sidebarHidden() && 'md:hidden']}>
         <ToolButton
           icon={LayoutLeftIcon}
@@ -95,53 +65,17 @@ export default function NextTopBar(props: {
           <AttentionCount />
         </Loading>
       </span>
-      <Show when={sidebarHidden() && macChrome()}>
-        <span class="flex max-md:hidden">
-          <ToolButton
-            icon={ArrowLeftSIcon}
-            label="Back (⌘[)"
-            onClick={() => history.back()}
-          />
-          <ToolButton
-            icon={ArrowRightSIcon}
-            label="Forward (⌘])"
-            onClick={() => history.forward()}
-          />
-        </span>
-      </Show>
       <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-body-regular [&_h1]:truncate [&_h1]:text-body-medium">
         {props.children}
       </div>
       <CallPill />
       {props.actions}
       <Show when={!noPanels() && onWorkspacePage()}>
-        <Show
-          when={panelMode() === 'tabs'}
-          fallback={
-            <ToolButton
-              icon={LayoutRightIcon}
-              label="Files and changes (⌥⌘B)"
-              onClick={toggleSidePanel}
-            />
-          }
-        >
-          <SegmentedControl
-            class="max-md:hidden"
-            value={centreView()}
-            onValueChange={(v) => pick(v as CentreView)}
-            aria-label="Show"
-          >
-            <SegmentedControlItem value="chat">Chat</SegmentedControlItem>
-            <SegmentedControlItem value="git">Changes</SegmentedControlItem>
-            <SegmentedControlItem value="files">Files</SegmentedControlItem>
-          </SegmentedControl>
-          <ToolButton
-            icon={LayoutRightIcon}
-            label="Files and changes"
-            class="md:hidden"
-            onClick={toggleSidePanel}
-          />
-        </Show>
+        <ToolButton
+          icon={LayoutRightIcon}
+          label="Files and changes (⌥⌘B)"
+          onClick={toggleSidePanel}
+        />
       </Show>
     </header>
   );

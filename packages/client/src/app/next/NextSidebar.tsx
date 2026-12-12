@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from '@solidjs/router';
+import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import {
   For,
@@ -16,14 +16,13 @@ import { Kbd } from '@bica/ui/kbd/Kbd';
 import {
   AddIcon,
   ArrowLeftSIcon,
-  ArrowRightSIcon,
+  LayoutLeftIcon,
   ChatNewIcon,
   ExpandUpDownIcon,
   Folder3Icon,
   FolderOpenIcon,
   GitBranchIcon,
   Home5Icon,
-  LayoutLeftIcon,
   MoonIcon,
   PagesIcon,
   SearchIcon,
@@ -56,7 +55,6 @@ import { bySection, workspaceGroups, type Group } from '../sidebar/groups';
 import { createSidebarMenus } from '../sidebar/menus';
 import { PANEL_CARD } from './chrome';
 import { SECTIONS } from '../settings/sections';
-import { macChrome } from './mode';
 
 // The data both sidebar shapes read: every live session, what needs you,
 // what runs, and the projects with their workspaces.
@@ -140,19 +138,6 @@ export function ToolButton(props: {
 }
 
 /** The Mac's window buttons, drawn only to judge the top row in a browser. */
-export function MacLights() {
-  return (
-    <div
-      class="flex w-[70px] shrink-0 items-center gap-2 pl-1"
-      aria-hidden="true"
-    >
-      <span class="size-3 rounded-full" style={{ background: '#ff5f57' }} />
-      <span class="size-3 rounded-full" style={{ background: '#febc2e' }} />
-      <span class="size-3 rounded-full" style={{ background: '#28c840' }} />
-    </div>
-  );
-}
-
 // BoardUI's account switcher, as the server you're on: the Mac app has one
 // server, a browser or the phone may have more (a switcher is on the list).
 function ServerRow() {
@@ -174,30 +159,10 @@ function ServerRow() {
   );
 }
 
-// In the Mac app the title bar is hidden (mac-app-chrome.html): the top row
-// holds the window buttons, back and forward, and room to drag the window.
 function TopRow() {
   return (
     <div class="box-content flex h-12 shrink-0 items-center gap-0.5 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))]">
-      <Show when={macChrome()} fallback={<ServerRow />}>
-        <span class="contents max-md:hidden">
-          <MacLights />
-          <ToolButton
-            icon={ArrowLeftSIcon}
-            label="Back (⌘[)"
-            onClick={() => history.back()}
-          />
-          <ToolButton
-            icon={ArrowRightSIcon}
-            label="Forward (⌘])"
-            onClick={() => history.forward()}
-          />
-          <span class="flex-1 self-stretch" data-tauri-drag-region />
-        </span>
-        <span class="contents md:hidden">
-          <ServerRow />
-        </span>
-      </Show>
+      <ServerRow />
       <ToolButton
         icon={LayoutLeftIcon}
         label="Hide the sidebar (⌘B)"

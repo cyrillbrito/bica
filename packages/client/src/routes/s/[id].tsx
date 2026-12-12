@@ -43,7 +43,6 @@ import { MenuButton, type MenuEntry } from '../../ui/ContextMenu';
 import TitleInput from '../../sessions/TitleInput';
 import TopBar from '../../app/TopBar';
 import ComposerStatus from '../../app/next/ComposerStatus';
-import { isNext } from '../../app/next/mode';
 import { IconButton } from '../../ui/Button';
 import Empty from '../../ui/Empty';
 import {
@@ -330,17 +329,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <TopBar
         actions={
           <>
-            <Show when={!isNext()}>
-              <Ready>
-                {(v) => (
-                  <ContextChip
-                    id={props.params.id!}
-                    view={v()}
-                    usage={usage()!}
-                  />
-                )}
-              </Ready>
-            </Show>
             <MenuButton size="md" title="Session actions" items={sessionMenu} />
           </>
         }
@@ -410,10 +398,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <div class="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={stick.scroller}
-          class={[
-            'flex flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain',
-            !isNext() && 'border-t border-line',
-          ]}
+          class="flex flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain"
           inert={!!open()}
         >
           <div
@@ -561,21 +546,19 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                   controls={modelPicker()}
                   onCall={() => void startCall(props.params.id!)}
                 />
-                <Show when={isNext()}>
-                  <ComposerStatus
-                    context={
-                      <Ready>
-                        {(v) => (
-                          <ContextChip
-                            id={props.params.id!}
-                            view={v()}
-                            usage={usage()!}
-                          />
-                        )}
-                      </Ready>
-                    }
-                  />
-                </Show>
+                <ComposerStatus
+                  context={
+                    <Ready>
+                      {(v) => (
+                        <ContextChip
+                          id={props.params.id!}
+                          view={v()}
+                          usage={usage()!}
+                        />
+                      )}
+                    </Ready>
+                  }
+                />
               </div>
             </div>
           </div>
