@@ -34,6 +34,7 @@ import { OptionList, optionClass } from '@bica/ui/option/Option';
 import { MenuPopover } from '@bica/ui/menu-popover/MenuPopover';
 import { errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
+import { trayClass } from '@bica/ui/settings-card/SettingsCard';
 
 // `ref` is the n of its `[Image #n]` marker. While it's still being read,
 // `data` is empty and `preview` shows the file as picked.
@@ -109,8 +110,10 @@ export default function Composer(props: {
   onCall?: () => void;
   // Another way to send, under the send button's chevron, e.g. Schedule.
   alternate?: { label: string; hint: string; icon: JSX.Element };
-  // Above the text, inside the box, e.g. the queued prompts.
+  // On the tray above the box, e.g. the queued prompts.
   top?: JSX.Element;
+  // On the tray under the box, e.g. where the session runs.
+  bottom?: JSX.Element;
   // A run is working: sending steers, ⌘Enter queues, and a stop button shows.
   busy?: boolean;
   onStop?: () => Promise<unknown>;
@@ -383,18 +386,15 @@ export default function Composer(props: {
   };
 
   return (
-    // A tray behind the card, after affectUI's Chat Composer: queued prompts
-    // and warnings sit on it, above the box. It reaches 4px past the card,
-    // so the card stays where it was. It only shows with something on it:
-    // everything that turns up there enters with `appear`.
-    <div class="-m-1 flex flex-col rounded-tray p-1 transition-colors duration-200 has-[[data-tray]_.appear]:bg-well">
-      <div data-tray class="flex flex-col px-1">
-        {props.top}
-      </div>
+    // BoardUI's grey tray holding the white box, as its Composer Panel
+    // does: queued prompts and warnings sit on it above the box, and where
+    // the session runs under it. It floats over the transcript.
+    <div class={[trayClass, 'shadow-float']}>
+      <div class="flex flex-col px-1">{props.top}</div>
       <form
         ref={() => props.ref?.(api)}
         {...drop.handlers}
-        class="@container/composer relative flex flex-col gap-1 rounded-tray border border-surface bg-surface py-2.5 pr-2.5 pl-3 shadow-float transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
+        class="@container/composer relative flex flex-col gap-1 rounded-sheet border border-line bg-surface py-2.5 pr-2.5 pl-3 shadow-raised transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
         onSubmit={(e) => {
           e.preventDefault();
           void send(!!props.busy);
@@ -689,8 +689,6 @@ export default function Composer(props: {
             // while the chevron shrinks.
             class={[
               'ml-1 flex overflow-hidden rounded-full transition-[opacity,scale] duration-150 ease-out',
-              // A ring, not a fill: a grey fill vanishes on the dark surface.
-              empty() && 'ring-1 ring-line-strong',
               empty() &&
                 !stopHere() &&
                 (!callHere() || micTaken()) &&
@@ -702,8 +700,9 @@ export default function Composer(props: {
               hold the spot while it's empty are plain actions. */}
             <Button
               square
-              class="rounded-none!"
-              variant={empty() ? 'ghost' : 'primary'}
+              // Round while it stands alone, raised like BoardUI's mic button.
+              class={empty() ? 'rounded-full!' : 'rounded-none!'}
+              variant={empty() ? 'secondary' : 'primary'}
               size="compact"
               type={stopHere() || callHere() ? 'button' : 'submit'}
               title={
@@ -767,7 +766,7 @@ export default function Composer(props: {
                 'before:absolute before:inset-y-1.5 before:left-0 before:w-px before:bg-bg/25',
                 split() ? 'w-6! touch:w-8!' : 'w-0!',
               ]}
-              variant={empty() ? 'ghost' : 'primary'}
+              variant={empty() ? 'secondary' : 'primary'}
               size="compact"
               title="More ways to send"
               aria-haspopup="menu"
@@ -858,6 +857,7 @@ export default function Composer(props: {
         </div>
         <drop.Overlay />
       </form>
+      {props.bottom}
     </div>
   );
 }
