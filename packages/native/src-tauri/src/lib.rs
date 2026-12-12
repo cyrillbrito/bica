@@ -133,58 +133,113 @@ fn switch_server(app: &tauri::AppHandle) -> Result<(), String> {
     }
 }
 
-#[tauri::command]
-async fn probe(window: tauri::WebviewWindow, server: String) -> Result<bool, String> {
-    picker_only(&window)?;
-    let url = trusted_server(&server)?;
+/// The server's `GET /health` answer, if it gave one.
+async fn health(url: &Url) -> Option<Vec<u8>> {
     let client = reqwest::Client::builder()
         .timeout(Duration::from_secs(3))
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .build()
-        .map_err(|e| e.to_string())?;
-    // Bica's own health answer, not just any page: `tailscale serve` accepts
-    // connections when the server behind it is down, and the same host on
-    // another port may be another site.
-    let Ok(res) = client
-        .get(url.join("health").map_err(|e| e.to_string())?)
-        .send()
-        .await
-    else {
-        return Ok(false);
-    };
+        .ok()?;
+    let res = client.get(url.join("health").ok()?).send().await.ok()?;
     if !res.status().is_success() {
-        return Ok(false);
+        return None;
     }
-    Ok(res.bytes().await.is_ok_and(|body| is_bica(&body)))
-}
-
-fn is_bica(body: &[u8]) -> bool {
-    #[derive(serde::Deserialize)]
-    struct Health {
-        app: String,
-    }
-    serde_json::from_slice::<Health>(body).is_ok_and(|h| h.app == "bica")
+    res.bytes().await.ok().map(|b| b.to_vec())
 }
 
 #[tauri::command]
-fn connect(
+async fn probe(window: tauri::WebviewWindow, server: String) -> Result<bool, String> {
+    picker_only(&window)?;
+    let url = trusted_server(&server)?;
+    // Bica's own health answer, not just any page: `tailscale serve` accepts
+    // connections when the server behind it is down, and the same host on
+    // another port may be another site.
+    Ok(health(&url).await.is_some_and(|body| is_bica(&body)))
+}
+
+#[derive(serde::Deserialize)]
+struct Health {
+    app: String,
+    #[serde(default, rename = "macOverlay")]
+    mac_overlay: bool,
+}
+
+fn is_bica(body: &[u8]) -> bool {
+    serde_json::from_slice::<Health>(body).is_ok_and(|h| h.app == "bica")
+}
+
+/// Whether the server's page draws its own row for the window buttons.
+/// Older servers don't say, so their windows keep a normal title bar.
+fn draws_mac_row(body: &[u8]) -> bool {
+    serde_json::from_slice::<Health>(body).is_ok_and(|h| h.app == "bica" && h.mac_overlay)
+}
+
+/// Which Bica windows hide their title bar, by label. It is fixed when a
+/// window is built, so switching to a server that differs builds it again.
+#[derive(Default)]
+struct Overlays(Mutex<HashMap<String, bool>>);
+
+/// The page runs up under the window buttons, which sit in the sidebar's
+/// top row, and the page learns it is in the Mac app from the user agent
+/// alone, with no native call (docs/native.md). Only for a server whose
+/// health says its page draws that row: an older page under a hidden title
+/// bar puts the buttons over its search and can't move the window.
+#[cfg(target_os = "macos")]
+fn mac_chrome<'a, R: tauri::Runtime, M: Manager<R>>(
+    builder: WebviewWindowBuilder<'a, R, M>,
+    version: &str,
+) -> WebviewWindowBuilder<'a, R, M> {
+    builder
+        .title_bar_style(tauri::TitleBarStyle::Overlay)
+        .hidden_title(true)
+        .traffic_light_position(tauri::LogicalPosition::new(18.0, 32.0))
+        .user_agent(&mac_user_agent(version))
+}
+
+#[cfg(any(target_os = "macos", test))]
+/// WKWebView's own user agent, which Apple froze, plus Bica's token.
+fn mac_user_agent(version: &str) -> String {
+    format!("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) BicaMac/{version}")
+}
+
+#[tauri::command]
+async fn connect(
     app: tauri::AppHandle,
     window: tauri::WebviewWindow,
     server: String,
 ) -> Result<(), String> {
-    let suffix = picker_only(&window)?;
+    let suffix = picker_only(&window)?.to_string();
     let url = trusted_server(&server)?;
     let label = format!("{BICA}{suffix}");
+    let overlay =
+        cfg!(target_os = "macos") && health(&url).await.is_some_and(|b| draws_mac_row(&b));
     app.state::<Origins>()
         .0
         .lock()
         .unwrap()
         .insert(label.clone(), url.origin());
-    if let Some(bica) = app.get_webview_window(&label) {
+    let built = app
+        .state::<Overlays>()
+        .0
+        .lock()
+        .unwrap()
+        .insert(label.clone(), overlay);
+    let existing = app.get_webview_window(&label);
+    if let (Some(bica), true) = (&existing, built == Some(overlay)) {
         bica.navigate(url).map_err(|e| e.to_string())?;
         bica.set_focus().map_err(|e| e.to_string())?;
     } else {
+        if let Some(bica) = existing {
+            bica.destroy().map_err(|e| e.to_string())?;
+            // The label frees once the window is gone, a moment later.
+            for _ in 0..40 {
+                if app.get_webview_window(&label).is_none() {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(25));
+            }
+        }
         let handle = app.clone();
         let popup_handle = app.clone();
         let window_label = label.clone();
@@ -192,6 +247,12 @@ fn connect(
         // A fixed size on the phone makes the page wider than the screen.
         #[cfg(desktop)]
         let builder = builder.title("Bica").inner_size(1280.0, 840.0);
+        #[cfg(target_os = "macos")]
+        let builder = if overlay {
+            mac_chrome(builder, &app.package_info().version.to_string())
+        } else {
+            builder
+        };
         builder
             .on_navigation(move |target| {
                 let origins = handle.state::<Origins>();
@@ -367,6 +428,26 @@ mod tests {
     }
 
     #[test]
+    fn marks_the_mac_window_in_its_user_agent() {
+        let agent = mac_user_agent("1.2.3");
+        assert!(agent.starts_with("Mozilla/5.0 (Macintosh;"));
+        assert!(agent.ends_with(" BicaMac/1.2.3"));
+    }
+
+    #[test]
+    fn hides_the_title_bar_only_for_pages_that_draw_the_row() {
+        assert!(draws_mac_row(br#"{"app":"bica","macOverlay":true}"#));
+        for body in [
+            &br#"{"app":"bica","runs":"binary"}"#[..],
+            br#"{"app":"bica","macOverlay":false}"#,
+            br#"{"app":"other","macOverlay":true}"#,
+            b"not json",
+        ] {
+            assert!(!draws_mac_row(body));
+        }
+    }
+
+    #[test]
     fn knows_bica_by_its_health_answer() {
         assert!(is_bica(br#"{"app":"bica","runs":"binary"}"#));
         for body in [
@@ -402,6 +483,7 @@ pub fn run() {
                 .build(),
         )
         .manage(Origins::default())
+        .manage(Overlays::default())
         .invoke_handler(tauri::generate_handler![
             is_desktop,
             probe,

@@ -5,11 +5,11 @@ import { For, Show, createMemo } from 'solid-js';
 import ParentStrip from '../../orchestration/ParentStrip';
 import TerminalView from '../../terminals/TerminalView';
 import TopBar from '../../app/TopBar';
-import { Button } from '../../ui/Button';
-import Empty from '../../ui/Empty';
-import { Tag, tagClass } from '../../ui/Tag';
-import { RestoreIcon, CloseIcon, TerminalIcon } from '../../ui/icons';
-import { toast } from '../../ui/Toast';
+import { MenuButton } from '@bica/ui/context-menu/ContextMenu';
+import Empty from '@bica/ui/empty/Empty';
+import { Badge } from '@bica/ui/badge/Badge';
+import { RestoreIcon, CloseIcon, TerminalIcon } from '@bica/ui/icons/icons';
+import { toast } from '@bica/ui/toast/Toast';
 import { useProjects, workspaceName } from '../../projects/projects';
 import { useSessions } from '../../sessions/sessions';
 import {
@@ -78,46 +78,48 @@ export default function TerminalPage(props: RouteProps<'/t/:id'>) {
       {(t) => (
         <>
           <Title>{t().title}</Title>
+          {/* The session page's shape: the title, quiet context, and a menu. */}
           <TopBar
             actions={
-              <>
-                <Button
-                  size="md"
-                  title="A fresh shell in its place, which runs its first command again"
-                  onClick={() => void restart(t().id)}
-                >
-                  <RestoreIcon /> Restart
-                </Button>
-                <Button
-                  size="md"
-                  title="End it and what runs in it, and remove it from the list"
-                  onClick={() => void close(t().id)}
-                >
-                  <CloseIcon /> Close
-                </Button>
-              </>
+              <MenuButton
+                size="compact"
+                title="Terminal actions"
+                items={() => [
+                  {
+                    label: 'Restart',
+                    icon: <RestoreIcon />,
+                    hint: 'A fresh shell in its place, which runs its first command again',
+                    onSelect: () => void restart(t().id),
+                  },
+                  {
+                    label: 'Close',
+                    icon: <CloseIcon />,
+                    hint: 'End it and what runs in it, and remove it from the list',
+                    danger: true,
+                    onSelect: () => void close(t().id),
+                  },
+                ]}
+              />
             }
           >
-            <h1 class="truncate font-semibold">{t().title}</h1>
-            {/* The sidebar's calm status tags: green while it runs, red on a failing exit. */}
-            <Tag
-              tone={
-                t().status === 'running'
-                  ? 'running'
-                  : t().exitCode
-                    ? 'danger'
-                    : 'neutral'
-              }
-            >
-              {t().status === 'running'
-                ? 'Running'
-                : `Exited ${t().exitCode ?? ''}`.trim()}
-            </Tag>
+            <h1>{t().title}</h1>
+            {/* Running is the usual state; only an exit gets a tag. */}
+            <Show when={t().status !== 'running'}>
+              <Badge
+                variant="caption"
+                color={t().exitCode ? 'rose' : 'neutral'}
+              >
+                {`Exited ${t().exitCode ?? ''}`.trim()}
+              </Badge>
+            </Show>
+            <Show when={where()}>
+              <span class="truncate text-muted max-md:hidden">{where()}</span>
+            </Show>
             {/* Its listening ports, on the host this page came from. */}
             <For each={t().ports}>
               {(port) => (
                 <a
-                  class={[tagClass('neutral'), 'hover:text-fg']}
+                  class="shrink-0 rounded-md px-1 text-meta text-muted tabular-nums transition-colors hover:text-fg"
                   href={`${location.protocol}//${location.hostname}:${port}`}
                   target="_blank"
                   rel="noreferrer"
@@ -127,11 +129,6 @@ export default function TerminalPage(props: RouteProps<'/t/:id'>) {
                 </a>
               )}
             </For>
-            <Show when={where()}>
-              <span class="truncate text-meta text-muted max-md:hidden">
-                {where()}
-              </span>
-            </Show>
           </TopBar>
           <Show when={t().parent}>
             <div class="border-t border-line bg-panel px-2">

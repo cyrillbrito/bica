@@ -87,7 +87,7 @@ export async function composio<T>(
   const key = await composioKey();
   if (!key)
     throw new Error(
-      'No Composio key: the user can add one in Bica under Settings → Connected apps',
+      'No Composio key: the user can add one in Bica under Settings → Tools → Connected apps',
     );
   const url = new URL(`${API}${path}`);
   for (const [name, value] of Object.entries(query ?? {}))
@@ -130,11 +130,11 @@ function failure(status: number, text: string) {
   ];
   if (error.slug === 'APIKey_InsufficientPermissions')
     parts.push(
-      "Make a project API key with write access in Composio's Settings → API Keys, then remove this key in Bica's Settings → Connected apps and save the new one.",
+      "Make a project API key with write access in Composio's Settings → API Keys, then remove this key in Bica's Settings → Tools → Connected apps and save the new one.",
     );
   else if (status === 401)
     parts.push(
-      "Composio doesn't accept this key anymore. Save a new one in Bica's Settings → Connected apps.",
+      "Composio doesn't accept this key anymore. Save a new one in Bica's Settings → Tools → Connected apps.",
     );
   else if (error.suggested_fix) parts.push(error.suggested_fix);
   if (error.request_id) parts.push(`Request id: ${error.request_id}.`);

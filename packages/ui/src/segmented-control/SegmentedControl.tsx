@@ -8,6 +8,8 @@
 //
 // Departures: UI SDK's indicator skips its slide on the first placement,
 // where BoardUI's thumb only appears once measured, so neither slides in.
+// Bica adds `small`, a 12px control for menus and toolbars, which BoardUI
+// doesn't size.
 import type { JSX } from '@solidjs/web';
 import {
   SegmentedControl as Root,
@@ -18,22 +20,28 @@ import { omit, Show } from 'solid-js';
 
 /** `solid` is the tray with a thumb; `plain` marks the pick by its label alone. */
 export type SegmentedControlVariant = 'solid' | 'plain';
+/** BoardUI's one size, or Bica's 12px `small`. */
+export type SegmentedControlSize = 'medium' | 'small';
 
-export function SegmentedControl(
-  props: Omit<Parameters<typeof Root>[0], 'class' | 'children'> & {
+export function SegmentedControl<T extends string = string>(
+  props: Omit<Parameters<typeof Root<T>>[0], 'class' | 'children'> & {
     children?: JSX.Element;
     variant?: SegmentedControlVariant;
+    size?: SegmentedControlSize;
     class?: string;
   },
 ) {
-  const rest = omit(props, 'children', 'variant', 'class');
+  const rest = omit(props, 'children', 'variant', 'size', 'class');
   const solid = () => (props.variant ?? 'solid') === 'solid';
   return (
     <Root
       {...rest}
+      data-size={props.size ?? 'medium'}
       class={[
-        'relative inline-flex items-start gap-0.5 rounded-card',
-        solid() && 'bg-segmented p-1',
+        'group/segmented relative inline-flex items-start gap-0.5',
+        props.size === 'small' ? 'rounded-lg' : 'rounded-card',
+        solid() &&
+          (props.size === 'small' ? 'bg-segmented p-0.5' : 'bg-segmented p-1'),
         props.class,
       ]}
     >
@@ -64,6 +72,7 @@ export function SegmentedControlItem(
         'outline-none focus-visible:ring-2 focus-visible:ring-accent',
         'data-checked:text-body-medium data-checked:text-fg',
         'not-data-checked:text-body-regular not-data-checked:text-muted not-data-checked:hover:text-fg',
+        'group-data-[size=small]/segmented:px-2 group-data-[size=small]/segmented:py-0.5 group-data-[size=small]/segmented:text-meta! group-data-[size=small]/segmented:data-checked:font-medium! touch:group-data-[size=small]/segmented:px-3 touch:group-data-[size=small]/segmented:py-1.5',
         'data-disabled:cursor-not-allowed data-disabled:opacity-50',
         props.class,
       ]}

@@ -1,7 +1,5 @@
-import { toast } from '../ui/Toast';
-import { stored } from '../ui/stored';
+import { toast } from '@bica/ui/toast/Toast';
 import { pageOf, paths } from '../router';
-import { fixtureKept, testing } from '../fixtures';
 import type { WorkspaceRef } from '@bica/shared/protocol';
 import { request, useTopic } from '../socket/socket';
 import { artifactHref } from '../artifacts/artifacts';
@@ -133,41 +131,6 @@ export function openHref(ref: WorkspaceRef, open: Open) {
   return page.kind === 's'
     ? sessionFileHref(page.id, open)
     : workspaceHref(ref, open);
-}
-
-export type Kept = WorkspaceRef & Open;
-
-// ponytail: per device in localStorage; move to the server if laptop and
-// phone should share them.
-const [keptHere, setKept] = stored<Kept[]>('kept', []);
-/** Reactive: files kept open on this device (test data stands in, see fixtures/). */
-export function kept() {
-  return fixtureKept() ?? keptHere();
-}
-
-function samePlace(a: Kept, ref: WorkspaceRef, path: string) {
-  return a.projectId === ref.projectId && a.cwd === ref.cwd && a.path === path;
-}
-
-export function isKept(ref: WorkspaceRef, path: string) {
-  return kept().some((k) => samePlace(k, ref, path));
-}
-
-function saveKept(list: Kept[]) {
-  // Test data must never land in this device's real list.
-  if (testing()) return;
-  setKept(list);
-}
-
-export function keepOpen(ref: WorkspaceRef, open: Open) {
-  return saveKept([
-    ...kept().filter((k) => !samePlace(k, ref, open.path)),
-    { projectId: ref.projectId, cwd: ref.cwd, ...open },
-  ]);
-}
-
-export function closeKept(ref: WorkspaceRef, path: string) {
-  return saveKept(kept().filter((k) => !samePlace(k, ref, path)));
 }
 
 /**

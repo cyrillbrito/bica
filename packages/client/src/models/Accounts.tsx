@@ -12,16 +12,29 @@ import {
 } from './models';
 import type { Account, SignIn } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
-import { Button, buttonClass } from '../ui/Button';
-import { Card } from '../ui/Card';
-import { Field, checkKey } from '../ui/Field';
-import { ExternalIcon, PlusIcon } from '../ui/icons';
-import { Spinner } from '../ui/Spinner';
-import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
-import { Tag } from '../ui/Tag';
+import { Button, buttonClass } from '@bica/ui/button/Button';
+import {
+  SettingsCard,
+  addRowClass,
+  addTileClass,
+} from '@bica/ui/settings-card/SettingsCard';
+import { TextField } from '@bica/ui/text-field/TextField';
+import { checkKey } from './keys';
+import { ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
+import {
+  NoMatches,
+  OptionGroup,
+  OptionList,
+  optionClass,
+} from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
+import { Badge } from '@bica/ui/badge/Badge';
 import { providerLogo } from './provider-logos';
-import { matches } from '../ui/search';
+import { matches } from '@bica/ui/text/search';
 import { isTouch } from '../ui/layout';
 
 type Method = Account['methods'][number]['type'];
@@ -113,20 +126,12 @@ export default function Accounts() {
   );
 
   return (
-    <Card
-      title="Providers"
-      description="Plans you sign in to, and API keys. A plan with more than one account uses the first until it passes 98% of a limit, then the next."
-      footer={
-        <>
-          Kept in <code>.data/auth.json</code>.
-        </>
-      }
-    >
+    <SettingsCard footer="With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
       <Show
         when={!empty()}
         fallback={
           <p class="px-3.5 py-3 text-meta text-muted">
-            Nothing is connected yet. Add a provider to start a session.
+            Nothing connected yet. Add a provider to start a session.
           </p>
         }
       >
@@ -142,12 +147,12 @@ export default function Accounts() {
         )}
       </Show>
       <AddProvider accounts={data().accounts} onChoose={choose} />
-    </Card>
+    </SettingsCard>
   );
 }
 
 /**
- * Settings → Web access: Exa, which the agents' web search and fetch go
+ * Settings → Tools → Web access: Exa, which the agents' web search and fetch go
  * through. Always shown, since without its key both tools are off.
  */
 export function WebAccess() {
@@ -155,12 +160,12 @@ export function WebAccess() {
   const { failed, attempt } = useAttempt();
   const tools = () => data().accounts.filter((a) => a.tool);
   return (
-    <Card
+    <SettingsCard
       title="Web access"
-      description="The agents search the web and read pages through Exa. Without its key, both are off. Exa's free plan is enough."
+      description="Web search and page reading go through Exa. Without a key, both are off. Exa's free plan is enough."
       footer={
         <>
-          Kept in <code>.data/auth.json</code>. Usage and credits are on{' '}
+          Usage and credits are on{' '}
           <a
             class="underline underline-offset-2 hover:text-fg"
             href="https://dashboard.exa.ai/billing"
@@ -187,7 +192,7 @@ export function WebAccess() {
           </div>
         )}
       </Show>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -207,22 +212,26 @@ function AccountRow(props: {
           <span class="flex min-w-0 items-center gap-2">
             <span class="truncate font-medium">{a().name}</span>
             <Show when={a().place === 0}>
-              <Tag tone="neutral" title="Requests try this account first">
+              <Badge
+                variant="caption"
+                color="neutral"
+                title="Requests try this account first"
+              >
                 First
-              </Tag>
+              </Badge>
             </Show>
           </span>
           <Status account={a()} signingIn={signingIn()} />
         </span>
         <Show when={!signingIn()}>
           {/* On a phone the actions get their own line, so the name keeps its room. */}
-          <span class="flex shrink-0 justify-end max-sm:w-full max-sm:justify-start max-sm:pl-9.5">
+          <span class="flex shrink-0 justify-end gap-1.5 max-sm:w-full max-sm:justify-start max-sm:pl-9.5">
             <Show
               when={a().status}
               fallback={
                 <Button
-                  size="sm"
-                  variant="primary"
+                  size="xs"
+                  variant="secondary"
                   onClick={() =>
                     props.attempt(signIn(a().id, a().methods[0]!.type))
                   }
@@ -233,13 +242,18 @@ function AccountRow(props: {
             >
               <Show when={(a().place ?? 0) > 0}>
                 <Button
-                  size="sm"
+                  size="xs"
+                  variant="secondary"
                   onClick={() => props.attempt(useFirst(a().id))}
                 >
                   Use first
                 </Button>
               </Show>
-              <Button size="sm" onClick={() => props.attempt(signOut(a().id))}>
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={() => props.attempt(signOut(a().id))}
+              >
                 {a().status?.type === 'oauth' ? 'Sign out' : 'Remove'}
               </Button>
             </Show>
@@ -267,7 +281,7 @@ function Tile(props: { id: string; name: string; on: boolean }) {
   return (
     <span
       class={[
-        'grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-well font-semibold',
+        'grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-surface shadow-raised font-semibold',
         !props.on && 'text-muted',
       ]}
       aria-hidden="true"
@@ -376,14 +390,14 @@ function AddProvider(props: {
         type="button"
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
-        class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        class={addRowClass}
       >
-        <span class="grid size-8 place-items-center" aria-hidden="true">
+        <span class={addTileClass} aria-hidden="true">
           <PlusIcon />
         </span>
         Add provider
       </button>
-      <Popover
+      <MenuPopover
         id={id}
         label="Add provider"
         onToggle={(on) => {
@@ -391,7 +405,7 @@ function AddProvider(props: {
           if (!on) setQuery('');
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (search = el)}
           label="Search providers"
           value={query()}
@@ -440,7 +454,7 @@ function AddProvider(props: {
             )}
           </For>
         </OptionList>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }
@@ -492,7 +506,11 @@ function Panel(props: {
         {(url) => (
           <div class="flex flex-col items-start gap-1.5">
             <a
-              class={buttonClass({ variant: 'primary', size: 'lg' })}
+              class={buttonClass({
+                plain: true,
+                variant: 'primary',
+                size: 'small',
+              })}
               href={url()}
               target="_blank"
               rel="noreferrer"
@@ -537,8 +555,8 @@ function Panel(props: {
                   <For each={prompt().options}>
                     {(option) => (
                       <Button
-                        variant="outline"
-                        size="md"
+                        variant="secondary"
+                        size="compact"
                         title={option.description}
                         onClick={() => props.onAnswer(prompt().id, option.id)}
                       >
@@ -561,7 +579,7 @@ function Panel(props: {
                 setTried(false);
               }}
             >
-              <Field
+              <TextField
                 label={prompt().message}
                 type={prompt().type === 'secret' ? 'password' : 'text'}
                 placeholder={prompt().placeholder ?? undefined}
@@ -584,7 +602,12 @@ function Panel(props: {
                 }
               />
               <div class="flex justify-end">
-                <Button type="submit" variant="soft" disabled={!value().trim()}>
+                <Button
+                  size="small"
+                  type="submit"
+                  variant="soft"
+                  disabled={!value().trim()}
+                >
                   {prompt().type === 'secret' ? 'Save' : 'Continue'}
                 </Button>
               </div>
@@ -594,7 +617,7 @@ function Panel(props: {
       </Show>
       <Show when={props.signIn.progress && !props.signIn.error}>
         <p class="flex items-center gap-1.5 text-meta text-muted">
-          <Spinner />
+          <SpinnerGlyph />
           {props.signIn.progress}
         </p>
       </Show>
@@ -602,7 +625,7 @@ function Panel(props: {
         {(error) => <Alert>{error()}</Alert>}
       </Show>
       <div class="-ml-1.5">
-        <Button size="sm" onClick={props.onCancel}>
+        <Button size="xs" variant="secondary" onClick={props.onCancel}>
           {props.signIn.error ? 'Close' : 'Cancel'}
         </Button>
       </div>

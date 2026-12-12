@@ -12,5 +12,5 @@ test('/health names the server as Bica, so the server picker can tell it from an
   const res = await fetch(`http://127.0.0.1:${bica.port}/health`);
   expect(res.status).toBe(200);
   expect(res.headers.get('cache-control')).toBe('no-store');
-  expect(await res.json()).toMatchObject({ app: 'bica' });
+  expect(await res.json()).toMatchObject({ app: 'bica', macOverlay: true });
 });

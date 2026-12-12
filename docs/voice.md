@@ -54,7 +54,7 @@ What the voice is told at the start of a call comes from four places, in this or
 
 1. The session's [agent](./agents.md) says who the voice is, and gives the names you may say. To you, the voice and the agent are one: the voice speaks the agent's results as its own work, and takes its name. Without that, GPT-Live answers "who are you" by itself and says it is ChatGPT.
 2. The call's rules: when to talk, when to hand off, and how to speak results. No fillers or listening sounds: a few "mm-hmm"s an answer got in the way.
-3. The instructions in Settings → Voice, the same for every call, such as "speak slowly". GPT-Live has no speed setting, so pace is asked for here.
+3. The instructions in Settings → General → Voice calls, the same for every call, such as "speak slowly". GPT-Live has no speed setting, so pace is asked for here.
 4. The recent conversation, so "continue" makes sense.
 
 Each agent decides its own part:
@@ -72,7 +72,7 @@ On a phone, the mic button in the composer records until you tap its check, then
 
 ## Sign-in
 
-Calls and dictation need the OpenAI Codex (legacy) provider in Settings → Providers ([models.md](./models.md#providers)). Settings → Voice always shows, so voice can be found: without the sign-in it says what to connect, and with it, it holds a switch that turns calls and dictation off, the voice, and the instructions. The voice list is Codex's, since there's no call that lists them, and Same as ChatGPT sends none, so the voice picked in ChatGPT speaks. Without the sign-in or with voice off, the call and dictate buttons don't show, and the empty composer's send spot is a faded send. The newer Sign in with ChatGPT under OpenAI only covers chat models, so it doesn't work for them. Both run on the plan, the way the `pi-live-codex` extension and Codex Desktop do. That route is unofficial and may break.
+Calls and dictation need the OpenAI Codex (legacy) provider in Settings → Providers ([models.md](./models.md#providers)). Settings → General → Voice calls always shows, so voice can be found: without the sign-in it says what to connect, and with it, it holds a switch that turns calls and dictation off, the voice, and the instructions. The voice list is Codex's, since there's no call that lists them, and Same as ChatGPT sends none, so the voice picked in ChatGPT speaks. Without the sign-in or with voice off, the call and dictate buttons don't show, and the empty composer's send spot is a faded send. The newer Sign in with ChatGPT under OpenAI only covers chat models, so it doesn't work for them. Both run on the plan, the way the `pi-live-codex` extension and Codex Desktop do. That route is unofficial and may break.
 
 ## When a call goes wrong
 

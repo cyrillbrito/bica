@@ -2,11 +2,13 @@ import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteProps } from '@solidjs/router';
 import { Show, createEffect } from 'solid-js';
 
+import { buttonClass } from '@bica/ui/button/Button';
 import { openBotDialog } from '../../bots/BotDialog';
 import { openBot, useBot, useBotSession } from '../../bots/bots';
 import TopBar from '../../app/TopBar';
-import Empty from '../../ui/Empty';
-import { toast } from '../../ui/Toast';
+import Empty from '@bica/ui/empty/Empty';
+import { BotIcon } from '@bica/ui/icons/icons';
+import { toast } from '@bica/ui/toast/Toast';
 import { paths } from '../../router';
 
 /**
@@ -40,13 +42,21 @@ export default function BotPage(props: RouteProps<'/b/:id'>) {
       when={bot()}
       fallback={
         <>
-          <Title>No such bot</Title>
+          <Title>Bot not found</Title>
           <TopBar />
           <Empty
-            title="No such bot"
+            icon={<BotIcon />}
+            title="Bot not found"
             action={
-              <a class="text-accent-ink hover:underline" href={paths()}>
-                Go home
+              <a
+                href={paths()}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
+              >
+                <span class="px-0.5">Go home</span>
               </a>
             }
           >
@@ -59,7 +69,9 @@ export default function BotPage(props: RouteProps<'/b/:id'>) {
         <>
           <Title>{b().name}</Title>
           <TopBar />
-          <Empty>Starting {b().name}…</Empty>
+          <Empty>
+            <span class="shimmer">Starting {b().name}…</span>
+          </Empty>
         </>
       )}
     </Show>

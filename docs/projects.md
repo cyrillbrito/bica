@@ -11,7 +11,7 @@ Project  bica
 
 ## Adding a project
 
-Add project opens a folder browser on the dev machine, with git repos marked.
+Add project, the + beside the sidebar's Projects heading or in ⌘K, opens a folder browser on the dev machine, with git repos marked.
 
 ## Editing a project
 
@@ -19,7 +19,7 @@ Edit project, in a project's menu in the sidebar or on its name, renames it. The
 
 ## Where a session starts
 
-Under the home page's composer, the project menu lists projects, the ones used last first, then a new chat and adding a project. Beside it, the workspace picker searches Main folder, existing worktrees, and New worktree. Each visit starts on Main folder. To continue in an existing worktree, you can also use its + in the sidebar or ⌘K's New session in…. Pages that show a workspace offer a new session there too.
+Under the home page's composer, the project menu lists projects, the ones used last first, then a new chat and adding a project. Beside it, the workspace picker searches Main folder, existing worktrees, and New worktree. Each visit starts on Main folder. To continue in an existing worktree, click its line in the sidebar, which opens the same page with it picked, or use ⌘K's New session in….
 
 ## Worktrees
 
@@ -41,14 +41,14 @@ Each branch shows its pull request's number and state, and a click opens it on G
 
 ## The sidebar
 
-The sidebar starts with your [bots](./bots.md), each with the sessions in its workspace under it, then groups sessions by project and workspace, with each workspace's terminals and kept files above its sessions. How it shows on each screen is in [layout.md](./layout.md).
+The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace, with each workspace's terminals above its sessions. How it shows on each screen is in [layout.md](./layout.md).
 
-- A workspace's header opens its workspace page: the workspace card, files, and Git ([files.md](./files.md)).
-- Every header is one line. A project whose only workspace is its main folder on `main` shares that line; otherwise each branch gets its own line under the project's name, at the same indent, with its sessions on a guide line below it.
-- Drag a project's header to reorder projects.
-- Branch names drop their prefix, and a leading ticket key becomes a small tag that opens the ticket when the project has a tickets link.
-- Main folders with nothing open drop into Parked. Pin project keeps a main folder listed; worktrees stay under their project.
-- Archived sessions sit in a collapsed section at the bottom.
+- A workspace's header opens its workspace page: a new session there, with its changes and files in the side panel ([files.md](./files.md)).
+- A project whose only workspace is its main folder lists its sessions right under its name, as Chats do; otherwise each branch gets its own line under the project's name, with its terminals and sessions below it.
+- The levels differ more by type than by indent, with no guide lines: the project's name is semibold, a branch is small and muted, and sessions and terminals read in full colour, each session with its status ring in front. Branches sit 12px in and their sessions 20px.
+- A project starts folded, so a long list stays short, and opens itself while you're in one of its sessions or terminals. Folded, a dot says one of its sessions needs you, in blue, or runs, in green.
+- A branch says "detached" when its HEAD is, and "folder removed" when its folder is gone but sessions remain.
+- Archived sessions leave the tree. An open project ends in a quiet Archived row with their count, which unfolds them newest first, ten at a time; each opens its session, and its menu has Unarchive. ⌘K finds them too.
 
 ## Safety
 

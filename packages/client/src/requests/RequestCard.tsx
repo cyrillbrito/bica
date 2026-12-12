@@ -1,9 +1,9 @@
 import type { JSX } from '@solidjs/web';
 import { Show, createEffect, createSignal, onSettled, untrack } from 'solid-js';
 
-import { reducedMotion } from '../ui/motion';
-import Chevron from '../ui/Chevron';
-import { CheckIcon, CloseIcon, DrawnCheckIcon } from '../ui/icons';
+import { reducedMotion } from '@bica/ui/motion/motion';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { CheckIcon, CloseIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 
 /*
  * The frame every request card shares (docs/requests.md), after affectUI's
@@ -62,7 +62,7 @@ export function RequestTray(props: {
         'appear overflow-hidden rounded-tray p-1 motion-safe:transition-[height] motion-safe:duration-300 motion-safe:ease-out',
         props.open && props.danger
           ? 'border border-danger/30 bg-danger/8'
-          : 'bg-well',
+          : 'bg-panel',
         props.open && props.busy && 'cursor-progress',
       ]}
     >
@@ -103,7 +103,7 @@ export function RequestSheet(props: {
   return (
     <div
       class={[
-        'flex flex-col rounded-sheet border bg-surface p-3 md:p-4',
+        'flex flex-col rounded-sheet border bg-surface p-3 shadow-raised md:p-4',
         props.danger ? 'border-danger/30' : 'border-line',
         props.class,
       ]}
@@ -135,7 +135,7 @@ export function ResolvedRow(props: {
     <details class="group/resolved expand">
       <summary
         class={[
-          'flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-sheet border border-line bg-surface px-3 py-2 transition-colors hover:border-line-strong [&::-webkit-details-marker]:hidden',
+          'flex min-h-10 cursor-pointer list-none items-center gap-2.5 rounded-sheet border border-line bg-surface px-3 py-2 shadow-raised transition-colors hover:border-line-strong [&::-webkit-details-marker]:hidden',
           props.seen && 'appear',
         ]}
       >
@@ -144,7 +144,7 @@ export function ResolvedRow(props: {
             class={[
               'grid size-5 shrink-0 place-items-center rounded-full [&_svg]:size-3 [&_svg]:stroke-[2.5]',
               props.outcome === 'done'
-                ? 'bg-running/15 text-running'
+                ? 'bg-running/15 text-running-ink'
                 : 'bg-active text-muted',
               props.seen && 'swap-in',
             ]}

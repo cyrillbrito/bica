@@ -1,4 +1,4 @@
-import { Show } from 'solid-js';
+import { Show, createSignal } from 'solid-js';
 
 import type { ContextBreakdown } from '@bica/shared/context-breakdown';
 import type { ProjectedView } from '@bica/shared/projection';
@@ -10,9 +10,9 @@ import {
   type ContextUsage,
 } from '@bica/shared/context-usage';
 import { formatCost, formatTokens } from '../ui/format';
-import { formatDuration, tick } from '../ui/time';
+import { formatDuration, tick } from '@bica/ui/time/time';
 import { PRUNE_HINT } from '@bica/shared/prune';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import {
   pruneSession,
   compactSession,
@@ -24,16 +24,16 @@ import {
 } from './context-usage';
 import ContextDetails, { spendOf } from './ContextDetails';
 import { percent } from './ContextField';
-import { RollingNumber } from '../ui/RollingNumber';
-import { openContextMenu } from '../ui/ContextMenu';
-import { buttonClass } from '../ui/Button';
+import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
+import { openContextMenu } from '@bica/ui/context-menu/ContextMenu';
+import { buttonClass } from '@bica/ui/button/Button';
 import {
   PruneIcon,
   ColdIcon,
   CompactIcon,
   ExpiringIcon,
   InfoIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 
 /** The context chip in the session's top bar: compact, prune, or the details. */
 export default function ContextChip(props: {
@@ -41,7 +41,7 @@ export default function ContextChip(props: {
   view: ProjectedView;
   usage: ContextUsage & ContextBreakdown;
 }) {
-  let dialog: HTMLDialogElement | undefined;
+  const [open, setOpen] = createSignal(false, { name: 'contextDetailsOpen' });
   const usage = () => props.usage;
   const left = () => cacheLeft(usage(), tick());
   // An hour is long; the chip only speaks up near the end.
@@ -78,7 +78,7 @@ export default function ContextChip(props: {
           ? `Context and cost · ${formatCost(spent())}`
           : 'Context details',
         icon: <InfoIcon />,
-        onSelect: () => dialog?.showModal(),
+        onSelect: () => setOpen(true),
       },
     ]);
   };
@@ -88,7 +88,7 @@ export default function ContextChip(props: {
       <button
         type="button"
         class={[
-          buttonClass({ size: 'md' }),
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
           'tabular-nums',
           // Important: the ghost button's own text-muted sorts after
           // text-danger and would win.
@@ -105,7 +105,7 @@ export default function ContextChip(props: {
         <RollingNumber value={usage().used} format={formatTokens} />
         <Show when={!usage().running && expiring()}>
           <span
-            class="flex items-center gap-1 text-warn"
+            class="flex items-center gap-1 text-warn-ink"
             title={`Prompt cache expires in ${formatDuration(left()!)}. A message sent before then rereads the context from cache, cheaper and faster.`}
           >
             <ExpiringIcon />
@@ -125,7 +125,8 @@ export default function ContextChip(props: {
         id={props.id}
         usage={usage()}
         spend={spend()}
-        ref={(el) => (dialog = el)}
+        open={open()}
+        onOpenChange={setOpen}
       />
     </>
   );

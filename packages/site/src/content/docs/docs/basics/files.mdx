@@ -9,9 +9,7 @@ Bica is where you read the agent's work: whole files and full-screen diffs, from
 
 ## The workspace page
 
-Click a workspace in the sidebar to open its workspace page. At the top is a composer for a new session there, then the workspace's sessions. Below them, a card sums up the work: the branch, its [pull request](/docs/basics/git/#pull-request-badges), what's left to push, and a ring with a segment per changed file that fills as you stage. The changed files follow, with lines added and removed, and then the latest commits.
-
-![A workspace page: the composer, the card with four changed files and pull request #57, recent commits, and the Git tab on the right](../../../../assets/screens/workspace-desktop-light.png)
+Click a workspace in the sidebar to open its workspace page. With no file open, it's the same page as a new session, with that workspace already picked: type a prompt to start a session there.
 
 The side panel on the right has two tabs. Files shows the whole tree, with git colors and a name search. [Git](/docs/basics/git/) holds the changes and commits. The same side panel sits next to every session, so you can check a file without leaving the chat.
 
@@ -19,12 +17,11 @@ The side panel on the right has two tabs. Files shows the whole tree, with git c
 
 Click a file to open it full size in the centre. From a session, it covers the chat, and ✕ or Esc takes you back.
 
-![A changed file's diff, split side by side, with the Git tab on the right](../../../../assets/screens/workspace-diff-desktop-light.png)
+![A changed file's diff, split side by side, with the Changes tab on the right](../../../../assets/screens/workspace-diff-desktop-light.png)
 
 - File and Diff switch between the file and its changes. Split shows them side by side and Unified in one column. A phone always gets Unified.
 - Images, PDFs, audio, and video show as themselves, before and after side by side in a diff.
 - Markdown, HTML, and Mermaid open rendered, and the eye button shows the source. A Markdown file's frontmatter shows at the top as a list of properties, as in Obsidian.
-- Keep open (the pin) lists the file in the sidebar, as a kept file, until you unpin it.
 - Download saves the file through your browser, at any size, so you can get it onto your phone or another computer.
 - Open in editor opens the file in your editor on the dev machine.
 
@@ -36,7 +33,7 @@ File paths in the agent's replies are links. A click opens the file in Bica, so 
 
 ## Select several files
 
-In Files and in Git, ⌘-click and Shift-click select several files, and the right-click menu acts on all of them. Changed files show as a tree or a flat list.
+In Files and in Changes, ⌘-click and Shift-click select several files, and the right-click menu acts on all of them. Changed files show as a tree or a flat list.
 
 ## Next
 

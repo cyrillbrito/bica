@@ -322,11 +322,9 @@ export interface Project {
   name: string;
   path: string;
   git: boolean;
-  // Set by hand in projects.json: a link with `{key}`, so ticket tags in
-  // branch names open the ticket.
+  // Set by hand in projects.json: a link with `{key}` for ticket tags in
+  // branch names. Nothing shows the tags now, so it is read and unused.
   tickets?: string;
-  // Its main folder stays in the sidebar's list, never in Parked.
-  pinned?: boolean;
   // A bot's workspace, which Bica lists as a project under the bot's id and
   // name, so its sessions get terminals and panels like any other.
   bot?: true;
@@ -733,7 +731,6 @@ export interface Calls {
   'project.add': { args: { path: string }; result: string };
   // Project ids in their new sidebar order; ids left out keep their place after.
   'project.reorder': { args: { ids: string[] }; result: null };
-  'project.pin': { args: { id: string; pinned: boolean }; result: null };
   'project.update': { args: { id: string } & ProjectEdit; result: null };
   // Removes a worktree and its local branch, archives its sessions, closes its
   // terminals. Returns what would be lost and removes nothing, unless force.

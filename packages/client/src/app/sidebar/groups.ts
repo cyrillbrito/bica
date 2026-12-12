@@ -4,7 +4,6 @@ import type {
   SessionSummary,
   TerminalInfo,
 } from '@bica/shared/protocol';
-import type { Kept } from '../../files/files';
 import { CHATS_ID, folderName, type Target } from '../../projects/projects';
 
 export interface Group {
@@ -16,21 +15,16 @@ export interface Group {
   folder?: string;
   // "detached", "no git", or "folder removed".
   note?: string;
-  tickets?: string;
   pr?: PullRequest | null;
   path?: string;
   // A worktree, not the main folder: it can be removed.
   worktree?: boolean;
-  // The main folder of a pinned project: never parked.
-  pinned?: boolean;
   // A bot's workspace: listed under the bot, never as a project.
   bot?: boolean;
   // Absent: a folder that's gone, so no new sessions there.
   target?: Target;
   // Listed above the sessions: they belong to the workspace, not to a session.
   terminals: TerminalInfo[];
-  // Kept open on this device, with the terminals: also the workspace's.
-  files: Kept[];
   sessions: SessionSummary[];
 }
 
@@ -75,7 +69,6 @@ export function bySection(groups: Group[]) {
 export function workspaceGroups(
   projects: Project[],
   terminals: TerminalInfo[],
-  kept: Kept[],
   list: SessionSummary[],
 ) {
   const groups = new Map<string, Group>();
@@ -101,11 +94,9 @@ export function workspaceGroups(
               : w.branch
                 ? undefined
                 : 'detached',
-        tickets: p.tickets,
         pr: w.pr,
         path: w.path,
         worktree: !w.main,
-        pinned: w.main && p.pinned,
         bot: p.bot,
         target: {
           projectId: p.id,
@@ -113,13 +104,11 @@ export function workspaceGroups(
           worktree: p.id === CHATS_ID || undefined,
         },
         terminals: [],
-        files: [],
         sessions: [],
       });
     }
   for (const t of terminals)
     groups.get(keyOf(t.projectId, t.cwd))?.terminals.push(t);
-  for (const k of kept) groups.get(keyOf(k.projectId, k.cwd))?.files.push(k);
   for (const s of list) {
     const project = projects.find((p) => p.id === s.projectId);
     // Sessions without a known project share one group, whatever folder they ran in.
@@ -137,7 +126,6 @@ export function workspaceGroups(
         path: project ? (s.cwd ?? undefined) : undefined,
         bot: project?.bot,
         terminals: [],
-        files: [],
         sessions: [],
       };
       groups.set(key, group);

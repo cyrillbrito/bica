@@ -1,5 +1,5 @@
 import { useNavigate } from '@solidjs/router';
-import { For, Show, createSignal } from 'solid-js';
+import { For, Show, createEffect, createSignal } from 'solid-js';
 
 import { BOT_COLORS, type BotColor } from '@bica/shared/bots';
 import type { BotFiles } from '@bica/shared/protocol';
@@ -14,16 +14,22 @@ import {
   useBots,
 } from './bots';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
-import { Dialog } from '../ui/Dialog';
-import { Field } from '../ui/Field';
-import TextArea from '../ui/TextArea';
-import { DrawnCheckIcon } from '../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+} from '@bica/ui/dialog/Dialog';
+import { TextField } from '@bica/ui/text-field/TextField';
+import { Textarea } from '@bica/ui/textarea/Textarea';
+import { DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
 import { paths } from '../router';
 
-let dialog: HTMLDialogElement | undefined;
+const [open, setOpen] = createSignal(false);
 const [botId, setBotId] = createSignal<string>();
 const [confirming, setConfirming] = createSignal(false);
 
@@ -34,7 +40,7 @@ const [confirming, setConfirming] = createSignal(false);
 export function openBotDialog(id?: string, opts?: { delete?: boolean }) {
   setBotId(id);
   setConfirming(!!opts?.delete);
-  dialog?.showModal();
+  setOpen(true);
 }
 
 const FILE_KEYS = ['instructions', 'soul', 'user'] as const;
@@ -103,6 +109,9 @@ export default function BotDialog() {
       })
       .catch((err: unknown) => setError(errorText(err)));
   };
+  createEffect(open, (o) => {
+    if (o) fill();
+  });
 
   const save = async (e: SubmitEvent) => {
     e.preventDefault();
@@ -128,10 +137,10 @@ export default function BotDialog() {
           ...edit,
           files: loaded() ? changed : undefined,
         });
-        dialog?.close();
+        setOpen(false);
       } else {
         const id = await createBot(edit);
-        dialog?.close();
+        setOpen(false);
         navigate(paths.b(id)());
       }
     } catch (err) {
@@ -148,7 +157,7 @@ export default function BotDialog() {
     setBusy(true);
     try {
       await deleteBot(b.id);
-      dialog?.close();
+      setOpen(false);
       if (open) navigate(paths(), { replace: true });
     } catch (err) {
       setError(errorText(err));
@@ -164,151 +173,175 @@ export default function BotDialog() {
   };
 
   return (
-    <Dialog
-      ref={(el) => (dialog = el)}
-      title={title()}
-      onOpen={fill}
-      class={confirming() ? undefined : 'md:w-[36rem]'}
-      footer={
+    <Dialog open={open()} onOpenChange={setOpen}>
+      <DialogContent size={confirming() ? 'md' : 'lg'}>
+        <DialogHeader title={title()} />
         <Show
           when={!confirming()}
           fallback={
-            <>
-              <Button onClick={() => setConfirming(false)}>Cancel</Button>
-              <Button variant="danger" loading={busy()} onClick={remove}>
-                Delete
-              </Button>
-            </>
+            <DialogBody class="flex flex-col gap-3 text-fg">
+              <Show when={error()}>
+                <Alert>{error()}</Alert>
+              </Show>
+              <p>
+                Its session and the sessions in its workspace are archived, and
+                their terminals close. Sessions it started in projects stay, and
+                are yours.
+              </p>
+              <p class="text-muted">
+                Its files stay in{' '}
+                <bdi class="font-mono text-meta break-all">
+                  {bot()?.homePath}
+                </bdi>
+                .
+              </p>
+            </DialogBody>
           }
         >
-          <Show when={bot()}>
-            <Button class="mr-auto" onClick={() => setConfirming(true)}>
-              Delete bot
+          {/* Outside the scroller, so it shows however far down you are. */}
+          <Show when={error()}>
+            <div class="mx-4 shrink-0">
+              <Alert>{error()}</Alert>
+            </div>
+          </Show>
+          <DialogBody>
+            <form
+              id="bot-dialog"
+              class="flex flex-col gap-4 text-fg *:shrink-0"
+              onSubmit={save}
+            >
+              <TextField
+                label="Name"
+                value={name()}
+                onInput={setName}
+                placeholder="Ada"
+                required
+                autofocus={!bot() && !isTouch()}
+              />
+              <fieldset class="flex flex-col gap-1.5">
+                <legend class="mb-1.5 text-meta font-medium">Color</legend>
+                <div class="flex flex-wrap gap-2" role="radiogroup">
+                  <For each={BOT_COLORS}>
+                    {(c) => (
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={color() === c ? 'true' : 'false'}
+                        aria-label={c}
+                        title={c}
+                        class={[
+                          'grid size-7 place-items-center rounded-full text-paper ring-offset-2 ring-offset-panel transition-shadow touch:size-11 [&_svg]:size-4',
+                          BOT_SWATCH[c],
+                          color() === c
+                            ? 'ring-2 ring-fg'
+                            : 'hover:ring-2 hover:ring-line-strong',
+                        ]}
+                        onClick={() => setColor(c)}
+                      >
+                        <Show when={color() === c}>
+                          <DrawnCheckIcon />
+                        </Show>
+                      </button>
+                    )}
+                  </For>
+                </div>
+              </fieldset>
+              <TextField
+                label="Workspace"
+                value={workspace()}
+                onInput={setWorkspace}
+                placeholder="~/Repos"
+                hint="The folder that holds your projects. Sessions it starts outside a project run here."
+                required
+              />
+              <TextField
+                label="Home"
+                value={home()}
+                onInput={setHome}
+                placeholder="In Bica's data folder"
+                hint="Where its instructions and memory files live, such as a folder in your notes vault."
+              />
+              <Show when={bot()}>
+                <For each={FILE_KEYS}>
+                  {(k) => (
+                    <div class="flex flex-col gap-1.5">
+                      <label
+                        class="text-meta font-medium"
+                        for={`bot-file-${k}`}
+                      >
+                        {FILE_LABELS[k]}{' '}
+                        <span class="font-normal text-muted">
+                          {BOT_FILES[k]}
+                        </span>
+                      </label>
+                      <Textarea
+                        id={`bot-file-${k}`}
+                        aria-describedby={`bot-file-${k}-hint`}
+                        autoResize
+                        class="[&_textarea]:max-h-80 [&_textarea]:min-h-20"
+                        value={files()[k]}
+                        disabled={!loaded()}
+                        placeholder={loaded() ? 'Empty' : 'Reading…'}
+                        onValueChange={(value: string) =>
+                          setFiles({ ...files(), [k]: value })
+                        }
+                      />
+                      <p id={`bot-file-${k}-hint`} class="text-meta text-muted">
+                        {FILE_HINTS[k]}
+                      </p>
+                    </div>
+                  )}
+                </For>
+              </Show>
+            </form>
+          </DialogBody>
+        </Show>
+        <DialogFooter>
+          <Show
+            when={!confirming()}
+            fallback={
+              <>
+                <Button
+                  variant="ghost"
+                  size="small"
+                  onClick={() => setConfirming(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="small"
+                  variant="danger"
+                  loading={busy()}
+                  onClick={remove}
+                >
+                  Delete
+                </Button>
+              </>
+            }
+          >
+            <Show when={bot()}>
+              <Button
+                variant="ghost"
+                size="small"
+                class="mr-auto"
+                onClick={() => setConfirming(true)}
+              >
+                Delete bot
+              </Button>
+            </Show>
+            <Button
+              size="small"
+              variant="primary"
+              type="submit"
+              form="bot-dialog"
+              loading={busy()}
+              disabled={!name().trim() || !workspace().trim()}
+            >
+              {bot() ? 'Save' : 'Create'}
             </Button>
           </Show>
-          <Button
-            variant="primary"
-            type="submit"
-            form="bot-dialog"
-            loading={busy()}
-            disabled={!name().trim() || !workspace().trim()}
-          >
-            {bot() ? 'Save' : 'Create'}
-          </Button>
-        </Show>
-      }
-    >
-      <Show
-        when={!confirming()}
-        fallback={
-          <div class="flex flex-col gap-3 p-4">
-            <Show when={error()}>
-              <Alert>{error()}</Alert>
-            </Show>
-            <p>
-              Its session and the sessions in its workspace are archived, and
-              their terminals close. Sessions it started in projects stay, and
-              are yours.
-            </p>
-            <p class="text-muted">
-              Its files stay in{' '}
-              <bdi class="font-mono text-meta break-all">{bot()?.homePath}</bdi>
-              .
-            </p>
-          </div>
-        }
-      >
-        {/* Outside the scroller, so it shows however far down you are. */}
-        <Show when={error()}>
-          <div class="shrink-0 border-b border-line p-3">
-            <Alert>{error()}</Alert>
-          </div>
-        </Show>
-        <form
-          id="bot-dialog"
-          class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 *:shrink-0"
-          onSubmit={save}
-        >
-          <Field
-            label="Name"
-            value={name()}
-            onInput={setName}
-            placeholder="Ada"
-            required
-            autofocus={!bot() && !isTouch()}
-          />
-          <fieldset class="flex flex-col gap-1.5">
-            <legend class="mb-1.5 text-meta font-medium">Color</legend>
-            <div class="flex flex-wrap gap-2" role="radiogroup">
-              <For each={BOT_COLORS}>
-                {(c) => (
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={color() === c ? 'true' : 'false'}
-                    aria-label={c}
-                    title={c}
-                    class={[
-                      'grid size-7 place-items-center rounded-full text-paper ring-offset-2 ring-offset-panel transition-shadow touch:size-11 [&_svg]:size-4',
-                      BOT_SWATCH[c],
-                      color() === c
-                        ? 'ring-2 ring-fg'
-                        : 'hover:ring-2 hover:ring-line-strong',
-                    ]}
-                    onClick={() => setColor(c)}
-                  >
-                    <Show when={color() === c}>
-                      <DrawnCheckIcon />
-                    </Show>
-                  </button>
-                )}
-              </For>
-            </div>
-          </fieldset>
-          <Field
-            label="Workspace"
-            value={workspace()}
-            onInput={setWorkspace}
-            placeholder="~/Repos"
-            hint="The folder that holds your projects. Sessions it starts outside a project run here."
-            required
-          />
-          <Field
-            label="Home"
-            value={home()}
-            onInput={setHome}
-            placeholder="In Bica's data folder"
-            hint="Where its instructions and memory files live, such as a folder in your notes vault."
-          />
-          <Show when={bot()}>
-            <For each={FILE_KEYS}>
-              {(k) => (
-                <div class="flex flex-col gap-1.5">
-                  <label class="text-meta font-medium" for={`bot-file-${k}`}>
-                    {FILE_LABELS[k]}{' '}
-                    <span class="font-normal text-muted">{BOT_FILES[k]}</span>
-                  </label>
-                  <TextArea
-                    id={`bot-file-${k}`}
-                    aria-describedby={`bot-file-${k}-hint`}
-                    framed
-                    class="max-h-80 min-h-20 px-2.5 py-2"
-                    value={files()[k]}
-                    disabled={!loaded()}
-                    placeholder={loaded() ? 'Empty' : 'Reading…'}
-                    onInput={(e) =>
-                      setFiles({ ...files(), [k]: e.currentTarget.value })
-                    }
-                  />
-                  <p id={`bot-file-${k}-hint`} class="text-meta text-muted">
-                    {FILE_HINTS[k]}
-                  </p>
-                </div>
-              )}
-            </For>
-          </Show>
-        </form>
-      </Show>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -15,13 +15,18 @@ import { useNavigate } from '@solidjs/router';
 import { useSessions } from './sessions';
 import { looksLikeArtifact } from '../artifacts/artifacts';
 import { showPath } from '../files/files';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { useStepDetail } from './step-detail';
-import { createStopwatch, formatDuration, formatLive } from '../ui/time';
+import {
+  createStopwatch,
+  formatDuration,
+  formatLive,
+} from '@bica/ui/time/time';
 import { paths } from '../router';
 import type { ToolCall, ToolStatus } from '@bica/shared/transcript';
 import DiffBlock, { type DiffSource } from '../files/DiffBlock';
-import { CopyButton } from '../ui/CopyButton';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import { CodeBlock } from '@bica/ui/code-block/CodeBlock';
 import {
   CodeIcon,
   DrawnCheckIcon,
@@ -33,10 +38,10 @@ import {
   SessionIcon,
   TerminalIcon,
   ToolIcon,
-} from '../ui/icons';
-import { summaryClass } from '../ui/Summary';
-import Chevron from '../ui/Chevron';
-import { Spinner } from '../ui/Spinner';
+} from '@bica/ui/icons/icons';
+import { summaryClass } from '@bica/ui/summary/Summary';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 
 /** One round of tool calls; calls in the same round ran in parallel. */
 export default function ToolCalls(props: { calls: ToolCall[] }) {
@@ -86,7 +91,7 @@ function ToolRow(props: { call: ToolCall }) {
   };
   return (
     <details
-      class="group/row expand rounded-md"
+      class="group/step expand rounded-md"
       data-call={props.call.id}
       onToggle={(e) => e.currentTarget.open && setOpened(true)}
     >
@@ -111,10 +116,10 @@ function ToolRow(props: { call: ToolCall }) {
           {(stats) => (
             <span class="shrink-0 font-mono text-meta tabular-nums">
               <Show when={stats().added}>
-                <span class="text-running">+{stats().added}</span>
+                <span class="text-added">+{stats().added}</span>
               </Show>
               <Show when={stats().removed}>
-                <span class="ml-1.5 text-danger">−{stats().removed}</span>
+                <span class="ml-1.5 text-removed">−{stats().removed}</span>
               </Show>
             </span>
           )}
@@ -122,8 +127,8 @@ function ToolRow(props: { call: ToolCall }) {
         <Show when={artifactPath()}>
           {(path) => (
             <Button
-              size="sm"
-              variant="outline"
+              size="xs"
+              variant="secondary"
               class="shrink-0"
               onClick={(e) => {
                 // Inside the summary: open the page, not the row.
@@ -191,12 +196,12 @@ function CallStatus(props: { call: ToolCall }) {
       <Switch>
         <Match when={running()}>
           <span class="flex items-center gap-1 text-muted [&_svg]:size-3.5">
-            <Spinner />
+            <SpinnerGlyph />
             <Show when={live()}>{(t) => <span>{t()}</span>}</Show>
           </span>
         </Match>
         <Match when={props.call.status === 'error'}>
-          <span class={[ran() ? 'swap-in' : 'inline-flex', 'text-danger']}>
+          <span class={[ran() ? 'swap-in' : 'inline-flex', 'text-danger-ink']}>
             Failed
           </span>
         </Match>
@@ -218,10 +223,10 @@ const SLOW_MS = 3000;
 /** A foldable step: a tool call or a thought. */
 export const ROW = summaryClass;
 
-/** Hidden until hover, turned while open; the parent is `group/row`. */
+/** Hidden until hover, turned while open; the parent is `group/step`. */
 export function RowChevron() {
   return (
-    <Chevron class="ml-auto opacity-0 transition-[rotate,opacity] group-open/row:rotate-90 group-hover/row:opacity-100 group-focus-visible/row:opacity-100" />
+    <Chevron class="ml-auto opacity-0 transition-[rotate,opacity] group-open/step:rotate-90 group-hover/step:opacity-100 group-has-focus-visible/step:opacity-100" />
   );
 }
 
@@ -264,7 +269,7 @@ function StatusIcon(props: { name: string; status: ToolStatus }) {
       class={{
         'flex shrink-0 transition-colors duration-200': true,
         'text-running': props.status === 'running',
-        'text-danger': props.status === 'error',
+        'text-danger-ink': props.status === 'error',
         'opacity-50': props.status === 'pending',
       }}
       role="img"
@@ -289,7 +294,11 @@ function ChangeBody(props: { call: ToolCall; sources: DiffSource[] }) {
         )}
       </For>
       <Show when={props.call.status === 'error' && props.call.output}>
-        {(output) => <Code danger>{output()}</Code>}
+        {(output) => (
+          <Section label="Error" danger flush copy={output}>
+            <Code>{output()}</Code>
+          </Section>
+        )}
       </Show>
     </div>
   );
@@ -317,10 +326,13 @@ function ToolBody(props: { call: ToolCall }) {
       }
     >
       {(output) => (
-        <Section label={failed() ? 'Error' : label} copy={output}>
-          <Code danger={failed()} json>
-            {output()}
-          </Code>
+        <Section
+          label={failed() ? 'Error' : label}
+          danger={failed()}
+          flush
+          copy={output}
+        >
+          <Code json>{output()}</Code>
         </Section>
       )}
     </Show>
@@ -332,6 +344,7 @@ function ToolBody(props: { call: ToolCall }) {
           <>
             <Section
               label="Arguments"
+              flush
               copy={() => JSON.stringify(rest(), null, 2)}
             >
               <Code json>{JSON.stringify(rest(), null, 2)}</Code>
@@ -342,7 +355,7 @@ function ToolBody(props: { call: ToolCall }) {
       >
         <Match when={props.call.name === 'bash'}>
           {/* Like a terminal: the command, then what it printed. */}
-          <Section label="Command" copy={() => str(args().command)}>
+          <Section label="Command" flush copy={() => str(args().command)}>
             <Code>
               <span class="text-muted select-none">$ </span>
               {str(args().command)}
@@ -373,29 +386,39 @@ function ToolBody(props: { call: ToolCall }) {
 
 /**
  * A labelled part of an opened call, with its own copy button: arguments,
- * command, output (affectUI's Tool Call Card).
+ * command, output (affectUI's Tool Call Card), each in the kit's code tray.
+ * `flush`: the content is a `Code`, which brings its own padding.
  */
 function Section(props: {
   label: string;
   copy?: () => string;
+  danger?: boolean;
+  flush?: boolean;
   children: JSX.Element;
 }) {
   return (
-    <section class="flex min-w-0 flex-col gap-1">
-      <div class="flex h-6 items-center justify-between gap-2">
-        <h4 class="text-meta font-medium text-muted">{props.label}</h4>
+    // Labels, not headings: a reply's headings are the transcript's outline.
+    <CodeBlock
+      label={props.label}
+      tone={props.danger ? 'danger' : undefined}
+      actions={
         <Show when={props.copy}>
           {(copy) => (
             <CopyButton
               text={copy()}
               title={`Copy ${props.label.toLowerCase()}`}
-              class="-mr-1"
             />
           )}
         </Show>
-      </div>
-      {props.children}
-    </section>
+      }
+    >
+      <Show
+        when={props.flush}
+        fallback={<div class="px-2.5 py-2 md:px-3">{props.children}</div>}
+      >
+        {props.children}
+      </Show>
+    </CodeBlock>
   );
 }
 
@@ -426,9 +449,11 @@ function StartedSession(props: { call: ToolCall }) {
           </a>
         )}
       </Show>
-      <div class="rounded-md border border-line bg-bg px-2.5 py-2 text-meta leading-relaxed whitespace-pre-wrap md:px-3">
-        {str(props.call.args.prompt)}
-      </div>
+      <Section label="Prompt">
+        <div class="text-meta leading-relaxed whitespace-pre-wrap">
+          {str(props.call.args.prompt)}
+        </div>
+      </Section>
     </>
   );
 }
@@ -455,7 +480,7 @@ function Script(props: { call: ToolCall }) {
   const output = () => props.call.output?.replace(SCRIPT_HEADER, '').trim();
   return (
     <>
-      <Section label="Script" copy={() => str(props.call.args.code)}>
+      <Section label="Script" flush copy={() => str(props.call.args.code)}>
         <Code>{str(props.call.args.code)}</Code>
       </Section>
       <Show when={calls().length}>
@@ -467,8 +492,8 @@ function Script(props: { call: ToolCall }) {
                   <div class="flex min-w-0 items-baseline gap-2">
                     <span
                       class={{
-                        'shimmer text-running': c().status === 'running',
-                        'text-danger': c().status === 'error',
+                        'shimmer text-running-ink': c().status === 'running',
+                        'text-danger-ink': c().status === 'error',
                         'text-muted': c().status === 'cancelled',
                       }}
                     >
@@ -484,7 +509,7 @@ function Script(props: { call: ToolCall }) {
                     </Show>
                   </div>
                   <Show when={c().error}>
-                    <span class="truncate text-danger">{c().error}</span>
+                    <span class="truncate text-danger-ink">{c().error}</span>
                   </Show>
                 </div>
               )}
@@ -496,11 +521,11 @@ function Script(props: { call: ToolCall }) {
         {(text) => (
           <Section
             label={props.call.status === 'error' ? 'Error' : 'Output'}
+            danger={props.call.status === 'error'}
+            flush
             copy={text}
           >
-            <Code danger={props.call.status === 'error'} json>
-              {text()}
-            </Code>
+            <Code json>{text()}</Code>
           </Section>
         )}
       </Show>
@@ -516,11 +541,7 @@ const CAP_PX = 224;
  * them to full height (affectUI's Tool Call Card); on a phone that beats a
  * scroller inside the page's. `json` highlights it when it parses.
  */
-function Code(props: {
-  children: JSX.Element;
-  danger?: boolean;
-  json?: boolean;
-}) {
+function Code(props: { children: JSX.Element; json?: boolean }) {
   let pre!: HTMLPreElement;
   const [height, setHeight] = createSignal(0, { name: 'codeHeight' });
   const [full, setFull] = createSignal(false, { name: 'codeFull' });
@@ -539,17 +560,14 @@ function Code(props: {
     return props.json && t ? prettyJson(t) : undefined;
   });
   return (
-    <div class="flex flex-col items-start gap-1">
+    <div class="flex flex-col items-start">
       <pre
         ref={(el) => (pre = el)}
         class={[
-          'relative w-full overflow-hidden rounded-md border px-2.5 py-2 font-mono text-code break-words whitespace-pre-wrap motion-safe:transition-[max-height] motion-safe:duration-300 motion-safe:ease-out md:px-3',
-          props.danger
-            ? 'border-danger/25 bg-danger/5 text-danger'
-            : 'border-line bg-bg',
+          'relative w-full overflow-hidden px-2.5 py-2 font-mono text-code break-words whitespace-pre-wrap motion-safe:transition-[max-height] motion-safe:duration-300 motion-safe:ease-out md:px-3',
           capped() &&
             !full() &&
-            'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-linear-to-b after:from-transparent after:to-bg',
+            'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-linear-to-b after:from-transparent after:to-surface',
         ]}
         style={
           capped()
@@ -566,7 +584,7 @@ function Code(props: {
       <Show when={capped()}>
         <button
           type="button"
-          class="-ml-1 rounded-sm px-1 text-meta font-medium text-muted transition-colors hover:text-fg"
+          class="mb-1.5 ml-1.5 rounded-sm px-1 text-meta font-medium text-muted transition-colors hover:text-fg md:ml-2"
           aria-expanded={full() ? 'true' : 'false'}
           onClick={() => setFull(!full())}
         >
@@ -627,9 +645,9 @@ function Json(props: { text: string }) {
 
 const JSON_TINT = {
   key: 'text-fg',
-  str: 'text-running',
-  num: 'text-accent',
-  lit: 'text-merged',
+  str: 'text-running-ink',
+  num: 'text-accent-ink',
+  lit: 'text-merged-ink',
 };
 
 /** What the call acts on, shown after its name. */

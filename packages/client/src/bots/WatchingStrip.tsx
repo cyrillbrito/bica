@@ -5,13 +5,15 @@ import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import { useProjects, workspaceName } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { formatCost } from '../ui/format';
-import { timeAgo } from '../ui/time';
+import { timeAgo } from '@bica/ui/time/time';
 import { paths } from '../router';
 import StatusDot, { STATUS } from '../sessions/StatusDot';
 import { stored } from '../ui/stored';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { trayCardClass, trayClass } from '@bica/ui/settings-card/SettingsCard';
 
-const [stripOpen, setStripOpen] = stored('watchingOpen', true);
+// Folded by default: one line above the transcript, which opens to the list.
+const [stripOpen, setStripOpen] = stored('watchingList', false);
 
 /**
  * Above a bot's session: the sessions it hears from, its child sessions and
@@ -40,39 +42,52 @@ export default function WatchingStrip(props: { sessionId: string }) {
   const running = () => watching().filter((s) => isBusy(s.status)).length;
   return (
     <Show when={watching().length}>
-      <details
-        class="group/watching expand shrink-0 border-t border-line"
-        open={stripOpen()}
-        onToggle={(e) => setStripOpen(e.currentTarget.open)}
-      >
-        <summary class="chat-column flex h-10 items-center gap-2 text-meta text-muted hover:text-fg touch:h-11">
-          <Chevron class="group-open/watching:rotate-90" />
-          <span class="font-medium text-fg">Watching</span>
-          <span class="min-w-0 flex-1 truncate">
-            {[
-              waiting() && `${waiting()} need you`,
-              running() && `${running()} running`,
-              `${watching().length} open`,
-              spent() >= 0.01 && `${formatCost(spent())} spent`,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-        </summary>
-        <ul class="chat-column max-h-[38dvh] overflow-y-auto overscroll-contain pb-2">
-          <For each={watching()} keyed={(s) => s.id}>
-            {(s) => <Row session={s()} />}
-          </For>
-        </ul>
-      </details>
+      {/* BoardUI's grey tray: the summary on it, the list in a white card. */}
+      <div class="chat-column shrink-0 py-2">
+        <details
+          class={['group/watching expand', trayClass]}
+          open={stripOpen()}
+          onToggle={(e) => setStripOpen(e.currentTarget.open)}
+        >
+          <summary class="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-sheet px-2 text-meta text-muted transition-colors hover:text-fg touch:min-h-11 [&::-webkit-details-marker]:hidden">
+            <Chevron class="group-open/watching:rotate-90 [&_svg]:size-3.5" />
+            <span class="text-meta font-medium text-fg">Watching</span>
+            <span class="tabular-nums">{watching().length}</span>
+            <span class="min-w-0 flex-1 truncate">
+              <Show when={waiting()}>
+                {' · '}
+                <span class="text-accent-ink">{waiting()} need you</span>
+              </Show>
+              {[
+                running() && `${running()} running`,
+                spent() >= 0.01 && `${formatCost(spent())} spent`,
+              ]
+                .filter(Boolean)
+                .map((part) => ` · ${part}`)
+                .join('')}
+            </span>
+          </summary>
+          <ul
+            class={[
+              trayCardClass,
+              'max-h-[38dvh] overflow-y-auto overscroll-contain',
+            ]}
+          >
+            <For each={watching()} keyed={(s) => s.id}>
+              {(s) => <Row session={s()} />}
+            </For>
+          </ul>
+        </details>
+      </div>
     </Show>
   );
 }
 
+// By the color of the status's badge.
 const TEXT = {
-  accent: 'text-accent',
-  danger: 'text-danger',
-  warn: 'text-warn-ink',
+  blue: 'text-accent',
+  rose: 'text-danger',
+  yellow: 'text-warn-ink',
   muted: 'text-muted',
 } as const;
 
@@ -87,7 +102,7 @@ function Row(props: { session: SessionSummary }) {
     <li>
       <a
         class={[
-          '-mx-1.5 flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-hover touch:py-2.5',
+          'flex min-h-9 items-center gap-2 px-3 py-1.5 transition-colors hover:bg-hover touch:py-2.5',
           s().status === 'idle' && 'text-muted',
         ]}
         href={paths.s(s().id)()}
@@ -112,7 +127,7 @@ function Row(props: { session: SessionSummary }) {
         <span
           class={[
             'shrink-0 text-meta tabular-nums',
-            TEXT[STATUS[s().status].tone ?? 'muted'],
+            TEXT[STATUS[s().status].color ?? 'muted'],
           ]}
         >
           {[STATUS[s().status].word, timeAgo(s().updatedAt)]

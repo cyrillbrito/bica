@@ -2,11 +2,15 @@ import { Errored, Loading, Show, createMemo } from 'solid-js';
 
 import type { ServerInfo } from '@bica/shared/protocol';
 import { request } from '../socket/socket';
-import { Card, Setting } from '../ui/Card';
-import { CopyButton } from '../ui/CopyButton';
-import Failed from '../ui/Failed';
-import { Tag } from '../ui/Tag';
-import { age, timeAgo } from '../ui/time';
+import {
+  SettingsCard,
+  SettingsRow,
+  valueClass,
+} from '@bica/ui/settings-card/SettingsCard';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import Failed from '@bica/ui/failed/Failed';
+import { Badge } from '@bica/ui/badge/Badge';
+import { age, timeAgo } from '@bica/ui/time/time';
 
 const RUNS: Record<ServerInfo['runs'], string> = {
   dev: 'bun run dev',
@@ -32,8 +36,8 @@ export default function ServerCard() {
   return (
     <Errored fallback={(error) => <Failed error={error()} />}>
       <Loading>
-        <Card title="Server">
-          <Setting
+        <SettingsCard>
+          <SettingsRow
             label="Address"
             hint={
               <Show when={Number(location.port) !== info().port}>
@@ -42,47 +46,46 @@ export default function ServerCard() {
               </Show>
             }
           >
-            <span class="font-mono text-meta">{location.host}</span>
-          </Setting>
-          <Setting
+            <span class={valueClass}>
+              <span>{location.host}</span>
+            </span>
+          </SettingsRow>
+          <SettingsRow
             label="Runs as"
             hint={
               <>
-                Process {info().pid},{' '}
                 {timeAgo(info().startedAt) === 'now'
-                  ? 'just started'
-                  : `up ${timeAgo(info().startedAt)}`}
-                .
+                  ? 'Just started.'
+                  : `Up ${timeAgo(info().startedAt)}.`}
                 <Show when={info().launchd}>
                   {' '}
-                  Started by launchd as <code>{info().launchd}</code>, so it
-                  keeps running after the Mac app quits.
+                  Keeps running after the Mac app quits.
                 </Show>
               </>
             }
           >
-            <span class="font-mono text-meta">{RUNS[info().runs]}</span>
-          </Setting>
+            <span class={valueClass}>
+              <span>{RUNS[info().runs]}</span>
+            </span>
+          </SettingsRow>
           <Show when={info().commit}>
             {(commit) => (
-              <Setting
-                label="Code"
+              <SettingsRow
+                label="Commit"
                 hint={
                   <>
-                    <span class="break-words">{commit().subject}</span>,
-                    committed {committed(commit().date)}.
+                    Committed {committed(commit().date)}
                     <Show when={commit().dirty}>
-                      {' '}
-                      With uncommitted changes.
+                      , with uncommitted changes
                     </Show>
+                    .
                     <Show when={info().behind}>
                       {(n) => (
                         <>
                           {' '}
-                          The repo has {n()} newer{' '}
-                          {n() === 1 ? 'commit' : 'commits'};{' '}
-                          {info().runs === 'binary' ? 'rebuild' : 'restart'} to
-                          run {n() === 1 ? 'it' : 'them'}.
+                          {info().runs === 'binary' ? 'Rebuild' : 'Restart'} to
+                          run the {n()} newer {n() === 1 ? 'commit' : 'commits'}
+                          .
                         </>
                       )}
                     </Show>
@@ -90,30 +93,35 @@ export default function ServerCard() {
                 }
               >
                 <Show when={info().behind}>
-                  {(n) => <Tag tone="warn">{n()} behind</Tag>}
+                  {(n) => (
+                    <Badge variant="caption" color="yellow">
+                      {n()} behind
+                    </Badge>
+                  )}
                 </Show>
-                <span class="font-mono text-meta">
-                  {commit().hash.slice(0, 7)}
+                <span class={valueClass} title={commit().subject}>
+                  <span>{commit().hash.slice(0, 7)}</span>
+                  <CopyButton
+                    size="xs"
+                    class="-mr-1.5"
+                    title="Copy commit"
+                    text={() => commit().hash}
+                  />
                 </span>
-                <CopyButton
-                  size="sm"
-                  title="Copy commit"
-                  text={() => commit().hash}
-                />
-              </Setting>
+              </SettingsRow>
             )}
           </Show>
-          <Setting
-            label="Data"
-            hint={<span class="font-mono break-all">{info().dataDir}</span>}
+          <SettingsRow
+            label="Data folder"
+            hint="Where sessions, settings, and sign-ins are saved."
           >
             <CopyButton
-              size="sm"
+              size="xs"
               title="Copy path"
               text={() => info().dataDir}
             />
-          </Setting>
-        </Card>
+          </SettingsRow>
+        </SettingsCard>
       </Loading>
     </Errored>
   );

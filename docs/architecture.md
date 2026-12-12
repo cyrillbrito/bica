@@ -39,7 +39,7 @@ Dependencies that several packages share, such as Solid, Tailwind, and Pi Durabl
 
 `native` holds the Mac and iPhone apps, a Tauri shell that imports neither: it loads the client from a server, see [native.md](native.md). `site` is the website.
 
-`ui` is a component kit on trial, BoardUI's look on UI SDK's behavior, which the client doesn't use yet. It imports nothing from Bica. `ui-lab` imports `ui` and judges it: the stories, a playground, BoardUI's real React components to compare against, and the browser test suites. React is a dependency of the lab alone, so it never reaches the kit or the app. See [packages/ui/AGENTS.md](../packages/ui/AGENTS.md) and [packages/ui-lab/AGENTS.md](../packages/ui-lab/AGENTS.md).
+`ui` is the component library, BoardUI's look on UI SDK's behavior, which the client draws its shared components from. It imports nothing from Bica. `ui-lab` imports `ui` and judges it: the stories, a playground, BoardUI's real React components to compare against, and the browser test suites. React is a dependency of the lab alone, so it never reaches the kit or the app. See [packages/ui/AGENTS.md](../packages/ui/AGENTS.md) and [packages/ui-lab/AGENTS.md](../packages/ui-lab/AGENTS.md).
 
 ## Feature folders
 
@@ -50,7 +50,7 @@ Inside the client and the server, code is grouped by feature, and a feature has 
 - `agents/` (server): Coding, the shared prompt sections, the registry that lists every agent, and `extensions.ts`, which installs the extensions behind the names agents pick into Pi Durable's registry at startup ([agents.md](./agents.md), [system-prompt.md](./system-prompt.md)). `tools/` holds the agent's general tools, and `harness.ts` opens Pi Durable ([tools.md](./tools.md)).
 - `models/`: models, keys, sign-ins, and plan accounts ([models.md](./models.md)). The rest of the folder works the same for every provider: what Bica knows about particular ones sits in `known-providers.ts`, and Exa's key in `exa.ts`.
 - `projects/`: projects, worktrees, chats, pull requests, and the workspace the current page is about ([projects.md](./projects.md)). On the server, `worktrees.ts` makes and removes worktrees, and `workspace.ts` checks a workspace ref before file or git code touches its folder.
-- `files/` and `git/`: file and diff views, reading files, the file list, and kept files; status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read file contents through `packages/server/src/files/files.ts`, so what counts as text, media, or too large is decided once.
+- `files/` and `git/`: file and diff views, reading files, and the file list; status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read file contents through `packages/server/src/files/files.ts`, so what counts as text, media, or too large is decided once.
 - `markdown/` (client): rendered Markdown for replies, notes, and file previews, with code highlighting, links to paths, and a streaming reply typing in ([sessions.md](./sessions.md#the-transcript)).
 - `connectors/`: connected apps through Composio, its tools, and approvals ([connectors.md](./connectors.md)).
 - `mcp/`: native MCP client connections, workspace-scoped processes, private configuration and OAuth, and Settings ([mcp.md](./mcp.md)). MCP tools join the existing code mode extension, so stored Coding and Bot selections discover them without a session migration.

@@ -5,20 +5,23 @@ import { isOwnProject } from '@bica/shared/projects';
 import { CHATS_ID, projectName, useProjects, type Target } from './projects';
 import type { Project } from '@bica/shared/protocol';
 import { useSessions } from '../sessions/sessions';
-import { age } from '../ui/time';
-import { buttonClass } from '../ui/Button';
-import Chevron from '../ui/Chevron';
+import { age } from '@bica/ui/time/time';
+import { buttonClass } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
 import {
   BotIcon,
   CheckIcon,
   FolderIcon,
   PlusIcon,
   SparkleIcon,
-} from '../ui/icons';
-import { NoMatches, optionClass } from '../ui/Option';
-import { createActiveOption } from '../ui/listKeys';
-import { Popover, PopoverSearch } from '../ui/Popover';
-import { matches } from '../ui/search';
+} from '@bica/ui/icons/icons';
+import { NoMatches, optionClass } from '@bica/ui/option/Option';
+import { createActiveOption } from '@bica/ui/option/listKeys';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
+import { matches } from '@bica/ui/text/search';
 import { isTouch } from '../ui/layout';
 
 interface Item {
@@ -115,7 +118,10 @@ export default function ProjectSelect(props: {
       <button
         type="button"
         popovertarget={id}
-        class={[buttonClass({ size: 'md' }), 'max-w-1/2 min-w-0']}
+        class={[
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
+          'max-w-1/2 min-w-0',
+        ]}
         style={{ 'anchor-name': `--${id}` }}
         aria-label="Project"
         title={props.project.path}
@@ -128,7 +134,7 @@ export default function ProjectSelect(props: {
         </span>
         <Chevron class="rotate-90 text-muted/70" />
       </button>
-      <Popover
+      <MenuPopover
         ref={(el) => (popover = el)}
         id={id}
         label="Project"
@@ -141,7 +147,7 @@ export default function ProjectSelect(props: {
           if (!isTouch()) input?.focus();
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (input = el)}
           controls={`${id}-list`}
           activeId={nav.activeId()}
@@ -190,7 +196,7 @@ export default function ProjectSelect(props: {
                       {i().label}
                     </span>
                     <Show when={isOn(i())}>
-                      <span class="shrink-0 text-accent">
+                      <span class="shrink-0 text-muted">
                         <CheckIcon />
                       </span>
                     </Show>
@@ -207,7 +213,7 @@ export default function ProjectSelect(props: {
             }}
           </For>
         </div>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }

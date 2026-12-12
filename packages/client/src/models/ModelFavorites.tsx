@@ -2,12 +2,25 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
 import { modelKey, useModels } from './models';
-import { Card } from '../ui/Card';
-import { CheckMark } from '../ui/CheckMark';
-import { CloseIcon, PlusIcon } from '../ui/icons';
-import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
-import { matches } from '../ui/search';
+import { Button } from '@bica/ui/button/Button';
+import {
+  SettingsCard,
+  addRowClass,
+  addTileClass,
+} from '@bica/ui/settings-card/SettingsCard';
+import { CheckMark } from '@bica/ui/check-mark/CheckMark';
+import { CloseIcon, PlusIcon } from '@bica/ui/icons/icons';
+import {
+  NoMatches,
+  OptionGroup,
+  OptionList,
+  optionClass,
+} from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
+import { matches } from '@bica/ui/text/search';
 import { isTouch } from '../ui/layout';
 
 // OpenRouter alone has hundreds: past this, a provider waits for a search.
@@ -51,7 +64,7 @@ export default function ModelFavorites() {
   );
 
   return (
-    <Card
+    <SettingsCard
       title="Model picker"
       description={
         enabled().length
@@ -72,21 +85,23 @@ export default function ModelFavorites() {
                     {m().gone ? 'Provider not connected' : m().provider}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  class="grid size-6 place-items-center rounded-md text-muted opacity-0 transition-[opacity,background-color,color] group-hover/row:opacity-100 hover:bg-active hover:text-fg focus-visible:opacity-100 touch:size-9 touch:opacity-100"
-                  aria-label={`Remove ${m().name}`}
+                <Button
+                  square
+                  variant="ghost"
+                  size="xs"
+                  title={`Remove ${m().name}`}
+                  class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 touch:opacity-100"
                   onClick={() => set(enabled().filter((k) => k !== m().key))}
                 >
                   <CloseIcon />
-                </button>
+                </Button>
               </li>
             )}
           </For>
         </ul>
       </Show>
       <AddModels enabled={enabled()} onChange={set} />
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -132,12 +147,14 @@ function AddModels(props: {
         type="button"
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
-        class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        class={addRowClass}
       >
-        <PlusIcon />
+        <span class={addTileClass} aria-hidden="true">
+          <PlusIcon />
+        </span>
         Add models
       </button>
-      <Popover
+      <MenuPopover
         id={id}
         label="Add models"
         onToggle={(open) => {
@@ -145,7 +162,7 @@ function AddModels(props: {
           if (!open) setQuery('');
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (search = el)}
           label="Search models"
           value={query()}
@@ -186,7 +203,7 @@ function AddModels(props: {
             )}
           </For>
         </OptionList>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }

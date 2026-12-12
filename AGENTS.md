@@ -38,12 +38,12 @@ There is no time to prove every idea here, so borrow from people who already bui
 - Server, scripts, and tests use Bun's own APIs before Node's or a package: `Bun.spawn`, `Bun.sleep`, `Bun.file`, `Bun.serve`, `bun:sqlite`, and so on. The client runs in the browser, so it has none of them.
 - Bun workspace packages in `packages/`, with shared versions in the root `package.json`'s catalog, see [dependencies.md](docs/dependencies.md). Three make up Bica: `client` (the Solid app), `server` (plain Bun), and `shared` (the code both run, as `@bica/shared/...`). See [architecture.md](docs/architecture.md#packages).
 - `native` is the Mac and iPhone apps: a Tauri 2 shell in Rust that loads the web app from a server, see [native.md](docs/native.md).
-- `ui` is a component kit on trial: BoardUI's look on UI SDK's behavior, with its behavior tests. The app doesn't use it yet. Read [packages/ui/AGENTS.md](packages/ui/AGENTS.md) before working there. The `boardui` and `ui-sdk` skills are for this package; the client keeps its own components in `packages/client/src/ui/`.
+- `ui` is the component library, `@bica/ui`: BoardUI's look on UI SDK's behavior, with its theme, Lucide icons, and behavior tests. The app draws every shared component from it; `packages/client/src/ui/` keeps only what holds app state. Read [packages/ui/AGENTS.md](packages/ui/AGENTS.md) before working there. The `boardui` and `ui-sdk` skills are for this package.
 - `ui-lab` judges `ui`: its stories, a playground, BoardUI's real React components as twins of them, and Vitest suites for errors and axe, screenshots, and parity with BoardUI. See [packages/ui-lab/AGENTS.md](packages/ui-lab/AGENTS.md).
 - `site` is the website at bica.sh: an Astro home page plus the user docs at `/docs` in Starlight, with D2 diagrams through `astro-d2`, deployed to Cloudflare. See [website.md](docs/website.md).
 - Solid 2 through `@solidjs/vite-plugin` in client start mode: the app renders only in the browser, with no server-side rendering. This is not SolidStart.
 - Pi Durable, with `pi-ai` for models, runs the agent and stores it in SQLite.
-- Tailwind v4 with no component library, see [docs/UI.md](docs/UI.md).
+- Tailwind v4, with `packages/ui`'s theme as the base and Bica's tokens layered on it in the client's `App.css`, see [docs/UI.md](docs/UI.md).
 - Pierre for diffs, file views, and the file tree, through their plain JavaScript entries, not the React ones.
 - [Rex](https://www.superlogical.com/rex), a terminal multiplexer, runs every terminal. Bica connects to its server and never starts it. Its API is at `GET /llms.txt` on Rex's socket.
 - Oxlint and Oxfmt for linting and formatting.
@@ -57,7 +57,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - `bun run checks` runs every check: types, lint, the format check, and the tests. Run it before every commit, and fix what fails.
 - `bun run typecheck` type-checks with `bun check`, Bun's built-in checker, so `typescript` is not a dependency. `bun run lint` lints, and `bun run fmt` formats.
 - `bun run test` runs the behavior tests with `bun test`, each file in its own process. `bun test <path>` runs one file. See [docs/testing.md](docs/testing.md) before writing a test.
-- `bun run test:ui` runs the component kit's browser tests: `packages/ui`'s behavior tests and `packages/ui-lab`'s suites. `checks` leaves them out; run them before committing a change to either package.
+- `bun run test:ui` runs the component library's browser tests: `packages/ui`'s behavior tests and `packages/ui-lab`'s suites. `checks` leaves them out; run them before committing a change to either package.
 - `bun run dev` is the dev server: Vite on port 3142, forwarding the socket to the server on 3143. See Verifying UI below.
 - `bun run dev:site`, `bun run build:site`, and `bun run deploy:site` run, build, and deploy the website.
 - `bun run dev:native` and `bun run build:native` run and build the Mac app. In `packages/native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
@@ -103,7 +103,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [layout.md](docs/layout.md): the sidebar, the centre, and the side panel on each screen size, and the side panel's tabs. Read before adding a side panel tab.
 - [files.md](docs/files.md): the workspace page, file and diff views, file lists.
 - [artifacts.md](docs/artifacts.md): the HTML report pages agents build, the kit with its themes and charts, the viewer, and export. Read before changing artifacts, the kit, or the artifacts skill.
-- [git.md](docs/git.md): the Git tab and commit messages.
+- [git.md](docs/git.md): the Changes tab and commit messages.
 - [command-palette.md](docs/command-palette.md): ⌘K and every keyboard shortcut. Read before adding a shortcut.
 - [terminals.md](docs/terminals.md): shared shells run by Rex, how Bica maps workspaces to Rex sessions, and the agent's terminal tools. Read before changing terminals.
 - [requests.md](docs/requests.md): requests, the cards a session waits on you with: questions and approvals, how they wait without running, and how an answer comes back. Read before adding a kind or changing how one is answered.

@@ -95,9 +95,15 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/settings";
+      path: "/settings/:section";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/settings"), Extract<"default", keyof typeof import("./src/routes/settings")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/settings/[section]"), Extract<"default", keyof typeof import("./src/routes/settings/[section]")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/settings/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/settings/index"), Extract<"default", keyof typeof import("./src/routes/settings/index")>>>;
       $$route?: undefined;
     },
     {
@@ -168,18 +174,18 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/settings";
-      id: "/settings";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/settings"), Extract<"default", keyof typeof import("./src/routes/settings")>>>;
-      $$route?: undefined;
-      children?: undefined;
-    },
-    {
       path: "/schedules";
       id: "/schedules";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/schedules"), Extract<"default", keyof typeof import("./src/routes/schedules")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/settings/";
+      id: "/settings/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/settings/index"), Extract<"default", keyof typeof import("./src/routes/settings/index")>>>;
       $$route?: undefined;
       children?: undefined;
     },
@@ -204,6 +210,14 @@ declare module "virtual:file-routes" {
       id: "/artifacts/:name";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/artifacts/[name]"), Extract<"default", keyof typeof import("./src/routes/artifacts/[name]")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/settings/:section";
+      id: "/settings/:section";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/settings/[section]"), Extract<"default", keyof typeof import("./src/routes/settings/[section]")>>>;
       $$route?: undefined;
       children?: undefined;
     }

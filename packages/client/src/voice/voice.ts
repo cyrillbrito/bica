@@ -3,7 +3,7 @@ import { createSignal } from 'solid-js';
 import { request, useTopicWhenReady } from '../socket/socket';
 import { toPromptImage } from '../sessions/images';
 import { errorText } from '../ui/errors';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import type { Message } from '@bica/shared/transcript';
 
 /**
@@ -17,7 +17,7 @@ export function useVoiceSignedIn() {
     catalog()?.providers.some((p) => p.id === 'openai-codex') ?? true;
 }
 
-/** Signed in, and not turned off in Settings → Voice. */
+/** Signed in, and not turned off in Settings → General → Voice calls. */
 export function useVoiceReady() {
   const signedIn = useVoiceSignedIn();
   const settings = useTopicWhenReady('settings', () => ({}));

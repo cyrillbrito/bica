@@ -1,7 +1,10 @@
 import type { FileTreeRowDecoration, GitStatusEntry } from '@pierre/trees';
 import { createEffect, createMemo, onSettled, untrack } from 'solid-js';
 
-import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
+import {
+  openContextMenu,
+  type MenuEntry,
+} from '@bica/ui/context-menu/ContextMenu';
 import { isTouch } from '../ui/layout';
 
 type Tree = InstanceType<(typeof import('@pierre/trees'))['FileTree']>;
@@ -15,6 +18,19 @@ const UNIQUE = '\u200b';
 // Where each tree was left, for the tab's lifetime: its open folders and
 // its scroll.
 const leftAt = new Map<string, { expanded: string[]; top: number }>();
+
+const TREE_CSS = [
+  // Long names shorten; the line counts beside them don't.
+  '[data-item-section="decoration"]{flex:1 0 auto}[data-item-section="decoration"]>span{flex-shrink:0}',
+  // Names and icons stay plain; Pierre tints them with the git status too.
+  '[data-type="item"][data-item-git-status]>[data-item-section="content"]{color:var(--trees-fg)}',
+  '[data-type="item"][data-item-git-status]>[data-item-section="icon"]>*{color:var(--trees-fg-muted)}',
+  '[data-type="item"][data-item-git-status="deleted"]>[data-item-section="content"]{color:var(--trees-fg-muted);text-decoration:line-through}',
+].join('');
+
+// In a list of changes every folder holds one, so its dot says nothing.
+const FIT_CSS =
+  '[data-item-contains-git-change="true"]>[data-item-section="git"]{display:none}';
 
 // "a/b/c.ts" → ["a/", "a/b/"].
 function folders(path: string) {
@@ -166,9 +182,10 @@ export default function FileTree(props: {
         search: !props.fit,
         stickyFolders: !props.fit,
         itemHeight: isTouch() ? 44 : 28,
-        // Long names shorten; the line counts beside them don't.
-        unsafeCSS:
-          '[data-item-section="decoration"]{flex:1 0 auto}[data-item-section="decoration"]>span{flex-shrink:0}',
+        // Grey icons like the sidebar's: the status letter carries the color.
+        icons: { set: 'standard', colored: false },
+        labels: { searchPlaceholder: 'Search files' },
+        unsafeCSS: TREE_CSS + (props.fit ? FIT_CSS : ''),
         onSelectionChange: (ids) => {
           if (ids.length !== 1) return;
           const path = back(ids[0]!);

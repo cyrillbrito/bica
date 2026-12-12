@@ -3,7 +3,7 @@ import { For, Match, Show, Switch } from 'solid-js';
 
 import { parseFrontmatter } from './frontmatter';
 
-import { tagClass } from '../ui/Tag';
+import { badgeClass } from '@bica/ui/badge/Badge';
 
 // Obsidian keeps links in properties as quoted `"[[Note]]"` strings.
 const WIKILINK = /^\[\[([^[\]|]+?)(?:\|([^[\]]+))?\]\]$/;
@@ -54,7 +54,7 @@ function Chip(props: { value: unknown }) {
     typeof props.value === 'string' ? props.value : JSON.stringify(props.value);
   return (
     <span
-      class={[tagClass('neutral'), 'max-w-full font-normal']}
+      class={[badgeClass({ variant: 'caption' }), 'max-w-full font-normal']}
       title={text()}
     >
       <span class="truncate">

@@ -43,7 +43,7 @@ export const fieldFrame = [
 export const fieldText = [
   'm-0 min-w-0 border-0 bg-transparent p-0 ps-1 text-start outline-none',
   'font-ui text-body-regular text-fg touch:text-read touch:leading-5',
-  'placeholder:text-faint focus:placeholder:text-fg focus-visible:placeholder:text-fg',
+  'placeholder:text-field-placeholder focus:placeholder:text-fg focus-visible:placeholder:text-fg',
   'disabled:cursor-not-allowed disabled:text-field-disabled-ink disabled:placeholder:text-field-disabled-ink',
   'aria-invalid:placeholder:text-field-error-placeholder',
 ].join(' ');

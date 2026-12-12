@@ -8,11 +8,12 @@ import {
   RequestTray,
   ResolvedRow,
 } from '../requests/RequestCard';
-import { Button } from '../ui/Button';
-import { CheckMark } from '../ui/CheckMark';
-import Input from '../ui/Input';
-import Kbd from '../ui/Kbd';
-import { QuestionIcon } from '../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import { CheckMark } from '@bica/ui/check-mark/CheckMark';
+import { Input } from '@bica/ui/input/Input';
+import { Kbd } from '@bica/ui/kbd/Kbd';
+import { Badge } from '@bica/ui/badge/Badge';
+import { QuestionIcon } from '@bica/ui/icons/icons';
 
 const MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 
@@ -139,9 +140,9 @@ export default function QuestionCard(props: {
                 <legend class="contents">
                   <span class="flex items-baseline gap-2">
                     <Show when={q().header}>
-                      <span class="shrink-0 rounded-sm bg-active px-1.5 text-meta font-medium text-muted">
+                      <Badge variant="caption" class="shrink-0">
                         {q().header}
-                      </span>
+                      </Badge>
                     </Show>
                     <Show when={q().multiSelect}>
                       <span class="text-meta text-muted">Pick any</span>
@@ -162,10 +163,12 @@ export default function QuestionCard(props: {
                           aria-pressed={picked() ? 'true' : 'false'}
                           aria-keyshortcuts={n < 9 ? String(n + 1) : undefined}
                           class={[
-                            'group/opt flex min-h-10 items-center gap-2.5 rounded-lg border px-2.5 py-1.5 text-left transition-[background-color,border-color,scale] duration-150 ease-out disabled:opacity-60 motion-safe:active:scale-99 touch:min-h-11',
+                            // BoardUI's radio and checkbox cards: a white card
+                            // on a hairline, its box filling blue when picked.
+                            'group/opt flex min-h-11 items-center gap-2.5 rounded-card border bg-surface px-3 py-2 text-left transition-[background-color,border-color,scale] duration-150 ease-out disabled:opacity-60 motion-safe:active:scale-99',
                             picked()
-                              ? 'border-accent/60 bg-accent/8'
-                              : 'border-line not-disabled:hover:border-line-strong not-disabled:hover:bg-hover',
+                              ? 'border-accent/60'
+                              : 'border-line not-disabled:hover:border-line-strong not-disabled:hover:bg-surface-hover',
                           ]}
                           onClick={() => pick(i, option().label)}
                         >
@@ -180,10 +183,12 @@ export default function QuestionCard(props: {
                           </span>
                           <Show when={n < 9}>
                             <Kbd
-                              class={[
-                                'transition-opacity',
-                                target() !== i && 'opacity-0',
-                              ]}
+                              subtle
+                              class={
+                                target() === i
+                                  ? 'transition-opacity'
+                                  : 'opacity-0 transition-opacity'
+                              }
                             >
                               {n + 1}
                             </Kbd>
@@ -193,11 +198,11 @@ export default function QuestionCard(props: {
                     }}
                   </For>
                   <Input
-                    class="h-10 rounded-lg px-2.5 touch:h-11"
+                    class="touch:h-11"
                     placeholder="Your own answer, or a note…"
                     aria-label={`Your answer to: ${q().question}`}
                     value={notes()[i] ?? ''}
-                    onInput={(e) => write(i, e.currentTarget.value)}
+                    onValueChange={(value: string) => write(i, value)}
                   />
                 </div>
               </fieldset>
@@ -211,6 +216,7 @@ export default function QuestionCard(props: {
               : 'Skip any you don’t want to answer.'}
           </span>
           <Button
+            size="small"
             variant="soft"
             disabled={!ready() && !sending()}
             loading={sending()}
@@ -219,7 +225,7 @@ export default function QuestionCard(props: {
             onClick={send}
           >
             {skipped() && count() > 1 ? `Send, skip ${skipped()}` : 'Send'}
-            <Kbd class="bg-bg/60">{MAC ? '⌘↵' : 'Ctrl↵'}</Kbd>
+            <Kbd subtle>{MAC ? '⌘↵' : 'Ctrl↵'}</Kbd>
           </Button>
         </RequestFooter>
       </div>

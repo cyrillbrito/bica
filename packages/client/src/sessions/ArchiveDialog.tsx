@@ -4,15 +4,21 @@ import type { SessionSummary, TerminalInfo } from '@bica/shared/protocol';
 import { isBusy } from '@bica/shared/status';
 import { setArchived } from './sessions';
 import { detachTerminal, useTerminals } from '../terminals/terminals';
-import { Button } from '../ui/Button';
-import { CheckMark } from '../ui/CheckMark';
-import { Dialog } from '../ui/Dialog';
-import { OptionGroup, OptionList, optionClass } from '../ui/Option';
-import { toast } from '../ui/Toast';
+import { Button } from '@bica/ui/button/Button';
+import { CheckMark } from '@bica/ui/check-mark/CheckMark';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+} from '@bica/ui/dialog/Dialog';
+import { OptionGroup, OptionList, optionClass } from '@bica/ui/option/Option';
+import { toast } from '@bica/ui/toast/Toast';
 
 type Choice = { ids: string[]; detach: string[] } | null;
 
-let dialog: HTMLDialogElement | undefined;
+const [open, setOpen] = createSignal(false);
 let readTerminals: () => readonly TerminalInfo[] = () => [];
 const [parent, setParent] = createSignal<SessionSummary>();
 const [children, setChildren] = createSignal<SessionSummary[]>([]);
@@ -69,7 +75,7 @@ function askArchive(
   setShells(led);
   setPicked(new Set<string>());
   setClosing(new Set(led.map((t) => t.id)));
-  dialog?.showModal();
+  setOpen(true);
   return new Promise((resolve) => (settle = resolve));
 }
 
@@ -109,7 +115,7 @@ function finish(choice: Choice) {
   const done = settle;
   settle = () => {};
   done(choice);
-  dialog?.close();
+  setOpen(false);
 }
 
 export default function ArchiveDialog() {
@@ -143,64 +149,64 @@ export default function ArchiveDialog() {
 
   return (
     <Dialog
-      ref={(el) => (dialog = el)}
-      title={parent()?.title || 'Archive session'}
-      class="md:w-[28rem]"
-      onClose={() => finish(null)}
-      footer={
-        <>
-          <Button variant="ghost" onClick={() => finish(null)}>
+      open={open()}
+      onOpenChange={(o) => (o ? setOpen(true) : finish(null))}
+    >
+      <DialogContent size="md">
+        <DialogHeader
+          title={parent()?.title || 'Archive session'}
+          description="Checked ones are archived or closed with it. The rest are detached and stay open."
+        />
+        <DialogBody class="px-2! text-fg">
+          <OptionList inset={2} class="flex-1">
+            <Show when={children().length}>
+              <OptionGroup>Child sessions</OptionGroup>
+            </Show>
+            <For each={children()} keyed={(s) => s.id}>
+              {(s) => (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={picked().has(s().id) ? 'true' : 'false'}
+                  disabled={isBusy(s().status)}
+                  class={['group/opt', optionClass]}
+                  onClick={() => toggle(picked, setPicked, s().id)}
+                >
+                  <CheckMark on={picked().has(s().id)} />
+                  <span class="min-w-0 flex-1 truncate">
+                    {s().title || 'Untitled'}
+                  </span>
+                </button>
+              )}
+            </For>
+            <Show when={shown().length}>
+              <OptionGroup>Terminals</OptionGroup>
+            </Show>
+            <For each={shown()} keyed={(t) => t.id}>
+              {(t) => (
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={closing().has(t().id) ? 'true' : 'false'}
+                  class={['group/opt', optionClass]}
+                  onClick={() => toggle(closing, setClosing, t().id)}
+                >
+                  <CheckMark on={closing().has(t().id)} />
+                  <span class="min-w-0 flex-1 truncate">{t().title}</span>
+                </button>
+              )}
+            </For>
+          </OptionList>
+        </DialogBody>
+        <DialogFooter>
+          <Button size="small" variant="secondary" onClick={() => finish(null)}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={confirm}>
+          <Button size="small" variant="primary" onClick={confirm}>
             {count() > 1 ? `Archive ${count()} sessions` : 'Archive'}
           </Button>
-        </>
-      }
-    >
-      <p class="px-4 pt-3 pb-1 text-muted">
-        Checked ones are archived or closed with it. The rest are detached and
-        stay open.
-      </p>
-      <OptionList inset={2} class="flex-1">
-        <Show when={children().length}>
-          <OptionGroup>Child sessions</OptionGroup>
-        </Show>
-        <For each={children()} keyed={(s) => s.id}>
-          {(s) => (
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={picked().has(s().id) ? 'true' : 'false'}
-              disabled={isBusy(s().status)}
-              class={['group/opt', optionClass]}
-              onClick={() => toggle(picked, setPicked, s().id)}
-            >
-              <CheckMark on={picked().has(s().id)} />
-              <span class="min-w-0 flex-1 truncate">
-                {s().title || 'Untitled'}
-              </span>
-            </button>
-          )}
-        </For>
-        <Show when={shown().length}>
-          <OptionGroup>Terminals</OptionGroup>
-        </Show>
-        <For each={shown()} keyed={(t) => t.id}>
-          {(t) => (
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={closing().has(t().id) ? 'true' : 'false'}
-              class={['group/opt', optionClass]}
-              onClick={() => toggle(closing, setClosing, t().id)}
-            >
-              <CheckMark on={closing().has(t().id)} />
-              <span class="min-w-0 flex-1 truncate">{t().title}</span>
-            </button>
-          )}
-        </For>
-      </OptionList>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

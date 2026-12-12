@@ -1,10 +1,12 @@
+import { readFileSync } from 'node:fs';
+
 import { definePlugin, defineRule } from '@oxlint/plugins';
 
 // The type scale lives in packages/client/src/App.css (@theme). Tailwind's own sizes and
 // families are removed there, so they would silently do nothing; raw sizes
 // would bypass the scale. Both fail here. See docs/UI.md, Tokens.
 const REMOVED =
-  /(?:^|[\s:'"`])(text-(?:xs|sm|base|lg|[2-9]?xl)|font-(?:sans|serif))(?=$|[\s'"`])/;
+  /(?:^|[\s:'"`])(text-(?:xs|sm|base|lg|[2-9]?xl|(?:body|caption|title|headline|display)-[\w-]+)|font-(?:sans|serif))(?=$|[\s'"`])/;
 const RAW = /(?:^|[\s:'"`])((?:text|font)-\[[^\]]*\])/;
 
 function check(context, node, value) {
@@ -28,7 +30,7 @@ const typeTokens = defineRule({
   meta: {
     messages: {
       removed:
-        '`{{cls}}` is not part of the type scale. Use text-meta, text-ui, text-code, text-read, text-display or font-ui, font-reading, font-mono.',
+        '`{{cls}}` is not part of the type scale. Use text-meta, text-ui, text-code, text-read, text-title, text-display or font-ui, font-mono.',
       raw: '`{{cls}}` bypasses the type scale. Use a role token from App.css @theme.',
     },
   },
@@ -89,10 +91,60 @@ const COLOR = new RegExp(
   'g',
 );
 
+// In the app, a color name must also be one the themes define: the kit's
+// (packages/ui/src/theme.css), which resets the palette, and App.css, which
+// layers Bica's tokens on it. Any other name draws nothing. The names are
+// read from both, so a new token needs no change here.
+const THEME = ['../packages/ui/src/theme.css', '../packages/client/src/App.css']
+  .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
+  .join('\n');
+function themeNames(prefix) {
+  const names = new Set();
+  for (const m of THEME.matchAll(
+    new RegExp(`--${prefix}-([a-z][\\w-]*):`, 'g'),
+  ))
+    if (!m[1].includes('--')) names.add(m[1]);
+  return names;
+}
+const THEME_COLORS = themeNames('color');
+const THEME_TEXT = themeNames('text');
+const THEME_SHADOWS = themeNames('shadow');
+const THEME_UTILITIES = new Set(
+  [...THEME.matchAll(/@utility ([\w-]+)/g)].map((m) => m[1]),
+);
+// What these utilities take besides a color: styles, sides, alignments.
+const NOT_COLORS = new Set(
+  'transparent current inherit none left right center justify start end wrap nowrap balance pretty ellipsis clip solid dashed dotted double hidden wavy auto inset fixed local scroll cover contain repeat no-repeat repeat-x repeat-y repeat-round repeat-space top bottom t r b l s e x y x-reverse y-reverse from-font clone slice rule width linecap linejoin opacity dasharray dashoffset miterlimit'.split(
+    ' ',
+  ),
+);
+const NOT_COLOR_PREFIX =
+  /^(?:linear|radial|conic|clip|origin|blend|offset)-|^[trblxyse]-\d/;
+const THEME_CLASS = new RegExp(
+  `(?:^|[\\s:'"\`!])(${COLOR_UTILITY.replace('ring|ring-offset', 'ring-offset|ring')}-([a-z][a-z0-9-]*))(?=$|[\\s/'"\`])`,
+  'g',
+);
+
+function knownInTheme(utility, value) {
+  if (THEME_COLORS.has(value) || NOT_COLORS.has(value)) return true;
+  if (NOT_COLOR_PREFIX.test(value)) return true;
+  if (THEME_UTILITIES.has(`${utility}-${value}`)) return true;
+  if (utility === 'text') return THEME_TEXT.has(value);
+  if (utility === 'shadow') return THEME_SHADOWS.has(value);
+  return false;
+}
+
 function checkColor(context, node, value) {
   if (typeof value !== 'string') return;
   for (const m of value.matchAll(COLOR)) {
     context.report({ node, messageId: 'color', data: { cls: m[1] } });
+  }
+  if (!context.filename.includes('packages/client/')) return;
+  for (const m of value.matchAll(THEME_CLASS)) {
+    const utility = m[1].slice(0, -m[2].length - 1);
+    if (new RegExp(COLOR.source).test(m[0])) continue;
+    if (!knownInTheme(utility, m[2]))
+      context.report({ node, messageId: 'unknown', data: { cls: m[1] } });
   }
 }
 
@@ -101,6 +153,8 @@ const colorTokens = defineRule({
     messages: {
       color:
         '`{{cls}}` is not a color token. Use one from App.css @theme (bg, panel, surface, well, fg, muted, accent, the status colors…), or add one there.',
+      unknown:
+        '`{{cls}}` names no token in App.css @theme, so it draws nothing. Use a defined color (or shadow, or text size), or add it there.',
     },
   },
   create(context) {

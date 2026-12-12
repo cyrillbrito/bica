@@ -1,9 +1,9 @@
 import { Show, createSignal } from 'solid-js';
 
+import { Button } from '@bica/ui/button/Button';
 import type { DreamProposal } from '@bica/shared/protocol';
-import { Button } from '../ui/Button';
-import { CheckIcon, CloseIcon } from '../ui/icons';
-import { toast } from '../ui/Toast';
+import { CheckIcon, CloseIcon } from '@bica/ui/icons/icons';
+import { toast } from '@bica/ui/toast/Toast';
 import { applyProposal, dismissProposal, placeWords } from './dreams';
 
 /**
@@ -14,13 +14,11 @@ export default function ProposalActions(props: {
   p: DreamProposal;
   done?: () => void;
 }) {
-  const [busy, setBusy] = createSignal<'apply' | 'dismiss' | undefined>(
-    undefined,
-    {
-      name: 'proposalBusy',
-    },
-  );
+  const [busy, setBusy] = createSignal<'apply' | 'dismiss' | null>(null, {
+    name: 'proposalBusy',
+  });
   const run = async (kind: 'apply' | 'dismiss') => {
+    if (busy()) return;
     setBusy(kind);
     try {
       if (kind === 'apply') {
@@ -38,26 +36,29 @@ export default function ProposalActions(props: {
         title: `Couldn't ${kind === 'apply' ? `apply to ${placeWords(props.p)}` : 'dismiss'}`,
         description: error instanceof Error ? error.message : String(error),
       });
-      setBusy(undefined);
+    } finally {
+      setBusy(null);
     }
   };
   return (
     <div class="flex shrink-0 items-center gap-1">
       <Button
+        size="small"
         variant="ghost"
-        size="md"
+        class="px-2"
         loading={busy() === 'dismiss'}
-        onClick={() => void run('dismiss')}
+        onClick={() => run('dismiss')}
       >
         <CloseIcon />
         Dismiss
       </Button>
       <Show when={props.p.status === 'pending'}>
         <Button
-          variant="soft"
-          size="md"
+          size="small"
+          variant="secondary"
+          class="px-2"
           loading={busy() === 'apply'}
-          onClick={() => void run('apply')}
+          onClick={() => run('apply')}
         >
           <CheckIcon />
           Apply

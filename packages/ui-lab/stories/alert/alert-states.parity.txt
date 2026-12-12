@@ -1,3 +1,9 @@
 # alert-states: what differs from BoardUI, apart from what parts.ts accepts.
-# 0 accepted. Sheets: light-desktop 0.0%, dark-desktop 0.0%, in screenshots/parity/alert-states/.
+# 0 accepted. Sheets: light-desktop 0.7%, dark-desktop 0.7%, in screenshots/parity/alert-states/.
 
+light-desktop [2] content.y: ref 27  ours 17
+light-desktop [2] title.y: ref 27  ours 17
+light-desktop [2] text.y: ref 28  ours 18
+dark-desktop [2] content.y: ref 27  ours 17
+dark-desktop [2] title.y: ref 27  ours 17
+dark-desktop [2] text.y: ref 28  ours 18

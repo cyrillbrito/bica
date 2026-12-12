@@ -24,9 +24,9 @@ Browsers never talk to Rex. The Bica server streams each terminal's output to th
 
 - The sidebar lists a workspace's terminals above its sessions.
 - A terminal is a normal login shell. It can type a first command, such as `bun run dev`, and anyone can press Ctrl-C and run something else.
-- Restart opens a fresh shell with a new id and types the first command again. Close ends the shell in Rex, which ends what runs in it, as closing a terminal window does.
+- Restart, in the page's ⋯ menu, opens a fresh shell with a new id and types the first command again. Close, in the same menu, ends the shell in Rex, which ends what runs in it, as closing a terminal window does.
 - When the shell exits, a terminal Bica opened keeps its output and exit code until you close it.
-- The ports its programs listen on show as chips in the top bar. Each chip opens that port on the host you reached Bica on.
+- The top bar shows its workspace, a tag once it has exited, and the ports its programs listen on. Each port opens on the host you reached Bica on.
 - On a phone, a key bar adds Esc, Tab, Ctrl-C, and the arrows.
 - Any number of tabs can show one terminal and join late. Every tab shares one size, set by the last tab that resized. They draw it with [ghostty-web](https://github.com/coder/ghostty-web), Ghostty compiled to WebAssembly, with a Nerd Font for the icons that prompts and tools such as `eza` print.
 

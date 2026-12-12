@@ -10,14 +10,14 @@ import {
   onSettled,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { createStickToBottom } from '../../ui/stick-to-bottom';
-import { createArrival } from '../../ui/arrive';
+import { createStickToBottom } from '@bica/ui/scroll/stick-to-bottom';
+import { createArrival } from '@bica/ui/motion/arrive';
 import CallBar from '../../voice/CallBar';
 import Composer, { type ComposerApi } from '../../sessions/Composer';
 import ContextChip from '../../context-usage/ContextChip';
 import ContextNag from '../../context-usage/ContextNag';
 import { isPruning } from '../../context-usage/context-usage';
-import MessageRow, { RULE } from '../../sessions/MessageRow';
+import MessageRow from '../../sessions/MessageRow';
 import ModelPicker from '../../models/ModelPicker';
 import OpenFile from '../../files/OpenFile';
 import OutsideFile from '../../files/OutsideFile';
@@ -33,25 +33,25 @@ import { archiveBotSession, openBot, useBots } from '../../bots/bots';
 import BotMark from '../../bots/BotMark';
 import { openBotDialog } from '../../bots/BotDialog';
 import WatchingStrip from '../../bots/WatchingStrip';
-import { toast } from '../../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import StuckStrip from '../../sessions/StuckStrip';
 import Queue from '../../sessions/Queue';
 import StatusDot from '../../sessions/StatusDot';
 import AgentBadge from '../../sessions/AgentBadge';
 import { menuItem, useSessionActions } from '../../sessions/actions';
-import { MenuButton, type MenuEntry } from '../../ui/ContextMenu';
+import { MenuButton, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import TitleInput from '../../sessions/TitleInput';
 import TopBar from '../../app/TopBar';
-import { IconButton } from '../../ui/Button';
-import Empty from '../../ui/Empty';
+import ComposerStatus from '../../sessions/ComposerStatus';
+import { Button, buttonClass } from '@bica/ui/button/Button';
+import Empty from '@bica/ui/empty/Empty';
 import {
   ArchiveIcon,
   CloseIcon,
   DeleteIcon,
-  ParentIcon,
   PencilIcon,
   SessionIcon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { drawer, setNoPanels } from '../../ui/layout';
 import {
   openFromSearch,
@@ -71,7 +71,7 @@ import {
   useConversation,
   useSessions,
 } from '../../sessions/sessions';
-import { pageFocused } from '../../ui/focus';
+import { pageFocused } from '@bica/ui/focus/focus';
 import Working from '../../sessions/Working';
 import { hasPanels } from '@bica/shared/agents';
 import { isBusy } from '@bica/shared/status';
@@ -319,8 +319,26 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       when={!!summary()}
       fallback={
         <>
+          <Title>Session not found</Title>
           <TopBar />
-          <Empty>Session not found</Empty>
+          <Empty
+            icon={<SessionIcon />}
+            title="Session not found"
+            action={
+              <a
+                href={paths()}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
+              >
+                <span class="px-0.5">Go home</span>
+              </a>
+            }
+          >
+            It was deleted, or the link is old.
+          </Empty>
         </>
       }
     >
@@ -328,19 +346,35 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <TopBar
         actions={
           <>
-            <Ready>
-              {(v) => (
-                <ContextChip
-                  id={props.params.id!}
-                  view={v()}
-                  usage={usage()!}
-                />
-              )}
-            </Ready>
-            <MenuButton size="md" title="Session actions" items={sessionMenu} />
+            <MenuButton
+              size="compact"
+              title="Session actions"
+              items={sessionMenu}
+            />
           </>
         }
       >
+        {/* A child session sits under its parent, as a path: the strip
+            above the composer says who is in charge and holds Detach. */}
+        <Show when={parent()}>
+          {(parent) => (
+            <>
+              <a
+                class="max-w-40 min-w-0 shrink truncate text-muted transition-colors hover:text-fg max-sm:hidden"
+                href={paths.s(parent().id)()}
+                title="Open the parent session, which is in charge"
+              >
+                {parentBot()?.name ?? (parent().title || 'Parent session')}
+              </a>
+              <span
+                class="shrink-0 text-faint max-sm:hidden"
+                aria-hidden="true"
+              >
+                /
+              </span>
+            </>
+          )}
+        </Show>
         <Show
           when={bot()}
           fallback={<AgentBadge agent={summary()?.agent ?? 'coding'} />}
@@ -383,21 +417,9 @@ export default function Session(props: RouteProps<'/s/:id'>) {
               id={props.params.id!}
               value={summary()?.title ?? ''}
               onClose={() => setRenaming(false)}
-              class="-mx-1.5 max-w-120 py-0.5 font-semibold"
+              class="-mx-1.5 max-w-120 [&_input]:font-semibold"
             />
           </Show>
-        </Show>
-        <Show when={parent()}>
-          {(parent) => (
-            <a
-              class="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-meta text-accent-ink transition-colors hover:bg-hover [&_svg]:size-3.5"
-              href={paths.s(parent().id)()}
-              title="Its parent session is in charge. Open the parent."
-            >
-              <ParentIcon />
-              <span class="max-md:hidden">Parent in charge</span>
-            </a>
-          )}
         </Show>
       </TopBar>
       <Show when={bot()}>
@@ -406,7 +428,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <div class="relative flex min-h-0 flex-1 flex-col">
         <div
           ref={stick.scroller}
-          class="flex flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain border-t border-line"
+          class="flex flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain"
           inert={!!open()}
         >
           <div
@@ -415,20 +437,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
             onPointerOver={showFork}
             onPointerLeave={() => showFork()}
           >
-            <Show when={parent()}>
-              {(parent) => (
-                <a
-                  class={[RULE, 'min-w-0 self-center hover:text-fg']}
-                  href={paths.s(parent().id)()}
-                >
-                  <SessionIcon />
-                  <span class="truncate">
-                    Started by{' '}
-                    {parentBot()?.name ?? (parent().title || 'another session')}
-                  </span>
-                </a>
-              )}
-            </Show>
             <Ready>
               {(v) => {
                 // The sidebar shows only this model's plan.
@@ -553,6 +561,21 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                   }
                   controls={modelPicker()}
                   onCall={() => void startCall(props.params.id!)}
+                  bottom={
+                    <ComposerStatus
+                      context={
+                        <Ready>
+                          {(v) => (
+                            <ContextChip
+                              id={props.params.id!}
+                              view={v()}
+                              usage={usage()!}
+                            />
+                          )}
+                        </Ready>
+                      }
+                    />
+                  }
                 />
               </div>
             </div>
@@ -568,13 +591,15 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                 workspace={workspace()!.ref}
                 open={o()}
                 actions={
-                  <IconButton
-                    size="md"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="compact"
                     title="Back to the session (Esc)"
                     onClick={closeFile}
                   >
                     <CloseIcon />
-                  </IconButton>
+                  </Button>
                 }
               />
             </section>
@@ -589,13 +614,15 @@ export default function Session(props: RouteProps<'/s/:id'>) {
               <OutsideFile
                 path={path()}
                 actions={
-                  <IconButton
-                    size="md"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="compact"
                     title="Back to the session (Esc)"
                     onClick={closeFile}
                   >
                     <CloseIcon />
-                  </IconButton>
+                  </Button>
                 }
               />
             </section>
@@ -612,13 +639,15 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                 open={o()}
                 href={(x) => sessionFileHref(props.params.id!, x)}
                 actions={
-                  <IconButton
-                    size="md"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="compact"
                     title="Back to the session (Esc)"
                     onClick={closeFile}
                   >
                     <CloseIcon />
-                  </IconButton>
+                  </Button>
                 }
               />
             </section>

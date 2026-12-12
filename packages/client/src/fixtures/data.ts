@@ -13,7 +13,6 @@ import type {
   TerminalInfo,
   Workspace,
 } from '@bica/shared/protocol';
-import type { Kept } from '../files/files';
 import {
   SHORTCUTS_TS,
   SIDEBAR_AFTER,
@@ -41,7 +40,6 @@ export interface Dataset {
   projects: Project[];
   sessions: SessionSummary[];
   terminals: TerminalInfo[];
-  kept: Kept[];
   // Transcripts by session id; sessions without one get a short exchange
   // from their title and status.
   chats?: Record<string, { turns: Turn[] } & Partial<ChatOptions>>;
@@ -435,7 +433,6 @@ function demo(): Dataset {
       terminal(ada.id, ada.workspace, 'ls', 0, 'ls -la', 'demo-queue-libs'),
       terminal('bica', keys, 'bun run check', 0),
     ],
-    kept: [],
     chats: {
       'demo-shortcuts': { turns: demoChat, start: now - 14 * MIN },
       'demo-terminals': { ...streamTerminals, start: now - 4 * MIN },
@@ -757,32 +754,6 @@ function worst(): Dataset {
       ),
       terminal('x', x, 'zsh', 255, null),
     ],
-    kept: [
-      {
-        projectId: 'nw',
-        cwd: nw,
-        path: 'docs/board/Q3 Board Deck — FINAL (revised) v12 [approved by legal].pdf',
-        view: 'file',
-      },
-      {
-        projectId: 'nw',
-        cwd: nw,
-        path: 'packages/web/src/index.ts',
-        view: 'file',
-      },
-      {
-        projectId: 'nw',
-        cwd: nw,
-        path: 'packages/server/src/index.ts',
-        view: 'file',
-      },
-      {
-        projectId: 'x',
-        cwd: x,
-        path: 'IMG_20250914_183022_HDR_portrait_edited_edited.HEIC',
-        view: 'file',
-      },
-    ],
     chats: {
       'worst-long': {
         turns: worstChat,
@@ -920,7 +891,6 @@ function one(): Dataset {
       session('bica', p, 'Only archived', 'idle', DAY, { archivedAt: now }),
     ],
     terminals: [],
-    kept: [],
     git: {
       [p]: status({
         ahead: 1,
@@ -966,7 +936,6 @@ function huge(): Dataset {
       ),
     ],
     terminals: [],
-    kept: [],
     chats: {
       [first]: {
         start: now - 30 * DAY,
@@ -1010,7 +979,6 @@ export const datasets: Record<Mode, () => Dataset> = {
     projects: [chats()],
     sessions: [],
     terminals: [],
-    kept: [],
   }),
   one,
   huge,

@@ -4,17 +4,17 @@ Providers are where models come from. Settings → Providers connects any provid
 
 ## Providers
 
-Connect a provider with a plan sign-in, such as Claude Max or ChatGPT Plus, or with an API key. Plans are meant for the provider's own apps, so they may refuse Bica at any time. Keys and sign-ins come only from Settings, never from environment variables or other apps' logins, so Bica never uses an account it doesn't list.
+Connect a provider with a plan sign-in, such as Claude Max or ChatGPT Plus, or with an API key. Plans are meant for the provider's own apps, so they may refuse Bica at any time. Keys and sign-ins come only from Settings, never from environment variables or other apps' logins, so Bica never uses an account it doesn't list. Until one is connected, the new session page shows a line above the composer that links to Settings → Providers.
 
 When a plan's sign-in expires or is revoked and no other account can take the request, the transcript asks you to sign in again in Settings → Providers, then resend your prompt. Open Providers takes you there. Saved errors from earlier runs get the same explanation, with the original error under Full response. The server log keeps the provider's full error. A temporary refresh failure keeps its original error so it can be retried.
 
 A ChatGPT plan can sign in two ways: Sign in with ChatGPT under OpenAI, or the older OpenAI Codex (legacy). [Voice calls and dictation](./voice.md) need the legacy one.
 
-Exa isn't a model provider, so it has its own card, Settings → Web access, shown whether or not it's set up. Its key turns on the agent's web search and fetch ([tools.md](./tools.md)), and the free plan is enough. Composio's key isn't here either: it goes in Settings → Connected apps ([connectors.md](./connectors.md)).
+Exa isn't a model provider, so its card, Web access, sits in Settings → Tools, shown whether or not it's set up. Its key turns on the agent's web search and fetch ([tools.md](./tools.md)), and the free plan is enough. Composio's key isn't here either: it goes in Connected apps, also in Settings → Tools ([connectors.md](./connectors.md)).
 
 ## More than one account
 
-Add provider offers a signed-in plan again as Another account. Each request goes to the first account not near its limits, and moves to the next when one runs out or loses its sign-in. Use first sets the order. A switch resends the conversation once, since accounts don't share a prompt cache. The foot of the sidebar shows each account's usage for the open session's model.
+Add provider offers a signed-in plan again as Another account. Each request goes to the first account not near its limits, and moves to the next when one runs out or loses its sign-in. Use first sets the order. A switch resends the conversation once, since accounts don't share a prompt cache. The Bica menu at the foot of the sidebar shows how much of the account in use is spent, and opens to every account's limits ([layout.md](./layout.md)).
 
 ## Which model does what
 

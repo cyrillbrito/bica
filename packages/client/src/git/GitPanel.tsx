@@ -2,7 +2,7 @@ import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { For, Show, createSignal } from 'solid-js';
 
-import { copyText } from '../ui/clipboard';
+import { copyText } from '@bica/ui/clipboard/clipboard';
 import { closeDrawer } from '../ui/layout';
 import type { GitChange, GitStatus, WorkspaceRef } from '@bica/shared/protocol';
 import {
@@ -16,15 +16,13 @@ import {
 } from './git';
 import { openHref, type View } from '../files/files';
 import ChangeList from '../files/ChangeList';
-import { keepOpenItem } from '../files/OpenFile';
 import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
-import { Button, IconButton } from '../ui/Button';
-import { RollingNumber } from '../ui/RollingNumber';
-import { toast } from '../ui/Toast';
-import Chevron from '../ui/Chevron';
-import Divider, { dividerClass } from '../ui/Divider';
-import { contextMenu, type MenuEntry } from '../ui/ContextMenu';
+import { Button } from '@bica/ui/button/Button';
+import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
+import { toast } from '@bica/ui/toast/Toast';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -35,8 +33,9 @@ import {
   PlusIcon,
   DeleteIcon,
   DiscardIcon,
-} from '../ui/icons';
-import { confirmAction } from '../ui/Confirm';
+} from '@bica/ui/icons/icons';
+import { confirmAction } from '@bica/ui/confirm/Confirm';
+import { trayCardClass, trayClass } from '@bica/ui/settings-card/SettingsCard';
 import { errorText } from '../ui/errors';
 
 function plural(n: number, word: string) {
@@ -74,7 +73,7 @@ export default function GitPanel(props: {
 }) {
   const many = () => props.status.submodules.length > 0;
   return (
-    <div class="flex-1 overflow-y-auto overscroll-contain pb-[max(--spacing(2),env(safe-area-inset-bottom))]">
+    <div class="flex flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2 pb-[max(--spacing(2),env(safe-area-inset-bottom))]">
       <Repo
         workspace={props.workspace}
         repo=""
@@ -84,7 +83,7 @@ export default function GitPanel(props: {
       />
       <For each={props.status.submodules} keyed={(s) => s.path}>
         {(sub) => (
-          <div class="border-t border-line">
+          <div>
             <Repo
               workspace={props.workspace}
               repo={sub().path}
@@ -222,15 +221,15 @@ function Repo(props: {
           <BranchIcon />
         </span>
         <span
-          class="min-w-0 flex-1 truncate font-medium"
+          class="min-w-0 flex-1 truncate text-ui font-medium"
           title={s().upstream ? `Tracking ${s().upstream}` : 'No upstream'}
         >
           {s().branch ?? 'Detached HEAD'}
         </span>
         <Show when={s().behind > 0}>
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="xs"
             title={`Pull ${plural(s().behind, 'commit')} (fast-forward)`}
             loading={busy() === 'pull'}
             disabled={!!busy() && busy() !== 'pull'}
@@ -248,8 +247,8 @@ function Repo(props: {
         </Show>
         <Show when={canPush()}>
           <Button
-            variant="outline"
-            size="sm"
+            variant="secondary"
+            size="xs"
             title={
               s().upstream
                 ? `Push ${plural(s().ahead, 'commit')} to ${s().upstream}`
@@ -269,18 +268,11 @@ function Repo(props: {
 
   const CommitBoxHere = () => (
     <CommitBox
-      class="px-2"
-      label={
-        !toCommit().length
-          ? ''
-          : commitAll()
-            ? `Commit all ${plural(unstaged().length, 'file')}`
-            : `Commit ${plural(staged().length, 'file')}`
-      }
+      label={!toCommit().length ? '' : commitAll() ? 'Commit all' : 'Commit'}
       hint={
         commitAll()
-          ? 'Nothing is staged: stage and commit every change.'
-          : undefined
+          ? `Nothing is staged: commit all ${plural(unstaged().length, 'file')}.`
+          : `Commit ${plural(staged().length, 'staged file')}.`
       }
       busy={busy()}
       suggest={(fresh) =>
@@ -296,6 +288,9 @@ function Repo(props: {
     />
   );
 
+  // A tray's title row: a label, its count, and the totals, as BoardUI's
+  // changes panel heads its list. The chevron and the section's button show
+  // on hover, and always on touch. It sticks while its list scrolls under.
   const SectionHeader = (p: {
     id: string;
     title: string;
@@ -306,29 +301,44 @@ function Repo(props: {
     children?: JSX.Element;
   }) => (
     <h3
-      class="context-target sticky top-0 z-10 flex h-7 items-center gap-1 bg-panel pr-1 touch:h-11"
+      class="group context-target sticky top-0 z-10 flex h-9 items-center gap-1 rounded-t-sheet bg-panel pr-1 touch:h-11"
       {...(p.menu ? contextMenu(p.menu) : {})}
     >
       <button
-        class={[dividerClass, 'min-w-0 flex-1 pr-1 pl-1.5 text-left']}
+        class="flex h-full min-w-0 flex-1 items-center gap-1.5 px-2.5 text-left text-ui font-medium text-fg"
         aria-expanded={closed()[p.id] ? 'false' : 'true'}
         onClick={() => setClosed((c) => ({ ...c, [p.id]: !c[p.id] }))}
       >
-        <Divider label={p.title} count={p.count} open={!closed()[p.id]} />
+        <span class="truncate">{p.title}</span>
+        <Show when={p.count !== undefined}>
+          <span class="font-normal text-muted tabular-nums">
+            {p.count?.toLocaleString()}
+          </span>
+        </Show>
+        <span
+          class={[
+            'grid text-muted transition-opacity [&_svg]:size-3.5',
+            closed()[p.id]
+              ? 'opacity-100'
+              : 'opacity-0 group-hover:opacity-100 touch:opacity-100',
+          ]}
+        >
+          <Chevron open={!closed()[p.id]} />
+        </span>
       </button>
       <Show when={p.lines && (p.lines.added || p.lines.removed)}>
         <span
-          class="flex shrink-0 gap-1 pr-0.5 text-meta tabular-nums"
+          class="flex shrink-0 gap-1 px-1 text-meta tabular-nums"
           title="Lines added and removed"
         >
-          <span class="text-running">
+          <span class="text-added">
             +
             <RollingNumber
               value={p.lines!.added}
               format={(n) => n.toLocaleString()}
             />
           </span>
-          <span class="text-danger">
+          <span class="text-removed">
             −
             <RollingNumber
               value={p.lines!.removed}
@@ -375,11 +385,6 @@ function Repo(props: {
               },
             ]
           : []),
-        ...keepOpenItem(
-          navigate,
-          props.workspace,
-          one && { path: one.path, view: p.view },
-        ),
         {
           label: one ? 'Copy path' : 'Copy paths',
           icon: <CopyIcon />,
@@ -405,7 +410,7 @@ function Repo(props: {
       ];
     };
     return (
-      <section class="px-1">
+      <section class={trayClass}>
         <SectionHeader
           id={p.view}
           title={p.title}
@@ -433,17 +438,20 @@ function Repo(props: {
                 ]),
           ]}
         >
-          <IconButton
-            size="sm"
+          <Button
+            square
+            variant="ghost"
+            size="xs"
+            class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
             title={isStaged() ? 'Unstage all' : 'Stage all'}
             disabled={!!busy()}
             onClick={() => void toggle(p.view)}
           >
             {isStaged() ? <MinusIcon /> : <PlusIcon />}
-          </IconButton>
+          </Button>
         </SectionHeader>
         <Show when={!closed()[p.view]}>
-          <div class="pb-2">
+          <div class={[trayCardClass, 'py-1 [--side-bg:var(--color-surface)]']}>
             <ChangeList
               changes={p.changes}
               open={props.open?.view === p.view ? props.open.path : undefined}
@@ -465,22 +473,24 @@ function Repo(props: {
   };
 
   const Commits = () => (
-    <section class="px-1">
+    <section class={trayClass}>
       <SectionHeader id="recent" title="Commits" />
       <Show when={!closed().recent}>
-        <History
-          workspace={props.workspace}
-          repo={props.repo}
-          status={props.status}
-        />
+        <div class={trayCardClass}>
+          <History
+            workspace={props.workspace}
+            repo={props.repo}
+            status={props.status}
+          />
+        </div>
       </Show>
     </section>
   );
 
   const RepoHeader = (p: { title: string }) => (
-    <h2 class="flex h-9 items-center px-1 pt-1 touch:h-11">
+    <h2 class="flex h-9 items-center pt-1 touch:h-11">
       <button
-        class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 text-left font-medium transition-colors hover:bg-hover touch:h-10"
+        class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 text-left text-ui font-medium transition-colors hover:bg-hover touch:h-10"
         aria-expanded={folded() ? 'false' : 'true'}
         onClick={() => setFolded((f) => !f)}
       >
@@ -496,7 +506,7 @@ function Repo(props: {
   );
 
   return (
-    <div>
+    <div class="flex flex-col gap-2">
       <Show when={props.title}>
         {(title) => <RepoHeader title={title()} />}
       </Show>
@@ -509,10 +519,10 @@ function Repo(props: {
   function Body() {
     return (
       <>
-        <div class="flex flex-col gap-1 pt-1 pb-3">
+        <section class={trayClass} aria-label="Commit">
           <Sync />
           <CommitBoxHere />
-        </div>
+        </section>
         <Show when={staged().length}>
           <Section title="Staged" view="staged" changes={staged()} />
         </Show>
@@ -520,9 +530,7 @@ function Repo(props: {
           <Section title="Changes" view="changes" changes={unstaged()} />
         </Show>
         <Show when={!staged().length && !unstaged().length}>
-          <p class="px-4 pt-2 pb-5 text-center text-meta text-muted">
-            Working tree clean
-          </p>
+          <p class="px-3 py-1 text-ui text-muted">No changes</p>
         </Show>
         <Show when={props.status.recent.length}>
           <Commits />

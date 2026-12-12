@@ -87,7 +87,6 @@ import {
   addProject,
   listDirs,
   reorderProjects,
-  pinProject,
   updateProject,
   watchProjects,
 } from './projects/projects';
@@ -172,7 +171,6 @@ const calls: Handlers = {
   'telemetry.noticeSeen': async () => noticeSeen(),
   'project.add': async ({ path }) => addProject(path),
   'project.reorder': async ({ ids }) => reorderProjects(ids),
-  'project.pin': async ({ id, pinned }) => pinProject(id, pinned),
   'project.update': async ({ id, ...edit }) => updateProject(id, edit),
   'worktree.cleanUp': async (args) =>
     removeWorktree(args.projectId, args.cwd, args.force === true),

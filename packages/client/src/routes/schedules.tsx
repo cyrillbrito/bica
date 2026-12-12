@@ -1,27 +1,23 @@
 import { Title } from '@solidjs/meta';
-import { onSettled } from 'solid-js';
 
 import ScheduleList from '../schedules/ScheduleList';
 import TopBar from '../app/TopBar';
-import { ClockIcon } from '../ui/icons';
-import { setNoPanels } from '../ui/layout';
+import PageBody from '@bica/ui/page/PageBody';
+import PageHeader from '@bica/ui/page/PageHeader';
 
-/** Every schedule (docs/schedules.md). They belong to no workspace, so no side panel. */
+/** Every schedule (docs/schedules.md). */
 export default function SchedulesPage() {
-  onSettled(() => {
-    setNoPanels(true);
-    return () => setNoPanels(false);
-  });
   return (
     <>
       <Title>Schedules</Title>
-      <TopBar>
-        <span class="text-muted">
-          <ClockIcon />
-        </span>
-        <h1 class="font-semibold">Schedules</h1>
-      </TopBar>
-      <ScheduleList />
+      <TopBar bare />
+      <PageBody>
+        <PageHeader
+          title="Schedules"
+          description="Prompts that run later, once or on a repeat."
+        />
+        <ScheduleList />
+      </PageBody>
     </>
   );
 }

@@ -64,3 +64,19 @@ export function Variants() {
     </div>
   );
 }
+
+/** Bica's `small`, for menus and toolbars, under BoardUI's one size. */
+export function Sizes() {
+  return (
+    <div class="flex flex-col items-start gap-3">
+      <SegmentedControl aria-label="Medium" defaultValue="split">
+        <SegmentedControlItem value="split">Split</SegmentedControlItem>
+        <SegmentedControlItem value="unified">Unified</SegmentedControlItem>
+      </SegmentedControl>
+      <SegmentedControl aria-label="Small" size="small" defaultValue="split">
+        <SegmentedControlItem value="split">Split</SegmentedControlItem>
+        <SegmentedControlItem value="unified">Unified</SegmentedControlItem>
+      </SegmentedControl>
+    </div>
+  );
+}

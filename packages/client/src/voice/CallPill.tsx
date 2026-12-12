@@ -5,8 +5,13 @@ import { useTopicWhenReady } from '../socket/socket';
 import { paths, pageOf } from '../router';
 import { Meter } from './CallBar';
 import { call, endCall, toggleMute } from './voice';
-import { IconButton } from '../ui/Button';
-import { CloseIcon, HangUpIcon, MicIcon, MicOffIcon } from '../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import {
+  CloseIcon,
+  HangUpIcon,
+  MicIcon,
+  MicOffIcon,
+} from '@bica/ui/icons/icons';
 import { isBusy } from '@bica/shared/status';
 
 /**
@@ -65,7 +70,9 @@ export default function CallPill() {
               <span
                 class={[
                   'hidden max-w-40 truncate @lg:inline',
-                  c().phase === 'error' || c().micSilent ? 'text-danger' : '',
+                  c().phase === 'error' || c().micSilent
+                    ? 'text-danger-ink'
+                    : '',
                 ]}
               >
                 {c().phase === 'error' ? state() : name()}
@@ -75,23 +82,26 @@ export default function CallPill() {
               </span>
             </a>
             <Show when={c().phase === 'live'}>
-              <IconButton
-                size="sm"
+              <Button
+                square
+                variant="ghost"
+                size="xs"
                 round
                 title={c().muted ? 'Unmute' : 'Mute'}
                 aria-pressed={c().muted ? 'true' : 'false'}
-                class={c().muted ? 'bg-active text-danger' : undefined}
+                class={c().muted ? 'bg-active text-danger-ink' : undefined}
                 onClick={toggleMute}
               >
                 <Show when={c().muted} fallback={<MicIcon />}>
                   <MicOffIcon />
                 </Show>
-              </IconButton>
+              </Button>
             </Show>
-            <IconButton
+            <Button
+              square
               class="[&_svg]:size-3 [&_svg]:stroke-[2.25]"
               variant={c().phase === 'error' ? 'ghost' : 'danger'}
-              size="sm"
+              size="xs"
               round
               title={c().phase === 'error' ? 'Close' : 'End call'}
               onClick={endCall}
@@ -99,7 +109,7 @@ export default function CallPill() {
               <Show when={c().phase === 'error'} fallback={<HangUpIcon />}>
                 <CloseIcon />
               </Show>
-            </IconButton>
+            </Button>
           </div>
         );
       }}

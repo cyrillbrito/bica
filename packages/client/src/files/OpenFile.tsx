@@ -1,24 +1,18 @@
-import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
+import { useNavigate } from '@solidjs/router';
 import { Show, createMemo, createSignal } from 'solid-js';
 
-import { closeDrawer } from '../ui/layout';
 import type { GitStatus, Workspace, WorkspaceRef } from '@bica/shared/protocol';
-import {
-  closeKept,
-  downloadFile,
-  isKept,
-  keepOpen,
-  workspaceHref,
-  type Open,
-} from './files';
+import { downloadFile, type Open } from './files';
 import { repos, useGitStatus, useLiveGitStatus } from '../git/git';
 import CodeView from './CodeView';
-import type { MenuEntry } from '../ui/ContextMenu';
-import { IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { previewKind } from './FilePreview';
-import { DownloadIcon, PinIcon, PreviewIcon, WrapIcon } from '../ui/icons';
-import { Segmented, segmentClass } from '../ui/Segmented';
+import { DownloadIcon, PreviewIcon, WrapIcon } from '@bica/ui/icons/icons';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import { stored } from '../ui/stored';
 
 // Side by side by default; remembered for the tab's lifetime, and shared
@@ -45,7 +39,6 @@ export default function OpenFile(props: {
   // Extra buttons at the end of the header.
   actions?: JSX.Element;
 }) {
-  const navigate = useNavigate();
   const ref = () => props.workspace.ref;
   const status = useGitStatus(ref);
   const find = (s: GitStatus | null | undefined) => {
@@ -68,8 +61,8 @@ export default function OpenFile(props: {
     { name: 'shownChange' },
   );
 
+  const navigate = useNavigate();
   const o = () => props.open;
-  const kept = () => isKept(ref(), o().path);
   const canPreview = () => o().view === 'file' && !!previewKind(o().path);
   const previewing = () => canPreview() && preview();
   return (
@@ -79,75 +72,64 @@ export default function OpenFile(props: {
           <Show when={change()?.oldPath}>
             {(old) => <span class="text-muted">{old()} → </span>}
           </Show>
-          {o().path}
+          <span class="text-muted">
+            {o().path.slice(0, o().path.lastIndexOf('/') + 1)}
+          </span>
+          {o().path.slice(o().path.lastIndexOf('/') + 1)}
         </span>
-        <span class="shrink-0 text-meta text-muted">
-          {o().view === 'staged'
-            ? 'Staged'
-            : o().view === 'changes'
-              ? 'Changes'
-              : ''}
-        </span>
-        <Segmented>
-          <a
-            class={segmentClass}
-            data-on={o().view === 'file' ? '' : undefined}
-            href={props.href({ ...o(), view: 'file' })}
-          >
-            File
-          </a>
-          <a
-            class={segmentClass}
-            data-on={o().view !== 'file' ? '' : undefined}
-            href={props.href({
-              ...o(),
-              view: o().view !== 'file' ? o().view : 'changes',
-            })}
-          >
-            Diff
-          </a>
-        </Segmented>
+        {/* Changes is the usual diff; only the staged one says so. */}
+        <Show when={o().view === 'staged'}>
+          <span class="shrink-0 text-meta text-muted">Staged</span>
+        </Show>
+        <SegmentedControl
+          size="small"
+          aria-label="Show"
+          value={o().view === 'file' ? 'file' : 'diff'}
+          onValueChange={(v) =>
+            v &&
+            navigate(
+              props.href(
+                v === 'file'
+                  ? { ...o(), view: 'file' }
+                  : {
+                      ...o(),
+                      view: o().view !== 'file' ? o().view : 'changes',
+                    },
+              ),
+            )
+          }
+        >
+          <SegmentedControlItem value="file">File</SegmentedControlItem>
+          <SegmentedControlItem value="diff">Diff</SegmentedControlItem>
+        </SegmentedControl>
         <Show when={o().view !== 'file'}>
           <SplitSwitch />
         </Show>
         <Show when={canPreview()}>
-          <IconButton
-            size="md"
-            class="aria-pressed:bg-active aria-pressed:text-accent"
+          <Button
+            square
+            variant="ghost"
+            size="compact"
+            class="aria-pressed:bg-active aria-pressed:text-fg"
             title={preview() ? 'Show the source' : 'Show it rendered'}
             aria-pressed={preview() ? 'true' : 'false'}
             onClick={() => setPreview(!preview())}
           >
             <PreviewIcon />
-          </IconButton>
+          </Button>
         </Show>
         <Show when={!previewing()}>
           <WrapButton />
         </Show>
-        <IconButton
-          size="md"
-          class="aria-pressed:bg-active aria-pressed:text-accent"
-          title={
-            kept()
-              ? 'Unpin: remove it from the sidebar'
-              : 'Keep open in the sidebar'
-          }
-          aria-pressed={kept() ? 'true' : 'false'}
-          onClick={() =>
-            kept()
-              ? closeKept(ref(), o().path)
-              : keepAndShow(navigate, ref(), o())
-          }
-        >
-          <PinIcon />
-        </IconButton>
-        <IconButton
-          size="md"
+        <Button
+          square
+          variant="ghost"
+          size="compact"
           title="Download"
           onClick={() => void downloadFile(ref(), o().path)}
         >
           <DownloadIcon />
-        </IconButton>
+        </Button>
         {props.actions}
       </header>
       <CodeView
@@ -169,65 +151,31 @@ export default function OpenFile(props: {
 /** Split or unified, for any diff shown full size; unified on a phone. */
 export function SplitSwitch() {
   return (
-    <Segmented class="max-md:hidden">
-      <button
-        class={segmentClass}
-        data-on={split() ? '' : undefined}
-        aria-pressed={split() ? 'true' : 'false'}
-        onClick={() => setSplit(true)}
-      >
-        Split
-      </button>
-      <button
-        class={segmentClass}
-        data-on={split() ? undefined : ''}
-        aria-pressed={split() ? 'false' : 'true'}
-        onClick={() => setSplit(false)}
-      >
-        Unified
-      </button>
-    </Segmented>
+    <SegmentedControl
+      size="small"
+      class="max-md:hidden"
+      aria-label="Diff layout"
+      value={split() ? 'split' : 'unified'}
+      onValueChange={(v) => v && setSplit(v === 'split')}
+    >
+      <SegmentedControlItem value="split">Split</SegmentedControlItem>
+      <SegmentedControlItem value="unified">Unified</SegmentedControlItem>
+    </SegmentedControl>
   );
 }
 
 export function WrapButton() {
   return (
-    <IconButton
-      size="md"
-      class="aria-pressed:bg-active aria-pressed:text-accent"
+    <Button
+      square
+      variant="ghost"
+      size="compact"
+      class="aria-pressed:bg-active aria-pressed:text-fg"
       title={wrap() ? 'Scroll long lines' : 'Wrap long lines'}
       aria-pressed={wrap() ? 'true' : 'false'}
       onClick={toggleWrap}
     >
       <WrapIcon />
-    </IconButton>
+    </Button>
   );
-}
-
-/** Keeps a file in the sidebar and shows it there, on its workspace page. */
-function keepAndShow(
-  navigate: (href: string) => void,
-  ref: WorkspaceRef,
-  open: Open,
-) {
-  keepOpen(ref, open);
-  closeDrawer();
-  navigate(workspaceHref(ref, open));
-}
-
-/** "Keep open" for a file's right-click menu; absent once it is kept. */
-export function keepOpenItem(
-  navigate: (href: string) => void,
-  ref: WorkspaceRef,
-  open: Open | undefined,
-): MenuEntry[] {
-  return open && !isKept(ref, open.path)
-    ? [
-        {
-          label: 'Keep open',
-          icon: <PinIcon />,
-          onSelect: () => keepAndShow(navigate, ref, open),
-        },
-      ]
-    : [];
 }

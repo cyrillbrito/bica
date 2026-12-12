@@ -1,8 +1,8 @@
 import { Show } from 'solid-js';
 
-import { Spinner } from '../ui/Spinner';
-import { BrewingIcon, PouringIcon } from '../ui/icons';
-import { createStopwatch, formatLive } from '../ui/time';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
+import { BrewingIcon, PouringIcon } from '@bica/ui/icons/icons';
+import { createStopwatch, formatLive } from '@bica/ui/time/time';
 import { readError } from '../ui/errors';
 
 const CUPS = [BrewingIcon, PouringIcon];
@@ -65,7 +65,7 @@ export default function Working(props: {
       >
         {(retry) => (
           <>
-            <Spinner class="text-warn-ink" />
+            <SpinnerGlyph class="text-warn-ink" />
             <span class="text-ui font-medium text-warn-ink">Retrying</span>
             <span class="min-w-0 truncate" title={retry().error}>
               <span class="tabular-nums">

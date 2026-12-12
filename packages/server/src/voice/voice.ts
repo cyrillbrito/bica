@@ -15,7 +15,7 @@ import * as prompt from './prompt';
 import { voiceSession, type Ending } from './session';
 import { track } from '../telemetry/telemetry';
 
-const VOICE_OFF = 'Voice is off: Settings → Voice';
+const VOICE_OFF = 'Voice is off: Settings → General → Voice calls';
 
 /** Dictation, unless voice is off in Settings. */
 export function transcribe(audio: string, mimeType: string) {

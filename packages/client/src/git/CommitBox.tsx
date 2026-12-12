@@ -1,13 +1,15 @@
 import type { JSX } from '@solidjs/web';
 import { Show, createSignal, onCleanup } from 'solid-js';
 
-import { arrive } from '../ui/arrive';
+import { arrive } from '@bica/ui/motion/arrive';
 import Alert from '../ui/Alert';
-import { Button, IconButton } from '../ui/Button';
-import TextArea from '../ui/TextArea';
-import Chevron from '../ui/Chevron';
-import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
-import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
+import {
+  openContextMenu,
+  type MenuEntry,
+} from '@bica/ui/context-menu/ContextMenu';
+import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 
 // The summary line git tools truncate at.
@@ -23,15 +25,17 @@ export interface CommitAction {
 }
 
 /**
- * The message box and Commit button, in the Git panel. "Write" asks the fast
+ * The message box with Commit in its footer, like the composer's send, in
+ * the Changes tab. "Write" asks the fast
  * model for a message; an empty box commits with one written unseen. A draft
  * fades in with a line under it to write another or undo it (affectUI's
  * Email Draft); a commit that went through draws a check on the button for a
  * moment.
  */
 export default function CommitBox(props: {
-  // What would be committed, e.g. "Commit all 3 files"; empty: nothing.
+  // The button's label, "Commit" or "Commit all"; empty: nothing to commit.
   label: string;
+  // What it would commit, e.g. "Commit all 3 files", on hover.
   hint?: string;
   // Set by the owner while it commits, pushes, lands…
   busy: string | false;
@@ -139,7 +143,7 @@ export default function CommitBox(props: {
     if (busy() === 'commit') return 'Committing…';
     if (busy() === 'push') return 'Pushing…';
     if (busy() === 'land') return 'Landing…';
-    return props.label || 'Nothing to commit';
+    return props.label || 'Commit';
   };
 
   const menu = (): MenuEntry[] =>
@@ -160,22 +164,23 @@ export default function CommitBox(props: {
     >
       <div
         class={[
-          'flex flex-col rounded-card border bg-surface transition-colors focus-within:border-line-strong',
+          // The white card in the Changes tab's commit tray.
+          'flex flex-col rounded-sheet border bg-surface shadow-raised transition-colors focus-within:border-line-strong',
           drafting() ? 'border-line-strong' : 'border-line',
         ]}
       >
-        <TextArea
+        <textarea
           ref={(el) => (box = el)}
           name="message"
-          rows="3"
+          rows="2"
           aria-label="Commit message"
-          class="max-h-60 min-h-[4.75rem] px-3 pt-2.5 pb-1"
+          class="max-h-60 min-h-13 resize-none bg-transparent px-3 pt-2.5 pb-1 leading-snug text-fg outline-none [field-sizing:content] placeholder:text-muted touch:text-read"
           placeholder={
             drafting() && !message()
               ? 'Writing a message…'
               : noModel()
-                ? 'Commit message (⌘↵)'
-                : 'Commit message, or leave empty to have one written (⌘↵)'
+                ? 'Commit message'
+                : 'Commit message, or leave empty to have one written'
           }
           value={message()}
           onInput={(e) => {
@@ -191,10 +196,11 @@ export default function CommitBox(props: {
             }
           }}
         />
-        <div class="flex h-8 items-center gap-1 px-1.5 touch:h-11">
+        <div class="flex h-10 items-center gap-1 px-1.5 touch:h-13">
           <Show when={!noModel()}>
             <Button
-              size="sm"
+              variant="ghost"
+              size="compact"
               class={drafted() && 'text-accent!'}
               title={
                 drafted()
@@ -210,7 +216,8 @@ export default function CommitBox(props: {
             </Button>
             <Show when={drafted() && before() !== null && !drafting()}>
               <Button
-                size="sm"
+                variant="ghost"
+                size="compact"
                 class="appear"
                 title="Put back what was in the box"
                 onClick={undoDraft}
@@ -220,15 +227,11 @@ export default function CommitBox(props: {
               </Button>
             </Show>
           </Show>
-          <Show when={drafted() && !drafting() && subject().length <= 50}>
-            <span class="appear ml-auto truncate pr-1 text-meta text-muted max-sm:hidden">
-              Drafted for review
-            </span>
-          </Show>
+          <span class="min-w-0 flex-1" />
           <Show when={subject().length > 50}>
             <span
               class={[
-                'ml-auto pr-1 text-meta tabular-nums',
+                'shrink-0 pr-1 text-meta tabular-nums',
                 subject().length > SUBJECT_MAX ? 'text-warn' : 'text-muted',
               ]}
               title={`Summary line: keep it to ${SUBJECT_MAX} characters`}
@@ -236,55 +239,63 @@ export default function CommitBox(props: {
               {subject().length}/{SUBJECT_MAX}
             </span>
           </Show>
+          <div class="flex shrink-0">
+            <Button
+              variant="soft"
+              size="compact"
+              class={[
+                'min-w-0 rounded-r-none pl-2',
+                done() && !busy() && 'text-running',
+              ]}
+              type="submit"
+              loading={!!busy()}
+              disabled={!busy() && !done() && !ready()}
+              title={
+                ready()
+                  ? [
+                      props.hint,
+                      autoMessage() && 'The message is written for you.',
+                      '(⌘↵)',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')
+                  : 'Nothing to commit'
+              }
+            >
+              <Show when={done() && !busy()}>
+                <span class="swap-in">
+                  <DrawnCheckIcon />
+                </span>
+              </Show>
+              <Show
+                when={
+                  autoMessage() &&
+                  !done() &&
+                  (busy() === 'write' || (!busy() && ready()))
+                }
+              >
+                <SparkleIcon />
+              </Show>
+              <span class="truncate">{label()}</span>
+            </Button>
+            <Button
+              square
+              variant="soft"
+              size="compact"
+              class="rounded-l-none border-l border-surface"
+              title="More commit actions"
+              aria-haspopup="menu"
+              // Nothing to commit and no message: amend would change nothing.
+              disabled={!!busy() || (!ready() && !message().trim())}
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                openContextMenu(r.right - 200, r.bottom + 4, menu());
+              }}
+            >
+              <Chevron open />
+            </Button>
+          </div>
         </div>
-      </div>
-      <div class="flex h-8 touch:h-11">
-        <Button
-          variant="soft"
-          class={[
-            'min-w-0 flex-1 rounded-r-none',
-            done() && !busy() && 'text-running',
-          ]}
-          type="submit"
-          loading={!!busy()}
-          disabled={!busy() && !done() && !ready()}
-          title={[
-            props.hint,
-            autoMessage() && 'The message is written for you.',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          <Show when={done() && !busy()}>
-            <span class="swap-in">
-              <DrawnCheckIcon />
-            </span>
-          </Show>
-          <Show
-            when={
-              autoMessage() &&
-              !done() &&
-              (busy() === 'write' || (!busy() && ready()))
-            }
-          >
-            <SparkleIcon />
-          </Show>
-          <span class="truncate">{label()}</span>
-        </Button>
-        <IconButton
-          variant="soft"
-          class="rounded-l-none border-l border-bg"
-          title="More commit actions"
-          aria-haspopup="menu"
-          // Nothing to commit and no message: amend would change nothing.
-          disabled={!!busy() || (!ready() && !message().trim())}
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            openContextMenu(r.right - 200, r.bottom + 4, menu());
-          }}
-        >
-          <Chevron open />
-        </IconButton>
       </div>
       <Show when={ownError() || props.error}>
         <Alert class="font-mono">{ownError() || props.error}</Alert>

@@ -15,8 +15,8 @@ import { imageUrl, toPromptImage } from './images';
 import type { PromptImage } from '@bica/shared/protocol';
 import { imageMarker, imageMarkers } from '@bica/shared/images';
 import Alert from '../ui/Alert';
-import { createDropZone } from '../ui/DropZone';
-import { IconButton } from '../ui/Button';
+import { createDropZone } from '@bica/ui/drop-zone/DropZone';
+import { Button } from '@bica/ui/button/Button';
 import {
   ArrowUpIcon,
   CheckIcon,
@@ -26,14 +26,15 @@ import {
   QueueIcon,
   StopIcon,
   VoiceIcon,
-} from '../ui/icons';
-import { Spinner } from '../ui/Spinner';
-import Chevron from '../ui/Chevron';
-import Kbd from '../ui/Kbd';
-import { OptionList, optionClass } from '../ui/Option';
-import { Popover } from '../ui/Popover';
+} from '@bica/ui/icons/icons';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { Kbd } from '@bica/ui/kbd/Kbd';
+import { OptionList, optionClass } from '@bica/ui/option/Option';
+import { MenuPopover } from '@bica/ui/menu-popover/MenuPopover';
 import { errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
+import { trayClass } from '@bica/ui/settings-card/SettingsCard';
 
 // `ref` is the n of its `[Image #n]` marker. While it's still being read,
 // `data` is empty and `preview` shows the file as picked.
@@ -109,8 +110,10 @@ export default function Composer(props: {
   onCall?: () => void;
   // Another way to send, under the send button's chevron, e.g. Schedule.
   alternate?: { label: string; hint: string; icon: JSX.Element };
-  // Above the text, inside the box, e.g. the queued prompts.
+  // On the tray above the box, e.g. the queued prompts.
   top?: JSX.Element;
+  // On the tray under the box, e.g. where the session runs.
+  bottom?: JSX.Element;
   // A run is working: sending steers, ⌘Enter queues, and a stop button shows.
   busy?: boolean;
   onStop?: () => Promise<unknown>;
@@ -384,18 +387,15 @@ export default function Composer(props: {
   };
 
   return (
-    // A tray behind the card, after affectUI's Chat Composer: queued prompts
-    // and warnings sit on it, above the box. It reaches 4px past the card,
-    // so the card stays where it was. It only shows with something on it:
-    // everything that turns up there enters with `appear`.
-    <div class="-m-1 flex flex-col rounded-tray p-1 transition-colors duration-200 has-[[data-tray]_.appear]:bg-well">
-      <div data-tray class="flex flex-col px-1">
-        {props.top}
-      </div>
+    // BoardUI's grey tray holding the white box, as its Composer Panel
+    // does: queued prompts and warnings sit on it above the box, and where
+    // the session runs under it. It floats over the transcript.
+    <div class={[trayClass, 'shadow-float']}>
+      <div class="flex flex-col px-1">{props.top}</div>
       <form
         ref={() => props.ref?.(api)}
         {...drop.handlers}
-        class="@container/composer relative flex flex-col gap-1 rounded-sheet border border-line bg-surface py-2.5 pr-2.5 pl-4 shadow-raised transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
+        class="@container/composer relative flex flex-col gap-1 rounded-sheet border border-line bg-surface py-2.5 pr-2.5 pl-3 shadow-raised transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
         onSubmit={(e) => {
           e.preventDefault();
           void send(!!props.busy);
@@ -416,7 +416,7 @@ export default function Composer(props: {
                   />
                   <Show when={!image().data}>
                     <span class="absolute inset-0 grid place-items-center text-fg">
-                      <Spinner />
+                      <SpinnerGlyph />
                     </span>
                   </Show>
                   <span class="absolute bottom-0.5 left-0.5 rounded-sm bg-bg/80 px-1 text-meta text-fg tabular-nums">
@@ -424,7 +424,7 @@ export default function Composer(props: {
                   </span>
                   <button
                     type="button"
-                    class="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-muted shadow-thumb transition-[color,scale,opacity] duration-150 ease-out hover:text-fg motion-safe:active:scale-90 touch:size-7 [&_svg]:size-3"
+                    class="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-muted shadow-control transition-[color,scale,opacity] duration-150 ease-out hover:text-fg motion-safe:active:scale-90 touch:size-7 [&_svg]:size-3"
                     title="Remove image"
                     onClick={() => {
                       setImages((list) =>
@@ -588,13 +588,15 @@ export default function Composer(props: {
         </Show>
         <div class="-ml-1.5 flex items-center gap-0.5">
           <div class={dictating() ? 'hidden' : 'contents'}>
-            <IconButton
-              size="md"
+            <Button
+              square
+              variant="ghost"
+              size="compact"
               title="Attach images"
               onClick={() => picker.click()}
             >
               <ImageIcon />
-            </IconButton>
+            </Button>
             <input
               ref={(el) => (picker = el)}
               type="file"
@@ -616,14 +618,16 @@ export default function Composer(props: {
                 when={dictation.phase() === 'recording'}
                 fallback={<span class="shimmer text-ui">Writing it out…</span>}
               >
-                <IconButton
-                  size="md"
+                <Button
+                  square
+                  variant="ghost"
+                  size="compact"
                   round
                   title="Discard the recording"
                   onClick={dictation.cancel}
                 >
                   <CloseIcon />
-                </IconButton>
+                </Button>
                 <Meter
                   who="you"
                   still={false}
@@ -635,8 +639,9 @@ export default function Composer(props: {
             </div>
           </Show>
           <div class="ml-auto" />
-          <IconButton
-            size="md"
+          <Button
+            square
+            size="compact"
             round
             hidden={!touch || !voiceReady()}
             class={micTaken() && !dictating() ? 'opacity-40' : undefined}
@@ -657,9 +662,11 @@ export default function Composer(props: {
             >
               <CheckIcon />
             </Show>
-          </IconButton>
-          <IconButton
-            size="md"
+          </Button>
+          <Button
+            square
+            variant="ghost"
+            size="compact"
             title="Voice call"
             hidden={!callAside() || dictating()}
             class={micTaken() ? 'opacity-40' : undefined}
@@ -667,7 +674,7 @@ export default function Composer(props: {
             onClick={call}
           >
             <VoiceIcon />
-          </IconButton>
+          </Button>
           {/* One control in the send spot, after ChatGPT's. Nothing typed:
             a voice call, or stop while working. Something typed: send, or
             a split button when there's another way to send it, with Queue,
@@ -686,14 +693,18 @@ export default function Composer(props: {
               empty() &&
                 !stopHere() &&
                 (!callHere() || micTaken()) &&
-                'opacity-30',
+                'opacity-50',
             ]}
             style={{ 'anchor-name': `--${sendMenuId}` }}
           >
-            <IconButton
-              class="rounded-none!"
-              variant="primary"
-              size="md"
+            {/* Blue only with something to send: the call and stop that
+              hold the spot while it's empty are plain actions. */}
+            <Button
+              square
+              // Round while it stands alone, raised like BoardUI's mic button.
+              class={empty() ? 'rounded-full!' : 'rounded-none!'}
+              variant={empty() ? 'secondary' : 'primary'}
+              size="compact"
               type={stopHere() || callHere() ? 'button' : 'submit'}
               title={
                 stopHere()
@@ -748,15 +759,16 @@ export default function Composer(props: {
                   <ArrowUpIcon />
                 </span>
               </span>
-            </IconButton>
-            <IconButton
+            </Button>
+            <Button
+              square
               class={[
                 'relative overflow-hidden rounded-none! transition-[width] duration-200 ease-out',
                 'before:absolute before:inset-y-1.5 before:left-0 before:w-px before:bg-bg/25',
                 split() ? 'w-6! touch:w-8!' : 'w-0!',
               ]}
-              variant="primary"
-              size="md"
+              variant={empty() ? 'secondary' : 'primary'}
+              size="compact"
               title="More ways to send"
               aria-haspopup="menu"
               aria-hidden={split() ? undefined : 'true'}
@@ -769,9 +781,9 @@ export default function Composer(props: {
                   split() ? 'opacity-100' : 'opacity-0',
                 ]}
               />
-            </IconButton>
+            </Button>
           </div>
-          <Popover
+          <MenuPopover
             ref={(el) => (sendMenu = el)}
             id={sendMenuId}
             label="More ways to send"
@@ -795,7 +807,9 @@ export default function Composer(props: {
                       Sends when the run ends
                     </span>
                   </span>
-                  <Kbd class="-mr-1 touch:hidden">⌘Enter</Kbd>
+                  <Kbd subtle class="-mr-1">
+                    ⌘Enter
+                  </Kbd>
                 </button>
               </Show>
               <Show when={props.alternate}>
@@ -834,14 +848,17 @@ export default function Composer(props: {
                       Ends the run now
                     </span>
                   </span>
-                  <Kbd class="-mr-1 touch:hidden">Esc Esc</Kbd>
+                  <Kbd subtle class="-mr-1">
+                    Esc Esc
+                  </Kbd>
                 </button>
               </Show>
             </OptionList>
-          </Popover>
+          </MenuPopover>
         </div>
         <drop.Overlay />
       </form>
+      {props.bottom}
     </div>
   );
 }

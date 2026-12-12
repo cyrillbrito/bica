@@ -7,8 +7,11 @@ import CommitView from '../../git/CommitView';
 import { commitFromSearch, sameCommit } from '../../git/git';
 import PullRequestBadge from '../../projects/PullRequestBadge';
 import TopBar from '../../app/TopBar';
-import WorkspaceOverview from '../../projects/WorkspaceOverview';
-import Empty from '../../ui/Empty';
+import NewSession from '../../sessions/NewSession';
+import { buttonClass } from '@bica/ui/button/Button';
+import Empty from '@bica/ui/empty/Empty';
+import { FolderIcon } from '@bica/ui/icons/icons';
+import { paths } from '../../router';
 import { workspaceName } from '../../projects/projects';
 import { openFromSearch, sameOpen, workspaceHref } from '../../files/files';
 import { useCurrentWorkspace } from '../../projects/projects';
@@ -30,18 +33,44 @@ export default function WorkspacePage(_props: RouteProps<'/p/:id'>) {
       when={current()}
       fallback={
         <>
+          <Title>Workspace not found</Title>
           <TopBar />
-          <Empty>Workspace not found</Empty>
+          <Empty
+            icon={<FolderIcon />}
+            title="Workspace not found"
+            action={
+              <a
+                href={paths()}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
+              >
+                <span class="px-0.5">Go home</span>
+              </a>
+            }
+          >
+            Its folder was removed, or the link is old.
+          </Empty>
         </>
       }
     >
       {(c) => {
         const name = () => workspaceName(c().project, c().workspace.path);
         return (
-          <>
+          <Show
+            when={commit() || open()}
+            fallback={
+              <>
+                <Title>{name()}</Title>
+                <NewSession at={c().ref} />
+              </>
+            }
+          >
             <Title>
               {(commit()?.path ?? open()?.path)?.split('/').pop() ??
-                (commit() ? commit()!.hash.slice(0, 7) : name())}
+                commit()?.hash.slice(0, 7)}
             </Title>
             <TopBar>
               <h1 class="truncate font-semibold">{name()}</h1>
@@ -54,36 +83,21 @@ export default function WorkspacePage(_props: RouteProps<'/p/:id'>) {
                 {(pr) => <PullRequestBadge pr={pr()} />}
               </Show>
             </TopBar>
-            <Show when={commit()}>
-              {(o) => (
-                <div class="flex min-h-0 flex-1 flex-col border-t border-line">
-                  <CommitView workspace={c().ref} open={o()} />
-                </div>
-              )}
-            </Show>
-            <Show
-              when={!commit() && open()}
-              fallback={
-                <Show when={!commit()}>
-                  <WorkspaceOverview
-                    project={c().project}
-                    workspace={c().workspace}
-                    at={c().ref}
-                  />
-                </Show>
-              }
-            >
-              {(o) => (
-                <div class="flex min-h-0 flex-1 flex-col border-t border-line">
+            <div class="flex min-h-0 flex-1 flex-col border-t border-line">
+              <Show
+                when={commit()}
+                fallback={
                   <OpenFile
                     workspace={c()}
-                    open={o()}
+                    open={open()!}
                     href={(x) => workspaceHref(c().ref, x)}
                   />
-                </div>
-              )}
-            </Show>
-          </>
+                }
+              >
+                {(o) => <CommitView workspace={c().ref} open={o()} />}
+              </Show>
+            </div>
+          </Show>
         );
       }}
     </Show>

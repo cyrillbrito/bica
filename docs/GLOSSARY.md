@@ -18,8 +18,6 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Chat**: A session with no project, in its own new folder. _Avoid_: scratch session
 
-**Parked**: The sidebar section for main folders with nothing open. A pinned project's main folder never parks. _Avoid_: hidden, inactive
-
 ## Sessions
 
 [sessions.md](./sessions.md)
@@ -98,6 +96,8 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Connected app**: One of your apps, such as Gmail, that the agent reaches through Composio, which keeps its sign-in. Composio calls it a connected account of a toolkit, and code keeps those words where it talks to Composio. An app connected twice, such as two Gmail addresses, is two connected apps, each with its own account. _Avoid_: connector (alone, for the app), integration, toolkit in the UI
 
+**Tools section**: The part of Settings with web access, connected apps, and MCP servers: what the agent can reach beyond its own tools. _Avoid_: Connections, integrations
+
 **Approval**: The yes a call to a connected app waits for before it creates, updates, or deletes something, given on its approval card, one kind of request. _Avoid_: permission, confirmation, elicitation (Composio's word for the request)
 
 ## Context
@@ -108,9 +108,7 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Context window**: How much context a model can read at once. _Avoid_: context size, token limit
 
-**Context chip**: The chip in a session's top bar that shows how full the context window is, with its menu of Compact, Prune, and the details. _Avoid_: context meter
-
-**Active**: The sidebar tab that keeps what is in play: sessions that need you, run, or moved in the last few minutes. Wider than Needs you. _Avoid_: inbox
+**Context chip**: The chip in the line under a session's composer that shows how full the context window is, with its menu of Compact, Prune, and the details. _Avoid_: context meter
 
 **Prompt cache**: The provider's copy of the context so far, cheap to reread while it is warm, gone once it expires. _Avoid_: cache (alone, when it could mean the browser's)
 
@@ -188,17 +186,13 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 [files.md](./files.md), [git.md](./git.md)
 
-**Workspace page**: A workspace's own page: the workspace card, or a file or diff full size, with the side panel. _Avoid_: project page
+**Workspace page**: A workspace's own page: a new session there, or a file or diff full size, with the side panel. _Avoid_: project page, overview
 
-**Workspace card**: The summary of a workspace's changes, pull request, branch, and sync state on its page. _Avoid_: overview
+**Side panel**: The column on the right, with the open workspace's Changes and Files tabs. _Avoid_: right panel, inspector
 
-**Side panel**: The column on the right, with the open workspace's Files and Git tabs. _Avoid_: right panel, inspector
+**Sidebar**: The column on the left, listing bots, projects, workspaces, and their sessions and terminals. _Avoid_: left panel, nav
 
-**Sidebar**: The column on the left, listing bots, projects, workspaces, and their sessions, terminals, and kept files. _Avoid_: left panel, nav
-
-**Not pushed**: A commit no remote branch has yet, marked with an arrow in the Git tab's Commits. _Avoid_: local commit, unpublished
-
-**Kept file**: A file listed in the sidebar with Keep open, until you unpin it. _Avoid_: pinned file
+**Not pushed**: A commit no remote branch has yet, marked with an arrow in the Changes tab's Commits. _Avoid_: local commit, unpublished
 
 ## Artifacts
 

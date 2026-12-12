@@ -39,6 +39,11 @@ export default defineConfig({
       },
     },
     {
+      // The kit on trial keeps BoardUI's type scale (packages/ui/AGENTS.md).
+      files: ['packages/ui/**', 'packages/ui-lab/**'],
+      rules: { 'bica/type-tokens': 'off' },
+    },
+    {
       // BoardUI's reference app is React and copies BoardUI's own classes.
       files: [
         'packages/ui-lab/reference/**',

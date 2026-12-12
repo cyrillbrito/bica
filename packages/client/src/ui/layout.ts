@@ -1,5 +1,45 @@
 import { createSignal } from 'solid-js';
 
+import { stored } from './stored';
+
+/**
+ * The Mac app's server windows, known by the `BicaMac/<version>` token its
+ * web view adds to the user agent, so the page needs no native access to
+ * know (docs/native.md). Their title bar is hidden, so the page draws room
+ * for the window buttons. In dev, `?shell=mac` shows that look in a browser
+ * for the tab's life.
+ */
+function macShell() {
+  if (navigator.userAgent.includes('BicaMac/')) return true;
+  if (!import.meta.env.DEV) return false;
+  const asked = new URLSearchParams(location.search).get('shell');
+  if (asked) sessionStorage.setItem('shell', asked);
+  return sessionStorage.getItem('shell') === 'mac';
+}
+export const inMacApp = macShell();
+if (inMacApp) document.documentElement.dataset.shell = 'mac';
+
+// Whether Back and Forward have somewhere to go. Browsers without the
+// Navigation API leave both on.
+type Nav = EventTarget & { canGoBack: boolean; canGoForward: boolean };
+const nav = (globalThis as { navigation?: Nav }).navigation;
+const [steps, setSteps] = createSignal(
+  { back: nav?.canGoBack ?? true, forward: nav?.canGoForward ?? true },
+  { name: 'historySteps' },
+);
+// The router navigates inside its own scope, where a write isn't allowed.
+nav?.addEventListener('currententrychange', () =>
+  queueMicrotask(() =>
+    setSteps({ back: nav.canGoBack, forward: nav.canGoForward }),
+  ),
+);
+export function canGoBack() {
+  return steps().back;
+}
+export function canGoForward() {
+  return steps().forward;
+}
+
 // Wide screens: panels are columns the user can hide.
 export const [sidebarHidden, setSidebarHidden] = createSignal(false);
 export const [sidePanelHidden, setSidePanelHidden] = createSignal(false);
@@ -9,10 +49,17 @@ export const [noPanels, setNoPanels] = createSignal(false);
 // Column widths in px, dragged by the user. The signals hold what the user
 // asked for; the exported `sidebarW` / `sidePanelW` are what is rendered, always
 // within the column's bounds and what fits the window.
-export const sidebarWidth = { min: 200, initial: 256, max: 420 };
+export const sidebarWidth = { min: 220, initial: 272, max: 420 };
 export const sidePanelWidth = { min: 280, initial: 360, max: 720 };
-const [sidebarWanted, setSidebarW] = createSignal(sidebarWidth.initial);
-const [sidePanelWanted, setSidePanelW] = createSignal(sidePanelWidth.initial);
+// Both widths are kept per device, as in Linear.
+const [sidebarWanted, setSidebarW] = stored(
+  'sidebarWidth',
+  sidebarWidth.initial,
+);
+const [sidePanelWanted, setSidePanelW] = stored(
+  'sidePanelWidth',
+  sidePanelWidth.initial,
+);
 export { setSidebarW, setSidePanelW };
 
 // Space the centre column keeps no matter how wide the side columns get.

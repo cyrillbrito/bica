@@ -9,17 +9,17 @@ import { Image } from 'astro:assets';
 import sidebarPhone from '../../../../assets/screens/sidebar-phone-light.png';
 import panelPhone from '../../../../assets/screens/side-panel-phone-light.png';
 
-Every page in Bica has the same three parts: the sidebar on the left to find your work, the page you opened in the centre, and the side panel on the right for the files and Git of the workspace you're in. A workspace is the folder a session works in: a project's main folder, or one of its worktrees.
+Every page in Bica has the same three parts: the sidebar on the left to find your work, the page you opened in the centre, and the side panel on the right for the changes and files of the workspace you're in. A workspace is the folder a session works in: a project's main folder, or one of its worktrees.
 
-![A session on a wide screen: the sidebar of projects and sessions on the left, the transcript and composer in the centre, and the Git tab in the side panel on the right](../../../../assets/screens/session-desktop-light.png)
+![A session on a wide screen: the sidebar of projects and sessions on the left, the transcript and composer in the centre, and the Changes tab in the side panel on the right](../../../../assets/screens/session-desktop-light.png)
 
 ## The sidebar
 
-The sidebar lists [Artifacts](/docs/features/artifacts/), the report pages agents built, and your [bots](/docs/features/bots/), each with the sessions in its workspace, then your projects. Under each project, every workspace has its own line with its branch, and its terminals, kept files, and sessions below it. [Projects and worktrees](/docs/basics/projects/) explains what's listed and why some workspaces sit under Parked.
+The sidebar starts with Search and New session, then your [bots](/docs/features/bots/), then your projects. [Schedules](/docs/features/schedules/) and [Artifacts](/docs/features/artifacts/) join New session once you have one; until then, find them with ⌘K. Under each project, every workspace has its own line with its branch, and its terminals and sessions below it. [Projects and worktrees](/docs/basics/projects/) explains what's listed.
 
-- The All and Active tabs at the top filter it. Active keeps the sessions that need you, the ones running, and any that moved in the last few minutes.
-- The top row has the Bica menu (New session, Add project, Settings), the ⌘ button for the [command palette](/docs/basics/command-palette/), and + for a new session.
-- The foot shows how much of each plan account you've used, for the open session's model.
+- Search opens the [command palette](/docs/basics/command-palette/).
+- The Bica menu at the foot names the server you're on and the plan account in use, and opens Settings, Providers, and Server. The ring beside it shows how much of your plan you've used; click it to see every limit of each plan account and when it resets.
+- In the Mac app, the window buttons sit in the sidebar's top row, with the sidebar toggle and Back and Forward. Drag the row to move the window.
 
 ## The centre
 
@@ -27,24 +27,24 @@ The centre shows what you opened: a [session](/docs/basics/sessions/), a workspa
 
 ## The side panel
 
-The side panel has two tabs for the open workspace. Files is the file tree, and a click opens the file full size in the centre ([Files and diffs](/docs/basics/files/)). Git shows the changes, the commit box, and the branch's commits ([Git and commits](/docs/basics/git/)). Bica remembers the tab you picked when you move to another session. A bot's session and artifacts don't belong to a project, so their pages have no side panel.
+The side panel has two tabs for the open workspace. Changes shows the commit box, the changed files, and the branch's commits ([Git and commits](/docs/basics/git/)). Files is the file tree, and a click opens the file full size in the centre ([Files and diffs](/docs/basics/files/)). Bica remembers the tab you picked when you move to another session. A bot's session, a dream, artifacts, schedules, and Settings don't belong to a project, so their pages have no side panel.
 
 ## On each screen size
 
 | Screen | Sidebar | Side panel |
 | --- | --- | --- |
 | Phone | Slides in from the left | Slides up from the bottom |
-| Tablet | A column | Slides in from the right |
+| Tablet | A column | Slides up from the bottom |
 | Wide screen | A column | A column |
 
 On the phone the centre gets the whole screen, and the two buttons at the ends of the top bar bring in the sidebar and the side panel:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', maxWidth: '32rem' }}>
   <Image src={sidebarPhone} alt="The sidebar slid in from the left on a phone, over the session" />
-  <Image src={panelPhone} alt="The side panel slid up from the bottom on a phone, showing the Git tab" />
+  <Image src={panelPhone} alt="The side panel slid up from the bottom on a phone, showing the Changes tab" />
 </div>
 
-⌘B shows or hides the sidebar, ⌥⌘B the side panel, and Esc closes whichever one slid in. On a wide screen, drag a column's inner edge to resize it, and double-click the edge to reset it.
+⌘B shows or hides the sidebar, ⌥⌘B the side panel, and Esc closes whichever one slid in. Drag the sidebar's inner edge to resize it, and double-click the edge to reset it.
 
 ## Next
 

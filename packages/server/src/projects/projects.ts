@@ -26,6 +26,7 @@ const CHATS: Stored = {
 // Worktrees made in a terminal show up within this long.
 const POLL_MS = 5000;
 
+// Older files may hold `pinned: true`, from the removed Pin project; it is ignored.
 type Stored = Omit<Project, 'git' | 'workspaces'>;
 
 // Read every time, so a hand edit applies without a restart.
@@ -197,16 +198,6 @@ export async function reorderProjects(ids: string[]) {
     return i < 0 ? ids.length : i;
   };
   await file.update((list) => void list.sort((a, b) => rank(a) - rank(b)));
-  await projects.refresh();
-}
-
-export async function pinProject(id: string, pinned: boolean) {
-  await file.update((list) => {
-    const p = list.find((p) => p.id === id);
-    if (!p) throw new Error(`No project ${id}`);
-    if (pinned) p.pinned = true;
-    else delete p.pinned;
-  });
   await projects.refresh();
 }
 

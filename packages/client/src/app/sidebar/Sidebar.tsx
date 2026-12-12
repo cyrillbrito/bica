@@ -1,648 +1,902 @@
 import { useLocation, useNavigate } from '@solidjs/router';
-import { For, Show, createMemo, createSignal, onCleanup } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import {
+  For,
+  Loading,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 
-import type { SessionSummary } from '@bica/shared/protocol';
-import { isBusy, needsYou } from '@bica/shared/status';
-import { kept } from '../../files/files';
-import PlanUsage from '../../models/PlanUsage';
-import { openProjectPicker } from '../../projects/ProjectPicker';
-import {
-  CHATS_ID,
-  reorderProjects,
-  useProjects,
-  whereOf,
-} from '../../projects/projects';
-import { paths } from '../../router';
-import BotRows, { groupsByBot } from '../../bots/BotRows';
+import type { Bot, SessionSummary } from '@bica/shared/protocol';
+import { isBusy, needsYou, urgency } from '@bica/shared/status';
+import BotMark from '../../bots/BotMark';
+import { openBotDialog } from '../../bots/BotDialog';
 import { useBots } from '../../bots/bots';
-import { useProposals } from '../../dreams/dreams';
-import { useSessions } from '../../sessions/sessions';
-import { useSettings } from '../../settings';
-import { useTerminals } from '../../terminals/terminals';
+import PullRequestBadge from '../../projects/PullRequestBadge';
+import { openProjectPicker } from '../../projects/ProjectPicker';
+import { isRemoving } from '../../projects/remove';
+import { useProjects, whereOf, type Target } from '../../projects/projects';
+import { paths } from '../../router';
 import { useChimes } from '../../sessions/alerts';
-import { IconButton } from '../../ui/Button';
-import { contextMenu, openContextMenu } from '../../ui/ContextMenu';
-import Divider, { dividerClass } from '../../ui/Divider';
-import { createFlip } from '../../ui/flip';
-import {
-  ArchiveIcon,
-  ChevronsUpDownIcon,
-  CloseIcon,
-  CommandIcon,
-  ArtifactIcon,
-  ClockIcon,
-  InboxIcon,
-  MoonIcon,
-  PlusIcon,
-  RestoreIcon,
-} from '../../ui/icons';
-import { closeDrawer } from '../../ui/layout';
-import { Logo } from '../../ui/Logo';
-import { Segmented, SegmentCount, segmentClass } from '../../ui/Segmented';
-import { createSortable, type Drag } from '../../ui/sortable';
+import { useSessions } from '../../sessions/sessions';
+import StatusDot, { StatusTag } from '../../sessions/StatusDot';
+import TitleInput from '../../sessions/TitleInput';
+import { useSchedules } from '../../schedules/schedules';
+import { useArtifacts } from '../../artifacts/artifacts';
+import { useProposals } from '../../dreams/dreams';
+import { useTerminals } from '../../terminals/terminals';
+import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
+import { closeDrawer, inMacApp, toggleSidebar } from '../../ui/layout';
+import { HistoryButtons, dragRegion } from '../WindowBar';
 import { stored } from '../../ui/stored';
-import { toast } from '../../ui/Toast';
 import { openPalette } from '../palette/CommandPalette';
-import { SidebarContext, type SidebarRows } from './context';
 import { bySection, workspaceGroups, type Group } from './groups';
 import { createSidebarMenus } from './menus';
-import { createSelection } from './selection';
-import SessionRow from './SessionRow';
+import ServerMenu from './ServerMenu';
 import {
-  ParkedRow,
-  plainWorkspace,
-  WorkspaceHeader,
-  WorkspaceRows,
-} from './WorkspaceRows';
+  PlusIcon,
+  ChevronLeftIcon,
+  SidebarIcon,
+  SessionIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  BranchIcon,
+  ArtifactIcon,
+  SearchIcon,
+  SettingsIcon,
+  TerminalIcon,
+  ClockIcon,
+  ChevronIcon,
+  MoonIcon,
+  DeleteIcon,
+  ArchiveIcon,
+  type Icon,
+} from '@bica/ui/icons/icons';
+import { Button } from '@bica/ui/button/Button';
+import { Counter } from '@bica/ui/counter/Counter';
+import { Kbd } from '@bica/ui/kbd/Kbd';
+import { age } from '@bica/ui/time/time';
+import { SECTIONS } from '../settings/sections';
 
-// Where a dragged project would land, between two projects.
-const DROP_LINE =
-  "before:absolute before:inset-x-2 before:h-0.5 before:rounded-full before:bg-muted before:content-['']";
-
-// The inbox tabs on top, after affectUI's Agent Inbox. Active: what needs
-// you or still runs, everything in play. A session that moved in the last
-// 10 minutes stays too, since you likely just read it.
-type Filter = 'all' | 'active';
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'All' },
-  { id: 'active', label: 'Active' },
-];
-const RECENT = 10 * 60_000;
-const [parkedOpen, setParkedOpen] = stored('parkedOpen', true);
-
-export default function Sidebar() {
-  const every = useSessions();
-  // Dreams are read from the Dreams page, not listed with your sessions.
-  const sessions = createMemo(
-    () => every().filter((s) => s.agent !== 'dream'),
-    { name: 'sidebarSessions' },
-  );
-  const proposals = useProposals();
-  const settings = useSettings();
-  const pending = () =>
-    proposals().filter((p) => p.status === 'pending').length;
+// The data both sidebar shapes read: every live session, what needs you,
+// what runs, and the projects with their workspaces.
+function createSidebarData() {
+  const sessions = useSessions();
   useChimes(sessions);
   const projects = useProjects();
   const terminals = useTerminals();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [renaming, setRenaming] = createSignal<string>();
   const bots = useBots();
-
-  // A bot's own session is its row on top, not a session row.
-  const groups = createMemo(
-    () => {
-      const list = sessions().filter((s) => !s.archivedAt && !s.bot);
-      return workspaceGroups(projects(), terminals(), kept(), list);
-    },
-    { name: 'sidebarGroups' },
-  );
-
-  // Empty main folders can park; worktrees stay with their project.
-  const isParked = (g: Group) =>
-    !g.worktree &&
-    !g.pinned &&
-    !g.sessions.length &&
-    !g.terminals.length &&
-    !g.files.length;
-  const active = createMemo(
-    () => groups().filter((g) => !g.bot && !isParked(g)),
-    { name: 'activeGroups' },
-  );
-  const parked = createMemo(
-    () => groups().filter((g) => !g.bot && isParked(g)),
-    { name: 'parkedGroups' },
-  );
-  // The open session is being read; the server catches up a moment later.
+  const location = useLocation();
   const isOpen = (s: SessionSummary) => location.pathname === paths.s(s.id)();
+  // The open session is being read; the server catches up a moment later.
   const statusOf = (s: SessionSummary) =>
     s.status === 'done' && isOpen(s) ? 'idle' : s.status;
-  // Ticks each minute so recent sessions leave Needs you on time.
-  const [now, setNow] = createSignal(Date.now(), { name: 'sidebarMinute' });
-  const minute = setInterval(() => setNow(Date.now()), 60_000);
-  onCleanup(() => clearInterval(minute));
-  const inFilter = (f: Filter, s: SessionSummary) =>
-    f === 'all' ||
-    needsYou(statusOf(s)) ||
-    isBusy(s.status) ||
-    now() - s.updatedAt < RECENT;
-
-  const [filter, setFilter] = createSignal<Filter>('all', {
-    name: 'sidebarFilter',
-  });
-  // Pointing at a tab fades the rows it would leave out.
-  const [peek, setPeek] = createSignal<Filter | undefined>(undefined, {
-    name: 'sidebarPeek',
-  });
   const live = createMemo(
-    () => sessions().filter((s) => !s.archivedAt && !s.bot),
-    {
-      name: 'liveSessions',
-    },
+    // A dream's session is read from the Dreams page, not worked in.
+    () =>
+      sessions().filter((s) => !s.archivedAt && !s.bot && s.agent !== 'dream'),
+    { name: 'sidebarLive' },
   );
-  const count = (f: Filter) => live().filter((s) => inFilter(f, s)).length;
-  // A filter keeps only matching sessions, plus the open one, so the row
-  // you are reading doesn't vanish under you once it's marked read.
-  const filtered = (list: Group[]) => {
-    const f = filter();
-    if (f === 'all') return list;
-    return list
-      .map((g) => ({
-        ...g,
-        terminals: [],
-        files: [],
-        sessions: g.sessions.filter((s) => isOpen(s) || inFilter(f, s)),
-      }))
-      .filter((g) => g.sessions.length);
-  };
-  const sections = createMemo(() => bySection(filtered(active())), {
+  const attention = createMemo(
+    () =>
+      live()
+        .filter((s) => needsYou(statusOf(s)))
+        .toSorted(
+          (a, b) =>
+            urgency(statusOf(a)) - urgency(statusOf(b)) ||
+            b.updatedAt - a.updatedAt,
+        ),
+    { name: 'sidebarAttention' },
+  );
+  const running = createMemo(() => live().filter((s) => isBusy(s.status)), {
+    name: 'sidebarRunning',
+  });
+  const groups = createMemo(
+    () => workspaceGroups(projects(), terminals(), live()),
+    { name: 'sidebarGroups' },
+  );
+  const sections = createMemo(() => bySection(groups().filter((g) => !g.bot)), {
     name: 'sidebarSections',
   });
-  const botGroups = createMemo(
-    () => groupsByBot(bots(), filtered(groups().filter((g) => g.bot))),
-    { name: 'botGroups' },
-  );
-  // A dropped project's new order of projects, until the server has it.
-  const [savingOrder, setSavingOrder] = createSignal<string[] | undefined>(
-    undefined,
-    { name: 'savingProjectOrder' },
-  );
-  // Chats and No project stay last.
-  const movable = (key: string) => key !== CHATS_ID && key !== '';
-  const ordered = createMemo(
+  const botSession = (b: Bot) =>
+    sessions().find((s) => s.bot === b.id && !s.archivedAt);
+  // Each project's archived sessions, newest first.
+  const archived = createMemo(
     () => {
-      const order = savingOrder();
-      if (!order) return sections();
-      const rank = new Map(order.map((key, i) => [key, i]));
-      const last = order.length;
-      return [...sections()].sort(
-        (a, b) => (rank.get(a.key) ?? last) - (rank.get(b.key) ?? last),
-      );
+      const by = new Map<string, SessionSummary[]>();
+      for (const s of sessions())
+        if (s.archivedAt && !s.bot && s.agent !== 'dream' && s.projectId)
+          by.set(s.projectId, [...(by.get(s.projectId) ?? []), s]);
+      for (const list of by.values())
+        list.sort((a, b) => b.archivedAt! - a.archivedAt!);
+      return by;
     },
-    { name: 'orderedSections' },
+    { name: 'sidebarArchived' },
   );
-  const shownMovable = () =>
-    ordered()
-      .map((s) => s.key)
-      .filter(movable);
-  // Where a drop lands: before a project, or after the last one, since
-  // Chats stays last. Undefined: right where it already is.
-  const dropAt = (drag: Drag) => {
-    const shown = shownMovable();
-    const before =
-      drag.before && movable(drag.before) ? drag.before : undefined;
-    const after = before ? undefined : shown.at(-1);
-    const at = shown.indexOf(drag.id);
-    if (before === drag.id || before === shown[at + 1] || after === drag.id)
-      return undefined;
-    return before
-      ? { key: before, side: 'before' as const }
-      : after
-        ? { key: after, side: 'after' as const }
-        : undefined;
-  };
-  const sortable = createSortable({
-    onDrop: (id, before) => {
-      const at = dropAt({ id, before, top: 0, left: 0, width: 0 });
-      if (!at) return;
-      // Only the dragged project moves, so projects the list hides (parked,
-      // filtered out) keep their places.
-      const next = projects()
-        .map((p) => p.id)
-        .filter((p) => movable(p) && p !== id);
-      const i = next.indexOf(at.key);
-      next.splice(at.side === 'before' ? i : i + 1, 0, id);
-      setSavingOrder(next);
-      reorderProjects(next)
-        .catch((e) => toast.error(e))
-        .finally(() => setSavingOrder(undefined));
-    },
-  });
-  const drop = createMemo(
-    () => {
-      const d = sortable.drag();
-      return d && dropAt(d);
-    },
-    { name: 'projectDrop' },
-  );
-  const parkedSections = createMemo(() => bySection(parked()), {
-    name: 'parkedSections',
-  });
-
-  const archived = createMemo(() => sessions().filter((s) => s.archivedAt), {
-    name: 'archivedSessions',
-  });
-  const [archivedOpen, setArchivedOpen] = createSignal(false, {
-    name: 'archivedOpen',
-  });
-
-  const selection = createSelection({
+  // A bot's main folder, for its row's menu: the workspace's usual actions.
+  const botWorkspace = (b: Bot) =>
+    groups().find(
+      (g) => g.bot && g.projectKey === b.id && g.path === b.workspace,
+    );
+  return {
     sessions,
-    // The rows in the order they're drawn.
-    rowOrder: (archivedRows) =>
-      archivedRows
-        ? archived()
-        : [...botGroups(), ...sections()].flatMap((s) =>
-            s.groups.flatMap((g) => g.sessions),
-          ),
-  });
-  const menus = createSidebarMenus({ rename: setRenaming });
-
-  const rows: SidebarRows = {
+    projects,
+    bots,
+    live,
+    attention,
+    running,
+    sections,
     statusOf,
-    dimmed: (s) => {
-      const f = peek();
-      return !!f && !inFilter(f, s);
-    },
-    renaming,
-    setRenaming,
-    isSelected: selection.isSelected,
-    clickRow: selection.clickRow,
-    // Right click on one of several picked rows acts on all of them.
-    rowMenu: (s) =>
-      selection.selected().length > 1 && selection.isSelected(s.id)
-        ? selection.menu(selection.selected())
-        : menus.sessionMenu(s),
-    whereOf: (s) => whereOf(projects(), s),
-    workspaceMenu: menus.workspaceMenu,
-    newSession: menus.newSession,
-    removeWorkspace: menus.removeWorkspace,
+    isOpen,
+    botSession,
+    botWorkspace,
+    archivedIn: (projectId: string) => archived().get(projectId) ?? [],
+    whereOf: (s: SessionSummary) => whereOf(projects(), s),
   };
+}
+type Data = ReturnType<typeof createSidebarData>;
 
-  // Rows glide when the list's order changes: a new session, one archived,
-  // a workspace back from Parked, a filter picked. Not on every snapshot.
-  let list: HTMLDivElement | undefined;
-  const order = createMemo(
-    () =>
-      [
-        filter(),
-        archivedOpen(),
-        ...botGroups().map((b) => b.bot.id),
-        ...[...botGroups(), ...ordered()].flatMap((s) =>
-          s.groups.flatMap((g) => [
-            g.key,
-            ...g.terminals.map((t) => t.id),
-            ...g.files.map((k) => k.path),
-            ...g.sessions.map((s) => s.id),
-          ]),
-        ),
-        ...parked().map((g) => g.key),
-        archived().length,
-      ].join('\n'),
-    { name: 'sidebarOrder' },
-  );
-  createFlip(() => list, order, sortable.dragging);
-
+/** A toolbar button: transparent, one icon, named by its label. */
+export function ToolButton(props: {
+  icon: Icon;
+  label: string;
+  onClick?: (e: MouseEvent) => void;
+  class?: string;
+}) {
   return (
-    <SidebarContext value={rows}>
-      <nav
-        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r border-line bg-panel pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)]"
-        aria-label="Sessions"
-        onKeyDown={(e) => {
-          if (e.key === 'Escape' && selection.ids().length) {
-            e.stopPropagation();
-            selection.clear();
-          }
-        }}
-      >
-        <header class="flex h-12 shrink-0 items-center gap-1 px-2">
-          <button
-            class="flex h-8 min-w-0 items-center gap-2 rounded-lg pr-1.5 pl-2 transition-colors hover:bg-hover data-menu-open:bg-active touch:h-11"
-            aria-haspopup="menu"
-            title="Bica menu"
-            onClick={(e) => {
-              const r = e.currentTarget.getBoundingClientRect();
-              openContextMenu(
-                r.left,
-                r.bottom + 4,
-                menus.appMenu(),
-                e.currentTarget,
-              );
-            }}
-          >
-            <Logo size={20} />
-            <span class="font-semibold tracking-tight">Bica</span>
-            <span class="text-muted [&_svg]:size-3.5">
-              <ChevronsUpDownIcon />
-            </span>
-          </button>
-          <span class="flex-1" />
-          <IconButton
-            title="Commands (⌘K)"
-            onClick={() => {
-              closeDrawer();
-              openPalette();
-            }}
-          >
-            <CommandIcon />
-          </IconButton>
-          <IconButton
-            title="New session"
-            onClick={() => {
-              closeDrawer();
-              navigate(paths());
-            }}
-          >
-            <PlusIcon />
-          </IconButton>
-        </header>
-        <Show when={live().length}>
-          <div class="shrink-0 px-2 pb-2" onPointerLeave={() => setPeek()}>
-            <Segmented class="w-full">
-              <For each={FILTERS}>
-                {(f) => (
-                  <button
-                    type="button"
-                    class={[segmentClass, 'flex-1 px-1.5 whitespace-nowrap']}
-                    data-on={filter() === f.id || undefined}
-                    aria-pressed={filter() === f.id ? 'true' : 'false'}
-                    onClick={() => setFilter(f.id)}
-                    onPointerEnter={() => setPeek(f.id)}
-                    onFocus={() => setPeek(f.id)}
-                    onBlur={() => setPeek()}
-                  >
-                    {f.label}
-                    {/* All's count says little and costs the room the others need. */}
-                    <Show when={f.id !== 'all'}>
-                      <SegmentCount value={count(f.id)} />
-                    </Show>
-                  </button>
-                )}
-              </For>
-            </Segmented>
-          </div>
-        </Show>
+    <Button
+      square
+      variant="ghost"
+      size="small"
+      title={props.label}
+      class={props.class}
+      onClick={(e) => props.onClick?.(e)}
+    >
+      {props.icon({ class: 'size-4.5' })}
+    </Button>
+  );
+}
+
+// In the Mac app the window buttons get a row of their own, with the toggle
+// and Back and Forward after them, and the row drags the window. In a browser
+// the sidebar starts with Search, the toggle beside it.
+function TopRow() {
+  const toggle = (props: { class?: string }) => (
+    <ToolButton
+      icon={SidebarIcon}
+      label="Hide the sidebar (⌘B)"
+      class={props.class}
+      onClick={toggleSidebar}
+    />
+  );
+  return (
+    <>
+      <Show when={inMacApp}>
         <div
-          ref={(el) => (list = el)}
-          class="flex-1 overflow-y-auto overscroll-contain pr-1 pl-2 pb-[max(--spacing(2),env(safe-area-inset-bottom))]"
+          {...dragRegion}
+          class="box-content flex h-11 shrink-0 items-center gap-0.5 pt-[9px] pr-3 pl-[86px]"
         >
-          {/* Chats is always listed, so it doesn't count as a project here. */}
-          <Show
-            when={
-              projects().every((p) => p.id === CHATS_ID) && !sessions().length
-            }
-          >
-            <button
-              class="w-full rounded-lg px-2.5 py-2 text-left text-muted transition-colors hover:bg-hover hover:text-fg"
-              onClick={openProjectPicker}
-            >
-              Add a project to start
-            </button>
-          </Show>
-          <Show
-            when={
-              filter() !== 'all' &&
-              !sections().length &&
-              botGroups().every((b) => !b.groups.length)
-            }
-          >
-            <div class="appear flex flex-col items-center gap-2 px-4 pt-10 text-center text-muted">
-              <span class="grid size-9 place-items-center rounded-full bg-hover">
-                <InboxIcon />
-              </span>
-              Nothing in play
-            </div>
-          </Show>
-          <a
-            class="mt-2 flex items-center gap-2 rounded-md px-2 py-[3px] transition-colors hover:bg-hover aria-[current=page]:bg-active touch:py-3"
-            href={paths.artifacts()}
-            aria-current={
-              location.pathname.startsWith('/artifacts') ? 'page' : undefined
-            }
-            title="Report pages agents built"
-            onClick={closeDrawer}
-          >
-            <span class="text-muted">
-              <ArtifactIcon />
-            </span>
-            <span class="flex-1 truncate font-semibold">Artifacts</span>
-          </a>
-          <a
-            class="flex items-center gap-2 rounded-md px-2 py-[3px] transition-colors hover:bg-hover aria-[current=page]:bg-active touch:py-3"
+          {toggle({})}
+          <HistoryButtons />
+        </div>
+      </Show>
+      <div class="box-content flex h-12 shrink-0 items-center gap-1 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))] mac:h-9 mac:pt-1 mac:pb-3">
+        <SearchButton />
+        <Show when={!inMacApp}>{toggle({ class: 'max-md:hidden' })}</Show>
+      </div>
+    </>
+  );
+}
+
+function SearchButton() {
+  return (
+    <button
+      class="flex h-9 w-full items-center gap-2 rounded-full bg-active p-2 text-left text-ui text-muted transition-colors hover:bg-line-strong/40 touch:h-11"
+      onClick={() => {
+        closeDrawer();
+        openPalette();
+      }}
+    >
+      <SearchIcon class="size-5" />
+      <span class="flex-1 truncate">Search</span>
+      <Kbd>⌘K</Kbd>
+    </button>
+  );
+}
+
+// The sidebar's links. The page you're on gets a quiet grey fill, as in
+// Linear, so the sidebar doesn't compete with the page.
+const NAV =
+  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-ui font-medium text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
+
+function NavItem(props: {
+  href?: string;
+  icon: Icon;
+  label: string;
+  current?: boolean;
+  count?: number;
+  /** What the count means, as the item's tooltip and accessible name. */
+  countLabel?: string;
+  onClick?: () => void;
+}) {
+  const named = () =>
+    props.count && props.countLabel
+      ? `${props.label}, ${props.countLabel}`
+      : undefined;
+  return (
+    <a
+      href={props.href}
+      role={props.href ? undefined : 'button'}
+      tabindex={props.href ? undefined : 0}
+      class={[NAV, 'group cursor-pointer']}
+      aria-current={props.current ? 'page' : undefined}
+      title={named()}
+      aria-label={named()}
+      onClick={() => {
+        closeDrawer();
+        props.onClick?.();
+      }}
+    >
+      {props.icon({})}
+      <span class="flex-1 truncate">{props.label}</span>
+      <Show when={props.count}>
+        <Counter class="tabular-nums">{props.count}</Counter>
+      </Show>
+    </a>
+  );
+}
+
+// Schedules and Artifacts join the nav once there's one of them, and Dreams
+// while a proposal waits for review, so a new install starts with less to
+// read; ⌘K's Go to reaches all three before that.
+function MainNav() {
+  const location = useLocation();
+  const schedules = useSchedules();
+  const artifacts = useArtifacts();
+  const dreams = useProposals();
+  const on = (path: string) => location.pathname.startsWith(path);
+  return (
+    <div class="flex flex-col gap-0.5">
+      <NavItem
+        href={paths()}
+        icon={SessionIcon}
+        label="New session"
+        current={location.pathname === '/'}
+      />
+      <Loading>
+        <Show when={schedules().length || on('/schedules')}>
+          <NavItem
             href={paths.schedules()}
+            icon={ClockIcon}
+            label="Schedules"
+            current={on('/schedules')}
+          />
+        </Show>
+      </Loading>
+      <Loading>
+        <Show when={artifacts().list.length || on('/artifacts')}>
+          <NavItem
+            href={paths.artifacts()}
+            icon={ArtifactIcon}
+            label="Artifacts"
+            current={on('/artifacts')}
+          />
+        </Show>
+      </Loading>
+      <Loading>
+        <Show when={dreams().length || on('/dreams')}>
+          <NavItem
+            href={String(paths.dreams())}
+            icon={MoonIcon}
+            label="Dreams"
+            count={dreams().length}
+            countLabel={`${dreams().length} to review`}
+            current={on('/dreams')}
+          />
+        </Show>
+      </Loading>
+    </div>
+  );
+}
+
+function Heading(props: { label: string; end?: JSX.Element }) {
+  return (
+    <div class="group flex h-8 items-center pr-1 pl-2 text-ui font-medium text-muted touch:h-11">
+      <span class="flex-1">{props.label}</span>
+      {props.end}
+    </div>
+  );
+}
+
+/** A heading's + : shown on hover or focus, always on touch. */
+function HeadingAdd(props: { label: string; onClick: () => void }) {
+  return (
+    <ToolButton
+      icon={PlusIcon}
+      label={props.label}
+      class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
+      onClick={() => {
+        closeDrawer();
+        props.onClick();
+      }}
+    />
+  );
+}
+
+/** A heading that folds what's under it, its chevron shown on hover. */
+function FoldHeading(props: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  end?: JSX.Element;
+}) {
+  return (
+    <div class="group flex items-center pr-1">
+      <button
+        class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg touch:h-11"
+        aria-expanded={props.open ? 'true' : 'false'}
+        onClick={() => props.onToggle()}
+      >
+        {props.label}
+        <ChevronIcon
+          class={
+            props.open
+              ? 'size-4 rotate-90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 touch:opacity-100'
+              : 'size-4'
+          }
+        />
+      </button>
+      <span class="flex-1" />
+      {props.end}
+    </div>
+  );
+}
+
+// A row in the bots list and the project tree, with its age in a small
+// pill at the end, or what it needs from you.
+const TREE_ROW =
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
+
+// The tree tells its levels apart by type more than by indent, after Linear
+// and Conductor: a guide line and 26px a level cut session titles short.
+// Project 0, branch 12px, session 20px; 12px when there's no branch line.
+const INDENT = ['pl-2', 'pl-5', 'pl-7'] as const;
+type Depth = 1 | 2;
+
+const ROW =
+  'flex h-8 w-full min-w-0 items-center rounded-lg pr-2 text-left transition-colors hover:bg-hover aria-[current=page]:bg-active touch:h-11';
+// Sessions and terminals read in full colour; the branch above them is
+// smaller and muted.
+const LEAF_ROW = `${ROW} gap-2 text-ui text-fg`;
+const BRANCH_ROW = `${ROW} gap-1.5 text-meta text-muted hover:text-fg aria-[current=page]:text-fg`;
+
+/** The fixed slot at a row's start, so titles line up whatever the icon. */
+function Slot(props: { children: JSX.Element }) {
+  return (
+    <span class="grid size-4 shrink-0 place-items-center [&>svg]:size-3.5">
+      {props.children}
+    </span>
+  );
+}
+
+// The session whose title is being edited in place, by the menu's Rename
+// or a double-click. One at a time, across both sidebars.
+const [renaming, setRenaming] = createSignal<string | null>(null, {
+  name: 'sidebarRenaming',
+});
+
+function TreeSession(props: {
+  data: Data;
+  session: SessionSummary;
+  depth: Depth;
+}) {
+  const s = () => props.session;
+  const menus = createSidebarMenus({ rename: setRenaming });
+  const status = () => props.data.statusOf(s());
+  return (
+    <Show
+      when={renaming() !== s().id}
+      fallback={
+        <div class={[LEAF_ROW, INDENT[props.depth], 'bg-active']}>
+          <Slot>
+            <StatusDot status={status()} />
+          </Slot>
+          <TitleInput
+            id={s().id}
+            value={s().title}
+            onClose={() => setRenaming(null)}
+            class="min-w-0"
+          />
+        </div>
+      }
+    >
+      <a
+        href={paths.s(s().id)()}
+        aria-current={props.data.isOpen(s()) ? 'page' : undefined}
+        class={[LEAF_ROW, INDENT[props.depth], 'context-target']}
+        onClick={closeDrawer}
+        onDblClick={() => setRenaming(s().id)}
+        {...contextMenu(() => menus.sessionMenu(s()))}
+      >
+        <Slot>
+          <StatusDot status={status()} />
+        </Slot>
+        <span
+          dir="auto"
+          class={['flex-1 truncate', needsYou(status()) && 'font-medium']}
+        >
+          {s().title || 'New session'}
+        </span>
+        <StatusTag
+          status={status()}
+          since={s().runningSince}
+          updatedAt={s().updatedAt}
+        />
+      </a>
+    </Show>
+  );
+}
+
+function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
+  const menus = createSidebarMenus({ rename: setRenaming });
+  const location = useLocation();
+  const g = () => props.group;
+  const href = () =>
+    g().target
+      ? `${paths.p(g().projectKey)()}?w=${encodeURIComponent(g().path ?? '')}`
+      : undefined;
+  const items = (depth: Depth) => (
+    <>
+      <For each={g().terminals} keyed={(t) => t.id}>
+        {(t) => (
+          <a
+            href={paths.t(t().id)()}
+            class={[LEAF_ROW, INDENT[depth]]}
             aria-current={
-              location.pathname.startsWith('/schedules') ? 'page' : undefined
+              location.pathname === paths.t(t().id)() ? 'page' : undefined
             }
-            title="Reminders and routines that run later"
             onClick={closeDrawer}
           >
-            <span class="text-muted">
-              <ClockIcon />
-            </span>
-            <span class="flex-1 truncate font-semibold">Schedules</span>
+            <Slot>
+              <TerminalIcon class="text-muted" />
+            </Slot>
+            <span class="flex-1 truncate">{t().title}</span>
           </a>
-          <Show when={settings().dreams || proposals().length}>
-            <a
-              class="flex items-center gap-2 rounded-md px-2 py-[3px] transition-colors hover:bg-hover aria-[current=page]:bg-active touch:py-3"
-              href={paths.dreams()}
-              aria-current={
-                location.pathname.startsWith('/dreams') ? 'page' : undefined
-              }
-              title="Changes the nightly dreams propose"
-              onClick={closeDrawer}
-            >
-              <span class="text-muted">
-                <MoonIcon />
+        )}
+      </For>
+      <For each={g().sessions} keyed={(s) => s.id}>
+        {(s) => <TreeSession data={props.data} session={s()} depth={depth} />}
+      </For>
+    </>
+  );
+  return (
+    <div
+      class={[
+        'flex flex-col gap-px transition-opacity',
+        isRemoving(g().target?.cwd) && 'pointer-events-none opacity-40',
+      ]}
+    >
+      <Show when={props.named} fallback={items(1)}>
+        <a
+          href={href()}
+          class={[BRANCH_ROW, INDENT[1], 'context-target']}
+          aria-current={
+            href() && location.pathname + location.search === href()
+              ? 'page'
+              : undefined
+          }
+          title={[g().path, g().note].filter(Boolean).join('\n') || undefined}
+          onClick={closeDrawer}
+          {...contextMenu(() => menus.workspaceMenu(g()))}
+        >
+          <BranchIcon class="size-3.5 shrink-0" />
+          <span class="flex min-w-0 flex-1 items-center gap-1">
+            <Show when={g().branch ?? g().folder ?? (g().note ? '' : 'main')}>
+              {(label) => <span class="min-w-0 truncate">{label()}</span>}
+            </Show>
+            {/* Its own span, so a long name can't push it out of sight. */}
+            <Show when={g().note}>
+              <span class="shrink-0 opacity-70">
+                {(g().branch ?? g().folder) && '· '}
+                {g().note}
               </span>
-              <span class="flex-1 truncate font-semibold">Dreams</span>
-              <Show when={pending()}>
-                <span
-                  class="text-meta text-muted tabular-nums"
-                  title={`${pending()} to review`}
-                >
-                  {pending()}
-                </span>
-              </Show>
-            </a>
+            </Show>
+          </span>
+          <Show when={g().pr}>
+            {(pr) => <PullRequestBadge pr={pr()} plain />}
           </Show>
-          <BotRows
-            groups={botGroups().flatMap((b) => b.groups)}
-            filtered={filter() !== 'all'}
+        </a>
+        {items(2)}
+      </Show>
+    </div>
+  );
+}
+
+const [openProjects, setOpenProjects] = stored<string[]>(
+  'sidebar.openProjects',
+  [],
+);
+
+function ProjectTree(props: {
+  data: Data;
+  section: { key: string; name: string; groups: Group[] };
+}) {
+  const menus = createSidebarMenus({ rename: setRenaming });
+  const location = useLocation();
+  const statuses = () =>
+    props.section.groups.flatMap((g) => g.sessions.map(props.data.statusOf));
+  // On a folded project, what its sessions hold: blue when one needs you,
+  // as everywhere, and green while one only runs.
+  const dot = () =>
+    statuses().some(needsYou)
+      ? 'bg-accent'
+      : statuses().some(isBusy)
+        ? 'bg-running'
+        : undefined;
+  // Closed by default, so a long list stays short; the one you're in, by a
+  // session or a terminal, opens itself.
+  const open = () =>
+    openProjects().includes(props.section.key) ||
+    props.section.groups.some(
+      (g) =>
+        g.sessions.some(props.data.isOpen) ||
+        g.terminals.some((t) => location.pathname === paths.t(t.id)()),
+    );
+  const main = () => props.section.groups.find((g) => !g.worktree);
+  // One workspace goes unnamed, unless it's a worktree or its HEAD is
+  // detached; a main folder without git says nothing new.
+  const named = () =>
+    props.section.groups.length > 1 ||
+    !!props.section.groups[0]?.worktree ||
+    props.section.groups[0]?.note === 'detached';
+  return (
+    <div class="flex flex-col gap-px">
+      <div
+        class="group context-target flex h-9 items-center rounded-lg pr-1 text-fg transition-colors hover:bg-hover touch:h-11"
+        {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
+      >
+        <button
+          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-ui font-semibold"
+          aria-expanded={open() ? 'true' : 'false'}
+          onClick={() =>
+            setOpenProjects(
+              open()
+                ? openProjects().filter((k) => k !== props.section.key)
+                : [...openProjects(), props.section.key],
+            )
+          }
+        >
+          <Show
+            when={open()}
+            fallback={<FolderIcon class="size-4.5 shrink-0 text-muted" />}
+          >
+            <FolderOpenIcon class="size-4.5 shrink-0 text-muted" />
+          </Show>
+          <span class="truncate">{props.section.name}</span>
+          <Show when={!open() && dot()}>
+            {(tint) => (
+              <span class={['size-1.5 shrink-0 rounded-full', tint()]} />
+            )}
+          </Show>
+        </button>
+        <Show when={main()?.target}>
+          <ToolButton
+            icon={PlusIcon}
+            label={`New session in ${props.section.name}`}
+            class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
+            onClick={() => {
+              closeDrawer();
+              menus.newSession(main()!.target!);
+            }}
           />
-          <For each={ordered()} keyed={(s) => s.key}>
-            {(s) => (
-              <section
-                ref={sortable.item(() => s().key)}
-                // While a project drags, each shrinks to its header, so the
-                // whole list fits and the drop line has short hops.
-                class={[
-                  'relative',
-                  sortable.drag() ? 'my-2' : 'mt-1.5 mb-3',
-                  sortable.drag()?.id === s().key && 'opacity-40',
-                  drop()?.key === s().key &&
-                    (drop()!.side === 'before'
-                      ? DROP_LINE + ' before:-top-[5px]'
-                      : DROP_LINE + ' before:-bottom-[5px]'),
-                ]}
-              >
-                {/* A project's only workspace shares its line, unless its
-                  branch is worth naming: then it gets its own row, as with
-                  several, so every header is one line. */}
-                <Show
-                  when={s().groups.length > 1 || !plainWorkspace(s().groups[0])}
-                  fallback={
-                    <div class="group">
-                      <WorkspaceHeader
-                        group={s().groups[0]}
-                        project={s().name}
-                      />
-                      <Show when={!sortable.drag()}>
-                        <WorkspaceRows group={s().groups[0]} />
-                      </Show>
-                    </div>
-                  }
-                >
-                  {/* Ellipsis needs a block: on the flex row it clipped mid-letter. */}
-                  <h2
-                    data-flip={`p:${s().key}`}
-                    data-drag-handle={movable(s().key) || undefined}
-                    class="context-target flex min-h-7 items-center pl-2 font-semibold"
-                    title={s().name}
-                    {...contextMenu(() => {
-                      const main =
-                        s().groups.find((g) => g.target && !g.worktree) ??
-                        (s().groups.length === 1 ? s().groups[0] : undefined);
-                      return main ? menus.workspaceMenu(main) : [];
-                    })}
-                  >
-                    <span class="min-w-0 truncate">{s().name}</span>
-                  </h2>
-                  {/* Branches add no indent of their own: the icon and the
-                    lighter type set them apart, and the guide line under
-                    each shows which sessions are whose. */}
-                  <Show when={!sortable.drag()}>
-                    <For each={s().groups} keyed={(g) => g.key}>
-                      {(g) => (
-                        <div class="group [&+&]:mt-1">
-                          <WorkspaceHeader group={g()} />
-                          <WorkspaceRows group={g()} />
-                        </div>
-                      )}
-                    </For>
-                  </Show>
-                </Show>
-              </section>
+        </Show>
+      </div>
+      <Show when={open()}>
+        <div class="flex flex-col gap-px pb-2">
+          <For each={props.section.groups} keyed={(g) => g.key}>
+            {(g) => (
+              <WorkspaceTree data={props.data} group={g()} named={named()} />
             )}
           </For>
-          {/* The dragged project's header, in the top layer so a drawer's
-            transform can't offset it. */}
-          <Show when={sortable.drag()}>
-            {(d) => (
-              <div
-                popover="manual"
-                ref={(el) =>
-                  requestAnimationFrame(
-                    () => el.isConnected && el.showPopover(),
-                  )
-                }
-                class="pointer-events-none fixed m-0 flex min-h-8 items-center rounded-lg border-0 bg-surface px-2 font-semibold text-fg shadow-sheet ring-1 ring-line"
-                style={{
-                  inset: 'auto',
-                  top: `${d().top}px`,
-                  left: `${d().left}px`,
-                  width: `${d().width}px`,
-                }}
+          <ArchivedList data={props.data} projectKey={props.section.key} />
+        </div>
+      </Show>
+    </div>
+  );
+}
+
+// Past this, "N more" lists the rest: a busy project archives hundreds.
+const ARCHIVED_SHOWN = 10;
+
+// The project's archived sessions, folded under one quiet row at its end,
+// newest first. Each opens the session, and its menu has Unarchive.
+function ArchivedList(props: { data: Data; projectKey: string }) {
+  const menus = createSidebarMenus({ rename: setRenaming });
+  const [open, setOpen] = createSignal(false, { name: 'archivedOpen' });
+  const [all, setAll] = createSignal(false, { name: 'allArchived' });
+  const list = () => props.data.archivedIn(props.projectKey);
+  const shown = () => (all() ? list() : list().slice(0, ARCHIVED_SHOWN));
+  return (
+    <Show when={list().length}>
+      <button
+        class={[BRANCH_ROW, INDENT[1]]}
+        aria-expanded={open() ? 'true' : 'false'}
+        onClick={() => setOpen(!open())}
+      >
+        <ArchiveIcon class="size-3.5 shrink-0" />
+        <span class="flex-1 truncate">Archived</span>
+        <Counter class="tabular-nums">{list().length}</Counter>
+      </button>
+      <Show when={open()}>
+        <For each={shown()} keyed={(s) => s.id}>
+          {(s) => (
+            <Show
+              when={renaming() !== s().id}
+              fallback={
+                <div class={[LEAF_ROW, INDENT[2], 'bg-active']}>
+                  <TitleInput
+                    id={s().id}
+                    value={s().title}
+                    onClose={() => setRenaming(null)}
+                    class="min-w-0"
+                  />
+                </div>
+              }
+            >
+              <a
+                href={paths.s(s().id)()}
+                aria-current={props.data.isOpen(s()) ? 'page' : undefined}
+                class={[
+                  LEAF_ROW,
+                  INDENT[2],
+                  'context-target text-muted! hover:text-fg! aria-[current=page]:text-fg!',
+                ]}
+                title={props.data.whereOf(s())}
+                onClick={closeDrawer}
+                {...contextMenu(() => menus.sessionMenu(s()))}
               >
-                <span class="min-w-0 truncate">
-                  {ordered().find((s) => s.key === d().id)?.name}
+                <span dir="auto" class="flex-1 truncate">
+                  {s().title || 'New session'}
                 </span>
+                <Counter class="tabular-nums">{age(s().archivedAt!)}</Counter>
+              </a>
+            </Show>
+          )}
+        </For>
+        <Show when={!all() && list().length > ARCHIVED_SHOWN}>
+          <button class={[BRANCH_ROW, INDENT[2]]} onClick={() => setAll(true)}>
+            {list().length - ARCHIVED_SHOWN} more
+          </button>
+        </Show>
+      </Show>
+    </Show>
+  );
+}
+
+const [botsOpen, setBotsOpen] = stored('sidebar.botsOpen', true);
+// More than this and the bots push the projects off screen.
+const BOTS_SHOWN = 5;
+
+// Folds like a project. Shows the bots that need you, then the ones that ran
+// last, up to five, and the one you're in; "N more" lists the rest.
+function BotList(props: { data: Data }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const menus = createSidebarMenus({ rename: setRenaming });
+  const target = (b: Bot): Target =>
+    props.data.botWorkspace(b)?.target ?? {
+      projectId: b.id,
+      cwd: b.workspace,
+    };
+  const menu = (b: Bot): MenuEntry[] => {
+    const main = props.data.botWorkspace(b);
+    return [
+      {
+        label: 'Open',
+        icon: <SessionIcon />,
+        onSelect: () => {
+          closeDrawer();
+          navigate(paths.b(b.id)());
+        },
+      },
+      ...(main
+        ? menus.workspaceMenu(main)
+        : [
+            {
+              label: 'New session here',
+              icon: <PlusIcon />,
+              onSelect: () => menus.newSession(target(b)),
+            },
+          ]),
+      'separator',
+      {
+        label: 'Edit bot',
+        icon: <SettingsIcon />,
+        onSelect: () => openBotDialog(b.id),
+      },
+      {
+        label: 'Delete bot',
+        icon: <DeleteIcon />,
+        danger: true,
+        onSelect: () => openBotDialog(b.id, { delete: true }),
+      },
+    ];
+  };
+  const [all, setAll] = createSignal(false, { name: 'allBots' });
+  const sessionOf = (b: Bot) => props.data.botSession(b);
+  const statusOf = (b: Bot) => {
+    const s = sessionOf(b);
+    return s ? props.data.statusOf(s) : 'idle';
+  };
+  const isOpen = (b: Bot) => {
+    const s = sessionOf(b);
+    return !!s && location.pathname === paths.s(s.id)();
+  };
+  const ranked = createMemo(
+    () => {
+      const rows = [];
+      for (const b of props.data.bots())
+        rows.push({
+          b,
+          need: Number(needsYou(statusOf(b))),
+          at: sessionOf(b)?.updatedAt ?? 0,
+        });
+      rows.sort((x, y) => y.need - x.need || y.at - x.at);
+      return rows.map((r) => r.b);
+    },
+    { name: 'rankedBots' },
+  );
+  const shown = () =>
+    all() ? ranked() : ranked().filter((b, i) => i < BOTS_SHOWN || isOpen(b));
+  const hidden = () => ranked().length - shown().length;
+  const newBot = () => (
+    <HeadingAdd label="New bot" onClick={() => openBotDialog()} />
+  );
+  return (
+    <Show
+      when={props.data.bots().length}
+      fallback={<Heading label="Bots" end={newBot()} />}
+    >
+      <div class="flex flex-col gap-px">
+        <FoldHeading
+          label="Bots"
+          open={botsOpen()}
+          onToggle={() => setBotsOpen(!botsOpen())}
+          end={newBot()}
+        />
+        <Show when={botsOpen()}>
+          <For each={shown()} keyed={(b) => b.id}>
+            {(b) => (
+              <div
+                class={[
+                  'group context-target flex items-center rounded-lg pr-1 transition-colors hover:bg-hover',
+                  isOpen(b()) && 'bg-active',
+                ]}
+                {...contextMenu(() => menu(b()))}
+              >
+                <a
+                  href={paths.b(b().id)()}
+                  class="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left text-ui text-fg touch:h-11"
+                  aria-current={isOpen(b()) ? 'page' : undefined}
+                  onClick={closeDrawer}
+                >
+                  <BotMark bot={b()} />
+                  <span class="flex-1 truncate">{b().name}</span>
+                  <Show when={statusOf(b()) !== 'idle'}>
+                    <StatusDot status={statusOf(b())} />
+                  </Show>
+                </a>
+                <ToolButton
+                  icon={PlusIcon}
+                  label={`New session in ${b().name}'s workspace`}
+                  class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
+                  onClick={() => {
+                    closeDrawer();
+                    menus.newSession(target(b()));
+                  }}
+                />
               </div>
             )}
-          </Show>
-          <Show when={filter() === 'all' && parked().length}>
-            <details
-              class="group/parked expand mt-1 mb-3"
-              open={parkedOpen()}
-              onToggle={(e) => setParkedOpen(e.currentTarget.open)}
+          </For>
+          <Show when={hidden() > 0}>
+            <button
+              class={[TREE_ROW, 'text-meta']}
+              onClick={() => setAll(true)}
             >
-              <summary
-                data-flip="d:parked"
-                class={[dividerClass, 'pr-1.5 pl-2']}
-              >
-                <Divider
-                  label="Parked"
-                  count={parked().length}
-                  chevron="group-open/parked:rotate-90"
-                />
-              </summary>
-              {/* Like the list above: a project with several parked workspaces
-                names them once. */}
-              <ul class="mt-0.5">
-                <For each={parkedSections()} keyed={(s) => s.key}>
-                  {(s) => (
-                    <Show
-                      when={s().groups.length > 1}
-                      fallback={<ParkedRow group={s().groups[0]} project />}
-                    >
-                      <li
-                        data-flip={`pl:${s().key}`}
-                        class="px-2 pt-1 text-meta text-muted"
-                      >
-                        {s().name}
-                      </li>
-                      <For each={s().groups} keyed={(g) => g.key}>
-                        {(g) => <ParkedRow group={g()} />}
-                      </For>
-                    </Show>
-                  )}
-                </For>
-              </ul>
-            </details>
+              <span class="w-4 shrink-0" />
+              {hidden()} more
+            </button>
           </Show>
-          <Show when={filter() === 'all' && archived().length}>
-            <details
-              class="group/archived expand mt-1 mb-3"
-              onToggle={(e) => setArchivedOpen(e.currentTarget.open)}
-            >
-              <summary
-                data-flip="d:archived"
-                class={[dividerClass, 'pr-1.5 pl-2']}
-              >
-                <Divider
-                  label="Archived"
-                  count={archived().length}
-                  chevron="group-open/archived:rotate-90"
-                />
-              </summary>
-              {/* Drawn only while open: it grows for good, and closed is the usual. */}
-              <Show when={archivedOpen()}>
-                <ul class="mt-0.5">
-                  <For each={archived()} keyed={(s) => s.id}>
-                    {(s) => <SessionRow session={s()} archived />}
-                  </For>
-                </ul>
-              </Show>
-            </details>
-          </Show>
-        </div>
-        <Show when={selection.selected().length > 1}>
-          <div class="appear flex h-12 shrink-0 items-center gap-1 border-t border-line pr-2 pl-4">
-            <span class="flex-1 text-muted tabular-nums">
-              {selection.selected().length} selected
-            </span>
-            <Show when={selection.selected().some((s) => !s.archivedAt)}>
-              <IconButton
-                title="Archive selected"
-                onClick={() => void selection.archive(selection.selected())}
-              >
-                <ArchiveIcon />
-              </IconButton>
-            </Show>
-            <Show when={selection.selected().some((s) => s.archivedAt)}>
-              <IconButton
-                title="Unarchive selected"
-                onClick={() => void selection.unarchive(selection.selected())}
-              >
-                <RestoreIcon />
-              </IconButton>
-            </Show>
-            <IconButton title="Clear selection (Esc)" onClick={selection.clear}>
-              <CloseIcon />
-            </IconButton>
-          </div>
         </Show>
-        <PlanUsage />
-      </nav>
-    </SidebarContext>
+      </div>
+    </Show>
+  );
+}
+
+function Footer() {
+  return (
+    <div class="shrink-0 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
+      <ServerMenu />
+    </div>
+  );
+}
+
+// Where "Back to app" returns: the last page outside settings.
+const [lastAppPath, setLastAppPath] = createSignal('/', {
+  name: 'lastAppPath',
+});
+
+// Settings takes the sidebar over, as in Linear and Slack: its sections
+// replace the sessions, and Back returns to the page you left. Needs you
+// rides on Back, so nothing waiting goes unseen while you're here.
+function SettingsNav(props: { data: Data }) {
+  const location = useLocation();
+  const current = () => location.pathname.split('/')[2] || 'general';
+  return (
+    <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
+      <NavItem
+        href={lastAppPath()}
+        icon={ChevronLeftIcon}
+        label="Back to app"
+        count={props.data.attention().length}
+        countLabel={`${props.data.attention().length} ${props.data.attention().length === 1 ? 'needs' : 'need'} you`}
+      />
+      <div class="flex flex-col gap-0.5">
+        <Heading label="Settings" />
+        <For each={SECTIONS}>
+          {(s) => (
+            <NavItem
+              href={paths.settings(s.id)()}
+              icon={s.icon}
+              label={s.label}
+              current={current() === s.id}
+            />
+          )}
+        </For>
+      </div>
+    </div>
+  );
+}
+
+export default function Sidebar() {
+  const data = createSidebarData();
+  const location = useLocation();
+  const inSettings = () => location.pathname.startsWith('/settings');
+  createEffect(
+    () => location.pathname + location.search,
+    (path) => {
+      if (!path.startsWith('/settings')) setLastAppPath(path);
+    },
+    { name: 'trackLastAppPath' },
+  );
+  return (
+    <nav
+      class={[
+        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pl-[env(safe-area-inset-left)]',
+      ]}
+      aria-label="Sessions"
+    >
+      <TopRow />
+      <Show when={!inSettings()} fallback={<SettingsNav data={data} />}>
+        <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
+          <MainNav />
+          <BotList data={data} />
+          <div class="flex flex-col gap-px">
+            <Heading
+              label="Projects"
+              end={
+                <HeadingAdd label="Add project" onClick={openProjectPicker} />
+              }
+            />
+            <For each={data.sections()} keyed={(s) => s.key}>
+              {(s) => <ProjectTree data={data} section={s()} />}
+            </For>
+          </div>
+        </div>
+      </Show>
+      <Footer />
+    </nav>
   );
 }

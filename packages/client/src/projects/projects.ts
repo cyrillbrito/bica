@@ -22,14 +22,6 @@ export function addProject(path: string) {
   return request('project.add', { path });
 }
 
-export function reorderProjects(ids: string[]) {
-  return request('project.reorder', { ids });
-}
-
-export function pinProject(id: string, pinned: boolean) {
-  return request('project.pin', { id, pinned });
-}
-
 export function updateProject(id: string, edit: ProjectEdit) {
   return request('project.update', { id, ...edit });
 }

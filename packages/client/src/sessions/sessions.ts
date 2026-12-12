@@ -6,7 +6,7 @@ import type {
 } from '@bica/shared/protocol';
 import { removeEmptied } from '../projects/remove';
 import { errorText } from '../ui/errors';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import {
   request,
   requestId,

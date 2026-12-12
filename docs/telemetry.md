@@ -11,7 +11,7 @@ Telemetry needs a PostHog project key. The key is public by design, but it stays
 - The names keep the `BICA_` prefix because a plain `POSTHOG_KEY` in the server's environment could belong to the user's own app.
 - The test server runs with it off, unless a test turns it on against a fake PostHog.
 
-`DO_NOT_TRACK=1` ([the cross-tool convention](https://consoledonottrack.com)) or `BICA_TELEMETRY=0` on the server turns everything off, whatever Settings says, and Settings shows why. Settings → Telemetry has two switches: Usage data and errors starts on, and Screen recordings starts off and needs the first. While telemetry is on, the app shows a notice once per data folder, as a toast that opens Settings → Telemetry, and the server then marks it seen in `telemetry.json`. Until then, `bica` also prints it in its terminal on each start; the Mac app's server has no terminal, so the app's notice is the one that counts.
+`DO_NOT_TRACK=1` ([the cross-tool convention](https://consoledonottrack.com)) or `BICA_TELEMETRY=0` on the server turns everything off, whatever Settings says, and Settings shows why. Settings → General → Telemetry has two switches: Usage data and errors starts on, and Screen recordings starts off and needs the first. While telemetry is on, the app shows a notice once per data folder, as a toast that opens Settings → General → Telemetry, and the server then marks it seen in `telemetry.json`. Until then, `bica` also prints it in its terminal on each start; the Mac app's server has no terminal, so the app's notice is the one that counts.
 
 ## Identity
 
@@ -69,7 +69,7 @@ The server's [events.ts](../packages/server/src/telemetry/events.ts) and the bro
 | `run_end` | How do runs go, and what do they cost? |
 | `tool_use` | Which tools make agents flail? |
 | `$ai_trace`, `$ai_generation`, `$ai_span` | What does each run look like, call by call, in PostHog's AI observability? |
-| `worktree_*`, `commit_create`, `terminal_start` | How often do people use worktrees, the Git tab, and terminals? |
+| `worktree_*`, `commit_create`, `terminal_start` | How often do people use worktrees, the Changes tab, and terminals? |
 | `voice_call_*`, `bot_*`, `mcp_server_*` | How many people use voice, bots, and MCP servers? |
 | `provider_connect`, `connected_app_use` | Which providers and connected apps get used? |
 | `palette_open`, `command_run`, `shortcut_use`, `side_panel_tab_open`, `file_open`, `diff_open`, `setting_change`, `dictation_start` | How do people get around the app, from the browser? |

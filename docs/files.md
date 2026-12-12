@@ -4,16 +4,15 @@ Every workspace ([projects.md](./projects.md)) has a workspace page for reviewin
 
 The files stay on the dev machine. The browser asks the server for them and never reads the disk.
 
-## The workspace card
+## With nothing open
 
-With nothing open, the workspace page shows a composer for a new session here, then the workspace's sessions, then the workspace as a card: a ring with a segment per changed file, filled once staged, the pull request, the branch, and what to push or pull. Below it are the changed files with their lines added and removed, a filter, and the latest commits. A click opens a file's diff.
+With nothing open, the workspace page is the new session page ([sessions.md](./sessions.md)) with this workspace picked. Picking another workspace or project moves to that workspace's page; New worktree and a new chat move to home, since they have no folder yet. What changed and the latest commits are in the side panel's Changes tab.
 
 ## Opening a file
 
 There are no tabs. Opening something replaces what was there, and what's open lives in the URL, so reload, back, and links all work.
 
 - Opened from a session, the file covers the chat, and ✕ or Esc goes back.
-- Keep open (the pin) makes it a kept file, listed in the sidebar until you unpin it.
 - A switch jumps between a file and its diff. Diffs are side by side or unified, and always unified on a phone. Line numbers show only when the diff is at least 1024 pixels wide, so narrow views give the code that width. Changes that only touch whitespace are left out. Each change keeps 6 unchanged lines around it, or 4 in Markdown, where one line is a whole paragraph.
 - Images, PDFs, audio, and video show as themselves, before and after side by side in a diff.
 - Markdown, HTML, and Mermaid files open rendered, and the eye button shows the source. HTML runs in a sandbox with no access to Bica.
@@ -24,7 +23,7 @@ There are no tabs. Opening something replaces what was there, and what's open li
 
 ## File lists
 
-The Files tab shows the whole tree with git colors and a name search. It keeps each workspace's open folders and scroll, and each file and diff keeps its scroll, for the tab's lifetime, so moving between sessions, files, and workspaces comes back to the same view. Every file list, in Files and in Git, works the same way: ⌘ click and shift click select several files, and the menu acts on all of them. Changed files show as a tree or a flat list.
+The Files tab shows the whole tree with git colors and a name search. It keeps each workspace's open folders and scroll, and each file and diff keeps its scroll, for the tab's lifetime, so moving between sessions, files, and workspaces comes back to the same view. Every file list, in Files and in Changes, works the same way: ⌘ click and shift click select several files, and the menu acts on all of them. Changed files show as a tree or a flat list.
 
 ## Staying live
 

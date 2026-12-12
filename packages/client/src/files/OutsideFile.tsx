@@ -2,9 +2,9 @@ import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo } from 'solid-js';
 
 import { request } from '../socket/socket';
-import Failed from '../ui/Failed';
-import { IconButton } from '../ui/Button';
-import { DownloadIcon, ExternalIcon } from '../ui/icons';
+import Failed from '@bica/ui/failed/Failed';
+import { Button } from '@bica/ui/button/Button';
+import { DownloadIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import FilePreview, { previewKind } from './FilePreview';
 
 /**
@@ -32,15 +32,19 @@ export default function OutsideFile(props: {
         <span class="min-w-0 flex-1 truncate font-mono text-meta">
           {props.path}
         </span>
-        <IconButton
-          size="md"
+        <Button
+          square
+          variant="ghost"
+          size="compact"
           title="Open in a new tab"
           onClick={() => window.open(url(), '_blank')}
         >
           <ExternalIcon />
-        </IconButton>
-        <IconButton
-          size="md"
+        </Button>
+        <Button
+          square
+          variant="ghost"
+          size="compact"
           title="Download"
           onClick={() => {
             const link = document.createElement('a');
@@ -50,7 +54,7 @@ export default function OutsideFile(props: {
           }}
         >
           <DownloadIcon />
-        </IconButton>
+        </Button>
         {props.actions}
       </header>
       <div class="min-h-0 flex-1 overflow-auto">

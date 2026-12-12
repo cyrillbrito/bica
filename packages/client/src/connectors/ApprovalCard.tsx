@@ -8,11 +8,11 @@ import {
   RequestTray,
   ResolvedRow,
 } from '../requests/RequestCard';
-import { Button, type Variant } from '../ui/Button';
-import Chevron from '../ui/Chevron';
-import { ApprovalIcon, WarningIcon } from '../ui/icons';
-import Summary from '../ui/Summary';
-import { toast } from '../ui/Toast';
+import { Button, type ButtonVariant as Variant } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { ApprovalIcon, WarningIcon } from '@bica/ui/icons/icons';
+import Summary from '@bica/ui/summary/Summary';
+import { toast } from '@bica/ui/toast/Toast';
 import AppLogo from './AppLogo';
 import { toolWords } from './connectors';
 
@@ -55,7 +55,7 @@ export default function ApprovalCard(props: {
         : 'soft'
       : value === 'deny'
         ? 'ghost'
-        : 'outline';
+        : 'secondary';
 
   // Spins until the answer lands in the transcript and closes the card.
   const answer = (value: string) => {
@@ -139,6 +139,7 @@ export default function ApprovalCard(props: {
           <For each={choices()}>
             {(choice) => (
               <Button
+                size="small"
                 variant={variant(choice.value)}
                 loading={answering() === choice.value}
                 disabled={!!answering() && answering() !== choice.value}

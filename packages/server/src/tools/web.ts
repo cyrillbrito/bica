@@ -45,7 +45,7 @@ async function exa(
   const key = await apiKey();
   if (!key)
     throw new Error(
-      'No Exa key: the user can add one in Bica under Settings → Web access',
+      'No Exa key: the user can add one in Bica under Settings → Tools → Web access',
     );
   const timeout = AbortSignal.timeout(60_000);
   const response = await fetch(`https://api.exa.ai${path}`, {

@@ -1,16 +1,20 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import { errorText, readError } from '../ui/errors';
-import { toast } from '../ui/Toast';
-import { CopyButton } from '../ui/CopyButton';
-import Summary from '../ui/Summary';
-import { AlertIcon } from '../ui/icons';
-import Chevron from '../ui/Chevron';
-import { Button, buttonClass } from '../ui/Button';
+import { toast } from '@bica/ui/toast/Toast';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import { CodeBlock } from '@bica/ui/code-block/CodeBlock';
+import { STATUS } from '@bica/ui/alert/Alert';
+import Summary from '@bica/ui/summary/Summary';
+import { AlertIcon } from '@bica/ui/icons/icons';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { Button, buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
 
 /**
  * A failed turn: the readable reason up front, the raw response folded away.
- * The run already retried `tries` times; `onRetry` tries once more.
+ * The run already retried `tries` times; `onRetry` tries once more. A row
+ * of the transcript like the others, not a pink card: the red title and
+ * icon already say it failed.
  */
 export default function ErrorReply(props: {
   text: string;
@@ -28,16 +32,19 @@ export default function ErrorReply(props: {
       .finally(() => setRetrying(false));
   };
   return (
-    <div
-      class="min-w-0 rounded-card border border-danger/30 bg-danger/5 px-3 py-2.5"
-      role="alert"
-    >
+    <div class="group/err min-w-0" role="alert">
       <div class="flex items-start gap-2">
-        <span class="mt-0.5 text-danger">
+        {/* BoardUI's notification circle, small enough for a row. */}
+        <span
+          class={[
+            'grid size-6 shrink-0 place-items-center rounded-full [&_svg]:size-3.5',
+            STATUS.error.class,
+          ]}
+        >
           <AlertIcon />
         </span>
         <div class="min-w-0 flex-1">
-          <div class="text-meta font-medium text-danger">
+          <div class="flex min-h-6 items-center text-ui font-medium text-danger-ink">
             {error().signIn
               ? 'Sign-in expired'
               : error().offline
@@ -52,50 +59,57 @@ export default function ErrorReply(props: {
               {(n) => <span class="text-muted"> Tried {n()} times.</span>}
             </Show>
           </p>
-          <Show when={props.onRetry}>
-            {(run) => (
-              <Button
-                variant="outline"
-                size="sm"
-                class="mt-2 w-fit"
-                disabled={retrying()}
-                onClick={() => retry(run())}
-              >
-                Retry
-              </Button>
+          <Show when={props.onRetry || error().signIn}>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <Show when={props.onRetry}>
+                {(run) => (
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    loading={retrying()}
+                    onClick={() => retry(run())}
+                  >
+                    Retry
+                  </Button>
+                )}
+              </Show>
+              <Show when={error().signIn}>
+                <a
+                  href={`${paths.settings()}#providers`}
+                  class={buttonClass({
+                    plain: true,
+                    variant: 'secondary',
+                    size: 'xs',
+                  })}
+                >
+                  Open Providers
+                </a>
+              </Show>
+            </div>
+          </Show>
+          <Show when={error().details}>
+            {(details) => (
+              <details class="group/full expand mt-1.5 -ml-1.5">
+                <Summary class="w-fit text-meta">
+                  <Chevron class="group-open/full:rotate-90" />
+                  Full response
+                </Summary>
+                <CodeBlock class="mt-1">
+                  <pre class="px-2.5 py-2 font-mono text-code whitespace-pre-wrap wrap-anywhere text-muted md:max-h-80 md:overflow-auto md:overscroll-contain">
+                    {details()}
+                  </pre>
+                </CodeBlock>
+              </details>
             )}
           </Show>
-          <Show when={error().signIn}>
-            <a
-              href={`${paths.settings()}#providers`}
-              class={[
-                buttonClass({ variant: 'outline', size: 'sm' }),
-                'mt-2 w-fit',
-              ]}
-            >
-              Open Providers
-            </a>
-          </Show>
         </div>
+        {/* Quiet until hovered, like a reply's own actions. */}
         <CopyButton
           title="Copy error"
           text={() => props.text}
-          class="-mt-0.5 -mr-1 text-muted"
+          class="-mt-0.5 -mr-1 text-muted opacity-0 transition-opacity duration-200 group-hover/err:opacity-100 focus-visible:opacity-100 touch:opacity-100"
         />
       </div>
-      <Show when={error().details}>
-        {(details) => (
-          <details class="group/err expand mt-1.5 md:ml-4">
-            <Summary class="w-fit text-meta">
-              <Chevron class="group-open/err:rotate-90" />
-              Full response
-            </Summary>
-            <pre class="mt-1 rounded-md md:max-h-80 md:overflow-auto md:overscroll-contain border border-line bg-bg px-2.5 py-2 font-mono text-code whitespace-pre-wrap wrap-anywhere text-muted">
-              {details()}
-            </pre>
-          </details>
-        )}
-      </Show>
     </div>
   );
 }
@@ -110,7 +124,7 @@ function Linked(props: { text: string }) {
             href={part()}
             target="_blank"
             rel="noreferrer"
-            class="text-accent underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
+            class="text-accent-ink underline decoration-accent/40 underline-offset-2 hover:decoration-accent"
           >
             {part()}
           </a>

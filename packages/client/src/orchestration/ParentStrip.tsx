@@ -3,9 +3,9 @@ import { Show } from 'solid-js';
 import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import BotMark from '../bots/BotMark';
 import { paths } from '../router';
-import { Button } from '../ui/Button';
-import { DetachIcon, ParentIcon } from '../ui/icons';
-import { Strip } from '../ui/Strip';
+import { Button } from '@bica/ui/button/Button';
+import { DetachIcon, ParentIcon } from '@bica/ui/icons/icons';
+import { Strip } from '@bica/ui/strip/Strip';
 
 /**
  * A line above a child session's composer, or a terminal a session started: a
@@ -23,13 +23,12 @@ export default function ParentStrip(props: {
 }) {
   return (
     <Strip
-      tone="accent"
       icon={<ParentIcon />}
       label="Parent in charge"
       action={
         <Button
-          size="sm"
-          variant="outline"
+          size="xs"
+          variant="secondary"
           title={
             props.detachTitle ??
             "Take it from its parent: it's yours, and the parent hears no more of it"

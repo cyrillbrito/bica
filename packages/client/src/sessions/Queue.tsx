@@ -5,9 +5,9 @@ import type { ProjectedView } from '@bica/shared/projection';
 import { SentEntry, type Sent } from '@bica/shared/transcript';
 import { pushQueued, withdrawQueued } from './sessions';
 import type { ComposerApi } from './Composer';
-import { IconButton } from '../ui/Button';
-import { ArrowDownIcon, PushIcon, QueueIcon } from '../ui/icons';
-import { Spinner } from '../ui/Spinner';
+import { Button } from '@bica/ui/button/Button';
+import { ArrowDownIcon, PushIcon, QueueIcon } from '@bica/ui/icons/icons';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 import { errorText } from '../ui/errors';
 import { queuedLeft } from './queue-glide';
 
@@ -83,7 +83,7 @@ export default function Queue(props: {
                 <span
                   class={[
                     'grid size-4 shrink-0 place-items-center [&_svg]:size-3.5',
-                    steer() ? 'text-accent' : 'text-muted',
+                    steer() ? 'text-fg' : 'text-muted',
                   ]}
                   title={
                     steer()
@@ -92,7 +92,7 @@ export default function Queue(props: {
                   }
                 >
                   {pending() ? (
-                    <Spinner />
+                    <SpinnerGlyph />
                   ) : steer() ? (
                     <PushIcon />
                   ) : (
@@ -115,24 +115,28 @@ export default function Queue(props: {
                 </button>
                 <div class="flex shrink-0 items-center">
                   <Show when={!steer()}>
-                    <IconButton
-                      size="sm"
+                    <Button
+                      square
+                      variant="ghost"
+                      size="xs"
                       title="Send now: joins the run after the current turn"
                       disabled={pending()}
                       onClick={() => void act(item(), 'push')}
                     >
                       <PushIcon />
-                    </IconButton>
+                    </Button>
                   </Show>
                   {/* One way out: back into the composer, to edit or clear. */}
-                  <IconButton
-                    size="sm"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="xs"
                     title="Back to the composer"
                     disabled={pending()}
                     onClick={() => void act(item(), 'edit')}
                   >
                     <ArrowDownIcon />
-                  </IconButton>
+                  </Button>
                 </div>
               </li>
             );

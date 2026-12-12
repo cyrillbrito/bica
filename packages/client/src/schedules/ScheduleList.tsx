@@ -1,17 +1,22 @@
 import { For, Show, createSignal } from 'solid-js';
 
+import { Button, buttonClass } from '@bica/ui/button/Button';
 import type { Schedule } from '@bica/shared/protocol';
 import { momentWords, timeWords } from '@bica/shared/schedules';
 import { useBots } from '../bots/bots';
 import { useProjects } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { paths } from '../router';
-import { IconButton } from '../ui/Button';
-import Empty from '../ui/Empty';
-import { ClockIcon, DeleteIcon, RepeatIcon } from '../ui/icons';
-import { timeUntil } from '../ui/time';
-import { toast } from '../ui/Toast';
+import { confirmAction } from '@bica/ui/confirm/Confirm';
+import Empty from '@bica/ui/empty/Empty';
+import { ClockIcon, DeleteIcon, SessionIcon } from '@bica/ui/icons/icons';
+import { List, rowClass } from '@bica/ui/list/List';
+import { timeUntil } from '@bica/ui/time/time';
+import { toast } from '@bica/ui/toast/Toast';
 import { deleteSchedule, useSchedules } from './schedules';
+
+const LINK =
+  'text-fg underline decoration-line-strong underline-offset-2 hover:decoration-fg';
 
 /** Every schedule, soonest first: what it does, when, and where it goes. */
 export default function ScheduleList() {
@@ -20,35 +25,58 @@ export default function ScheduleList() {
     <Show
       when={schedules().length}
       fallback={
-        <Empty icon={<ClockIcon />} title="No schedules yet">
-          Ask any session for a reminder or a routine, like "remind me Friday to
-          pay rent" or "every weekday at 8, check my inbox". Schedule… under the
-          send button starts a new session later.
+        <Empty
+          tray
+          class="py-12"
+          icon={<ClockIcon />}
+          title="No schedules yet"
+          action={
+            <a
+              href={paths()}
+              class={buttonClass({
+                plain: true,
+                variant: 'secondary',
+                size: 'small',
+              })}
+            >
+              <SessionIcon />
+              <span class="px-0.5">New session</span>
+            </a>
+          }
+        >
+          Ask any session, like “remind me Friday to pay rent” or “every weekday
+          at 8, check my inbox”. Or pick Schedule… under the send button.
         </Empty>
       }
     >
-      <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
-        <div class="chat-column pt-2 pb-[max(--spacing(8),env(safe-area-inset-bottom))]">
-          <ul class="flex flex-col">
-            <For each={schedules()} keyed={(s) => s.id}>
-              {(s) => <Row s={s()} />}
-            </For>
-          </ul>
-          <p class="mt-6 text-meta text-muted">
-            Times are the dev machine's. A schedule due while Bica is off or the
-            machine sleeps fires once it's back.
-          </p>
-        </div>
-      </div>
+      <List
+        footer={
+          <>
+            Times are the dev machine’s. A schedule due while it sleeps or Bica
+            is off fires once it’s back.
+          </>
+        }
+      >
+        <For each={schedules()} keyed={(s) => s.id}>
+          {(s) => <Row s={s()} />}
+        </For>
+      </List>
     </Show>
   );
 }
 
 function Row(props: { s: Schedule }) {
+  const repeat = () => 'cron' in props.s.time;
   const [deleting, setDeleting] = createSignal(false, {
     name: 'scheduleDeleting',
   });
   const remove = async () => {
+    const yes = await confirmAction({
+      title: 'Delete schedule?',
+      message: `“${props.s.prompt.slice(0, 120)}${props.s.prompt.length > 120 ? '…' : ''}” won’t run again.`,
+      action: 'Delete',
+    });
+    if (!yes) return;
     setDeleting(true);
     try {
       await deleteSchedule(props.s.id);
@@ -57,16 +85,10 @@ function Row(props: { s: Schedule }) {
       setDeleting(false);
     }
   };
-  const repeat = () => 'cron' in props.s.time;
   return (
-    <li class="-mx-2.5 flex items-start gap-3 rounded-lg px-2.5 py-2.5">
-      <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-well text-muted">
-        <Show when={repeat()} fallback={<ClockIcon />}>
-          <RepeatIcon />
-        </Show>
-      </span>
+    <li class={[rowClass, 'items-start']}>
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="line-clamp-2 font-semibold [overflow-wrap:anywhere]">
+        <span class="line-clamp-2 text-ui font-medium [overflow-wrap:anywhere]">
           {props.s.prompt}
         </span>
         <span class="text-meta text-muted [overflow-wrap:anywhere]">
@@ -84,13 +106,17 @@ function Row(props: { s: Schedule }) {
         </span>
         <Where s={props.s} />
       </span>
-      <IconButton
+      <Button
+        square
+        variant="ghost"
         title="Delete schedule"
+        size="compact"
+        class="-my-1 -mr-1.5"
         loading={deleting()}
         onClick={() => void remove()}
       >
         <DeleteIcon />
-      </IconButton>
+      </Button>
     </li>
   );
 }
@@ -111,10 +137,7 @@ function Where(props: { s: Schedule }) {
   const link = () => (
     <Show when={name()} fallback="a session that's gone">
       {(n) => (
-        <a
-          href={paths.s(props.s.session!)}
-          class="text-fg/80 underline decoration-line underline-offset-2 hover:text-fg"
-        >
+        <a href={paths.s(props.s.session!)()} class={LINK}>
           {n()}
         </a>
       )}
