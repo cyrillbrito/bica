@@ -1,6 +1,9 @@
 import { Title } from '@solidjs/meta';
 import { type RouteProps } from '@solidjs/router';
-import { For, Show, createMemo, onSettled } from 'solid-js';
+import { For, Show, createMemo } from 'solid-js';
+
+import { buttonClass } from '@bica/ui/button/Button';
+import { PagesIcon } from '@bica/ui/icons/icons';
 
 import ArtifactViewer from '../../artifacts/ArtifactViewer';
 import {
@@ -13,19 +16,18 @@ import {
   type ArtifactMode,
 } from '../../artifacts/artifacts';
 import TopBar from '../../app/TopBar';
+import { paths } from '../../router';
 import { IconButton } from '../../ui/Button';
 import Empty from '../../ui/Empty';
 import Select from '../../ui/Select';
 import { Segmented, segmentClass } from '../../ui/Segmented';
 import {
-  ArtifactIcon,
   DownloadIcon,
   ExternalIcon,
   MoonIcon,
   SunIcon,
   SystemThemeIcon,
 } from '../../ui/icons';
-import { setNoPanels } from '../../ui/layout';
 import { theme as appTheme } from '../../ui/theme';
 
 const MODES: { id: ArtifactMode; label: string; icon: typeof SunIcon }[] = [
@@ -41,10 +43,6 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
     () => artifacts().list.find((a) => a.name === props.params.name),
     { name: 'artifactInfo' },
   );
-  onSettled(() => {
-    setNoPanels(true);
-    return () => setNoPanels(false);
-  });
   const mode = () => (artifactMode() === 'bica' ? appTheme() : artifactMode());
   const query = () => ({ theme: artifactTheme(), mode: mode() });
 
@@ -53,9 +51,21 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
       when={info()}
       fallback={
         <>
+          <Title>Artifact not found</Title>
           <TopBar />
-          <Empty icon={<ArtifactIcon />} title="Artifact not found">
-            Its file was renamed or removed.
+          <Empty
+            icon={<PagesIcon />}
+            title="Artifact not found"
+            action={
+              <a
+                href={paths.artifacts()}
+                class={buttonClass({ variant: 'secondary', size: 'small' })}
+              >
+                <span class="px-0.5">Back to Artifacts</span>
+              </a>
+            }
+          >
+            Its file was renamed or deleted.
           </Empty>
         </>
       }
@@ -123,7 +133,16 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
               </>
             }
           >
-            <h1 class="truncate font-semibold">{a().title}</h1>
+            <a
+              href={paths.artifacts()}
+              class="shrink-0 text-muted transition-colors hover:text-fg max-sm:hidden"
+            >
+              Artifacts
+            </a>
+            <span class="shrink-0 text-faint max-sm:hidden" aria-hidden="true">
+              /
+            </span>
+            <h1>{a().title}</h1>
           </TopBar>
           <ArtifactViewer
             name={a().name}

@@ -24,7 +24,7 @@ The bot's session opens on the normal session page ([sessions.md](./sessions.md)
 - No Rename, Fork, or Archive. Its ⋯ menu adds Edit bot, Start a new session, and Delete bot. Start a new session archives the current one and starts fresh: its memory stays in its home.
 - A Watching strip above the transcript.
 
-The Watching strip lists the open sessions the bot hears from: its child sessions and the ones it watches, what needs you first, then the newest. Each row shows the session's status, workspace, last change, and cost at list prices, and opens that session. The header counts what needs you, what runs, and what they spent. The strip folds away, and stays as you left it.
+The Watching strip lists the open sessions the bot hears from: its child sessions and the ones it watches, what needs you first, then the newest. Each row shows the session's status, workspace, last change, and cost at list prices, and opens that session. The header counts what needs you, what runs, and what they spent. The strip starts folded to one line with those counts, and stays as you left it.
 
 ## Its model
 

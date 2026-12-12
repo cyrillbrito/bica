@@ -39,7 +39,7 @@ Each finding becomes one proposal: a patch on the default branch, with a title o
 
 ## The Dreams page
 
-Dreams, in the sidebar with the number waiting, lists every waiting proposal, grouped by project, with one group for you. It shows while dreaming is on or something waits. Each proposal shows its title and why, and links to the dream's session and log. Opening one shows its whole diff full size.
+Dreams, under Go to in ⌘K, lists every waiting proposal, grouped by project, with one group for you. With dreaming off, it says how to turn it on. Each proposal shows its title and why, and links to the dream's session and log. Opening one shows its whole diff full size.
 
 - Apply commits the patch alone on the default branch in the project's main folder, with the proposal's title and why as the message. It refuses, and says why, when the main folder is on another branch or the files it touches have uncommitted changes. It never pushes.
 - Dismiss rejects it.

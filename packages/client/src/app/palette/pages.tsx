@@ -26,6 +26,9 @@ import { openProjectPicker } from '../../projects/ProjectPicker';
 import StatusDot from '../../sessions/StatusDot';
 import {
   ArrowDownIcon,
+  ArtifactIcon,
+  ClockIcon,
+  MoonIcon,
   BranchIcon,
   CheckIcon,
   FolderIcon,
@@ -259,6 +262,46 @@ export function useCommands() {
       }));
   };
 
+  // Pages outside any workspace. The sidebar hides Schedules and Artifacts
+  // until one exists, and has no Dreams row, so these are the sure way in.
+  const placeItems = (): Command[] => {
+    const group = 'Go to';
+    return [
+      {
+        id: 'a:schedules',
+        label: 'Schedules',
+        words: 'reminders routines later repeat cron',
+        icon: ClockIcon,
+        group,
+        run: () => navigate(paths.schedules()),
+      },
+      {
+        id: 'a:artifacts',
+        label: 'Artifacts',
+        words: 'reports pages dashboards html',
+        icon: ArtifactIcon,
+        group,
+        run: () => navigate(paths.artifacts()),
+      },
+      {
+        id: 'a:dreams',
+        label: 'Dreams',
+        words: 'proposals nightly review instructions',
+        icon: MoonIcon,
+        group,
+        run: () => navigate(String(paths.dreams())),
+      },
+      {
+        id: 'a:settings',
+        label: 'Settings',
+        words: 'preferences models providers',
+        icon: SettingsIcon,
+        group,
+        run: () => navigate(paths.settings()),
+      },
+    ];
+  };
+
   const actions = (): Command[] => {
     const group = 'Actions';
     const w = workspace();
@@ -334,8 +377,8 @@ export function useCommands() {
       },
       {
         id: 'a:sidebar',
-        label: 'Show or hide sessions',
-        words: 'sidebar toggle panel',
+        label: 'Show or hide the sidebar',
+        words: 'sessions toggle panel',
         icon: SidebarIcon,
         keys: { code: 'KeyB', mod: true },
         group,
@@ -357,14 +400,6 @@ export function useCommands() {
         icon: ThemeIcon,
         group,
         page: themePage,
-      },
-      {
-        id: 'a:settings',
-        label: 'Settings',
-        words: 'preferences models providers',
-        icon: SettingsIcon,
-        group,
-        run: () => navigate(paths.settings()),
       },
       {
         id: 'a:shortcuts',
@@ -406,6 +441,7 @@ export function useCommands() {
           })),
           ...botActions(),
           ...sessionActions(),
+          ...placeItems(),
           ...actions(),
         ];
       const waiting = needsYou().filter((s) => s.id !== sessionId());
@@ -419,6 +455,7 @@ export function useCommands() {
         ...botItems(),
         ...botActions(),
         ...sessionActions(),
+        ...placeItems(),
         ...actions(),
       ];
     },
