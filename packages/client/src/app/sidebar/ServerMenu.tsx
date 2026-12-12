@@ -175,7 +175,7 @@ export default function ServerMenu() {
           <MenuLink
             href={paths.settings('providers')()}
             icon={ProviderIcon}
-            label="Accounts"
+            label="Providers"
             onClick={go}
           />
           <MenuLink
