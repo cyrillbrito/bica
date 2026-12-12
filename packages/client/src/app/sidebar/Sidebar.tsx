@@ -290,12 +290,38 @@ function FoldHeading(props: {
   );
 }
 
-// A row in the tree: muted until it's open, its
-// age in a small pill at the end, or what it needs from you.
+// A row in the bots list and the project tree, with its age in a small
+// pill at the end, or what it needs from you.
 const TREE_ROW =
   'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
 
-function TreeSession(props: { data: Data; session: SessionSummary }) {
+// The tree tells its levels apart by type more than by indent, after Linear
+// and Conductor: a guide line and 26px a level cut session titles short.
+// Project 0, branch 12px, session 20px; 12px when there's no branch line.
+const INDENT = ['pl-2', 'pl-5', 'pl-7'] as const;
+type Depth = 1 | 2;
+
+const ROW =
+  'flex h-8 w-full min-w-0 items-center rounded-card pr-2 text-left transition-colors hover:bg-hover aria-[current=page]:bg-active touch:h-11';
+// Sessions and terminals read in full colour; the branch above them is
+// smaller and muted.
+const LEAF_ROW = `${ROW} gap-2 text-ui text-fg`;
+const BRANCH_ROW = `${ROW} gap-1.5 text-meta text-muted hover:text-fg aria-[current=page]:text-fg`;
+
+/** The fixed slot at a row's start, so titles line up whatever the icon. */
+function Slot(props: { children: JSX.Element }) {
+  return (
+    <span class="grid size-4 shrink-0 place-items-center [&>svg]:size-3.5">
+      {props.children}
+    </span>
+  );
+}
+
+function TreeSession(props: {
+  data: Data;
+  session: SessionSummary;
+  depth: Depth;
+}) {
   const s = () => props.session;
   const menus = createSidebarMenus({ rename: () => {} });
   const status = () => props.data.statusOf(s());
@@ -303,35 +329,25 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
     <a
       href={paths.s(s().id)()}
       aria-current={props.data.isOpen(s()) ? 'page' : undefined}
-      class={[TREE_ROW, 'context-target', needsYou(status()) && 'text-fg']}
+      class={[LEAF_ROW, INDENT[props.depth], 'context-target']}
       onClick={closeDrawer}
       {...contextMenu(() => menus.sessionMenu(s()))}
     >
+      <Slot>
+        <StatusDot status={status()} />
+      </Slot>
       <span
         dir="auto"
-        class={['flex-1 truncate', needsYou(status()) && 'text-ui font-medium']}
+        class={['flex-1 truncate', needsYou(status()) && 'font-medium']}
       >
         {s().title || 'New session'}
       </span>
-      {/* Failed's tag says it, so it needs no ring too. */}
-      <Show when={status() !== 'idle' && status() !== 'error'}>
-        <StatusDot status={status()} />
-      </Show>
       <StatusTag
         status={status()}
         since={s().runningSince}
         updatedAt={s().updatedAt}
       />
     </a>
-  );
-}
-
-/** The guide line down the left of an open folder, tying its rows to it. */
-function Guide(props: { children: JSX.Element }) {
-  return (
-    <div class="ml-[17px] flex flex-col gap-0.5 border-l border-line pl-2">
-      {props.children}
-    </div>
   );
 }
 
@@ -343,33 +359,35 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
     g().target
       ? `${paths.p(g().projectKey)()}?w=${encodeURIComponent(g().path ?? '')}`
       : undefined;
-  const items = () => (
+  const items = (depth: Depth) => (
     <>
       <For each={g().terminals} keyed={(t) => t.id}>
         {(t) => (
           <a
             href={paths.t(t().id)()}
-            class={TREE_ROW}
+            class={[LEAF_ROW, INDENT[depth]]}
             aria-current={
               location.pathname === paths.t(t().id)() ? 'page' : undefined
             }
             onClick={closeDrawer}
           >
-            <TerminalIcon class="size-4 shrink-0" />
+            <Slot>
+              <TerminalIcon class="text-muted" />
+            </Slot>
             <span class="flex-1 truncate">{t().title}</span>
           </a>
         )}
       </For>
       <For each={g().sessions} keyed={(s) => s.id}>
-        {(s) => <TreeSession data={props.data} session={s()} />}
+        {(s) => <TreeSession data={props.data} session={s()} depth={depth} />}
       </For>
     </>
   );
   return (
-    <Show when={props.named} fallback={items()}>
+    <Show when={props.named} fallback={items(1)}>
       <a
         href={href()}
-        class={[TREE_ROW, 'context-target']}
+        class={[BRANCH_ROW, INDENT[1], 'context-target']}
         aria-current={
           href() && location.pathname + location.search === href()
             ? 'page'
@@ -378,15 +396,13 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
         onClick={closeDrawer}
         {...contextMenu(() => menus.workspaceMenu(g()))}
       >
-        <BranchIcon class="size-4 shrink-0" />
+        <BranchIcon class="size-3.5 shrink-0" />
         <span class="flex-1 truncate">
           {g().branch ?? g().folder ?? 'main'}
         </span>
         <Show when={g().pr}>{(pr) => <PullRequestBadge pr={pr()} />}</Show>
       </a>
-      <Show when={g().sessions.length || g().terminals.length}>
-        <Guide>{items()}</Guide>
-      </Show>
+      {items(2)}
     </Show>
   );
 }
@@ -416,11 +432,11 @@ function ProjectTree(props: {
   return (
     <div class="flex flex-col gap-px">
       <div
-        class="group context-target flex h-9 items-center rounded-card pr-1 text-muted hover:bg-hover hover:text-fg touch:h-11"
+        class="group context-target flex h-9 items-center rounded-card pr-1 text-fg transition-colors hover:bg-hover touch:h-11"
         {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
       >
         <button
-          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-ui font-medium"
+          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-ui font-semibold"
           aria-expanded={open() ? 'true' : 'false'}
           onClick={() =>
             setOpenProjects(
@@ -430,8 +446,11 @@ function ProjectTree(props: {
             )
           }
         >
-          <Show when={open()} fallback={<FolderIcon class="size-5 shrink-0" />}>
-            <FolderOpenIcon class="size-5 shrink-0" />
+          <Show
+            when={open()}
+            fallback={<FolderIcon class="size-4.5 shrink-0 text-muted" />}
+          >
+            <FolderOpenIcon class="size-4.5 shrink-0 text-muted" />
           </Show>
           <span class="truncate">{props.section.name}</span>
           <Show when={live() && !open()}>
@@ -451,13 +470,13 @@ function ProjectTree(props: {
         </Show>
       </div>
       <Show when={open()}>
-        <Guide>
+        <div class="flex flex-col gap-px pb-2">
           <For each={props.section.groups} keyed={(g) => g.key}>
             {(g) => (
               <WorkspaceTree data={props.data} group={g()} named={named()} />
             )}
           </For>
-        </Guide>
+        </div>
       </Show>
     </div>
   );
