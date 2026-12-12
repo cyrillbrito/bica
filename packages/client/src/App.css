@@ -59,9 +59,9 @@
   --color-bg: light-dark(#ffffff, #1c1c20);
   /* Solid, for what must hide what's behind it: toolbars, and the tray of a
      floating menu or dialog. */
-  --color-panel: light-dark(#f7f7f7, #212125);
+  --color-panel: light-dark(#f7f7f7, #25252a);
   /* Raised things: cards, menus, the composer. */
-  --color-surface: light-dark(#ffffff, #2a2a2f);
+  --color-surface: light-dark(#ffffff, #2f2f34);
   /* A wash, so it reads as one step in on any layer: code blocks, inline
      code, table heads, and BoardUI's grey tray that holds a white card (a
      settings section, a question, a menu's foot). */
@@ -71,7 +71,7 @@
   --color-field: light-dark(#ebebeb, #ffffff14);
   /* A white control under the pointer (BoardUI's background-primary-hover):
      solid, so a raised button stays opaque on a tray. */
-  --color-surface-hover: light-dark(#f7f7f7, #323237);
+  --color-surface-hover: light-dark(#f7f7f7, #37373c);
   /* Behind a dialog, a drawer, or the command palette. */
   /* A page that brings its own colors, like an HTML preview. */
   --color-paper: #ffffff;
@@ -104,7 +104,7 @@
   --color-added: light-dark(#0969da, #58a6ff);
   --color-removed: light-dark(#bc4c00, #f0883e);
   /* The raised thumb of a segmented control or a switch, on a `field` track. */
-  --color-thumb: light-dark(#ffffff, #3a3a40);
+  --color-thumb: light-dark(#ffffff, #404046);
   /* Text and icons on a filled button, and on one that can't be used. */
   /* BoardUI's tinted button, `soft` here: a blue wash by state, with
      accent-ink text. */
@@ -312,8 +312,13 @@
       @apply rounded-sm bg-well px-1 py-px font-mono;
       font-size: max(0.85em, var(--text-meta));
     }
+    /* BoardUI's code tray: a grey tray holding a white card (the kit's
+       CodeBlock). */
     & pre {
-      @apply overflow-x-auto overscroll-x-contain rounded-card border border-line bg-well px-3.5 py-3 font-mono text-code [scrollbar-width:thin];
+      @apply code-tray font-mono text-code;
+    }
+    & pre > code {
+      @apply code-card block overflow-x-auto overscroll-x-contain px-3.5 py-3 [scrollbar-width:thin];
     }
     & :is(ul, ol) {
       @apply flex flex-col gap-1 pl-5;

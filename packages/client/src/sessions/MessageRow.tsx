@@ -8,6 +8,7 @@ import ErrorReply from './ErrorReply';
 import Markdown from '../markdown/Markdown';
 import { Button } from '@bica/ui/button/Button';
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import { CodeBlock } from '@bica/ui/code-block/CodeBlock';
 import {
   PruneIcon,
   CompactIcon,
@@ -150,7 +151,7 @@ export default function MessageRow(props: {
                       onSelect: () => void copyText(user().text),
                     },
                   ])}
-                  class="context-target rounded-sheet border border-transparent bg-panel max-w-full px-3 py-[11px] text-read whitespace-pre-wrap wrap-anywhere"
+                  class="context-target max-w-full rounded-sheet border border-line bg-surface px-3 py-[11px] text-read whitespace-pre-wrap wrap-anywhere shadow-raised"
                 >
                   {user().text}
                 </div>
@@ -355,9 +356,11 @@ export default function MessageRow(props: {
                   <Chevron class="group-open/row:rotate-90" />
                   <div class="h-px flex-1 bg-line" />
                 </summary>
-                <div class="mt-3 rounded-card border border-line bg-well px-4 py-3">
-                  <Markdown text={c().summary} />
-                </div>
+                <CodeBlock class="mt-3" label="Summary">
+                  <div class="px-4 py-3">
+                    <Markdown text={c().summary} />
+                  </div>
+                </CodeBlock>
               </details>
               <RuleFork
                 onFork={props.onFork}
