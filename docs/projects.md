@@ -41,7 +41,7 @@ Each branch shows its pull request's number and state, and a click opens it on G
 
 ## The sidebar
 
-The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace, with each workspace's terminals and kept files above its sessions. How it shows on each screen is in [layout.md](./layout.md).
+The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace, with each workspace's terminals above its sessions. How it shows on each screen is in [layout.md](./layout.md).
 
 - A workspace's header opens its workspace page: a new session there, with its changes and files in the side panel ([files.md](./files.md)).
 - A project whose only workspace is its main folder lists its sessions right under its name, as Chats do; otherwise each branch gets its own line under the project's name, with its terminals and sessions below it.

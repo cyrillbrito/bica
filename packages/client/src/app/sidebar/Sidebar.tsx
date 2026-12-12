@@ -13,7 +13,6 @@ import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
-import { kept } from '../../files/files';
 import PullRequestBadge from '../../projects/PullRequestBadge';
 import { isRemoving } from '../../projects/remove';
 import { useProjects, whereOf } from '../../projects/projects';
@@ -89,9 +88,7 @@ function createSidebarData() {
   const sections = createMemo(
     () =>
       bySection(
-        workspaceGroups(projects(), terminals(), kept(), live()).filter(
-          (g) => !g.bot,
-        ),
+        workspaceGroups(projects(), terminals(), live()).filter((g) => !g.bot),
       ),
     { name: 'sidebarSections' },
   );

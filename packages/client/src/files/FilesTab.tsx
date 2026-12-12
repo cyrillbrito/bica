@@ -8,7 +8,6 @@ import { closeDrawer } from '../ui/layout';
 import { TREE_STATUS } from './ChangeList';
 import FileTree from './FileTree';
 import { openHref, openInEditor, useFiles, type Open } from './files';
-import { keepOpenItem } from './OpenFile';
 
 /** The side panel's Files tab: the workspace's tree, marked with git changes. */
 export const filesTab = {
@@ -33,11 +32,6 @@ function FilesTab(props: { workspace: WorkspaceRef; open: Open | undefined }) {
         navigate(openHref(props.workspace, { path, view: 'file' }));
       }}
       menu={(paths) => [
-        ...keepOpenItem(
-          navigate,
-          props.workspace,
-          paths.length === 1 ? { path: paths[0]!, view: 'file' } : undefined,
-        ),
         ...(paths.length === 1
           ? [
               {

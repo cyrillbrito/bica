@@ -13,7 +13,6 @@ With nothing open, the workspace page is the new session page ([sessions.md](./s
 There are no tabs. Opening something replaces what was there, and what's open lives in the URL, so reload, back, and links all work.
 
 - Opened from a session, the file covers the chat, and ✕ or Esc goes back.
-- Keep open (the pin) makes it a kept file, listed in the sidebar until you unpin it.
 - A switch jumps between a file and its diff. Diffs are side by side or unified, and always unified on a phone. Line numbers show only when the diff is at least 1024 pixels wide, so narrow views give the code that width. Changes that only touch whitespace are left out. Each change keeps 6 unchanged lines around it, or 4 in Markdown, where one line is a whole paragraph.
 - Images, PDFs, audio, and video show as themselves, before and after side by side in a diff.
 - Markdown, HTML, and Mermaid files open rendered, and the eye button shows the source. HTML runs in a sandbox with no access to Bica.

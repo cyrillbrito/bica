@@ -1,23 +1,13 @@
-import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Show, createMemo, createSignal } from 'solid-js';
 
-import { closeDrawer } from '../ui/layout';
 import type { GitStatus, Workspace, WorkspaceRef } from '@bica/shared/protocol';
-import {
-  closeKept,
-  downloadFile,
-  isKept,
-  keepOpen,
-  workspaceHref,
-  type Open,
-} from './files';
+import { downloadFile, type Open } from './files';
 import { repos, useGitStatus, useLiveGitStatus } from '../git/git';
 import CodeView from './CodeView';
-import type { MenuEntry } from '../ui/ContextMenu';
 import { IconButton } from '../ui/Button';
 import { previewKind } from './FilePreview';
-import { DownloadIcon, PinIcon, PreviewIcon, WrapIcon } from '../ui/icons';
+import { DownloadIcon, PreviewIcon, WrapIcon } from '../ui/icons';
 import { Segmented, segmentClass } from '../ui/Segmented';
 import { stored } from '../ui/stored';
 
@@ -45,7 +35,6 @@ export default function OpenFile(props: {
   // Extra buttons at the end of the header.
   actions?: JSX.Element;
 }) {
-  const navigate = useNavigate();
   const ref = () => props.workspace.ref;
   const status = useGitStatus(ref);
   const find = (s: GitStatus | null | undefined) => {
@@ -69,7 +58,6 @@ export default function OpenFile(props: {
   );
 
   const o = () => props.open;
-  const kept = () => isKept(ref(), o().path);
   const canPreview = () => o().view === 'file' && !!previewKind(o().path);
   const previewing = () => canPreview() && preview();
   return (
@@ -124,23 +112,6 @@ export default function OpenFile(props: {
         <Show when={!previewing()}>
           <WrapButton />
         </Show>
-        <IconButton
-          size="md"
-          class="aria-pressed:bg-active aria-pressed:text-fg"
-          title={
-            kept()
-              ? 'Unpin: remove it from the sidebar'
-              : 'Keep open in the sidebar'
-          }
-          aria-pressed={kept() ? 'true' : 'false'}
-          onClick={() =>
-            kept()
-              ? closeKept(ref(), o().path)
-              : keepAndShow(navigate, ref(), o())
-          }
-        >
-          <PinIcon />
-        </IconButton>
         <IconButton
           size="md"
           title="Download"
@@ -202,32 +173,4 @@ export function WrapButton() {
       <WrapIcon />
     </IconButton>
   );
-}
-
-/** Keeps a file in the sidebar and shows it there, on its workspace page. */
-function keepAndShow(
-  navigate: (href: string) => void,
-  ref: WorkspaceRef,
-  open: Open,
-) {
-  keepOpen(ref, open);
-  closeDrawer();
-  navigate(workspaceHref(ref, open));
-}
-
-/** "Keep open" for a file's right-click menu; absent once it is kept. */
-export function keepOpenItem(
-  navigate: (href: string) => void,
-  ref: WorkspaceRef,
-  open: Open | undefined,
-): MenuEntry[] {
-  return open && !isKept(ref, open.path)
-    ? [
-        {
-          label: 'Keep open',
-          icon: <PinIcon />,
-          onSelect: () => keepAndShow(navigate, ref, open),
-        },
-      ]
-    : [];
 }
