@@ -34,6 +34,7 @@ import {
   BotIcon,
   SidePanelIcon,
   KeyboardIcon,
+  MoonIcon,
   PencilIcon,
   PlusIcon,
   SearchIcon,
@@ -352,7 +353,8 @@ export function useCommands() {
         group,
         run: toggleSidePanel,
       },
-      // The sidebar lists these only once there's one, so here they always are.
+      // The sidebar lists Schedules and Artifacts only once there's one, and
+      // Dreams not at all, so here they always are.
       {
         id: 'a:schedules',
         label: 'Schedules',
@@ -368,6 +370,14 @@ export function useCommands() {
         icon: ArtifactIcon,
         group,
         run: () => navigate(paths.artifacts()),
+      },
+      {
+        id: 'a:dreams',
+        label: 'Dreams',
+        words: 'proposals nightly memory',
+        icon: MoonIcon,
+        group,
+        run: () => navigate(paths.dreams()),
       },
       {
         id: 'a:theme',

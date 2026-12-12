@@ -9,7 +9,7 @@ Opened empty, it answers "what needs me?" first:
 - Needs you: sessions waiting for you, then unread replies, then failures, newest first in each ([sessions.md](./sessions.md#status)).
 - Recent: the other sessions, by their last activity.
 - This session: the open session's own actions, like Rename, Fork, Stop, Mark as unread, and Archive.
-- Actions: everything else Bica can do from anywhere, including Schedules and Artifacts, which the sidebar lists only once there is one.
+- Actions: everything else Bica can do from anywhere, including Schedules and Artifacts, which the sidebar lists only once there is one, and Dreams.
 
 Typing searches sessions (archived ones last), workspaces ([projects.md](./projects.md)), terminals, and actions together, best match first. Letters can be out of place, so "nwe sess" still finds New session, and actions have extra words, so "chat" finds it too. Files aren't listed, since there are too many.
 
