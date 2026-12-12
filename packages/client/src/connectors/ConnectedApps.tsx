@@ -3,7 +3,11 @@ import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 import type { AppChoice, ConnectedApp } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, IconButton } from '../ui/Button';
-import { Card, addRowClass } from '../ui/Card';
+import {
+  SettingsCard,
+  addRowClass,
+  addTileClass,
+} from '@bica/ui/settings-card/SettingsCard';
 import { Field, checkKey } from '../ui/Field';
 import { errorText } from '../ui/errors';
 import { CloseIcon, ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
@@ -11,7 +15,7 @@ import { isTouch } from '../ui/layout';
 import { NoMatches, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';
 import { Spinner } from '../ui/Spinner';
-import { Tag } from '../ui/Tag';
+import { Badge } from '@bica/ui/badge/Badge';
 import AppLogo from './AppLogo';
 import {
   connect,
@@ -118,7 +122,7 @@ export default function ConnectedApps() {
   const Row = (app: ConnectedApp) => {
     const status = () => statusText(app.status);
     return (
-      <li class="flex items-center gap-3 px-4 py-3">
+      <li class="flex items-center gap-3 px-3.5 py-3">
         <AppLogo
           tile
           name={app.name}
@@ -144,7 +148,9 @@ export default function ConnectedApps() {
                 </span>
               }
             >
-              <Tag tone="warn">{status().text}</Tag>
+              <Badge variant="caption" color="yellow">
+                {status().text}
+              </Badge>
             </Show>
             <Show when={signInRow() === app.id && waiting()?.url}>
               {(url) => <SignInLink url={url()} />}
@@ -154,6 +160,7 @@ export default function ConnectedApps() {
         <span class="flex shrink-0 justify-end">
           <Button
             size="sm"
+            variant="secondary"
             loading={leaving().includes(app.id)}
             onClick={() => remove(app)}
           >
@@ -165,14 +172,14 @@ export default function ConnectedApps() {
   };
 
   return (
-    <Card
+    <SettingsCard
       title="Connected apps"
       description="Apps the agent can read and act in, such as Gmail, Slack, or GitHub. It asks before it creates, changes, or deletes anything."
       footer="Connected through Composio. Apps connected on Composio's own site don't show here."
     >
       <Show when={data().keyHint} fallback={<KeyForm />}>
         {(hint) => (
-          <div class="flex items-center gap-3 border-b border-line px-4 py-3">
+          <div class="flex items-center gap-3 border-b border-line px-3.5 py-3">
             <AppLogo tile name="Composio" logo={null} />
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="font-medium">Composio</span>
@@ -180,7 +187,12 @@ export default function ConnectedApps() {
                 Key ending in {hint()}
               </span>
             </span>
-            <Button size="sm" loading={removing()} onClick={removeKey}>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={removing()}
+              onClick={removeKey}
+            >
               Remove key
             </Button>
           </div>
@@ -201,7 +213,7 @@ export default function ConnectedApps() {
         </Show>
         <Show when={!signInRow() && waiting()}>
           {(p) => (
-            <div class="flex items-center gap-3 px-4 py-3">
+            <div class="flex items-center gap-3 px-3.5 py-3">
               <AppLogo tile muted name={p().name} logo={p().logo} />
               <span class="flex min-w-0 flex-1 flex-col">
                 <span class="truncate font-medium">{p().name}</span>
@@ -236,7 +248,7 @@ export default function ConnectedApps() {
         </Show>
         <ConnectApp onChoose={choose} />
       </Show>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -261,7 +273,7 @@ function KeyForm() {
       .finally(() => setSaving(false));
   };
   return (
-    <form class="flex flex-col gap-2 px-4 py-3" onSubmit={save}>
+    <form class="flex flex-col gap-2 px-3.5 py-3" onSubmit={save}>
       <Field
         label="Composio project API key"
         type="password"
@@ -347,7 +359,7 @@ function ConnectApp(props: { onChoose: (choice: AppChoice) => void }) {
         style={{ 'anchor-name': `--${id}` }}
         class={addRowClass}
       >
-        <span class="grid size-8 place-items-center" aria-hidden="true">
+        <span class={addTileClass} aria-hidden="true">
           <PlusIcon />
         </span>
         Connect app

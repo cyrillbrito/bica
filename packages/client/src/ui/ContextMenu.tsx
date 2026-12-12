@@ -4,7 +4,7 @@ import { IconButton } from './Button';
 import { createHighlight } from './Highlight';
 import { moveFocus } from './listKeys';
 import { MoreIcon } from '@bica/ui/icons/icons';
-import Kbd from './Kbd';
+import { Kbd } from '@bica/ui/kbd/Kbd';
 
 export interface MenuItem {
   label: string;
@@ -305,7 +305,11 @@ export default function ContextMenu() {
                   </Show>
                 </span>
                 <Show when={item().keys}>
-                  {(keys) => <Kbd class="-mr-1">{keys()}</Kbd>}
+                  {(keys) => (
+                    <Kbd subtle class="-mr-1">
+                      {keys()}
+                    </Kbd>
+                  )}
                 </Show>
               </button>
             )}

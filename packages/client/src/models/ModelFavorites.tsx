@@ -3,7 +3,11 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 import { updateSettings, useSettings } from '../settings';
 import { modelKey, useModels } from './models';
 import { IconButton } from '../ui/Button';
-import { Card, addRowClass } from '../ui/Card';
+import {
+  SettingsCard,
+  addRowClass,
+  addTileClass,
+} from '@bica/ui/settings-card/SettingsCard';
 import { CheckMark } from '../ui/CheckMark';
 import { CloseIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
@@ -52,7 +56,7 @@ export default function ModelFavorites() {
   );
 
   return (
-    <Card
+    <SettingsCard
       title="Model picker"
       description={
         enabled().length
@@ -87,7 +91,7 @@ export default function ModelFavorites() {
         </ul>
       </Show>
       <AddModels enabled={enabled()} onChange={set} />
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -135,7 +139,9 @@ function AddModels(props: {
         style={{ 'anchor-name': `--${id}` }}
         class={addRowClass}
       >
-        <PlusIcon />
+        <span class={addTileClass} aria-hidden="true">
+          <PlusIcon />
+        </span>
         Add models
       </button>
       <Popover

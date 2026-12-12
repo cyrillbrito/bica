@@ -74,10 +74,11 @@ export default function WatchingStrip(props: { sessionId: string }) {
   );
 }
 
+// By the color of the status's badge.
 const TEXT = {
-  accent: 'text-accent',
-  danger: 'text-danger',
-  warn: 'text-warn-ink',
+  blue: 'text-accent',
+  rose: 'text-danger',
+  yellow: 'text-warn-ink',
   muted: 'text-muted',
 } as const;
 
@@ -117,7 +118,7 @@ function Row(props: { session: SessionSummary }) {
         <span
           class={[
             'shrink-0 text-meta tabular-nums',
-            TEXT[STATUS[s().status].tone ?? 'muted'],
+            TEXT[STATUS[s().status].color ?? 'muted'],
           ]}
         >
           {[STATUS[s().status].word, timeAgo(s().updatedAt)]

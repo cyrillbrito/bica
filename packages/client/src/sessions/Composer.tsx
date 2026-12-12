@@ -29,7 +29,7 @@ import {
 } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
 import Chevron from '../ui/Chevron';
-import Kbd from '../ui/Kbd';
+import { Kbd } from '@bica/ui/kbd/Kbd';
 import { OptionList, optionClass } from '../ui/Option';
 import { Popover } from '../ui/Popover';
 import { errorText } from '../ui/errors';
@@ -798,7 +798,9 @@ export default function Composer(props: {
                       Sends when the run ends
                     </span>
                   </span>
-                  <Kbd class="-mr-1 touch:hidden">⌘Enter</Kbd>
+                  <Kbd subtle class="-mr-1">
+                    ⌘Enter
+                  </Kbd>
                 </button>
               </Show>
               <Show when={props.alternate}>
@@ -837,7 +839,9 @@ export default function Composer(props: {
                       Ends the run now
                     </span>
                   </span>
-                  <Kbd class="-mr-1 touch:hidden">Esc Esc</Kbd>
+                  <Kbd subtle class="-mr-1">
+                    Esc Esc
+                  </Kbd>
                 </button>
               </Show>
             </OptionList>

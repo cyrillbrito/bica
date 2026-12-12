@@ -4,7 +4,7 @@ import { buttonClass } from '../ui/Button';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
 import { ArtifactIcon, SessionIcon } from '@bica/ui/icons/icons';
-import { listClass, rowClass } from '../ui/Card';
+import { listClass, rowClass } from '@bica/ui/list/List';
 import { age, clockTime } from '../ui/time';
 import { artifactHref, useArtifacts } from './artifacts';
 

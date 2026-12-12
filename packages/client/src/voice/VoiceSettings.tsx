@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
-import { Card, Setting } from '../ui/Card';
+import { SettingsCard, SettingsRow } from '@bica/ui/settings-card/SettingsCard';
 import { Segmented, segmentClass } from '../ui/Segmented';
 import TextArea from '../ui/TextArea';
 
@@ -18,8 +18,8 @@ export default function VoiceSettings() {
   const voice = () => settings().voice;
 
   return (
-    <Card title="Voice calls" footer="Applies from the next call.">
-      <Setting label="Speed">
+    <SettingsCard title="Voice calls" footer="Applies from the next call.">
+      <SettingsRow label="Speed">
         <Segmented>
           <For each={SPEEDS} keyed={(s) => s.value}>
             {(s) => (
@@ -39,8 +39,8 @@ export default function VoiceSettings() {
             )}
           </For>
         </Segmented>
-      </Setting>
-      <label class="flex flex-col gap-2 px-4 py-3">
+      </SettingsRow>
+      <label class="flex flex-col gap-2 px-3.5 py-2.5">
         <span class="flex flex-col gap-0.5">
           <span>Instructions</span>
           <span class="text-meta text-muted">
@@ -60,6 +60,6 @@ export default function VoiceSettings() {
           }
         />
       </label>
-    </Card>
+    </SettingsCard>
   );
 }

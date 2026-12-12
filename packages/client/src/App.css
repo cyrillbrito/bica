@@ -65,11 +65,10 @@
   /* A wash, so it reads as one step in on any layer: code blocks, inline
      code, table heads, and BoardUI's grey tray that holds a white card (a
      settings section, a question, a menu's foot). */
-  /* What sits sunk in its surface: a text field, a switch's off track, a
-     segmented control's track (BoardUI's background-tertiary). A wash, so it
-     reads one step in on a card, a tray, or the page; darker in dark mode,
-     where a lighter fill would read as raised. */
-  --color-field: light-dark(#0a0a0a14, #00000038);
+  /* Text fields, switch tracks, and segmented tracks (BoardUI's
+     background-tertiary). Dark is a wash of white rather than the kit's
+     neutral-800, which matches Bica's dimmed card and would vanish on it. */
+  --color-field: light-dark(#ebebeb, #ffffff14);
   /* A white control under the pointer (BoardUI's background-primary-hover):
      solid, so a raised button stays opaque on a tray. */
   --color-surface-hover: light-dark(#f7f7f7, #323237);

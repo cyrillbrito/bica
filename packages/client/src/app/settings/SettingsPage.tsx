@@ -5,7 +5,8 @@ import { For, Show, createEffect, onSettled } from 'solid-js';
 import { paths } from '../../router';
 import { ChevronIcon, ChevronLeftIcon } from '@bica/ui/icons/icons';
 import PageBody from '../../ui/PageBody';
-import { listClass, rowClass } from '../../ui/Card';
+import { rowClass } from '@bica/ui/list/List';
+import { trayCardClass, trayClass } from '@bica/ui/settings-card/SettingsCard';
 import PageHeader from '../../ui/PageHeader';
 import TopBar from '../TopBar';
 import {
@@ -20,24 +21,26 @@ import {
 // the sidebar already lists the sections.
 function SectionList() {
   return (
-    <nav aria-label="Settings" class={listClass}>
-      <For each={SECTIONS}>
-        {(s) => (
-          <a
-            href={paths.settings(s.id)()}
-            class={[
-              rowClass,
-              'min-h-12 items-center transition-colors hover:bg-hover [&>svg]:text-muted',
-            ]}
-          >
-            {s.icon({})}
-            <span class="min-w-0 flex-1 truncate text-ui font-medium">
-              {s.label}
-            </span>
-            <ChevronIcon class="text-faint" />
-          </a>
-        )}
-      </For>
+    <nav aria-label="Settings" class={trayClass}>
+      <div class={trayCardClass}>
+        <For each={SECTIONS}>
+          {(s) => (
+            <a
+              href={paths.settings(s.id)()}
+              class={[
+                rowClass,
+                'min-h-12 items-center transition-colors hover:bg-hover [&>svg]:text-muted',
+              ]}
+            >
+              {s.icon({})}
+              <span class="min-w-0 flex-1 truncate text-ui font-medium">
+                {s.label}
+              </span>
+              <ChevronIcon class="text-faint" />
+            </a>
+          )}
+        </For>
+      </div>
     </nav>
   );
 }

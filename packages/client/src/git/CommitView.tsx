@@ -16,7 +16,7 @@ import {
   CopyIcon,
   ExternalIcon,
 } from '@bica/ui/icons/icons';
-import { Tag } from '../ui/Tag';
+import { Badge } from '@bica/ui/badge/Badge';
 import { commitHref, showCommit, type OpenCommit } from './git';
 
 function shortHash(hash: string) {
@@ -236,9 +236,13 @@ function Summary(props: {
             <time datetime={new Date(d().time).toISOString()}>{date()}</time>
             <span class="font-mono">{shortHash(d().hash)}</span>
             <Show when={d().unpushed}>
-              <Tag tone="accent" title="On no remote branch yet">
+              <Badge
+                variant="caption"
+                color="blue"
+                title="On no remote branch yet"
+              >
                 Not pushed
-              </Tag>
+              </Badge>
             </Show>
             <Show when={d().parents.length > 1}>
               <span>Merge, against its first parent</span>

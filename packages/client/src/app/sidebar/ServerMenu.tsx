@@ -13,7 +13,7 @@ import { useTopic } from '../../socket/socket';
 import { closeDrawer } from '../../ui/layout';
 import { Logo } from '../../ui/Logo';
 import { Popover } from '../../ui/Popover';
-import { Progress } from '../../ui/Progress';
+import { Progress } from '@bica/ui/progress/Progress';
 import {
   ChevronsUpDownIcon,
   ProviderIcon,

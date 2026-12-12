@@ -13,13 +13,17 @@ import {
 import type { Account, SignIn } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, buttonClass } from '../ui/Button';
-import { Card, addRowClass } from '../ui/Card';
+import {
+  SettingsCard,
+  addRowClass,
+  addTileClass,
+} from '@bica/ui/settings-card/SettingsCard';
 import { Field, checkKey } from '../ui/Field';
 import { ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';
-import { Tag } from '../ui/Tag';
+import { Badge } from '@bica/ui/badge/Badge';
 import { providerLogo } from './provider-logos';
 import { matches } from '../ui/search';
 import { isTouch } from '../ui/layout';
@@ -113,11 +117,11 @@ export default function Accounts() {
   );
 
   return (
-    <Card footer="With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
+    <SettingsCard footer="With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
       <Show
         when={!empty()}
         fallback={
-          <p class="px-4 py-3 text-meta text-muted">
+          <p class="px-3.5 py-3 text-meta text-muted">
             Nothing connected yet. Add a provider to start a session.
           </p>
         }
@@ -134,7 +138,7 @@ export default function Accounts() {
         )}
       </Show>
       <AddProvider accounts={data().accounts} onChoose={choose} />
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -147,7 +151,7 @@ export function WebAccess() {
   const { failed, attempt } = useAttempt();
   const tools = () => data().accounts.filter((a) => a.tool);
   return (
-    <Card
+    <SettingsCard
       title="Web access"
       description="Web search and page reading go through Exa. Without a key, both are off. Exa's free plan is enough."
       footer={
@@ -179,7 +183,7 @@ export function WebAccess() {
           </div>
         )}
       </Show>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -192,28 +196,33 @@ function AccountRow(props: {
   const a = () => props.account;
   const signingIn = () => props.signIn?.account === a().id;
   return (
-    <li class="flex flex-col gap-2.5 px-4 py-3">
+    <li class="flex flex-col gap-2.5 px-3.5 py-3">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Tile id={a().id} name={a().name} on={!!a().status} />
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="flex min-w-0 items-center gap-2">
             <span class="truncate font-medium">{a().name}</span>
             <Show when={a().place === 0}>
-              <Tag tone="neutral" title="Requests try this account first">
+              <Badge
+                variant="caption"
+                color="neutral"
+                title="Requests try this account first"
+              >
                 First
-              </Tag>
+              </Badge>
             </Show>
           </span>
           <Status account={a()} signingIn={signingIn()} />
         </span>
         <Show when={!signingIn()}>
           {/* On a phone the actions get their own line, so the name keeps its room. */}
-          <span class="flex shrink-0 justify-end max-sm:w-full max-sm:justify-start max-sm:pl-9.5">
+          <span class="flex shrink-0 justify-end gap-1.5 max-sm:w-full max-sm:justify-start max-sm:pl-9.5">
             <Show
               when={a().status}
               fallback={
                 <Button
                   size="sm"
+                  variant="secondary"
                   onClick={() =>
                     props.attempt(signIn(a().id, a().methods[0]!.type))
                   }
@@ -225,12 +234,17 @@ function AccountRow(props: {
               <Show when={(a().place ?? 0) > 0}>
                 <Button
                   size="sm"
+                  variant="secondary"
                   onClick={() => props.attempt(useFirst(a().id))}
                 >
                   Use first
                 </Button>
               </Show>
-              <Button size="sm" onClick={() => props.attempt(signOut(a().id))}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => props.attempt(signOut(a().id))}
+              >
                 {a().status?.type === 'oauth' ? 'Sign out' : 'Remove'}
               </Button>
             </Show>
@@ -258,7 +272,7 @@ function Tile(props: { id: string; name: string; on: boolean }) {
   return (
     <span
       class={[
-        'grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-well font-semibold',
+        'grid size-8 shrink-0 place-items-center rounded-lg border border-line bg-surface shadow-raised font-semibold',
         !props.on && 'text-muted',
       ]}
       aria-hidden="true"
@@ -369,7 +383,7 @@ function AddProvider(props: {
         style={{ 'anchor-name': `--${id}` }}
         class={addRowClass}
       >
-        <span class="grid size-8 place-items-center" aria-hidden="true">
+        <span class={addTileClass} aria-hidden="true">
           <PlusIcon />
         </span>
         Add provider
@@ -593,7 +607,7 @@ function Panel(props: {
         {(error) => <Alert>{error()}</Alert>}
       </Show>
       <div class="-ml-1.5">
-        <Button size="sm" onClick={props.onCancel}>
+        <Button size="sm" variant="secondary" onClick={props.onCancel}>
           {props.signIn.error ? 'Close' : 'Cancel'}
         </Button>
       </div>

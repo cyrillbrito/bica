@@ -55,7 +55,7 @@ import {
   type Icon,
 } from '@bica/ui/icons/icons';
 import { IconButton } from '../../ui/Button';
-import Kbd from '../../ui/Kbd';
+import { Kbd } from '@bica/ui/kbd/Kbd';
 import { age } from '../../ui/time';
 import { SECTIONS } from '../settings/sections';
 

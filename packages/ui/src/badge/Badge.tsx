@@ -41,21 +41,27 @@ const VARIANT: Record<BadgeVariant, string> = {
   caption: 'py-1 text-caption-1-medium',
 };
 
+/** A badge's classes, for a link or a button that looks like one. */
+export function badgeClass(
+  look: { variant?: BadgeVariant; color?: BadgeColor } = {},
+) {
+  return [
+    'inline-flex items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-[padding,font-size] duration-200 has-[>svg]:gap-1 [&>svg]:size-3',
+    VARIANT[look.variant ?? 'bold'],
+    BADGE_COLORS[look.color ?? 'neutral'],
+  ].join(' ');
+}
+
 export function Badge(props: {
   variant?: BadgeVariant;
   color?: BadgeColor;
   class?: string;
+  /** A tooltip, for a badge whose word needs a reason. */
+  title?: string;
   children: JSX.Element;
 }) {
   return (
-    <span
-      class={[
-        'inline-flex items-center justify-center rounded-md px-1.5 whitespace-nowrap transition-[padding,font-size] duration-200 has-[>svg]:gap-1 [&>svg]:size-3',
-        VARIANT[props.variant ?? 'bold'],
-        BADGE_COLORS[props.color ?? 'neutral'],
-        props.class,
-      ]}
-    >
+    <span class={[badgeClass(props), props.class]} title={props.title}>
       {props.children}
     </span>
   );

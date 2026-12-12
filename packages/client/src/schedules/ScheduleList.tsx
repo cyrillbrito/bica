@@ -11,7 +11,7 @@ import { IconButton } from '../ui/Button';
 import { confirmAction } from '../ui/Confirm';
 import Empty from '../ui/Empty';
 import { ClockIcon, DeleteIcon, SessionIcon } from '@bica/ui/icons/icons';
-import { listClass, noteClass, rowClass } from '../ui/Card';
+import { listClass, noteClass, rowClass } from '@bica/ui/list/List';
 import { timeUntil } from '../ui/time';
 import { toast } from '../ui/Toast';
 import { deleteSchedule, useSchedules } from './schedules';

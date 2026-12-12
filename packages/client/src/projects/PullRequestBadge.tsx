@@ -3,7 +3,7 @@ import { Dynamic } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 
 import type { PullRequest } from '@bica/shared/protocol';
-import { tagClass, type Tone } from '../ui/Tag';
+import { badgeClass, type BadgeColor } from '@bica/ui/badge/Badge';
 import {
   MergedIcon,
   PullRequestClosedIcon,
@@ -13,30 +13,30 @@ import {
 
 const STATES: Record<
   PullRequest['state'],
-  { icon: () => JSX.Element; class: string; tone: Tone; label: string }
+  { icon: () => JSX.Element; class: string; color: BadgeColor; label: string }
 > = {
   open: {
     icon: PullRequestIcon,
     class: 'text-running',
-    tone: 'running',
+    color: 'lime',
     label: 'Open',
   },
   draft: {
     icon: PullRequestDraftIcon,
     class: 'text-muted',
-    tone: 'neutral',
+    color: 'neutral',
     label: 'Draft',
   },
   merged: {
     icon: MergedIcon,
     class: 'text-merged',
-    tone: 'merged',
+    color: 'purple',
     label: 'Merged',
   },
   closed: {
     icon: PullRequestClosedIcon,
     class: 'text-danger',
-    tone: 'danger',
+    color: 'rose',
     label: 'Closed',
   },
 };
@@ -55,7 +55,7 @@ export default function PullRequestBadge(props: {
       component={props.plain ? 'span' : 'a'}
       class={[
         props.pill
-          ? `${tagClass(state().tone)} pl-1 tabular-nums transition-[filter] hover:brightness-110`
+          ? `${badgeClass({ variant: 'caption', color: state().color })} pl-1 tabular-nums transition-[filter] hover:brightness-110`
           : `inline-flex shrink-0 items-center gap-1 rounded-sm font-mono text-meta tabular-nums [&_svg]:size-3.5 ${state().class}`,
         !props.plain && !props.pill && 'hover:underline',
         props.class,

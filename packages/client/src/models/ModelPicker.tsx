@@ -13,7 +13,7 @@ import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';
 import { Segmented, segmentClass } from '../ui/Segmented';
-import { Switch } from '../ui/Switch';
+import { Switch } from '@bica/ui/switch/Switch';
 import { matches } from '../ui/search';
 import { formatTokens } from '../ui/format';
 
@@ -255,9 +255,10 @@ export default function ModelPicker(props: {
                   Thinking
                 </span>
                 <Switch
+                  size="sm"
                   checked={thinking()}
-                  label="Thinking"
-                  onChange={(next) =>
+                  aria-label="Thinking"
+                  onCheckedChange={(next) =>
                     props.onChange({
                       model: props.value!.model,
                       thinkingLevel: next

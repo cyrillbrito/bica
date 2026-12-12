@@ -3,7 +3,11 @@ import { For, Show, createEffect, createSignal, untrack } from 'solid-js';
 import { request } from '../socket/socket';
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
-import { Card, addRowClass } from '../ui/Card';
+import {
+  SettingsCard,
+  addRowClass,
+  addTileClass,
+} from '@bica/ui/settings-card/SettingsCard';
 import { errorText } from '../ui/errors';
 import Input from '../ui/Input';
 import TextArea from '../ui/TextArea';
@@ -105,12 +109,13 @@ export default function McpServers() {
   };
 
   return (
-    <Card
+    <SettingsCard
       title="MCP servers"
       description="Tools from MCP servers, local or remote. Turn on only servers you trust."
       aside={
         <Button
           size="sm"
+          variant="secondary"
           loading={busy() === 'refresh'}
           disabled={!!busy() && busy() !== 'refresh'}
           onClick={() => void run('refresh', refresh)}
@@ -121,11 +126,11 @@ export default function McpServers() {
       footer="The agent calls MCP tools without asking first, unlike connected apps."
     >
       <Show when={loaded() && servers().length === 0}>
-        <p class="px-4 py-3 text-meta text-muted">No servers yet.</p>
+        <p class="px-3.5 py-3 text-meta text-muted">No servers yet.</p>
       </Show>
       <For each={servers()}>
         {(server) => (
-          <div class="flex flex-col gap-2 px-4 py-3">
+          <div class="flex flex-col gap-2 px-3.5 py-3">
             <div class="flex min-w-0 flex-col gap-0.5">
               <span class="truncate font-medium" title={server.name}>
                 {server.name}
@@ -145,6 +150,7 @@ export default function McpServers() {
             <div class="flex flex-wrap gap-1">
               <Button
                 size="sm"
+                variant="secondary"
                 disabled={!!busy()}
                 onClick={() => edit(server)}
               >
@@ -152,6 +158,7 @@ export default function McpServers() {
               </Button>
               <Button
                 size="sm"
+                variant="secondary"
                 loading={busy() === `enable:${server.name}`}
                 disabled={!!busy() && busy() !== `enable:${server.name}`}
                 onClick={() => {
@@ -171,6 +178,7 @@ export default function McpServers() {
               <Show when={server.enabled}>
                 <Button
                   size="sm"
+                  variant="secondary"
                   loading={busy() === `reconnect:${server.name}`}
                   disabled={!!busy() && busy() !== `reconnect:${server.name}`}
                   onClick={() =>
@@ -193,6 +201,7 @@ export default function McpServers() {
               >
                 <Button
                   size="sm"
+                  variant="secondary"
                   loading={busy() === `signin:${server.name}`}
                   disabled={!!busy() && busy() !== `signin:${server.name}`}
                   onClick={() =>
@@ -216,6 +225,7 @@ export default function McpServers() {
               </Show>
               <Button
                 size="sm"
+                variant="secondary"
                 disabled={!!busy()}
                 onClick={() =>
                   setConfirm({ name: server.name, action: 'remove' })
@@ -261,6 +271,7 @@ export default function McpServers() {
                 <div class="flex flex-wrap gap-1">
                   <Button
                     size="sm"
+                    variant="secondary"
                     type="submit"
                     loading={busy() === `complete:${server.name}`}
                     disabled={
@@ -272,6 +283,7 @@ export default function McpServers() {
                   </Button>
                   <Button
                     size="sm"
+                    variant="secondary"
                     disabled={!!busy()}
                     onClick={() => {
                       setSignIn(null);
@@ -315,6 +327,7 @@ export default function McpServers() {
                   </Button>
                   <Button
                     size="sm"
+                    variant="secondary"
                     disabled={!!busy()}
                     onClick={() => setConfirm(null)}
                   >
@@ -335,12 +348,14 @@ export default function McpServers() {
             onClick={() => edit()}
             class={addRowClass}
           >
-            <PlusIcon />
+            <span class={addTileClass} aria-hidden="true">
+              <PlusIcon />
+            </span>
             Add server
           </button>
         }
       >
-        <form class="flex flex-col gap-3 px-4 py-3" onSubmit={save}>
+        <form class="flex flex-col gap-3 px-3.5 py-3" onSubmit={save}>
           <label class="flex flex-col gap-1 text-meta">
             Name
             <Input
@@ -383,6 +398,7 @@ export default function McpServers() {
             </Button>
             <Button
               size="sm"
+              variant="secondary"
               disabled={!!busy()}
               onClick={() => {
                 setEditing(false);
@@ -401,6 +417,6 @@ export default function McpServers() {
           </div>
         )}
       </Show>
-    </Card>
+    </SettingsCard>
   );
 }

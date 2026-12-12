@@ -30,6 +30,8 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `Badge` | none | chip |
 | `Kbd` | none | kbd |
 | `Alert` | none | notification, set flat in the page |
+| `SettingsCard`, `SettingsRow`, `SettingsToggle`, `addRowClass`, `addTileClass`, `valueClass` | none | the grey tray holding a white card, from the home page's widgets |
+| `listClass`, `rowClass`, `noteClass` (`list/`) | none | the card recipe, as a list of rows on a page |
 
 Props follow BoardUI's names, sizes, and defaults, such as Button's `xs`, `small`, and `medium`.
 
@@ -41,6 +43,8 @@ Each component's top comment lists its departures; these run through several.
 - BoardUI's "badge" is a number counter. `Badge` is BoardUI's chip, under the name the app uses.
 - BoardUI has no alert, so `Alert` is its notification card lying flat in the page, and the toast floats the same card.
 - Some colors and radii differ where WCAG AA or the radius lint rule blocks BoardUI's, as [design.md](design.md#where-bica-still-differs) lists.
+- Icons are Lucide's, the set the user chose for Bica, where BoardUI draws Remix's. Every story with an icon accepts the difference in shape.
+- Bica's additions sit beside BoardUI's options without changing them: `Progress` takes a `tone` (grey, warn, danger) for a limit, and `badgeClass()` gives a link the look of a `Badge`.
 - UI SDK adds states BoardUI lacks: a busy button, a loading toast, and bottom sheets on the phone. Their stories stand apart from the `States` story that pairs with BoardUI.
 
 ## What UI SDK adds

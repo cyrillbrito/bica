@@ -7,7 +7,7 @@ import { Button, IconButton } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { ArrowUpIcon, FolderIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionList, optionClass } from '../ui/Option';
-import { Tag } from '../ui/Tag';
+import { Badge } from '@bica/ui/badge/Badge';
 import { errorText } from '../ui/errors';
 
 let dialog: HTMLDialogElement | undefined;
@@ -87,7 +87,9 @@ export default function ProjectPicker() {
               <FolderIcon />
               <span class="flex-1 truncate">{d().name}</span>
               <Show when={d().git}>
-                <Tag tone="neutral">git</Tag>
+                <Badge variant="caption" color="neutral">
+                  git
+                </Badge>
               </Show>
             </button>
           )}

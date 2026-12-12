@@ -11,7 +11,7 @@ import {
 import { Button } from '../ui/Button';
 import { CheckMark } from '../ui/CheckMark';
 import Input from '../ui/Input';
-import Kbd from '../ui/Kbd';
+import { Kbd } from '@bica/ui/kbd/Kbd';
 import { QuestionIcon } from '@bica/ui/icons/icons';
 
 const MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
@@ -180,10 +180,12 @@ export default function QuestionCard(props: {
                           </span>
                           <Show when={n < 9}>
                             <Kbd
-                              class={[
-                                'transition-opacity',
-                                target() !== i && 'opacity-0',
-                              ]}
+                              subtle
+                              class={
+                                target() === i
+                                  ? 'transition-opacity'
+                                  : 'opacity-0 transition-opacity'
+                              }
                             >
                               {n + 1}
                             </Kbd>
@@ -219,7 +221,7 @@ export default function QuestionCard(props: {
             onClick={send}
           >
             {skipped() && count() > 1 ? `Send, skip ${skipped()}` : 'Send'}
-            <Kbd class="bg-bg/60">{MAC ? '⌘↵' : 'Ctrl↵'}</Kbd>
+            <Kbd subtle>{MAC ? '⌘↵' : 'Ctrl↵'}</Kbd>
           </Button>
         </RequestFooter>
       </div>

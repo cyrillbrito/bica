@@ -7,7 +7,7 @@ import TerminalView from '../../terminals/TerminalView';
 import TopBar from '../../app/TopBar';
 import { MenuButton } from '../../ui/ContextMenu';
 import Empty from '../../ui/Empty';
-import { Tag } from '../../ui/Tag';
+import { Badge } from '@bica/ui/badge/Badge';
 import { RestoreIcon, CloseIcon, TerminalIcon } from '@bica/ui/icons/icons';
 import { toast } from '../../ui/Toast';
 import { useProjects, workspaceName } from '../../projects/projects';
@@ -105,9 +105,12 @@ export default function TerminalPage(props: RouteProps<'/t/:id'>) {
             <h1>{t().title}</h1>
             {/* Running is the usual state; only an exit gets a tag. */}
             <Show when={t().status !== 'running'}>
-              <Tag tone={t().exitCode ? 'danger' : 'neutral'}>
+              <Badge
+                variant="caption"
+                color={t().exitCode ? 'rose' : 'neutral'}
+              >
                 {`Exited ${t().exitCode ?? ''}`.trim()}
-              </Tag>
+              </Badge>
             </Show>
             <Show when={where()}>
               <span class="truncate text-muted max-md:hidden">{where()}</span>

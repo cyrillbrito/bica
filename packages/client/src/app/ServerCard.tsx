@@ -2,10 +2,14 @@ import { Errored, Loading, Show, createMemo } from 'solid-js';
 
 import type { ServerInfo } from '@bica/shared/protocol';
 import { request } from '../socket/socket';
-import { Card, Setting } from '../ui/Card';
+import {
+  SettingsCard,
+  SettingsRow,
+  valueClass,
+} from '@bica/ui/settings-card/SettingsCard';
 import { CopyButton } from '../ui/CopyButton';
 import Failed from '../ui/Failed';
-import { Tag } from '../ui/Tag';
+import { Badge } from '@bica/ui/badge/Badge';
 import { age, timeAgo } from '../ui/time';
 
 const RUNS: Record<ServerInfo['runs'], string> = {
@@ -32,8 +36,8 @@ export default function ServerCard() {
   return (
     <Errored fallback={(error) => <Failed error={error()} />}>
       <Loading>
-        <Card>
-          <Setting
+        <SettingsCard>
+          <SettingsRow
             label="Address"
             hint={
               <Show when={Number(location.port) !== info().port}>
@@ -42,9 +46,11 @@ export default function ServerCard() {
               </Show>
             }
           >
-            <span class="font-mono text-meta">{location.host}</span>
-          </Setting>
-          <Setting
+            <span class={valueClass}>
+              <span>{location.host}</span>
+            </span>
+          </SettingsRow>
+          <SettingsRow
             label="Runs as"
             hint={
               <>
@@ -58,11 +64,13 @@ export default function ServerCard() {
               </>
             }
           >
-            <span class="font-mono text-meta">{RUNS[info().runs]}</span>
-          </Setting>
+            <span class={valueClass}>
+              <span>{RUNS[info().runs]}</span>
+            </span>
+          </SettingsRow>
           <Show when={info().commit}>
             {(commit) => (
-              <Setting
+              <SettingsRow
                 label="Commit"
                 hint={
                   <>
@@ -85,20 +93,25 @@ export default function ServerCard() {
                 }
               >
                 <Show when={info().behind}>
-                  {(n) => <Tag tone="warn">{n()} behind</Tag>}
+                  {(n) => (
+                    <Badge variant="caption" color="yellow">
+                      {n()} behind
+                    </Badge>
+                  )}
                 </Show>
-                <span class="font-mono text-meta" title={commit().subject}>
-                  {commit().hash.slice(0, 7)}
+                <span class={valueClass} title={commit().subject}>
+                  <span>{commit().hash.slice(0, 7)}</span>
+                  <CopyButton
+                    size="sm"
+                    class="-mr-1.5"
+                    title="Copy commit"
+                    text={() => commit().hash}
+                  />
                 </span>
-                <CopyButton
-                  size="sm"
-                  title="Copy commit"
-                  text={() => commit().hash}
-                />
-              </Setting>
+              </SettingsRow>
             )}
           </Show>
-          <Setting
+          <SettingsRow
             label="Data folder"
             hint="Where sessions, settings, and sign-ins are saved."
           >
@@ -107,8 +120,8 @@ export default function ServerCard() {
               title="Copy path"
               text={() => info().dataDir}
             />
-          </Setting>
-        </Card>
+          </SettingsRow>
+        </SettingsCard>
       </Loading>
     </Errored>
   );
