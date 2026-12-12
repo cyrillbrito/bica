@@ -5,11 +5,11 @@ import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import { useProjects, workspaceName } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { formatCost } from '../ui/format';
-import { timeAgo } from '../ui/time';
+import { timeAgo } from '@bica/ui/time/time';
 import { paths } from '../router';
 import StatusDot, { STATUS } from '../sessions/StatusDot';
 import { stored } from '../ui/stored';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 
 // Folded by default: one line above the transcript, which opens to the list.
 const [stripOpen, setStripOpen] = stored('watchingList', false);
@@ -74,10 +74,11 @@ export default function WatchingStrip(props: { sessionId: string }) {
   );
 }
 
+// By the color of the status's badge.
 const TEXT = {
-  accent: 'text-accent',
-  danger: 'text-danger',
-  warn: 'text-warn-ink',
+  blue: 'text-accent',
+  rose: 'text-danger',
+  yellow: 'text-warn-ink',
   muted: 'text-muted',
 } as const;
 
@@ -117,7 +118,7 @@ function Row(props: { session: SessionSummary }) {
         <span
           class={[
             'shrink-0 text-meta tabular-nums',
-            TEXT[STATUS[s().status].tone ?? 'muted'],
+            TEXT[STATUS[s().status].color ?? 'muted'],
           ]}
         >
           {[STATUS[s().status].word, timeAgo(s().updatedAt)]

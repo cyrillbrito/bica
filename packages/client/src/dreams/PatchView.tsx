@@ -8,7 +8,7 @@ import {
 } from 'solid-js';
 
 import type { FileDiffMetadata } from '@pierre/diffs';
-import Failed from '../ui/Failed';
+import Failed from '@bica/ui/failed/Failed';
 import { diffOptions } from '../files/pierre';
 
 type Diffs = typeof import('@pierre/diffs');

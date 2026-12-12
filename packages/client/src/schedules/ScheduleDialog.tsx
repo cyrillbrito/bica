@@ -1,17 +1,26 @@
 import { useNavigate } from '@solidjs/router';
-import { For, Show, createSignal } from 'solid-js';
+import { For, Show, createSignal, onSettled } from 'solid-js';
 
 import type { ModelChoice, Schedule } from '@bica/shared/protocol';
 import { cronWords, momentWords } from '@bica/shared/schedules';
 import { paths } from '../router';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
-import { Dialog } from '../ui/Dialog';
-import Input from '../ui/Input';
-import { Segmented, segmentClass } from '../ui/Segmented';
-import Select from '../ui/Select';
+import { Button } from '@bica/ui/button/Button';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+} from '@bica/ui/dialog/Dialog';
+import { Input } from '@bica/ui/input/Input';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
+import { Select } from '@bica/ui/select/Select';
 import { errorText } from '../ui/errors';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { createSchedule } from './schedules';
 
 export interface SchedulePicker {
@@ -60,7 +69,7 @@ export default function ScheduleDialog(props: {
   choice: () => ModelChoice;
 }) {
   const navigate = useNavigate();
-  let dialog!: HTMLDialogElement;
+  const [open, setOpen] = createSignal(false, { name: 'scheduleOpen' });
   let waiting: { prompt: string; done: (ok: boolean) => void } | undefined;
   const [mode, setMode] = createSignal<'once' | 'repeat'>('once', {
     name: 'scheduleMode',
@@ -98,7 +107,9 @@ export default function ScheduleDialog(props: {
           done: (ok) =>
             ok ? resolve(undefined) : reject(new Error('Not scheduled')),
         };
-        dialog.showModal();
+        if (!at()) setAt(tomorrowMorning());
+        setError('');
+        setOpen(true);
       }),
   };
 
@@ -119,7 +130,7 @@ export default function ScheduleDialog(props: {
       });
       waiting.done(true);
       waiting = undefined;
-      dialog.close();
+      setOpen(false);
       toast(
         {
           title: 'Scheduled',
@@ -143,129 +154,130 @@ export default function ScheduleDialog(props: {
     }
   };
 
+  onSettled(() => props.ref(picker));
   return (
     <Dialog
-      ref={(el) => {
-        dialog = el;
-        props.ref(picker);
-      }}
-      title="Schedule"
-      onOpen={() => {
-        if (!at()) setAt(tomorrowMorning());
-        setError('');
-      }}
-      onClose={() => {
+      open={open()}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) return;
         waiting?.done(false);
         waiting = undefined;
       }}
-      footer={
-        <Button
-          variant="primary"
-          type="submit"
-          form="schedule-form"
-          loading={saving()}
-          disabled={!words()}
-        >
-          Schedule
-        </Button>
-      }
     >
-      <form
-        id="schedule-form"
-        class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 *:shrink-0"
-        onSubmit={save}
-      >
-        <Show when={error()}>
-          <Alert>{error()}</Alert>
-        </Show>
-        <Segmented class="self-start">
-          <For each={['once', 'repeat'] as const}>
-            {(m) => (
-              <button
-                type="button"
-                class={segmentClass}
-                data-on={mode() === m || undefined}
-                aria-pressed={mode() === m ? 'true' : 'false'}
-                onClick={() => setMode(m)}
-              >
-                {m === 'once' ? 'Once' : 'Repeat'}
-              </button>
-            )}
-          </For>
-        </Segmented>
-        <Show
-          when={mode() === 'repeat'}
-          fallback={
-            <Input
-              type="datetime-local"
-              class="h-8 self-start rounded-lg"
-              value={at()}
-              onInput={(e) => setAt(e.currentTarget.value)}
-              aria-label="Date and time"
-              required
-            />
-          }
-        >
-          <div class="flex flex-wrap items-center gap-2">
-            <Select
-              value={repeat()}
-              onChange={(e) => setRepeat(e.currentTarget.value as Repeat)}
-              aria-label="How often"
-            >
-              <For each={REPEATS}>
-                {(r) => <option value={r.id}>{r.label}</option>}
-              </For>
-            </Select>
-            <Show when={repeat() === 'weekly'}>
-              <Select
-                value={weekday()}
-                onChange={(e) => setWeekday(e.currentTarget.value)}
-                aria-label="Day"
-              >
-                <For each={DAYS}>
-                  {(d, i) => <option value={String((i() + 1) % 7)}>{d}</option>}
-                </For>
-              </Select>
+      <DialogContent size="md">
+        <DialogHeader title="Schedule" />
+        <DialogBody>
+          <form
+            id="schedule-form"
+            class="flex flex-col gap-4 text-fg *:shrink-0"
+            onSubmit={save}
+          >
+            <Show when={error()}>
+              <Alert>{error()}</Alert>
             </Show>
+            <SegmentedControl
+              class="self-start"
+              aria-label="When"
+              value={mode()}
+              onValueChange={(v) => v && setMode(v)}
+            >
+              <For each={['once', 'repeat'] as const}>
+                {(m) => (
+                  <SegmentedControlItem value={m}>
+                    {m === 'once' ? 'Once' : 'Repeat'}
+                  </SegmentedControlItem>
+                )}
+              </For>
+            </SegmentedControl>
             <Show
-              when={repeat() === 'cron'}
+              when={mode() === 'repeat'}
               fallback={
                 <Input
-                  type="time"
-                  class="h-8 rounded-lg"
-                  value={clock()}
-                  onInput={(e) => setClock(e.currentTarget.value)}
-                  aria-label="Time"
+                  type="datetime-local"
+                  size="small"
+                  class="self-start"
+                  value={at()}
+                  onValueChange={(value: string) => setAt(value)}
+                  aria-label="Date and time"
                   required
                 />
               }
             >
-              <Input
-                class="h-8 flex-1 rounded-lg font-mono"
-                value={cron()}
-                onInput={(e) => setCron(e.currentTarget.value)}
-                placeholder="0 8 * * 1-5"
-                aria-label="Cron expression"
-                required
-              />
+              <div class="flex flex-wrap items-center gap-2">
+                <Select
+                  size="sm"
+                  items={REPEATS.map((r) => ({ value: r.id, label: r.label }))}
+                  value={repeat()}
+                  onValueChange={(v) => setRepeat(v as Repeat)}
+                  aria-label="How often"
+                />
+                <Show when={repeat() === 'weekly'}>
+                  <Select
+                    size="sm"
+                    items={DAYS.map((d, i) => ({
+                      value: String((i + 1) % 7),
+                      label: d,
+                    }))}
+                    value={weekday()}
+                    onValueChange={setWeekday}
+                    aria-label="Day"
+                  />
+                </Show>
+                <Show
+                  when={repeat() === 'cron'}
+                  fallback={
+                    <Input
+                      type="time"
+                      size="small"
+                      value={clock()}
+                      onValueChange={(value: string) => setClock(value)}
+                      aria-label="Time"
+                      required
+                    />
+                  }
+                >
+                  <Input
+                    size="small"
+                    class="flex-1 [&_input]:font-mono"
+                    value={cron()}
+                    onValueChange={(value: string) => setCron(value)}
+                    placeholder="0 8 * * 1-5"
+                    aria-label="Cron expression"
+                    required
+                  />
+                </Show>
+              </div>
             </Show>
-          </div>
-        </Show>
-        <p class="text-meta text-muted">
-          <Show when={words()} fallback="Pick when it runs.">
-            {(w) => (
-              <>
-                Runs {mode() === 'once' ? 'on ' : ''}
-                {w()},{' '}
-              </>
-            )}
-          </Show>
-          in the dev machine's time.{' '}
-          {mode() === 'once'
-            ? 'It starts a new session with this prompt.'
-            : 'Each run starts a new session with this prompt.'}
-        </p>
-      </form>
+            <p class="text-meta text-muted">
+              <Show when={words()} fallback="Pick when it runs.">
+                {(w) => (
+                  <>
+                    Runs {mode() === 'once' ? 'on ' : ''}
+                    {w()},{' '}
+                  </>
+                )}
+              </Show>
+              in the dev machine's time.{' '}
+              {mode() === 'once'
+                ? 'It starts a new session with this prompt.'
+                : 'Each run starts a new session with this prompt.'}
+            </p>
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            size="small"
+            variant="primary"
+            type="submit"
+            form="schedule-form"
+            loading={saving()}
+            disabled={!words()}
+          >
+            Schedule
+          </Button>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

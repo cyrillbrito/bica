@@ -1,8 +1,8 @@
 import { For, Show } from 'solid-js';
 
 import type { SessionStatus } from '@bica/shared/protocol';
-import { age, elapsed, formatDuration, formatShort } from '../ui/time';
-import { Tag, type Tone } from '../ui/Tag';
+import { age, elapsed, formatDuration, formatShort } from '@bica/ui/time/time';
+import { Badge, type BadgeColor } from '@bica/ui/badge/Badge';
 
 /**
  * One family, after Linear's issue status icons: every state is the same
@@ -72,17 +72,17 @@ export const STATUS: Record<
   {
     label: string;
     word: string;
-    tone?: Extract<Tone, 'accent' | 'warn' | 'danger'>;
+    color?: Extract<BadgeColor, 'blue' | 'yellow' | 'rose'>;
   }
 > = {
   running: { label: 'Running', word: 'Running' },
   retrying: {
     label: 'Retrying after a provider error',
     word: 'Retrying',
-    tone: 'warn',
+    color: 'yellow',
   },
-  error: { label: 'Failed', word: 'Failed', tone: 'danger' },
-  waiting: { label: 'Waiting for you', word: 'Waiting', tone: 'accent' },
+  error: { label: 'Failed', word: 'Failed', color: 'rose' },
+  waiting: { label: 'Waiting for you', word: 'Waiting', color: 'blue' },
   done: { label: 'Unread', word: 'Unread' },
   idle: { label: 'Idle', word: '' },
 };
@@ -134,7 +134,7 @@ export function StatusTag(props: {
   const kind = (): SessionStatus | 'clock' | 'age' =>
     props.status === 'running' && props.since
       ? 'clock'
-      : STATUS[props.status].tone
+      : STATUS[props.status].color
         ? props.status
         : 'age';
   const text = (k: SessionStatus | 'clock' | 'age') =>
@@ -171,9 +171,13 @@ export function StatusTag(props: {
               }
             >
               {(tag) => (
-                <Tag tone={tag().tone!} class={fade ? 'appear' : undefined}>
+                <Badge
+                  variant="caption"
+                  color={tag().color!}
+                  class={fade ? 'appear' : undefined}
+                >
                   {tag().word}
-                </Tag>
+                </Badge>
               )}
             </Show>
           );

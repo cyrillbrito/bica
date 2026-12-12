@@ -4,7 +4,7 @@ How the components in `@bica/ui` look: BoardUI's design as its designers built i
 
 ## The rule
 
-BoardUI's values win over `docs/UI.md` inside this package: sizes, spacing, line heights, radii, type, colors, shadows, states, and motion. A component ports BoardUI's DOM and classes as written and is measured against BoardUI's real component, by the lab's parity suite ([packages/ui-lab/AGENTS.md](../../ui-lab/AGENTS.md#parity)). Where it can't match, its top comment says why. Bica keeps two things: its token names and Inter. Icons are BoardUI's own, from Remix Icon.
+BoardUI's values win over `docs/UI.md` inside this package: sizes, spacing, line heights, radii, type, colors, shadows, states, and motion. A component ports BoardUI's DOM and classes as written and is measured against BoardUI's real component, by the lab's parity suite ([packages/ui-lab/AGENTS.md](../../ui-lab/AGENTS.md#parity)). Where it can't match, its top comment says why. Bica keeps three things: its token names, Inter, and Lucide's icons in place of BoardUI's Remix ones. The app's `App.css` overrides some token values after importing this theme (the root `docs/UI.md`, Tokens); the kit and the lab never see those.
 
 ## The look
 

@@ -24,12 +24,12 @@ import {
   compactHint,
   compactUnavailable,
 } from './context-usage';
-import { toast } from '../ui/Toast';
-import { buttonClass } from '../ui/Button';
-import Chevron from '../ui/Chevron';
-import { PruneIcon, CompactIcon, DrawnCheckIcon } from '../ui/icons';
-import { Spinner } from '../ui/Spinner';
-import { RollingNumber } from '../ui/RollingNumber';
+import { toast } from '@bica/ui/toast/Toast';
+import { buttonClass } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { PruneIcon, CompactIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
+import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
 
 // What the field shows, in the order it fills. Tool output is its own kind
 // because it's what pruning clears.
@@ -453,7 +453,7 @@ function Action(props: {
     <button
       type="button"
       class={[
-        buttonClass({ size: 'sm' }),
+        buttonClass({ plain: true, size: 'xs', variant: 'ghost' }),
         '-mr-1 max-md:px-1.5',
         props.state === 'done' && 'text-running-ink',
         props.state === 'busy' && 'text-fg',
@@ -471,7 +471,7 @@ function Action(props: {
           <>
             <span class={['inline-flex', s !== 'idle' && 'swap-in']}>
               {s === 'busy' ? (
-                <Spinner />
+                <SpinnerGlyph />
               ) : s === 'done' ? (
                 <DrawnCheckIcon />
               ) : (

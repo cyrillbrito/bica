@@ -9,12 +9,12 @@ import {
   onSettled,
 } from 'solid-js';
 
-import { Button } from '../../ui/Button';
-import { ChevronIcon, SearchIcon } from '../../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import { ChevronIcon, SearchIcon } from '@bica/ui/icons/icons';
 import { useCommands } from './pages';
 import { keyLabel, matches, search, type Command, type Page } from './commands';
-import { createActiveOption } from '../../ui/listKeys';
-import { NoMatches, OptionGroup, optionClass } from '../../ui/Option';
+import { createActiveOption } from '@bica/ui/option/listKeys';
+import { NoMatches, OptionGroup, optionClass } from '@bica/ui/option/Option';
 import { track } from '../../telemetry/telemetry';
 
 let dialog: HTMLDialogElement | undefined;
@@ -186,7 +186,12 @@ export default function CommandPalette() {
             }}
             onKeyDown={onInputKey}
           />
-          <Button size="sm" class="md:hidden" onClick={closePalette}>
+          <Button
+            variant="ghost"
+            size="xs"
+            class="md:hidden"
+            onClick={closePalette}
+          >
             Cancel
           </Button>
         </div>

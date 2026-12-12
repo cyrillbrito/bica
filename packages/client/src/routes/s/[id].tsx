@@ -10,8 +10,8 @@ import {
   onSettled,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { createStickToBottom } from '../../ui/stick-to-bottom';
-import { createArrival } from '../../ui/arrive';
+import { createStickToBottom } from '@bica/ui/scroll/stick-to-bottom';
+import { createArrival } from '@bica/ui/motion/arrive';
 import CallBar from '../../voice/CallBar';
 import Composer, { type ComposerApi } from '../../sessions/Composer';
 import ContextChip from '../../context-usage/ContextChip';
@@ -33,26 +33,25 @@ import { archiveBotSession, openBot, useBots } from '../../bots/bots';
 import BotMark from '../../bots/BotMark';
 import { openBotDialog } from '../../bots/BotDialog';
 import WatchingStrip from '../../bots/WatchingStrip';
-import { toast } from '../../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import StuckStrip from '../../sessions/StuckStrip';
 import Queue from '../../sessions/Queue';
 import StatusDot from '../../sessions/StatusDot';
 import AgentBadge from '../../sessions/AgentBadge';
 import { menuItem, useSessionActions } from '../../sessions/actions';
-import { MenuButton, type MenuEntry } from '../../ui/ContextMenu';
+import { MenuButton, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import TitleInput from '../../sessions/TitleInput';
 import TopBar from '../../app/TopBar';
 import ComposerStatus from '../../sessions/ComposerStatus';
-import { IconButton } from '../../ui/Button';
-import Empty from '../../ui/Empty';
+import { Button, buttonClass } from '@bica/ui/button/Button';
+import Empty from '@bica/ui/empty/Empty';
 import {
   ArchiveIcon,
   CloseIcon,
   DeleteIcon,
   PencilIcon,
   SessionIcon,
-} from '../../ui/icons';
-import { buttonClass } from '../../ui/Button';
+} from '@bica/ui/icons/icons';
 import { drawer, setNoPanels } from '../../ui/layout';
 import {
   openFromSearch,
@@ -72,7 +71,7 @@ import {
   useConversation,
   useSessions,
 } from '../../sessions/sessions';
-import { pageFocused } from '../../ui/focus';
+import { pageFocused } from '@bica/ui/focus/focus';
 import Working from '../../sessions/Working';
 import { hasPanels } from '@bica/shared/agents';
 import { isBusy } from '@bica/shared/status';
@@ -326,7 +325,14 @@ export default function Session(props: RouteProps<'/s/:id'>) {
             icon={<SessionIcon />}
             title="Session not found"
             action={
-              <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
+              <a
+                href={paths()}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
+              >
                 <span class="px-0.5">Go home</span>
               </a>
             }
@@ -340,7 +346,11 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       <TopBar
         actions={
           <>
-            <MenuButton size="md" title="Session actions" items={sessionMenu} />
+            <MenuButton
+              size="compact"
+              title="Session actions"
+              items={sessionMenu}
+            />
           </>
         }
       >
@@ -407,7 +417,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
               id={props.params.id!}
               value={summary()?.title ?? ''}
               onClose={() => setRenaming(false)}
-              class="-mx-1.5 max-w-120 py-0.5 font-semibold"
+              class="-mx-1.5 max-w-120 [&_input]:font-semibold"
             />
           </Show>
         </Show>
@@ -579,13 +589,15 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                 workspace={workspace()!.ref}
                 open={o()}
                 actions={
-                  <IconButton
-                    size="md"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="compact"
                     title="Back to the session (Esc)"
                     onClick={closeFile}
                   >
                     <CloseIcon />
-                  </IconButton>
+                  </Button>
                 }
               />
             </section>
@@ -600,13 +612,15 @@ export default function Session(props: RouteProps<'/s/:id'>) {
               <OutsideFile
                 path={path()}
                 actions={
-                  <IconButton
-                    size="md"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="compact"
                     title="Back to the session (Esc)"
                     onClick={closeFile}
                   >
                     <CloseIcon />
-                  </IconButton>
+                  </Button>
                 }
               />
             </section>
@@ -623,13 +637,15 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                 open={o()}
                 href={(x) => sessionFileHref(props.params.id!, x)}
                 actions={
-                  <IconButton
-                    size="md"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="compact"
                     title="Back to the session (Esc)"
                     onClick={closeFile}
                   >
                     <CloseIcon />
-                  </IconButton>
+                  </Button>
                 }
               />
             </section>

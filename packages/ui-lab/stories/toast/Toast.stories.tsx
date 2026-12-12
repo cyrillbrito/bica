@@ -1,70 +1,60 @@
-import type { JSX } from '@solidjs/web';
-import type { Toaster as Queue } from '@ui-sdk/core/toast';
 import { onSettled } from 'solid-js';
 
-import {
-  createToaster,
-  Toaster,
-  type ToastPosition,
-} from '@bica/ui/toast/Toast';
+import { Toaster, toast } from '@bica/ui/toast/Toast';
 
-// Each story has its own queue, filled once it's on screen, and the toasts
-// stay until dismissed so the screenshot catches them.
-function story(
-  fill: (toaster: Queue<JSX.Element>) => void,
-  position?: ToastPosition,
-) {
-  const toaster = createToaster({ duration: Infinity });
+// Toasts share one queue, so each story fills it once it's on screen and
+// empties it when it leaves. They stay until dismissed, so the screenshot
+// catches them.
+function story(fill: () => void) {
   onSettled(() => {
-    fill(toaster);
-    return () => toaster.dismiss();
+    // toast() flushes, which onSettled doesn't allow, so it waits a tick.
+    queueMicrotask(fill);
+    return () => toast.dismiss();
   });
   return (
     <>
       <span class="text-body-regular text-muted">Toasts</span>
-      <Toaster toaster={toaster} position={position} limit={4} />
+      <Toaster />
     </>
   );
 }
 
-function four(toaster: Queue<JSX.Element>) {
-  toaster('Session archived', {
-    description: 'Bring it back from the archive.',
-    action: { label: 'Undo' },
-  });
-  toaster.success('Pull request merged');
-  toaster.info('A new version is ready', {
-    description: 'Restart Bica to update.',
-  });
-  toaster.error("Couldn't reach the server", {
-    description: 'Check the connection and try again.',
-  });
-}
+const STAY = { duration: Infinity };
 
+/** BoardUI's four, in Bica's stack: newest in front, the others peeking. */
 export function States() {
-  return story(four);
-}
-
-/** Ours only: the same stack at the top. */
-export function Top() {
-  return story(four, 'top-center');
-}
-
-/** Ours only: BoardUI has no loading toast, and UI SDK's cancel button. */
-export function Loading() {
-  return story((toaster) => {
-    toaster.loading('Pushing to origin…');
-    toaster.warning('Context is almost full', {
-      description: 'Compact the session or start a new one.',
-      cancel: { label: 'Later' },
-      action: { label: 'Compact' },
+  return story(() => {
+    toast("Couldn't reach the server", {
+      ...STAY,
+      description: 'Check the connection and try again.',
+    });
+    toast.info('A new version is ready', {
+      ...STAY,
+      description: 'Restart Bica to update.',
+    });
+    toast.success('Pull request merged', STAY);
+    toast('Session archived', {
+      ...STAY,
+      description: 'Bring it back from the archive.',
+      action: { label: 'Undo', onClick: () => {} },
     });
   });
 }
 
-/** A timed toast, with its countdown along the bottom. */
-export function Countdown() {
-  return story((toaster) => {
-    toaster.success('Changes saved', { duration: 60_000 });
+/** Ours only: one toast, with its action. */
+export function Action() {
+  return story(() => {
+    toast('Session archived', {
+      ...STAY,
+      description: 'Bring it back from the archive.',
+      action: { label: 'Undo', onClick: () => {} },
+    });
+  });
+}
+
+/** Ours only: BoardUI has no loading toast. */
+export function Loading() {
+  return story(() => {
+    toast.loading('Pushing to origin…', STAY);
   });
 }

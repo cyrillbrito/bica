@@ -323,25 +323,28 @@
   }
 }
 
-:root {
-  color-scheme: light dark;
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-}
-body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  -webkit-font-smoothing: antialiased;
-  font-variant-ligatures: contextual;
-  font-kerning: normal;
-}
-button,
-[role='option'] {
-  cursor: pointer;
+/* In the base layer, so a utility such as cursor-not-allowed still wins. */
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    font-variant-ligatures: contextual;
+    font-kerning: normal;
+  }
+  button,
+  [role='option'] {
+    cursor: pointer;
+  }
 }
 
 /* BoardUI's button-press-motion: colors change fast, and a pressed button
@@ -479,5 +482,422 @@ button,
     &::before {
       display: none;
     }
+  }
+}
+
+/* Busy content, text and icons alike: dimmed, with a band of light sweeping
+   across it (a busy Button with no icon). A mask, so the control's own fill stays.
+   Kept under reduced motion: it is a progress signal. */
+@utility shine {
+  mask-image: linear-gradient(90deg, #0000008c 38%, #000 50%, #0000008c 62%);
+  mask-size: 300% 100%;
+  animation: shine 1.6s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+
+/* Motion follows Settings → Appearance (the app sets it): `data-motion` on
+   <html> wins over the system's reduced-motion setting. */
+@custom-variant motion-reduce {
+  &:where([data-motion='reduced'] *) {
+    @slot;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+
+/* The animated icons: Bica's brewing and pouring cups, and the spinner. */
+@theme {
+  /* The eight rays of the thinking pill, lit one after another. */
+  --animate-ray: ray 800ms linear infinite;
+
+  @keyframes ray {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.18;
+    }
+  }
+
+  /* The steam over the brewing cup: each wisp rises and fades. */
+  --animate-steam: steam 900ms ease-out infinite;
+
+  @keyframes steam {
+    from {
+      opacity: 0;
+      transform: translateY(2px);
+    }
+    40% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Coffee filling the pouring cup from the bottom, then starting over. */
+  --animate-fill: fill 2.4s var(--ease-out) infinite;
+
+  @keyframes fill {
+    from {
+      opacity: 0.35;
+      transform: scaleY(0);
+    }
+    80% {
+      opacity: 0.35;
+      transform: scaleY(1);
+    }
+    to {
+      opacity: 0;
+      transform: scaleY(1);
+    }
+  }
+}
+
+/* Motion (docs/UI.md). Entrances only: closing is instant, which reads as
+   fast. Fades stay under reduced motion (they don't move anything); scale
+   and slide are `motion-safe`. */
+
+/* Menus, popovers, dialogs: grow in from where they open. Set
+   transform-origin on the element; modals keep the centre. */
+@utility pop {
+  transition-property: opacity, scale;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      scale: 0.96;
+    }
+  }
+  &::backdrop {
+    transition: opacity 150ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Bottom sheets on the phone: slide up from the edge. */
+@utility sheet {
+  transition-property: opacity, translate;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-drawer);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      opacity: 1;
+      translate: 0 100%;
+    }
+  }
+  &::backdrop {
+    transition: opacity 200ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Things that turn up on their own (a question, a queued prompt, a
+   warning): fade in and settle, so they don't just blink into place. */
+@utility appear {
+  transition-property: opacity, translate;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      translate: 0 4px;
+    }
+  }
+}
+
+/* An icon replacing another in place (a spinner becoming the done icon):
+   it blurs and grows in, so the swap reads as one thing changing. */
+@utility swap-in {
+  display: inline-flex;
+  transition-property: opacity, scale, filter;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  @starting-style {
+    opacity: 0;
+  }
+  @variant motion-safe {
+    @starting-style {
+      scale: 0.25;
+      filter: blur(4px);
+    }
+  }
+}
+
+/* A character or label rolling in where another was: a number ticking
+   (RollingNumber) or a phase label (ThinkingLoader). It comes from below
+   when the value grows and from above when it shrinks: set --roll-from to
+   a negative percentage for that. Instant under reduced motion. */
+@utility roll-in {
+  display: inline-block;
+  @variant motion-safe {
+    animation: roll-in 280ms var(--ease-out) backwards;
+  }
+}
+
+/* The one leaving as the next rolls in. Absolute, so the box sizes to the
+   incoming text; removed on animationend (or right away when reduced). */
+@utility roll-out {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  animation: roll-out 200ms var(--ease-out) forwards;
+  @variant motion-reduce {
+    animation-duration: 1ms;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    translate: 0 var(--roll-from, 60%);
+    filter: blur(2px);
+  }
+}
+@keyframes roll-out {
+  to {
+    opacity: 0;
+    translate: 0 calc(var(--roll-from, 60%) * -1);
+    filter: blur(2px);
+  }
+}
+
+/* A box whose width JS sets to its content's (a rolling number, a phase
+   label): it glides to the new size instead of snapping. */
+@utility morph {
+  @variant motion-safe {
+    transition: width 240ms var(--ease-out);
+  }
+}
+
+/* The segmented thumb gliding between options. Left and right move apart:
+   the edge facing the target leads, so it stretches a little and settles.
+   JS sets left, right and data-dir. */
+@utility glide {
+  @variant motion-safe {
+    transition-property: left, right, scale;
+    transition-duration: 220ms, 220ms, 150ms;
+    transition-timing-function: var(--ease-out);
+    &[data-dir='right'] {
+      transition-duration: 280ms, 180ms, 150ms;
+    }
+    &[data-dir='left'] {
+      transition-duration: 180ms, 280ms, 150ms;
+    }
+  }
+}
+
+/* An SVG stroke drawing itself in (the check of a finished toast or
+   thinking pill). Give the path pathLength="1". Drawn at once when reduced. */
+@utility draw {
+  stroke-dasharray: 1;
+  @variant motion-safe {
+    animation: draw 320ms var(--ease-out) 120ms backwards;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* A block of a reply arriving while it streams: its elements fade in (and
+   unblur when motion is on), so text grows in instead of popping. Laid out
+   like `contents`. */
+@utility stream-in {
+  display: contents;
+  & > * {
+    animation: stream-in 240ms var(--ease-out) backwards;
+  }
+  @variant motion-safe {
+    & > * {
+      animation-name: stream-in-blur;
+    }
+  }
+}
+
+@keyframes stream-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes stream-in-blur {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+
+/* A cell of a field or a segment of a meter (the context window). A new
+   fill sweeps through cell by cell (--i is its index), so a compaction
+   clears from the end instead of blinking. While a part is being compacted
+   or cleaned its cells breathe in a wave; that's a progress signal, so
+   under reduced motion they still fade, without shrinking. */
+@utility cell {
+  border-radius: var(--radius-cell);
+  transition:
+    background-color 380ms var(--ease-out) calc(var(--i, 0) * 2ms),
+    opacity 220ms var(--ease-out),
+    scale 300ms var(--ease-out);
+  &[data-busy] {
+    animation: cell-wave 900ms ease-in-out calc(var(--i, 0) * 15ms) infinite;
+  }
+  @variant motion-safe {
+    &[data-busy] {
+      animation-name: cell-wave-shrink;
+    }
+  }
+}
+
+@keyframes cell-wave {
+  50% {
+    opacity: 0.28;
+  }
+}
+@keyframes cell-wave-shrink {
+  50% {
+    opacity: 0.28;
+    scale: 0.72;
+  }
+}
+
+/* A part unfolding in place: the rows inside get room as it opens, and it
+   fades in. Wrap the content in one child. Closing is instant. Set `inert`
+   while closed. */
+@utility fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+  &[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: opacity 200ms var(--ease-out) 40ms;
+  }
+  @variant motion-safe {
+    &[data-open] {
+      transition:
+        grid-template-rows 240ms var(--ease-out),
+        opacity 200ms var(--ease-out) 40ms;
+    }
+  }
+}
+
+/* A <details> that opens smoothly instead of snapping. Height moves, so
+   motion-safe only. Browsers without ::details-content just snap. */
+@utility expand {
+  @variant motion-safe {
+    interpolate-size: allow-keywords;
+    &::details-content {
+      block-size: 0;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      transition:
+        block-size 180ms var(--ease-out),
+        content-visibility 180ms allow-discrete;
+    }
+    &[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+@utility chat-column {
+  @apply mx-auto w-full max-w-180 px-3 md:px-6;
+}
+
+/* Bica's additions that the kit's own components use. They aren't
+   BoardUI's, so no BoardUI value is overridden. */
+@theme {
+  --color-danger-ink: light-dark(#a92321, #ffa2a2);
+  /* A page's title, in its header. */
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  /* One big number or greeting per screen. */
+  --text-display: 24px;
+  --text-display--line-height: 30px;
+  --animate-shimmer: shimmer 2s linear infinite;
+
+  @keyframes shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0 0;
+    }
+  }
+}
+
+/* Work in progress: a highlight sweeps across the text. Kept under reduced
+   motion on purpose; it's the only sign the agent is still working. */
+@utility shimmer {
+  background: linear-gradient(
+      90deg,
+      var(--color-muted) 35%,
+      var(--color-fg) 50%,
+      var(--color-muted) 65%
+    )
+    0 0 / 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+
+/* Rows with a context menu: no iOS callout or selection when long-pressed.
+   While held, the row sinks and darkens so the hold reads as "something is
+   coming"; it waits 120ms so a tap or scroll doesn't flash. Ends at the
+   450ms the menu opens (LONG_PRESS_MS). Kept under reduced motion: it's
+   feedback, not decoration. */
+@utility context-target {
+  -webkit-touch-callout: none;
+  @media (pointer: coarse) {
+    -webkit-user-select: none;
+    user-select: none;
+    & * {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    &[data-pressing] {
+      animation: context-press 330ms ease-out 120ms both;
+    }
+    &[data-menu-open] {
+      background-color: var(--color-active);
+    }
+  }
+}
+
+@keyframes context-press {
+  to {
+    scale: 0.97;
+    background-color: var(--color-active);
   }
 }

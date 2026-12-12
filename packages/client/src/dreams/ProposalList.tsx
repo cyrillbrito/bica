@@ -2,11 +2,11 @@ import { For, Show, createMemo } from 'solid-js';
 
 import type { DreamProposal } from '@bica/shared/protocol';
 import { useProjects } from '../projects/projects';
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
-import Empty from '../ui/Empty';
-import { MoonIcon } from '../ui/icons';
-import { listClass, rowClass } from '../ui/Card';
+import Empty from '@bica/ui/empty/Empty';
+import { MoonIcon } from '@bica/ui/icons/icons';
+import { listClass, rowClass } from '@bica/ui/list/List';
 import { useSettings } from '../settings';
 import ProposalActions from './ProposalActions';
 import ProposalMeta from './ProposalMeta';
@@ -52,7 +52,11 @@ export default function ProposalList() {
             settings().dreams ? undefined : (
               <a
                 href={paths.settings('dreams')()}
-                class={buttonClass({ variant: 'secondary' })}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
               >
                 <span class="px-0.5">Turn on in Settings</span>
               </a>

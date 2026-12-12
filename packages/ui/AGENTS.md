@@ -1,6 +1,6 @@
 # @bica/ui
 
-Bica's component kit, on trial: BoardUI's look and UI SDK's behavior, on Solid 2. The components and their behavior tests live here; their stories, screenshots, and the comparison with BoardUI live in [packages/ui-lab](../ui-lab/AGENTS.md), which judges them. The app doesn't use the kit yet. Read the root `AGENTS.md` first; this file covers what differs here.
+Bica's component library: BoardUI's look and UI SDK's behavior, on Solid 2. Every shared component the app draws comes from here; `packages/client/src/ui/` keeps only what holds app state. The components and their behavior tests live here; their stories, screenshots, and the comparison with BoardUI live in [packages/ui-lab](../ui-lab/AGENTS.md), which judges them. Read the root `AGENTS.md` first; this file covers what differs here.
 
 ## Docs
 
@@ -28,6 +28,12 @@ An agent builds a component and proves it works without a person checking each s
 
 Commands run from `packages/ui`, or from the root with `--cwd packages/ui`.
 
+## Bica's own pieces
+
+Some components have no BoardUI twin, such as `SettingsCard`, `MenuPopover`, `OptionList`, the toast stack, and `ContextMenu` ([docs/components.md](docs/components.md#bicas-own-pieces) lists them). They follow BoardUI's tokens and surfaces and have behavior tests and stories, but no parity suite. Tokens they need that BoardUI lacks go in the marked "Bica's additions" block at the end of `src/theme.css`, never as a change to a BoardUI value. Bica's own decisions that do override BoardUI, such as AA muted text and the dimmed dark mode, live in the app's `App.css`, not here.
+
+Nothing here may import from the app. Code that runs in Node (Vite's config, the server) can't load this package's `.tsx`, so app code that Node loads mustn't import it either.
+
 ## Porting a BoardUI component
 
 The aim is to keep as much of BoardUI's intent as possible, its markup, classes, type, props, and motion, and to take every behavior and all accessibility from UI SDK. Only the React Aria parts change. These patterns came out of porting the first 22:
@@ -37,7 +43,7 @@ The aim is to keep as much of BoardUI's intent as possible, its markup, classes,
 - UI SDK's checkbox, radio, and switch are the control itself, a `button`, where React Aria's is a label around a hidden input. The label wraps the control, and the focus ring goes on the control.
 - Type is BoardUI's composite utilities (`text-body-medium`), never a size and a weight apart. Add a missing step to `src/theme.css` from BoardUI's typography item.
 - Each BoardUI color role is a token in `src/theme.css` holding its value, with a comment naming BoardUI's token. Add a token for a new role; change an existing one only after checking every component that uses it.
-- BoardUI's own drawings, such as the check tick, the close x, and the select chevron, are copied as written. Its icons are Remix's, from `src/icons/icons.tsx`, named without the `Ri` prefix or the default `Line` style: `RiAddLine` is `AddIcon`, `RiAlertFill` is `AlertFillIcon`.
+- BoardUI's own drawings, such as the check tick, the close x, and the select chevron, are copied as written. Its Remix icons become the Lucide icon for the same thing, from `src/icons/icons.tsx` (see Icons).
 - This package has no `tailwind-merge`, so a default a caller should override goes in `[:where(&)]:`, as Popover's width does.
 - A BoardUI utility that matches `:hover` or `:active` in plain CSS, like `button-press-motion`, also matches `data-force` here, so forced states show it.
 - Colors are BoardUI's exactly, even where a pair misses WCAG AA: the user chose BoardUI's look ([docs/design.md](docs/design.md#colors-and-contrast)). A lint rule that blocks an exact value, such as a radius outside the set, is the user's call: keep the closest value that passes, write it in the top comment and in [docs/design.md](docs/design.md#where-bica-still-differs), and ask.
@@ -49,7 +55,7 @@ The aim is to keep as much of BoardUI's intent as possible, its markup, classes,
 
 - Wrap a component UI SDK ships before building one from `@ui-sdk/core`, and keep its part names so its docs still apply.
 - Its optional `web.css` stays out, since the look is BoardUI's.
-- A stylesheet that hosts these components declares `@layer ui-sdk;` above `@import 'tailwindcss'`, as `playground/playground.css` does. The client's `App.css` doesn't yet.
+- A stylesheet that hosts these components declares `@layer ui-sdk;` above `@import 'tailwindcss'`, as the lab's `playground/lab.css` and the client's `App.css` do.
 - It is a beta, pinned to an exact version. Bump `@ui-sdk/core` and `@ui-sdk/solid` together, then run the tests and the shots.
 
 ## BoardUI
@@ -68,7 +74,7 @@ The free tier is MIT, kept in `LICENSE-boardui`. Never use Pro source or copy a 
 
 ## Icons
 
-Icons are [Remix Icon](https://remixicon.com), BoardUI's set, named for what they show. `src/icons/icons.tsx` turns each SVG file from the `remixicon` package into a Solid component, since `@remixicon/react` is React only: add an icon there with one import and one export. Icons are hidden from screen readers, and the control around one carries the name. The app still uses Lucide.
+Icons are [Lucide](https://lucide.dev/icons), the set the user chose for Bica, in place of BoardUI's Remix: a departure every story with an icon accepts. `src/icons/icons.tsx` draws each shape from the `lucide` package as a Solid component, 16px with a 1.75 stroke unless `class` sizes it, since `lucide-solid` is built for Solid 1: add an icon there with one import and one export, named for what it shows. Components take icons as props of the `Icon` type, so the app passes any of them. Icons are hidden from screen readers, and the control around one carries the name.
 
 ## Tests
 
@@ -86,6 +92,7 @@ Behavior tests run in headless Chromium through Vitest's browser mode and Playwr
 ## Rules
 
 - `ui` never imports app code, `@bica/shared` included. The app imports from it, such as `@bica/ui/select/Select`.
+- The app's `App.css` imports `theme.css` and `@source`s `src/`, then adds Bica's own tokens and overrides only Bica's decisions (AA text, the dimmed dark mode, the accent shade). Those overrides stay out of `theme.css`, which keeps BoardUI's values exactly, so the parity suite compares color for color.
 - `src/` holds only the components and their tests, and `test/` the tests' helper. Stories and the comparison live in `packages/ui-lab`, one folder per component with the same name. Code that several share gets its own folder, like `src/icons/`.
 - Components take `class` and add it after their own classes.
 - Each component's first comment links the BoardUI page it follows, says what UI SDK gives it, and names where it departs from BoardUI.

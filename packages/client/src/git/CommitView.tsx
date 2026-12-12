@@ -6,12 +6,17 @@ import type { GitCommitDetail, WorkspaceRef } from '@bica/shared/protocol';
 import ChangeList from '../files/ChangeList';
 import CodeView from '../files/CodeView';
 import { SplitSwitch, WrapButton, split, wrap } from '../files/OpenFile';
-import { IconButton } from '../ui/Button';
-import { CopyButton } from '../ui/CopyButton';
-import { copyText } from '../ui/clipboard';
+import { Button } from '@bica/ui/button/Button';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import { copyText } from '@bica/ui/clipboard/clipboard';
 import { errorText } from '../ui/errors';
-import { BackIcon, CommitIcon, CopyIcon, ExternalIcon } from '../ui/icons';
-import { Tag } from '../ui/Tag';
+import {
+  BackIcon,
+  CommitIcon,
+  CopyIcon,
+  ExternalIcon,
+} from '@bica/ui/icons/icons';
+import { Badge } from '@bica/ui/badge/Badge';
 import { commitHref, showCommit, type OpenCommit } from './git';
 
 function shortHash(hash: string) {
@@ -98,17 +103,19 @@ export default function CommitView(props: {
             </span>
             <Show when={page()}>
               {(url) => (
-                <IconButton
-                  size="md"
+                <Button
+                  square
+                  variant="ghost"
+                  size="compact"
                   title="Open on remote"
                   onClick={() => openRemote(url())}
                 >
                   <ExternalIcon />
-                </IconButton>
+                </Button>
               )}
             </Show>
             <CopyButton
-              size="md"
+              size="compact"
               title="Copy hash"
               text={() => detail()?.hash ?? props.open.hash}
             />
@@ -118,8 +125,10 @@ export default function CommitView(props: {
       >
         {(path) => (
           <header class="flex h-10 shrink-0 items-center gap-2 border-b border-line pr-3 pl-1.5">
-            <IconButton
-              size="md"
+            <Button
+              square
+              variant="ghost"
+              size="compact"
               title="Back to the commit"
               onClick={() =>
                 navigate(
@@ -131,7 +140,7 @@ export default function CommitView(props: {
               }
             >
               <BackIcon />
-            </IconButton>
+            </Button>
             <span class="min-w-0 flex-1 truncate font-mono text-meta">
               <Show when={file()?.oldPath}>
                 {(old) => <span class="text-muted">{old()} → </span>}
@@ -231,9 +240,13 @@ function Summary(props: {
             <time datetime={new Date(d().time).toISOString()}>{date()}</time>
             <span class="font-mono">{shortHash(d().hash)}</span>
             <Show when={d().unpushed}>
-              <Tag tone="accent" title="On no remote branch yet">
+              <Badge
+                variant="caption"
+                color="blue"
+                title="On no remote branch yet"
+              >
                 Not pushed
-              </Tag>
+              </Badge>
             </Show>
             <Show when={d().parents.length > 1}>
               <span>Merge, against its first parent</span>

@@ -27,7 +27,7 @@ import { useSchedules } from '../../schedules/schedules';
 import { useArtifacts } from '../../artifacts/artifacts';
 import { useProposals } from '../../dreams/dreams';
 import { useTerminals } from '../../terminals/terminals';
-import { contextMenu, type MenuEntry } from '../../ui/ContextMenu';
+import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { closeDrawer, inMacApp, toggleSidebar } from '../../ui/layout';
 import { HistoryButtons, dragRegion } from '../WindowBar';
 import { stored } from '../../ui/stored';
@@ -53,10 +53,10 @@ import {
   DeleteIcon,
   ArchiveIcon,
   type Icon,
-} from '../../ui/icons';
-import { IconButton } from '../../ui/Button';
-import Kbd from '../../ui/Kbd';
-import { age } from '../../ui/time';
+} from '@bica/ui/icons/icons';
+import { Button } from '@bica/ui/button/Button';
+import { Kbd } from '@bica/ui/kbd/Kbd';
+import { age } from '@bica/ui/time/time';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -145,13 +145,16 @@ export function ToolButton(props: {
   class?: string;
 }) {
   return (
-    <IconButton
+    <Button
+      square
+      variant="ghost"
+      size="small"
       title={props.label}
       class={props.class}
       onClick={(e) => props.onClick?.(e)}
     >
       {props.icon({ class: 'size-4.5' })}
-    </IconButton>
+    </Button>
   );
 }
 
@@ -405,7 +408,7 @@ function TreeSession(props: {
             id={s().id}
             value={s().title}
             onClose={() => setRenaming(null)}
-            class="h-7 py-0.5"
+            class="min-w-0"
           />
         </div>
       }
@@ -638,7 +641,7 @@ function ArchivedList(props: { data: Data; projectKey: string }) {
                     id={s().id}
                     value={s().title}
                     onClose={() => setRenaming(null)}
-                    class="h-7 py-0.5"
+                    class="min-w-0"
                   />
                 </div>
               }

@@ -1,14 +1,22 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Project, Workspace } from '@bica/shared/protocol';
 
-import { buttonClass } from '../ui/Button';
-import Chevron from '../ui/Chevron';
-import { BranchIcon, CheckIcon, FolderIcon, PlusIcon } from '../ui/icons';
+import { buttonClass } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
+import {
+  BranchIcon,
+  CheckIcon,
+  FolderIcon,
+  PlusIcon,
+} from '@bica/ui/icons/icons';
 import { isTouch } from '../ui/layout';
-import { createActiveOption } from '../ui/listKeys';
-import { NoMatches, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
-import { matches } from '../ui/search';
+import { createActiveOption } from '@bica/ui/option/listKeys';
+import { NoMatches, optionClass } from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
+import { matches } from '@bica/ui/text/search';
 import { folderName, type Target } from './projects';
 
 interface Item {
@@ -84,7 +92,10 @@ export default function WorkspaceSelect(props: {
       <button
         type="button"
         popovertarget={id}
-        class={[buttonClass({ size: 'md' }), 'max-w-1/2 min-w-0']}
+        class={[
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
+          'max-w-1/2 min-w-0',
+        ]}
         style={{ 'anchor-name': `--${id}` }}
         aria-label="Workspace"
         title={
@@ -106,7 +117,7 @@ export default function WorkspaceSelect(props: {
         <span class="truncate">{label()}</span>
         <Chevron class="rotate-90 text-muted/70" />
       </button>
-      <Popover
+      <MenuPopover
         id={id}
         label="Workspace"
         ref={(el) => (popover = el)}
@@ -117,7 +128,7 @@ export default function WorkspaceSelect(props: {
           if (!isTouch()) input?.focus();
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (input = el)}
           controls={`${id}-list`}
           activeId={nav.activeId()}
@@ -176,7 +187,7 @@ export default function WorkspaceSelect(props: {
             )}
           </For>
         </div>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }

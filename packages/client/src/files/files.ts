@@ -1,4 +1,4 @@
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { pageOf, paths } from '../router';
 import type { WorkspaceRef } from '@bica/shared/protocol';
 import { request, useTopic } from '../socket/socket';

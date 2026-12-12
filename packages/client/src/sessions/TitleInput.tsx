@@ -1,5 +1,5 @@
 import { renameSession } from './sessions';
-import InlineInput from '../ui/InlineInput';
+import InlineInput from '@bica/ui/inline-input/InlineInput';
 
 export default function TitleInput(props: {
   id: string;

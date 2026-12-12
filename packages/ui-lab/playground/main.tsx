@@ -2,7 +2,7 @@ import { render } from '@solidjs/web';
 import { createSignal, For, Show } from 'solid-js';
 
 import '@fontsource-variable/inter';
-import { ArrowDownSIcon } from '@bica/ui/icons/icons';
+import { ChevronDownIcon } from '@bica/ui/icons/icons';
 import './lab.css';
 import { stories } from './stories';
 
@@ -65,7 +65,7 @@ function Playground() {
                       { '-rotate-90': !open().has(component) },
                     ]}
                   >
-                    <ArrowDownSIcon class="size-3.5" />
+                    <ChevronDownIcon class="size-3.5" />
                   </span>
                   {component}
                 </button>

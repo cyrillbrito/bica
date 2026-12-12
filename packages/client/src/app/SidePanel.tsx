@@ -7,11 +7,11 @@ import { openFromSearch } from '../files/files';
 import { filesTab } from '../files/FilesTab';
 import { gitTab } from '../git/GitTab';
 import { useCurrentWorkspace } from '../projects/projects';
-import Empty from '../ui/Empty';
-import Failed from '../ui/Failed';
+import Empty from '@bica/ui/empty/Empty';
+import Failed from '@bica/ui/failed/Failed';
 import { stored } from '../ui/stored';
 import { ToolButton } from './sidebar/Sidebar';
-import { CloseIcon } from '../ui/icons';
+import { CloseIcon } from '@bica/ui/icons/icons';
 import { reportError, track } from '../telemetry/telemetry';
 
 export type PanelTab = 'files' | 'git';

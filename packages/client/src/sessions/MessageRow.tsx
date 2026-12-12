@@ -6,8 +6,8 @@ import { answerRequest } from '../requests/requests';
 import { SessionId } from './step-detail';
 import ErrorReply from './ErrorReply';
 import Markdown from '../markdown/Markdown';
-import { IconButton } from '../ui/Button';
-import { CopyButton } from '../ui/CopyButton';
+import { Button } from '@bica/ui/button/Button';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 import {
   PruneIcon,
   CompactIcon,
@@ -18,15 +18,15 @@ import {
   SessionIcon,
   DetachIcon,
   VoiceIcon,
-} from '../ui/icons';
-import Chevron from '../ui/Chevron';
-import { Spinner } from '../ui/Spinner';
-import { copyText } from '../ui/clipboard';
+} from '@bica/ui/icons/icons';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
+import { copyText } from '@bica/ui/clipboard/clipboard';
 import { paths } from '../router';
 import { imageUrl, openImage } from './images';
-import { clockTime } from '../ui/time';
+import { clockTime } from '@bica/ui/time/time';
 import { formatTokens } from '../ui/format';
-import { contextMenu } from '../ui/ContextMenu';
+import { contextMenu } from '@bica/ui/context-menu/ContextMenu';
 import type { ApprovalRequest } from '@bica/shared/requests';
 import { type Message, type Question } from '@bica/shared/transcript';
 import { promptArrived } from './queue-glide';
@@ -280,13 +280,15 @@ export default function MessageRow(props: {
               </Show>
               <Show when={props.onFork}>
                 {(fork) => (
-                  <IconButton
-                    size="sm"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="xs"
                     title="Fork from here"
                     onClick={() => fork()(end().at)}
                   >
                     <ForkIcon />
-                  </IconButton>
+                  </Button>
                 )}
               </Show>
             </div>
@@ -402,7 +404,7 @@ export default function MessageRow(props: {
               role="status"
             >
               <div class="h-px flex-1 bg-line" />
-              <Spinner />
+              <SpinnerGlyph />
               <span class={c().retry ? undefined : 'shimmer'}>
                 {c().retry
                   ? 'Compacting failed, retrying…'
@@ -420,7 +422,7 @@ export default function MessageRow(props: {
           {(c) => (
             <div class={RULE} role="status">
               <div class="h-px flex-1 bg-line" />
-              <Spinner />
+              <SpinnerGlyph />
               <span class="shimmer">
                 {c().running
                   ? 'Pruning old output at the next turn…'
@@ -459,14 +461,16 @@ function RuleFork(props: {
   return (
     <Show when={props.onFork}>
       {(fork) => (
-        <IconButton
-          size="sm"
+        <Button
+          square
+          variant="ghost"
+          size="xs"
           class="shrink-0 text-muted opacity-0 transition-opacity duration-200 ease-out group-data-show/row:opacity-100 focus-visible:opacity-100 touch:opacity-100"
           title={props.title}
           onClick={() => fork()(props.at)}
         >
           <ForkIcon />
-        </IconButton>
+        </Button>
       )}
     </Show>
   );

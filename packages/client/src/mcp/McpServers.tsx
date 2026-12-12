@@ -2,12 +2,16 @@ import { For, Show, createEffect, createSignal, untrack } from 'solid-js';
 
 import { request } from '../socket/socket';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
-import { Card, addRowClass } from '../ui/Card';
+import { Button } from '@bica/ui/button/Button';
+import {
+  SettingsCard,
+  addRowClass,
+  addTileClass,
+} from '@bica/ui/settings-card/SettingsCard';
 import { errorText } from '../ui/errors';
-import Input from '../ui/Input';
-import TextArea from '../ui/TextArea';
-import { PlusIcon } from '../ui/icons';
+import { Input } from '@bica/ui/input/Input';
+import { Textarea } from '@bica/ui/textarea/Textarea';
+import { PlusIcon } from '@bica/ui/icons/icons';
 
 type Server = {
   name: string;
@@ -105,12 +109,13 @@ export default function McpServers() {
   };
 
   return (
-    <Card
+    <SettingsCard
       title="MCP servers"
       description="Tools from MCP servers, local or remote. Turn on only servers you trust."
       aside={
         <Button
-          size="sm"
+          size="xs"
+          variant="secondary"
           loading={busy() === 'refresh'}
           disabled={!!busy() && busy() !== 'refresh'}
           onClick={() => void run('refresh', refresh)}
@@ -121,11 +126,11 @@ export default function McpServers() {
       footer="The agent calls MCP tools without asking first, unlike connected apps."
     >
       <Show when={loaded() && servers().length === 0}>
-        <p class="px-4 py-3 text-meta text-muted">No servers yet.</p>
+        <p class="px-3.5 py-3 text-meta text-muted">No servers yet.</p>
       </Show>
       <For each={servers()}>
         {(server) => (
-          <div class="flex flex-col gap-2 px-4 py-3">
+          <div class="flex flex-col gap-2 px-3.5 py-3">
             <div class="flex min-w-0 flex-col gap-0.5">
               <span class="truncate font-medium" title={server.name}>
                 {server.name}
@@ -144,14 +149,16 @@ export default function McpServers() {
             </div>
             <div class="flex flex-wrap gap-1">
               <Button
-                size="sm"
+                size="xs"
+                variant="secondary"
                 disabled={!!busy()}
                 onClick={() => edit(server)}
               >
                 Edit
               </Button>
               <Button
-                size="sm"
+                size="xs"
+                variant="secondary"
                 loading={busy() === `enable:${server.name}`}
                 disabled={!!busy() && busy() !== `enable:${server.name}`}
                 onClick={() => {
@@ -170,7 +177,8 @@ export default function McpServers() {
               </Button>
               <Show when={server.enabled}>
                 <Button
-                  size="sm"
+                  size="xs"
+                  variant="secondary"
                   loading={busy() === `reconnect:${server.name}`}
                   disabled={!!busy() && busy() !== `reconnect:${server.name}`}
                   onClick={() =>
@@ -192,7 +200,8 @@ export default function McpServers() {
                 }
               >
                 <Button
-                  size="sm"
+                  size="xs"
+                  variant="secondary"
                   loading={busy() === `signin:${server.name}`}
                   disabled={!!busy() && busy() !== `signin:${server.name}`}
                   onClick={() =>
@@ -215,7 +224,8 @@ export default function McpServers() {
                 </Button>
               </Show>
               <Button
-                size="sm"
+                size="xs"
+                variant="secondary"
                 disabled={!!busy()}
                 onClick={() =>
                   setConfirm({ name: server.name, action: 'remove' })
@@ -250,17 +260,18 @@ export default function McpServers() {
                 <label class="flex min-w-0 flex-col gap-1 text-meta">
                   After signing in, paste the full URL of the page you land on.
                   <Input
-                    class="h-8"
+                    size="small"
                     type="url"
                     required
                     value={callback()}
                     autocomplete="off"
-                    onInput={(event) => setCallback(event.currentTarget.value)}
+                    onValueChange={(value: string) => setCallback(value)}
                   />
                 </label>
                 <div class="flex flex-wrap gap-1">
                   <Button
-                    size="sm"
+                    size="xs"
+                    variant="secondary"
                     type="submit"
                     loading={busy() === `complete:${server.name}`}
                     disabled={
@@ -271,7 +282,8 @@ export default function McpServers() {
                     Complete sign-in
                   </Button>
                   <Button
-                    size="sm"
+                    size="xs"
+                    variant="secondary"
                     disabled={!!busy()}
                     onClick={() => {
                       setSignIn(null);
@@ -292,7 +304,7 @@ export default function McpServers() {
                 </p>
                 <div class="flex flex-wrap gap-1">
                   <Button
-                    size="sm"
+                    size="xs"
                     variant="secondary"
                     loading={busy() === `confirm:${server.name}`}
                     disabled={!!busy() && busy() !== `confirm:${server.name}`}
@@ -314,7 +326,8 @@ export default function McpServers() {
                       : 'Remove server'}
                   </Button>
                   <Button
-                    size="sm"
+                    size="xs"
+                    variant="secondary"
                     disabled={!!busy()}
                     onClick={() => setConfirm(null)}
                   >
@@ -335,33 +348,35 @@ export default function McpServers() {
             onClick={() => edit()}
             class={addRowClass}
           >
-            <PlusIcon />
+            <span class={addTileClass} aria-hidden="true">
+              <PlusIcon />
+            </span>
             Add server
           </button>
         }
       >
-        <form class="flex flex-col gap-3 px-4 py-3" onSubmit={save}>
+        <form class="flex flex-col gap-3 px-3.5 py-3" onSubmit={save}>
           <label class="flex flex-col gap-1 text-meta">
             Name
             <Input
-              class="h-8"
+              size="small"
               value={name()}
               required
               disabled={original() !== null || !!busy()}
-              onInput={(event) => setName(event.currentTarget.value)}
+              onValueChange={(value: string) => setName(value)}
               autocomplete="off"
             />
           </label>
           <label class="flex min-w-0 flex-col gap-1 text-meta">
             Configuration (JSON)
-            <TextArea
-              framed
-              class="min-h-40 max-h-96 w-full p-2 font-mono text-code"
+            <Textarea
+              autoResize
+              class="w-full [&_textarea]:max-h-96 [&_textarea]:min-h-40 [&_textarea]:font-mono [&_textarea]:text-code"
               value={config()}
               required
               disabled={!!busy()}
               spellcheck={false}
-              onInput={(event) => setConfig(event.currentTarget.value)}
+              onValueChange={(value: string) => setConfig(value)}
             />
           </label>
           <p class="text-meta text-muted">
@@ -373,7 +388,7 @@ export default function McpServers() {
           </p>
           <div class="flex flex-wrap gap-1">
             <Button
-              size="sm"
+              size="xs"
               type="submit"
               variant="soft"
               loading={busy() === 'save'}
@@ -382,7 +397,8 @@ export default function McpServers() {
               Save
             </Button>
             <Button
-              size="sm"
+              size="xs"
+              variant="secondary"
               disabled={!!busy()}
               onClick={() => {
                 setEditing(false);
@@ -401,6 +417,6 @@ export default function McpServers() {
           </div>
         )}
       </Show>
-    </Card>
+    </SettingsCard>
   );
 }

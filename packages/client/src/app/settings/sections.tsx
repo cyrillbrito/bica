@@ -4,15 +4,22 @@ import { For, Show } from 'solid-js';
 import Accounts, { WebAccess } from '../../models/Accounts';
 import ConnectedApps from '../../connectors/ConnectedApps';
 import McpServers from '../../mcp/McpServers';
-import { Card, Setting, Toggle } from '../../ui/Card';
+import {
+  SettingsCard,
+  SettingsRow,
+  SettingsToggle,
+} from '@bica/ui/settings-card/SettingsCard';
 import Alert from '../../ui/Alert';
-import { Button } from '../../ui/Button';
-import Input from '../../ui/Input';
+import { Button } from '@bica/ui/button/Button';
+import { Input } from '@bica/ui/input/Input';
 import ModelFavorites from '../../models/ModelFavorites';
 import ModelPicker from '../../models/ModelPicker';
 import ServerCard from '../ServerCard';
 import { paths } from '../../router';
-import { Segmented, segmentClass } from '../../ui/Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import {
   MODE_LABELS,
   MODES,
@@ -36,7 +43,7 @@ import {
   ProviderIcon,
   ServerIcon,
   type Icon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { useVoiceReady } from '../../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -65,60 +72,58 @@ function General() {
   const voiceReady = useVoiceReady();
   return (
     <>
-      <Card title="Appearance" footer="Saved on this device.">
-        <Setting label="Theme" hint="System follows your device.">
-          <Segmented>
+      <SettingsCard title="Appearance" footer="Saved on this device.">
+        <SettingsRow label="Theme" hint="System follows your device.">
+          <SegmentedControl
+            aria-label="Theme"
+            value={theme()}
+            onValueChange={(v) => v && setTheme(v)}
+          >
             <For each={THEMES}>
               {(t) => (
-                <button
-                  class={segmentClass}
-                  data-on={theme() === t.value ? '' : undefined}
-                  aria-pressed={theme() === t.value ? 'true' : 'false'}
-                  onClick={() => setTheme(t.value)}
-                >
+                <SegmentedControlItem value={t.value}>
                   {t.label}
-                </button>
+                </SegmentedControlItem>
               )}
             </For>
-          </Segmented>
-        </Setting>
-        <Setting
+          </SegmentedControl>
+        </SettingsRow>
+        <SettingsRow
           label="Motion"
           hint="System follows your device's Reduce motion setting."
         >
-          <Segmented>
+          <SegmentedControl
+            aria-label="Motion"
+            value={motion()}
+            onValueChange={(v) => v && setMotion(v)}
+          >
             <For each={MOTIONS}>
               {(m) => (
-                <button
-                  class={segmentClass}
-                  data-on={motion() === m.value ? '' : undefined}
-                  aria-pressed={motion() === m.value ? 'true' : 'false'}
-                  onClick={() => setMotion(m.value)}
-                >
+                <SegmentedControlItem value={m.value}>
                   {m.label}
-                </button>
+                </SegmentedControlItem>
               )}
             </For>
-          </Segmented>
-        </Setting>
-        <Toggle
+          </SegmentedControl>
+        </SettingsRow>
+        <SettingsToggle
           label="Hide thinking"
           hint="Leaves the model's thinking out of transcripts. Tool calls still show."
           checked={hideThinking()}
           onChange={setHideThinking}
         />
-        <Toggle
+        <SettingsToggle
           label="Sounds"
           hint="Plays when a session finishes, asks you something, or fails."
           checked={soundOn()}
           onChange={setSoundOn}
         />
-      </Card>
+      </SettingsCard>
       <Show when={voiceReady()}>
         <VoiceSettings />
       </Show>
       <Dreams />
-      <Card
+      <SettingsCard
         title="Telemetry"
         footer={
           <>
@@ -134,21 +139,21 @@ function General() {
           </>
         }
       >
-        <Toggle
+        <SettingsToggle
           label="Usage data and errors"
           hint="Counts of what you use, and Bica's own errors, to see what to fix next. Never your prompts, code, file names, or paths."
           checked={settings().telemetry && !forcedOff()}
           disabled={!!forcedOff()}
           onChange={(on) => void updateSettings({ telemetry: on })}
         />
-        <Toggle
+        <SettingsToggle
           label="Screen recordings"
           hint="Recordings of the app with all text, inputs, and images hidden, to see where it gets in the way. Needs usage data on."
           checked={settings().replays && settings().telemetry && !forcedOff()}
           disabled={!!forcedOff() || !settings().telemetry}
           onChange={(on) => void updateSettings({ replays: on })}
         />
-      </Card>
+      </SettingsCard>
     </>
   );
 }
@@ -160,7 +165,7 @@ function Models() {
     catalog().providers.some((p) => p.id === settings().model.provider);
   return (
     <>
-      <Card>
+      <SettingsCard>
         <Show when={!hasKey()}>
           <div class="p-2">
             <Alert>
@@ -172,7 +177,7 @@ function Models() {
             </Alert>
           </div>
         </Show>
-        <Setting
+        <SettingsRow
           label="Default model"
           hint={
             <>
@@ -193,8 +198,8 @@ function Models() {
             }}
             onChange={(choice) => void updateSettings(choice)}
           />
-        </Setting>
-        <Setting
+        </SettingsRow>
+        <SettingsRow
           label="Fast model"
           hint={
             <>
@@ -220,20 +225,21 @@ function Models() {
           />
           <Show when={settings().fastModel}>
             <Button
-              size="sm"
+              size="xs"
+              variant="secondary"
               onClick={() => void updateSettings({ fastModel: null })}
             >
               Clear
             </Button>
           </Show>
-        </Setting>
-        <Toggle
+        </SettingsRow>
+        <SettingsToggle
           label="Keep the prompt cache for an hour"
           hint="Instead of 5 minutes, so a break doesn't resend the whole context. Writing the cache costs 2x input instead of 1.25x."
           checked={settings().longCache}
           onChange={(on) => void updateSettings({ longCache: on })}
         />
-      </Card>
+      </SettingsCard>
       <ModelFavorites />
     </>
   );
@@ -242,32 +248,31 @@ function Models() {
 function Dreams() {
   const settings = useSettings();
   return (
-    <Card title="Dreams">
-      <Toggle
+    <SettingsCard title="Dreams">
+      <SettingsToggle
         label="Dream every night"
         hint="An agent reads the day's sessions, proposes small changes to project instructions and your own for the Dreams page, and updates bots' memory."
         checked={settings().dreams}
         onChange={(on) => void updateSettings({ dreams: on })}
       />
       <Show when={settings().dreams}>
-        <Setting
+        <SettingsRow
           label="Time"
           hint="On the server's clock. If the machine sleeps then, dreams start when it wakes."
         >
           <Input
             type="time"
-            class="h-8 rounded-lg"
+            size="small"
             value={settings().dreamTime}
-            onChange={(e) => {
-              const time = e.currentTarget.value;
+            onValueChange={(time: string) => {
               if (time) void updateSettings({ dreamTime: time });
             }}
             aria-label="Dream time"
             required
           />
-        </Setting>
+        </SettingsRow>
       </Show>
-    </Card>
+    </SettingsCard>
   );
 }
 
@@ -276,25 +281,29 @@ function Server() {
     <>
       <ServerCard />
       <Show when={import.meta.env.DEV}>
-        <Card
+        <SettingsCard
           title="Test data"
           description="Reopens this tab on made-up data, such as long names, huge lists, or nothing at all. Real sessions are left alone. Only in development."
           bare={
             <div class="flex">
-              <Segmented>
-                <For each={[undefined, ...MODES]}>
+              <SegmentedControl
+                aria-label="Test data"
+                value={testMode() ?? 'off'}
+                onValueChange={(v) =>
+                  v &&
+                  openWithTestData(
+                    v === 'off' ? undefined : (v as (typeof MODES)[number]),
+                  )
+                }
+              >
+                <For each={['off', ...MODES] as const}>
                   {(m) => (
-                    <button
-                      class={segmentClass}
-                      data-on={testMode() === m ? '' : undefined}
-                      aria-pressed={testMode() === m ? 'true' : 'false'}
-                      onClick={() => openWithTestData(m)}
-                    >
-                      {m ? MODE_LABELS[m] : 'Off'}
-                    </button>
+                    <SegmentedControlItem value={m}>
+                      {m === 'off' ? 'Off' : MODE_LABELS[m]}
+                    </SegmentedControlItem>
                   )}
                 </For>
-              </Segmented>
+              </SegmentedControl>
             </div>
           }
         />

@@ -1,9 +1,6 @@
 import { For } from 'solid-js';
 
-import {
-  ErrorWarningFillIcon,
-  CheckboxCircleFillIcon,
-} from '@bica/ui/icons/icons';
+import { AlertIcon, SuccessIcon } from '@bica/ui/icons/icons';
 import { Badge, type BadgeColor } from '@bica/ui/badge/Badge';
 
 const colors: BadgeColor[] = [
@@ -44,11 +41,11 @@ export function WithIcon() {
   return (
     <div class="flex gap-2">
       <Badge color="lime">
-        <CheckboxCircleFillIcon />
+        <SuccessIcon />
         Merged
       </Badge>
       <Badge color="rose" variant="caption">
-        <ErrorWarningFillIcon />
+        <AlertIcon />
         Failed
       </Badge>
     </div>

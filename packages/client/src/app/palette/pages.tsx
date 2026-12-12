@@ -18,7 +18,7 @@ import { useSessionActions } from '../../sessions/actions';
 import { renameSession, useSessions } from '../../sessions/sessions';
 import { useRex, useTerminals } from '../../terminals/terminals';
 import { setTheme, theme, type Theme } from '../../ui/theme';
-import { age } from '../../ui/time';
+import { age } from '@bica/ui/time/time';
 import { useCurrentWorkspace } from '../../projects/projects';
 import { workspaceHref } from '../../files/files';
 import { pageOf, paths } from '../../router';
@@ -43,8 +43,8 @@ import {
   SidebarIcon,
   TerminalIcon,
   ThemeIcon,
-} from '../../ui/icons';
-import { toast } from '../../ui/Toast';
+} from '@bica/ui/icons/icons';
+import { toast } from '@bica/ui/toast/Toast';
 import type { Command, Page } from './commands';
 
 /**

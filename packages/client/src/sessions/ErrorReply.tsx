@@ -1,11 +1,11 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import { errorText, readError } from '../ui/errors';
-import { toast } from '../ui/Toast';
-import { CopyButton } from '../ui/CopyButton';
-import Summary from '../ui/Summary';
-import { AlertIcon } from '../ui/icons';
-import Chevron from '../ui/Chevron';
-import { Button, buttonClass } from '../ui/Button';
+import { toast } from '@bica/ui/toast/Toast';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import Summary from '@bica/ui/summary/Summary';
+import { AlertIcon } from '@bica/ui/icons/icons';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { Button, buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
 
 /**
@@ -57,7 +57,7 @@ export default function ErrorReply(props: {
                 {(run) => (
                   <Button
                     variant="secondary"
-                    size="sm"
+                    size="xs"
                     loading={retrying()}
                     onClick={() => retry(run())}
                   >
@@ -68,7 +68,11 @@ export default function ErrorReply(props: {
               <Show when={error().signIn}>
                 <a
                   href={`${paths.settings()}#providers`}
-                  class={buttonClass({ variant: 'secondary', size: 'sm' })}
+                  class={buttonClass({
+                    plain: true,
+                    variant: 'secondary',
+                    size: 'xs',
+                  })}
                 >
                   Open Providers
                 </a>

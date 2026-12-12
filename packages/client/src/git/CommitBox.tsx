@@ -1,13 +1,15 @@
 import type { JSX } from '@solidjs/web';
 import { Show, createSignal, onCleanup } from 'solid-js';
 
-import { arrive } from '../ui/arrive';
+import { arrive } from '@bica/ui/motion/arrive';
 import Alert from '../ui/Alert';
-import { Button, IconButton } from '../ui/Button';
-import TextArea from '../ui/TextArea';
-import Chevron from '../ui/Chevron';
-import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
-import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
+import {
+  openContextMenu,
+  type MenuEntry,
+} from '@bica/ui/context-menu/ContextMenu';
+import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 
 // The summary line git tools truncate at.
@@ -166,12 +168,12 @@ export default function CommitBox(props: {
           drafting() ? 'border-line-strong' : 'border-line',
         ]}
       >
-        <TextArea
+        <textarea
           ref={(el) => (box = el)}
           name="message"
           rows="2"
           aria-label="Commit message"
-          class="max-h-60 min-h-13 px-3 pt-2.5 pb-1"
+          class="max-h-60 min-h-13 resize-none bg-transparent px-3 pt-2.5 pb-1 leading-snug text-fg outline-none [field-sizing:content] placeholder:text-muted touch:text-read"
           placeholder={
             drafting() && !message()
               ? 'Writing a message…'
@@ -196,7 +198,8 @@ export default function CommitBox(props: {
         <div class="flex h-10 items-center gap-1 px-1.5 touch:h-13">
           <Show when={!noModel()}>
             <Button
-              size="md"
+              variant="ghost"
+              size="compact"
               class={drafted() && 'text-accent!'}
               title={
                 drafted()
@@ -212,7 +215,8 @@ export default function CommitBox(props: {
             </Button>
             <Show when={drafted() && before() !== null && !drafting()}>
               <Button
-                size="md"
+                variant="ghost"
+                size="compact"
                 class="appear"
                 title="Put back what was in the box"
                 onClick={undoDraft}
@@ -237,7 +241,7 @@ export default function CommitBox(props: {
           <div class="flex shrink-0">
             <Button
               variant="soft"
-              size="md"
+              size="compact"
               class={[
                 'min-w-0 rounded-r-none pl-2',
                 done() && !busy() && 'text-running',
@@ -273,9 +277,10 @@ export default function CommitBox(props: {
               </Show>
               <span class="truncate">{label()}</span>
             </Button>
-            <IconButton
+            <Button
+              square
               variant="soft"
-              size="md"
+              size="compact"
               class="rounded-l-none border-l border-surface"
               title="More commit actions"
               aria-haspopup="menu"
@@ -287,7 +292,7 @@ export default function CommitBox(props: {
               }}
             >
               <Chevron open />
-            </IconButton>
+            </Button>
           </div>
         </div>
       </div>

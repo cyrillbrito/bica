@@ -3,9 +3,9 @@ import { Show } from 'solid-js';
 import type { WorkspaceRef } from '@bica/shared/protocol';
 import type { Open } from '../files/files';
 import { asList, toggleAsList } from '../files/ChangeList';
-import { IconButton } from '../ui/Button';
-import Empty from '../ui/Empty';
-import { CommitIcon, ListIcon, TreeIcon } from '../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import Empty from '@bica/ui/empty/Empty';
+import { CommitIcon, ListIcon, TreeIcon } from '@bica/ui/icons/icons';
 import { useGitStatus } from './git';
 import GitPanel from './GitPanel';
 
@@ -32,11 +32,14 @@ function GitTab(props: { workspace: WorkspaceRef; open: Open | undefined }) {
 // In the panel's header while the Git tab is picked.
 function GitTabActions() {
   return (
-    <IconButton
+    <Button
+      square
+      variant="ghost"
+      size="small"
       title={asList() ? 'Show changes as a tree' : 'Show changes as a list'}
       onClick={toggleAsList}
     >
       {asList() ? <TreeIcon /> : <ListIcon />}
-    </IconButton>
+    </Button>
   );
 }

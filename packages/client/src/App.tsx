@@ -4,11 +4,11 @@ import type { JSX } from '@solidjs/web';
 import { Errored, Loading, createMemo, onSettled } from 'solid-js';
 
 import CommandPalette from './app/palette/CommandPalette';
-import ContextMenu from './ui/ContextMenu';
-import Confirm from './ui/Confirm';
+import ContextMenu from '@bica/ui/context-menu/ContextMenu';
+import Confirm from '@bica/ui/confirm/Confirm';
 import DataToggle from './app/DataToggle';
-import Toaster from './ui/Toast';
-import Failed from './ui/Failed';
+import Toaster from '@bica/ui/toast/Toast';
+import Failed from '@bica/ui/failed/Failed';
 import EditProject from './projects/EditProject';
 import BotDialog from './bots/BotDialog';
 import ProjectPicker from './projects/ProjectPicker';

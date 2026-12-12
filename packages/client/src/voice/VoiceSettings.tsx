@@ -1,9 +1,12 @@
-import { For } from 'solid-js';
+import { For, untrack } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
-import { Card, Setting } from '../ui/Card';
-import { Segmented, segmentClass } from '../ui/Segmented';
-import TextArea from '../ui/TextArea';
+import { SettingsCard, SettingsRow } from '@bica/ui/settings-card/SettingsCard';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
+import { Textarea } from '@bica/ui/textarea/Textarea';
 
 const SPEEDS = [
   { label: 'Slow', value: 0.75 },
@@ -18,40 +21,38 @@ export default function VoiceSettings() {
   const voice = () => settings().voice;
 
   return (
-    <Card title="Voice calls" footer="Applies from the next call.">
-      <Setting label="Speed">
-        <Segmented>
+    <SettingsCard title="Voice calls" footer="Applies from the next call.">
+      <SettingsRow label="Speed">
+        <SegmentedControl
+          aria-label="Speed"
+          value={String(voice().speed)}
+          onValueChange={(v) =>
+            v &&
+            void updateSettings({ voice: { ...voice(), speed: Number(v) } })
+          }
+        >
           <For each={SPEEDS} keyed={(s) => s.value}>
             {(s) => (
-              <button
-                type="button"
-                class={segmentClass}
-                data-on={voice().speed === s().value ? '' : undefined}
-                aria-pressed={voice().speed === s().value ? 'true' : 'false'}
-                onClick={() =>
-                  void updateSettings({
-                    voice: { ...voice(), speed: s().value },
-                  })
-                }
-              >
+              <SegmentedControlItem value={String(s().value)}>
                 {s().label}
-              </button>
+              </SegmentedControlItem>
             )}
           </For>
-        </Segmented>
-      </Setting>
-      <label class="flex flex-col gap-2 px-4 py-3">
+        </SegmentedControl>
+      </SettingsRow>
+      <label class="flex flex-col gap-2 px-3.5 py-2.5">
         <span class="flex flex-col gap-0.5">
           <span>Instructions</span>
           <span class="text-meta text-muted">
             Added to what the voice is told: a language, a pace, a role.
           </span>
         </span>
-        <TextArea
+        <Textarea
           rows="3"
-          framed
-          class="max-h-60 min-h-20 px-3 py-2.5"
-          value={voice().instructions}
+          autoResize
+          class="[&_textarea]:max-h-60 [&_textarea]:min-h-20"
+          // Read once: a settings update must not wipe what's being typed.
+          defaultValue={untrack(() => voice().instructions)}
           placeholder="E.g. I'm learning French. Talk with me yourself in simple French, speak slowly with clear pauses, and gently correct my mistakes."
           onChange={(e) =>
             void updateSettings({
@@ -60,6 +61,6 @@ export default function VoiceSettings() {
           }
         />
       </label>
-    </Card>
+    </SettingsCard>
   );
 }

@@ -7,14 +7,25 @@ import type {
   ModelChoice,
   ThinkingLevel,
 } from '@bica/shared/protocol';
-import { buttonClass } from '../ui/Button';
-import Chevron from '../ui/Chevron';
-import { CheckIcon, ThoughtIcon } from '../ui/icons';
-import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
-import { Segmented, segmentClass } from '../ui/Segmented';
-import { Switch } from '../ui/Switch';
-import { matches } from '../ui/search';
+import { buttonClass } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
+import {
+  NoMatches,
+  OptionGroup,
+  OptionList,
+  optionClass,
+} from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
+import { Switch } from '@bica/ui/switch/Switch';
+import { matches } from '@bica/ui/text/search';
 import { formatTokens } from '../ui/format';
 
 type Model = ModelCatalog['models'][number];
@@ -131,7 +142,10 @@ export default function ModelPicker(props: {
         popovertarget={id}
         // Shrinks, so a long model name truncates instead of pushing the
         // composer's send button out of view.
-        class={[buttonClass({ size: 'md' }), 'min-w-0 shrink!']}
+        class={[
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
+          'min-w-0 shrink!',
+        ]}
         style={{ 'anchor-name': `--${id}` }}
         title={
           props.value &&
@@ -161,7 +175,7 @@ export default function ModelPicker(props: {
         </Show>
         <Chevron class="-rotate-90 text-muted/70" />
       </button>
-      <Popover
+      <MenuPopover
         ref={(el) => (popover = el)}
         id={id}
         label="Model and effort"
@@ -181,7 +195,7 @@ export default function ModelPicker(props: {
         }
       >
         <Show when={options().length > 12}>
-          <PopoverSearch
+          <MenuPopoverSearch
             label="Search models"
             value={query()}
             onInput={setQuery}
@@ -255,9 +269,10 @@ export default function ModelPicker(props: {
                   Thinking
                 </span>
                 <Switch
+                  size="sm"
                   checked={thinking()}
-                  label="Thinking"
-                  onChange={(next) =>
+                  aria-label="Thinking"
+                  onCheckedChange={(next) =>
                     props.onChange({
                       model: props.value!.model,
                       thinkingLevel: next
@@ -281,35 +296,36 @@ export default function ModelPicker(props: {
                   ]}
                 >
                   <span class="flex-1 text-meta text-muted">Effort</span>
-                  <Segmented>
+                  <SegmentedControl
+                    size="small"
+                    aria-label="Effort"
+                    value={props.value!.thinkingLevel}
+                    onValueChange={(level) => {
+                      if (!level) return;
+                      lastEffort = level;
+                      props.onChange({
+                        model: props.value!.model,
+                        thinkingLevel: level,
+                      });
+                    }}
+                  >
                     <For each={efforts()}>
                       {(level) => (
-                        <button
-                          type="button"
-                          class={segmentClass}
+                        <SegmentedControlItem
+                          value={level}
                           title={EFFORT[level][1]}
-                          data-on={
-                            props.value!.thinkingLevel === level || undefined
-                          }
-                          onClick={() => {
-                            lastEffort = level;
-                            props.onChange({
-                              model: props.value!.model,
-                              thinkingLevel: level,
-                            });
-                          }}
                         >
                           {EFFORT[level][0]}
-                        </button>
+                        </SegmentedControlItem>
                       )}
                     </For>
-                  </Segmented>
+                  </SegmentedControl>
                 </div>
               </div>
             </div>
           </div>
         </Show>
-      </Popover>
+      </MenuPopover>
     </Show>
   );
 }

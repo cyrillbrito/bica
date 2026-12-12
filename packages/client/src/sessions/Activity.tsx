@@ -10,11 +10,11 @@ import {
 } from 'solid-js';
 
 import { useStepDetail } from './step-detail';
-import { createStopwatch, formatDuration } from '../ui/time';
+import { createStopwatch, formatDuration } from '@bica/ui/time/time';
 import type { Activity as ActivityData, Step } from '@bica/shared/transcript';
-import { StepsIcon, ThoughtIcon } from '../ui/icons';
-import Chevron from '../ui/Chevron';
-import { ThinkingLoader } from '../ui/ThinkingLoader';
+import { StepsIcon, ThoughtIcon } from '@bica/ui/icons/icons';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { ThinkingLoader } from '@bica/ui/thinking-loader/ThinkingLoader';
 import ToolCalls, { LABEL, ROW, RowChevron } from './ToolCalls';
 
 // Finished groups this long load folded to their header.

@@ -1,4 +1,4 @@
-import { EASE_OUT, reducedMotion } from '../ui/motion';
+import { EASE_OUT, reducedMotion } from '@bica/ui/motion/motion';
 
 /*
  * A queued prompt the agent takes glides from its line above the composer

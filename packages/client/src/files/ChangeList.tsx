@@ -2,7 +2,7 @@ import { createMemo, untrack } from 'solid-js';
 
 import type { GitChange } from '@bica/shared/protocol';
 import FileTree, { type TreeStatus } from './FileTree';
-import type { MenuEntry } from '../ui/ContextMenu';
+import type { MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { stored } from '../ui/stored';
 
 export const TREE_STATUS: Record<GitChange['status'], TreeStatus> = {

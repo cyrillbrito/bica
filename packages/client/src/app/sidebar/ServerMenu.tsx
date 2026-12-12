@@ -12,16 +12,16 @@ import { paths } from '../../router';
 import { useTopic } from '../../socket/socket';
 import { closeDrawer } from '../../ui/layout';
 import { Logo } from '../../ui/Logo';
-import { Popover } from '../../ui/Popover';
-import { Progress } from '../../ui/Progress';
+import { MenuPopover } from '@bica/ui/menu-popover/MenuPopover';
+import { Progress } from '@bica/ui/progress/Progress';
 import {
   ChevronsUpDownIcon,
   ProviderIcon,
   ServerIcon,
   SettingsIcon,
   type Icon,
-} from '../../ui/icons';
-import { timeUntil } from '../../ui/time';
+} from '@bica/ui/icons/icons';
+import { timeUntil } from '@bica/ui/time/time';
 
 function percent(w: PlanWindow) {
   return Math.round(w.utilization * 100);
@@ -206,7 +206,7 @@ export default function ServerMenu() {
           )}
         </Show>
       </Loading>
-      <Popover
+      <MenuPopover
         ref={(el) => (popover = el)}
         id={id}
         label={`Bica on ${location.hostname}`}
@@ -239,7 +239,7 @@ export default function ServerMenu() {
             onClick={go}
           />
         </div>
-      </Popover>
+      </MenuPopover>
     </div>
   );
 }

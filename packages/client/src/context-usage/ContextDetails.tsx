@@ -6,15 +6,20 @@ import type { ContextBreakdown, Item } from '@bica/shared/context-breakdown';
 import { cacheLeft, type ContextUsage } from '@bica/shared/context-usage';
 import { compactHint, compactSession, isCompacting } from './context-usage';
 import { formatCost, formatTokens } from '../ui/format';
-import { formatDuration, tick } from '../ui/time';
+import { formatDuration, tick } from '@bica/ui/time/time';
 import ContextField, { percent } from './ContextField';
-import { Breakdown } from '../ui/Breakdown';
+import { Breakdown } from '@bica/ui/breakdown/Breakdown';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
-import Chevron from '../ui/Chevron';
-import { Dialog, dialogBody } from '../ui/Dialog';
-import Input from '../ui/Input';
-import Summary from '../ui/Summary';
+import { Button } from '@bica/ui/button/Button';
+import Chevron from '@bica/ui/chevron/Chevron';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+} from '@bica/ui/dialog/Dialog';
+import { Input } from '@bica/ui/input/Input';
+import Summary from '@bica/ui/summary/Summary';
 import { errorText } from '../ui/errors';
 
 export interface Spend {
@@ -48,31 +53,26 @@ export default function ContextDetails(props: {
   id: string;
   usage: ContextUsage & ContextBreakdown;
   spend: Spend[];
-  ref: (dialog: HTMLDialogElement) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
-  let dialog!: HTMLDialogElement;
   return (
-    <Dialog
-      ref={(el) => {
-        dialog = el;
-        props.ref(el);
-      }}
-      title="Context"
-    >
-      <div
-        class={[dialogBody, 'flex flex-col divide-y divide-line px-4 *:py-4']}
-      >
-        <ContextField id={props.id} usage={props.usage} />
-        <Biggest
-          items={props.usage.biggest}
-          onJump={(target) => {
-            dialog.close();
-            jump(target);
-          }}
-        />
-        <Cache usage={props.usage} spend={props.spend} />
-        <Compact id={props.id} usage={props.usage} />
-      </div>
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent size="md">
+        <DialogHeader title="Context" />
+        <DialogBody class="flex flex-col divide-y divide-line text-fg *:py-4">
+          <ContextField id={props.id} usage={props.usage} />
+          <Biggest
+            items={props.usage.biggest}
+            onJump={(target) => {
+              props.onOpenChange(false);
+              jump(target);
+            }}
+          />
+          <Cache usage={props.usage} spend={props.spend} />
+          <Compact id={props.id} usage={props.usage} />
+        </DialogBody>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -279,10 +279,12 @@ function Compact(props: { id: string; usage: ContextUsage }) {
       >
         <Input
           ref={(el) => (focus = el)}
-          class="h-8 min-w-0 flex-1 touch:h-11"
+          size="small"
+          class="min-w-0 flex-1 touch:h-11"
           placeholder="What to keep (optional)"
         />
         <Button
+          size="small"
           type="submit"
           variant="secondary"
           loading={isCompacting(props.id, props.usage)}

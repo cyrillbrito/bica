@@ -15,8 +15,8 @@ import {
 } from '../ui/layout';
 import CallPill from '../voice/CallPill';
 import { useInWorkspace } from './Shell';
-import { Button } from '../ui/Button';
-import { SidebarIcon, SidePanelIcon } from '../ui/icons';
+import { Button } from '@bica/ui/button/Button';
+import { SidebarIcon, SidePanelIcon } from '@bica/ui/icons/icons';
 import { ToolButton } from './sidebar/Sidebar';
 
 // The sessions that need you, which the sidebar shows when it's in sight.
@@ -56,6 +56,8 @@ function SidebarButton() {
       }
     >
       <Button
+        variant="ghost"
+        size="small"
         aria-label={label()}
         title={label()}
         class="gap-1 px-2"

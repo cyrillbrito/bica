@@ -2,13 +2,13 @@ import { expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 
 import { mount } from '../../test/mount';
-import { CheckboxCircleFillIcon } from '../icons/icons';
+import { SuccessIcon } from '../icons/icons';
 import { Badge } from './Badge';
 
 test('reads as its text, with its icon hidden', async () => {
   mount(() => (
     <Badge color="lime">
-      <CheckboxCircleFillIcon />
+      <SuccessIcon />
       Merged
     </Badge>
   ));

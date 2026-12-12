@@ -15,13 +15,17 @@ import { useNavigate } from '@solidjs/router';
 import { useSessions } from './sessions';
 import { looksLikeArtifact } from '../artifacts/artifacts';
 import { showPath } from '../files/files';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { useStepDetail } from './step-detail';
-import { createStopwatch, formatDuration, formatLive } from '../ui/time';
+import {
+  createStopwatch,
+  formatDuration,
+  formatLive,
+} from '@bica/ui/time/time';
 import { paths } from '../router';
 import type { ToolCall, ToolStatus } from '@bica/shared/transcript';
 import DiffBlock, { type DiffSource } from '../files/DiffBlock';
-import { CopyButton } from '../ui/CopyButton';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 import {
   CodeIcon,
   DrawnCheckIcon,
@@ -33,10 +37,10 @@ import {
   SessionIcon,
   TerminalIcon,
   ToolIcon,
-} from '../ui/icons';
-import { summaryClass } from '../ui/Summary';
-import Chevron from '../ui/Chevron';
-import { Spinner } from '../ui/Spinner';
+} from '@bica/ui/icons/icons';
+import { summaryClass } from '@bica/ui/summary/Summary';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 
 /** One round of tool calls; calls in the same round ran in parallel. */
 export default function ToolCalls(props: { calls: ToolCall[] }) {
@@ -122,7 +126,7 @@ function ToolRow(props: { call: ToolCall }) {
         <Show when={artifactPath()}>
           {(path) => (
             <Button
-              size="sm"
+              size="xs"
               variant="secondary"
               class="shrink-0"
               onClick={(e) => {
@@ -191,7 +195,7 @@ function CallStatus(props: { call: ToolCall }) {
       <Switch>
         <Match when={running()}>
           <span class="flex items-center gap-1 text-muted [&_svg]:size-3.5">
-            <Spinner />
+            <SpinnerGlyph />
             <Show when={live()}>{(t) => <span>{t()}</span>}</Show>
           </span>
         </Match>

@@ -2,13 +2,13 @@ import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteProps } from '@solidjs/router';
 import { Show, createEffect } from 'solid-js';
 
-import { buttonClass } from '../../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import { openBotDialog } from '../../bots/BotDialog';
 import { openBot, useBot, useBotSession } from '../../bots/bots';
 import TopBar from '../../app/TopBar';
-import Empty from '../../ui/Empty';
-import { BotIcon } from '../../ui/icons';
-import { toast } from '../../ui/Toast';
+import Empty from '@bica/ui/empty/Empty';
+import { BotIcon } from '@bica/ui/icons/icons';
+import { toast } from '@bica/ui/toast/Toast';
 import { paths } from '../../router';
 
 /**
@@ -48,7 +48,14 @@ export default function BotPage(props: RouteProps<'/b/:id'>) {
             icon={<BotIcon />}
             title="Bot not found"
             action={
-              <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
+              <a
+                href={paths()}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
+              >
                 <span class="px-0.5">Go home</span>
               </a>
             }

@@ -1,9 +1,9 @@
 import type { JSX } from '@solidjs/web';
 import { Show, createEffect, createSignal, onSettled, untrack } from 'solid-js';
 
-import { reducedMotion } from '../ui/motion';
-import Chevron from '../ui/Chevron';
-import { CheckIcon, CloseIcon, DrawnCheckIcon } from '../ui/icons';
+import { reducedMotion } from '@bica/ui/motion/motion';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { CheckIcon, CloseIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 
 /*
  * The frame every request card shares (docs/requests.md), after affectUI's

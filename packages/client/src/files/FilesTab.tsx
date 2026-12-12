@@ -2,8 +2,8 @@ import { useNavigate } from '@solidjs/router';
 
 import type { GitStatus, WorkspaceRef } from '@bica/shared/protocol';
 import { repos, useGitStatus } from '../git/git';
-import { copyText } from '../ui/clipboard';
-import { CodeIcon, CopyIcon, FilesIcon } from '../ui/icons';
+import { copyText } from '@bica/ui/clipboard/clipboard';
+import { CodeIcon, CopyIcon, FilesIcon } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../ui/layout';
 import { TREE_STATUS } from './ChangeList';
 import FileTree from './FileTree';

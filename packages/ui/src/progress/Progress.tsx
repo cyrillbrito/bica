@@ -12,7 +12,8 @@
 // Departures: UI SDK's label is a span where BoardUI's is a <label>, with
 // the same classes. The fill is drawn from the track's state rather than
 // UI SDK's indicator, which sets a width where BoardUI translates. BoardUI's
-// ProgressCircle isn't ported yet.
+// ProgressCircle isn't ported yet. `tone` is ours: Bica's meters stay grey
+// until they need you, then turn warn near a limit and danger at it.
 import type { JSX } from '@solidjs/web';
 import {
   Progress as Root,
@@ -23,6 +24,14 @@ import {
 import { omit, Show } from 'solid-js';
 
 export type ProgressSize = 'sm' | 'md' | 'lg';
+export type ProgressTone = 'accent' | 'plain' | 'warn' | 'danger';
+
+const TONE: Record<ProgressTone, string> = {
+  accent: 'text-accent',
+  plain: 'text-muted',
+  warn: 'text-warn',
+  danger: 'text-danger',
+};
 
 // Rail thickness: 4, 6, and 8px.
 const TRACK: Record<ProgressSize, string> = {
@@ -63,6 +72,8 @@ export function Progress(
     isIndeterminate?: boolean;
     /** Rail thickness: 4, 6 (default), or 8px. */
     size?: ProgressSize;
+    /** The fill: BoardUI's accent (default), or grey, warn, and danger for a limit. */
+    tone?: ProgressTone;
     class?: string;
   },
 ) {
@@ -73,6 +84,7 @@ export function Progress(
     'description',
     'isIndeterminate',
     'size',
+    'tone',
     'class',
     'value',
   );
@@ -99,7 +111,8 @@ export function Progress(
       </Show>
       <ProgressTrack
         class={[
-          'relative w-full rounded-full bg-line text-accent',
+          'relative w-full rounded-full bg-line',
+          TONE[props.tone ?? 'accent'],
           TRACK[props.size ?? 'md'],
         ]}
       >

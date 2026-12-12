@@ -8,12 +8,12 @@ import { startCall } from '../voice/voice';
 import { paths } from '../router';
 import Composer, { type ComposerApi } from './Composer';
 import ModelPicker from '../models/ModelPicker';
-import { ClockIcon } from '../ui/icons';
+import { ClockIcon } from '@bica/ui/icons/icons';
 import ScheduleDialog, {
   type SchedulePicker,
 } from '../schedules/ScheduleDialog';
 import { errorText } from '../ui/errors';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 
 export interface StartTarget {
   projectId: string;

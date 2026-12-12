@@ -2,8 +2,8 @@ import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show } from 'solid-js';
 
-import { Drawer, DrawerContent } from '../ui/Drawer';
-import Failed from '../ui/Failed';
+import { Drawer, DrawerContent } from '@bica/ui/drawer/Drawer';
+import Failed from '@bica/ui/failed/Failed';
 import {
   closeDrawer,
   drawer,
@@ -20,7 +20,7 @@ import {
   sidebarWidth,
   sliding,
 } from '../ui/layout';
-import Resizer from '../ui/Resizer';
+import Resizer from '@bica/ui/resizer/Resizer';
 import { reportError } from '../telemetry/telemetry';
 import { useCurrentWorkspace } from '../projects/projects';
 import { pageOf } from '../router';
@@ -89,7 +89,6 @@ export default function Shell(props: { children: JSX.Element }) {
           'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-raised',
           sidebarHidden() && 'md:ml-2',
         ]}
-        style={{ '--sidebar-w': '0px', '--panel-w': '0px' }}
       >
         <div class="@container flex min-h-0 min-w-0 flex-1 flex-col">
           {props.children}
@@ -134,7 +133,7 @@ export default function Shell(props: { children: JSX.Element }) {
         open={drawer() === 'sidebar'}
         onOpenChange={(open) => !open && closeDrawer()}
       >
-        <DrawerContent size="sm" aria-label="Sessions">
+        <DrawerContent size="sm" aria-label="Sessions" class="gap-0! py-0!">
           <Errored
             fallback={(error) => <Failed error={reportError(error())} />}
           >
@@ -149,7 +148,7 @@ export default function Shell(props: { children: JSX.Element }) {
         open={drawer() === 'side-panel'}
         onOpenChange={(open) => !open && closeDrawer()}
       >
-        <DrawerContent aria-label="Workspace" class="h-[80dvh]">
+        <DrawerContent aria-label="Workspace" class="h-[80dvh] gap-0! py-0!">
           <Errored
             fallback={(error) => <Failed error={reportError(error())} />}
           >
