@@ -7,12 +7,12 @@
   /* The window behind the page, after Linear: the sidebar and side panel sit
      flat on it, a step back, and the page is the one raised surface. Darker
      than the page in both themes, so the page always reads as in front. */
-  --color-ground: light-dark(#f4f4f4, #0a0a0a);
+  --color-ground: light-dark(#f4f4f4, #151518);
   /* The page's hairline edge against the ground. */
   --color-frame: light-dark(#0a0a0a14, #ffffff12);
   --color-backdrop-drawer: #00000066;
-  --color-disabled: light-dark(#f7f7f7, #262626);
-  --color-field: light-dark(#ebebeb, #262626);
+  --color-disabled: light-dark(#f7f7f7, #2a2a2f);
+  --color-field: light-dark(#ebebeb, #ffffff14);
   --color-line-active: light-dark(#a1a1a1, #525252);
   --color-faint: light-dark(#a1a1a1, #525252);
   --color-icon: light-dark(#0a0a0a, #fafafa);
@@ -39,7 +39,7 @@
   --color-tint: light-dark(#dbeafe, #1c398e);
   --color-tint-hover: light-dark(#bedbff, #193cb8);
   --color-tint-active: light-dark(#8ec5ff, #1447e6);
-  --color-tint-disabled: light-dark(#eff6ff, #262626);
+  --color-tint-disabled: light-dark(#eff6ff, #2a2a2f);
   --color-tint-ink-disabled: light-dark(#8ec5ff, #525252);
   --color-kbd: light-dark(#d4d4d4, #404040);
   --color-kbd-subtle: light-dark(#ebebeb, #404040);
@@ -53,9 +53,9 @@
     0 1px 0 0 light-dark(#00000005, #0000001a),
     0 1px 12px 0 light-dark(#0000000f, #00000029),
     0 0 1px 0 light-dark(#00000052, #0000006b);
-  --color-rim: light-dark(#ffffff, #27272a);
+  --color-rim: light-dark(#ffffff, #2a2a2f);
   --color-pill: light-dark(#eff6ff, #16245699);
-  --color-panel-hover: light-dark(#ebebeb99, #262626);
+  --color-panel-hover: light-dark(#ebebeb99, #ffffff0f);
   /* BoardUI's KPI and page-title sizes, which the kit doesn't have yet. */
   --text-title-1-medium: 24px;
   --text-title-1-medium--line-height: 30px;
@@ -92,16 +92,16 @@
 }
 
 :root {
-  --color-bg: light-dark(#ffffff, #121212);
-  --color-panel: light-dark(#f7f7f7, #171717);
-  --color-surface: light-dark(#ffffff, #262626);
+  --color-bg: light-dark(#ffffff, #1c1c20);
+  --color-panel: light-dark(#f7f7f7, #212125);
+  --color-surface: light-dark(#ffffff, #2a2a2f);
   --color-well: light-dark(#0a0a0a08, #ffffff0a);
   --color-backdrop: light-dark(#0a0a0a52, #00000080);
-  --color-hover: light-dark(#f7f7f7, #40404099);
-  --color-active: light-dark(#ebebeb, #262626);
-  --color-line: light-dark(#ebebeb, #404040);
-  --color-line-strong: light-dark(#d4d4d4, #737373);
-  --color-fg: light-dark(#0a0a0a, #fafafa);
+  --color-hover: light-dark(#f7f7f7, #ffffff0f);
+  --color-active: light-dark(#ebebeb, #ffffff1a);
+  --color-line: light-dark(#ebebeb, #ffffff1f);
+  --color-line-strong: light-dark(#d4d4d4, #ffffff4d);
+  --color-fg: light-dark(#0a0a0a, #ececef);
   /* Text colors keep 4.5:1 (AA) on the page, the ground, and a card in both
      themes, so muted and colored text can be small. Warn is the exception:
      a yellow can't, so warn is for fills and dots, and text takes warn-ink.
@@ -116,7 +116,7 @@
   --color-warn: light-dark(#f0b100, #f0b100);
   --color-warn-ink: light-dark(#894b00, #fdc700);
   --color-merged-ink: light-dark(#6938a7, #c4b4ff);
-  --color-thumb: light-dark(#ffffff, #404040);
+  --color-thumb: light-dark(#ffffff, #3a3a40);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
