@@ -15,6 +15,7 @@ import BotMark from '../../bots/BotMark';
 import { openBotDialog } from '../../bots/BotDialog';
 import { useBots } from '../../bots/bots';
 import PullRequestBadge from '../../projects/PullRequestBadge';
+import { openProjectPicker } from '../../projects/ProjectPicker';
 import { isRemoving } from '../../projects/remove';
 import { useProjects, whereOf, type Target } from '../../projects/projects';
 import { paths } from '../../router';
@@ -50,10 +51,12 @@ import {
   ChevronIcon,
   MoonIcon,
   DeleteIcon,
+  ArchiveIcon,
   type Icon,
 } from '../../ui/icons';
 import { IconButton } from '../../ui/Button';
 import Kbd from '../../ui/Kbd';
+import { age } from '../../ui/time';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -98,6 +101,19 @@ function createSidebarData() {
   });
   const botSession = (b: Bot) =>
     sessions().find((s) => s.bot === b.id && !s.archivedAt);
+  // Each project's archived sessions, newest first.
+  const archived = createMemo(
+    () => {
+      const by = new Map<string, SessionSummary[]>();
+      for (const s of sessions())
+        if (s.archivedAt && !s.bot && s.agent !== 'dream' && s.projectId)
+          by.set(s.projectId, [...(by.get(s.projectId) ?? []), s]);
+      for (const list of by.values())
+        list.sort((a, b) => b.archivedAt! - a.archivedAt!);
+      return by;
+    },
+    { name: 'sidebarArchived' },
+  );
   // A bot's main folder, for its row's menu: the workspace's usual actions.
   const botWorkspace = (b: Bot) =>
     groups().find(
@@ -115,6 +131,7 @@ function createSidebarData() {
     isOpen,
     botSession,
     botWorkspace,
+    archivedIn: (projectId: string) => archived().get(projectId) ?? [],
     whereOf: (s: SessionSummary) => whereOf(projects(), s),
   };
 }
@@ -284,10 +301,25 @@ function MainNav() {
 
 function Heading(props: { label: string; end?: JSX.Element }) {
   return (
-    <div class="flex h-8 items-center px-2 text-ui font-medium text-muted">
+    <div class="group flex h-8 items-center pr-1 pl-2 text-ui font-medium text-muted touch:h-11">
       <span class="flex-1">{props.label}</span>
       {props.end}
     </div>
+  );
+}
+
+/** A heading's + : shown on hover or focus, always on touch. */
+function HeadingAdd(props: { label: string; onClick: () => void }) {
+  return (
+    <ToolButton
+      icon={PlusIcon}
+      label={props.label}
+      class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
+      onClick={() => {
+        closeDrawer();
+        props.onClick();
+      }}
+    />
   );
 }
 
@@ -296,22 +328,27 @@ function FoldHeading(props: {
   label: string;
   open: boolean;
   onToggle: () => void;
+  end?: JSX.Element;
 }) {
   return (
-    <button
-      class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg touch:h-11"
-      aria-expanded={props.open ? 'true' : 'false'}
-      onClick={() => props.onToggle()}
-    >
-      {props.label}
-      <ChevronIcon
-        class={
-          props.open
-            ? 'size-4 rotate-90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 touch:opacity-100'
-            : 'size-4'
-        }
-      />
-    </button>
+    <div class="group flex items-center pr-1">
+      <button
+        class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg touch:h-11"
+        aria-expanded={props.open ? 'true' : 'false'}
+        onClick={() => props.onToggle()}
+      >
+        {props.label}
+        <ChevronIcon
+          class={
+            props.open
+              ? 'size-4 rotate-90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 touch:opacity-100'
+              : 'size-4'
+          }
+        />
+      </button>
+      <span class="flex-1" />
+      {props.end}
+    </div>
   );
 }
 
@@ -561,9 +598,80 @@ function ProjectTree(props: {
               <WorkspaceTree data={props.data} group={g()} named={named()} />
             )}
           </For>
+          <ArchivedList data={props.data} projectKey={props.section.key} />
         </div>
       </Show>
     </div>
+  );
+}
+
+// Past this, "N more" lists the rest: a busy project archives hundreds.
+const ARCHIVED_SHOWN = 10;
+
+// The project's archived sessions, folded under one quiet row at its end,
+// newest first. Each opens the session, and its menu has Unarchive.
+function ArchivedList(props: { data: Data; projectKey: string }) {
+  const menus = createSidebarMenus({ rename: setRenaming });
+  const [open, setOpen] = createSignal(false, { name: 'archivedOpen' });
+  const [all, setAll] = createSignal(false, { name: 'allArchived' });
+  const list = () => props.data.archivedIn(props.projectKey);
+  const shown = () => (all() ? list() : list().slice(0, ARCHIVED_SHOWN));
+  return (
+    <Show when={list().length}>
+      <button
+        class={[BRANCH_ROW, INDENT[1]]}
+        aria-expanded={open() ? 'true' : 'false'}
+        onClick={() => setOpen(!open())}
+      >
+        <ArchiveIcon class="size-3.5 shrink-0" />
+        <span class="flex-1 truncate">Archived</span>
+        <span class="tabular-nums">{list().length}</span>
+      </button>
+      <Show when={open()}>
+        <For each={shown()} keyed={(s) => s.id}>
+          {(s) => (
+            <Show
+              when={renaming() !== s().id}
+              fallback={
+                <div class={[LEAF_ROW, INDENT[2], 'bg-active']}>
+                  <TitleInput
+                    id={s().id}
+                    value={s().title}
+                    onClose={() => setRenaming(null)}
+                    class="h-7 py-0.5"
+                  />
+                </div>
+              }
+            >
+              <a
+                href={paths.s(s().id)()}
+                aria-current={props.data.isOpen(s()) ? 'page' : undefined}
+                class={[
+                  LEAF_ROW,
+                  INDENT[2],
+                  'context-target text-muted! hover:text-fg! aria-[current=page]:text-fg!',
+                ]}
+                title={props.data.whereOf(s())}
+                onClick={closeDrawer}
+                {...contextMenu(() => menus.sessionMenu(s()))}
+              >
+                <span dir="auto" class="flex-1 truncate">
+                  {s().title || 'New session'}
+                </span>
+                <span class="text-meta tabular-nums">
+                  {age(s().archivedAt!)}
+                </span>
+              </a>
+            </Show>
+          )}
+        </For>
+        <Show when={!all() && list().length > ARCHIVED_SHOWN}>
+          <button class={[BRANCH_ROW, INDENT[2]]} onClick={() => setAll(true)}>
+            {list().length - ARCHIVED_SHOWN} more
+          </button>
+        </Show>
+      </Show>
+    </Show>
   );
 }
 
@@ -643,13 +751,20 @@ function BotList(props: { data: Data }) {
   const shown = () =>
     all() ? ranked() : ranked().filter((b, i) => i < BOTS_SHOWN || isOpen(b));
   const hidden = () => ranked().length - shown().length;
+  const newBot = () => (
+    <HeadingAdd label="New bot" onClick={() => openBotDialog()} />
+  );
   return (
-    <Show when={props.data.bots().length}>
+    <Show
+      when={props.data.bots().length}
+      fallback={<Heading label="Bots" end={newBot()} />}
+    >
       <div class="flex flex-col gap-px">
         <FoldHeading
           label="Bots"
           open={botsOpen()}
           onToggle={() => setBotsOpen(!botsOpen())}
+          end={newBot()}
         />
         <Show when={botsOpen()}>
           <For each={shown()} keyed={(b) => b.id}>
@@ -769,7 +884,12 @@ export default function Sidebar() {
           <MainNav />
           <BotList data={data} />
           <div class="flex flex-col gap-px">
-            <Heading label="Projects" />
+            <Heading
+              label="Projects"
+              end={
+                <HeadingAdd label="Add project" onClick={openProjectPicker} />
+              }
+            />
             <For each={data.sections()} keyed={(s) => s.key}>
               {(s) => <ProjectTree data={data} section={s()} />}
             </For>
