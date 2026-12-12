@@ -13,7 +13,7 @@ A chip in the session's top bar shows how much of the context window is used. It
 
 {/* TODO(visual): the context chip in three states: green with a cache countdown, yellow, and red with a snowflake */}
 
-The model's provider keeps a copy of the context for a while, the prompt cache, and rereading it from there costs about a tenth of sending it fresh. While the session is idle, the chip counts down the cache's last minutes, and shows a snowflake once it has expired. Your next prompt then pays full price for the whole session. The countdown shows only for Anthropic's models, whose cache lifetime is known. Bica asks Anthropic to keep it for an hour instead of 5 minutes, so a break doesn't cost the whole session again, though writing to that cache costs more. Turn off Keep the cache for an hour in Settings → Models to go back.
+The model's provider keeps a copy of the context for a while, the prompt cache, and rereading it from there costs about a tenth of sending it fresh. While the session is idle, the chip counts down the cache's last minutes, and shows a snowflake once it has expired. Your next prompt then pays full price for the whole session. The countdown shows only for Anthropic's models, whose cache lifetime is known. Bica asks Anthropic to keep it for an hour instead of 5 minutes, so a break doesn't cost the whole session again, though writing to that cache costs more. Turn off Keep the prompt cache for an hour in Settings → Models to go back.
 
 Click the chip for its menu: Compact, Prune, and the details. The details show what fills the window, the biggest prompts, replies, and tool results, and the spend per model. Spend is at API prices, even when you pay through a plan.
 

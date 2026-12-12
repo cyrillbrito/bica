@@ -19,7 +19,7 @@ flowchart TD
 
 ## When it runs
 
-Dream every night, in Settings, turns dreaming on and sets the time. If the machine slept through it, the night runs when it wakes, unless the day has already started.
+Dream every night, in Settings → General, turns dreaming on and sets the time. If the machine slept through it, the night runs when it wakes, unless the day has already started.
 
 A night runs each project's dream, then each bot's, then yours, one at a time. Each dream reads its target's window, the time since that target's last finished dream. A target with nothing new is skipped and costs nothing. A dream that fails or runs too long keeps its window for the next night.
 

@@ -34,7 +34,7 @@ Everything in `packages/client/src/ui/`, by job. Reach for these before styling 
 | Actions | `Button` (variants `primary`, `soft`, `outline`, `ghost`, `danger`; sizes `sm`, `md`, `lg`; `loading`), `IconButton` (`title` is its label; `loading` too), `CopyButton` (the icon turns into a drawn check, no toast), `Kbd` (a key hint, hidden on touch) |
 | Fields | `Input` and `fieldFrame`, `TextArea` (grows as you type; `framed` or bare inside a box), `Field` with `checkKey` (a labelled input whose check draws in when the value looks right, and rings red with the reason when it doesn't), `InlineInput` (rename in place), `Select`, `Switch`, `CheckMark` (the box or dot of a checkbox or radio row), `Segmented` with `SegmentCount` |
 | Lists and menus | `optionClass`, `OptionList` (its hover fill glides from row to row), `OptionGroup`, `NoMatches`, `ContextMenu` with `MenuButton`, `Summary` and `summaryClass` (the row of a `<details>`), `Chevron`, `Divider` (a list heading drawn as a rule) |
-| Surfaces | `Dialog` and `dialogBody`, `confirmAction` (a yes or no question in a `Dialog`), `Popover` with `PopoverSearch`, `Card` with `Setting` and `Toggle` (a settings section: a grey tray with the title, holding a white card of rows), `Strip` (one line on a tray: an icon, a label, an action), `Empty` (a quiet message, or with `icon`, `title`, and `action` a small empty state), `Failed` |
+| Surfaces | `Dialog` and `dialogBody`, `confirmAction` (a yes or no question in a `Dialog`), `Popover` with `PopoverSearch`, `Card` with `Setting`, `Toggle`, and `addRowClass` (a settings section: a title on the page over a flat white card of rows, ending in a + Add row when it holds a list), `Strip` (one line on a tray: an icon, a label, an action), `Empty` (a quiet message, or with `icon`, `title`, and `action` a small empty state), `Failed` |
 | Status | `Spinner`, `ThinkingLoader`, `Tag` with `tagClass` (a calm tinted label: Waiting, Failed, Open #42), `Alert`, `toast` with `.success`, `.error` (takes whatever was thrown), `.info`, `.loading`, `.promise`, and `.dismiss` |
 | Numbers | `RollingNumber` (digits roll when it changes), `Breakdown` (a total split into ranked parts with a gliding bar) |
 | Keyboard | `createActiveOption` (a list a search field drives, as a combobox: ↑ and ↓ move a highlight that wraps, Enter picks, focus stays in the field), `moveFocus` (menus and tabs whose rows take focus: arrows step and wrap, Home and End jump) |
@@ -96,7 +96,7 @@ From the canvas, a surface steps one way: out, raised toward you, or in, sunk be
 - Canvas (`bg`): the centre, where you read.
 - Chrome (`panel`): the sidebar, the side panel, and toolbars, a step darker so the eye goes to the centre. It is solid, so the tray of a floating menu, dialog, or the command palette uses it too.
 - Raised (`surface` with a shadow): what you act on or what floats: the composer, cards, your prompts, menus, dialogs.
-- Wells (`well`): what sits sunk in its holder: code blocks, inline code, table heads, and the in-page trays of a settings card or a question. It is a wash, not a grey, so it reads as one step in on the canvas, in the sidebar, or in a white card.
+- Wells (`well`): what sits sunk in its holder: code blocks, inline code, table heads, and the in-page tray of a question. It is a wash, not a grey, so it reads as one step in on the canvas, in the sidebar, or in a white card.
 - Stack at most two steps. A well in a raised card is fine; a card in a well in a card turns muddy.
 
 ### Radius

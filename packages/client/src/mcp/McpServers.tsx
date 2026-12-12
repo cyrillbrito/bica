@@ -3,10 +3,11 @@ import { For, Show, createEffect, createSignal, untrack } from 'solid-js';
 import { request } from '../socket/socket';
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
-import { Card } from '../ui/Card';
+import { Card, addRowClass } from '../ui/Card';
 import { errorText } from '../ui/errors';
 import Input from '../ui/Input';
 import TextArea from '../ui/TextArea';
+import { PlusIcon } from '../ui/icons';
 
 type Server = {
   name: string;
@@ -106,7 +107,7 @@ export default function McpServers() {
   return (
     <Card
       title="MCP servers"
-      description="Tools from local programs or remote MCP servers. Enable only servers you trust."
+      description="Tools from MCP servers, local or remote. Turn on only servers you trust."
       aside={
         <Button
           size="sm"
@@ -117,10 +118,10 @@ export default function McpServers() {
           Refresh
         </Button>
       }
-      footer="MCP calls have no per-call approvals. Composio's connected-app approvals do not apply."
+      footer="The agent calls MCP tools without asking first, unlike connected apps."
     >
       <Show when={loaded() && servers().length === 0}>
-        <p class="px-3.5 py-3 text-muted">No MCP servers configured.</p>
+        <p class="px-3.5 py-3 text-meta text-muted">No servers yet.</p>
       </Show>
       <For each={servers()}>
         {(server) => (
@@ -130,8 +131,8 @@ export default function McpServers() {
                 {server.name}
               </span>
               <span class="text-meta text-muted">
-                {server.enabled ? server.status : 'Disabled'} ·{' '}
-                {server.toolCount} tools
+                {server.enabled ? server.status : 'Off'} · {server.toolCount}{' '}
+                {server.toolCount === 1 ? 'tool' : 'tools'}
               </span>
               <Show when={server.error}>
                 {(message) => (
@@ -165,7 +166,7 @@ export default function McpServers() {
                     );
                 }}
               >
-                {server.enabled ? 'Disable' : 'Enable'}
+                {server.enabled ? 'Turn off' : 'Turn on'}
               </Button>
               <Show when={server.enabled}>
                 <Button
@@ -286,8 +287,8 @@ export default function McpServers() {
               <div class="flex flex-col gap-2 rounded-lg bg-well p-3">
                 <p class="text-meta">
                   {confirm()?.action === 'enable'
-                    ? 'Enabling trusts this server with host access for local programs, any configured credentials, and tool calls without asking you each time.'
-                    : 'Remove this server and its saved configuration? This cannot be undone.'}
+                    ? 'A local server runs on this machine as you, with its saved credentials, and the agent calls its tools without asking.'
+                    : 'Remove this server and its configuration? This can’t be undone.'}
                 </p>
                 <div class="flex flex-wrap gap-1">
                   <Button
@@ -309,7 +310,7 @@ export default function McpServers() {
                     }}
                   >
                     {confirm()?.action === 'enable'
-                      ? 'Trust and enable'
+                      ? 'Trust and turn on'
                       : 'Remove server'}
                   </Button>
                   <Button
@@ -328,16 +329,15 @@ export default function McpServers() {
       <Show
         when={editing()}
         fallback={
-          <div class="px-3.5 py-3">
-            <Button
-              size="sm"
-              variant="soft"
-              disabled={!!busy()}
-              onClick={() => edit()}
-            >
-              Add server
-            </Button>
-          </div>
+          <button
+            type="button"
+            disabled={!!busy()}
+            onClick={() => edit()}
+            class={addRowClass}
+          >
+            <PlusIcon />
+            Add server
+          </button>
         }
       >
         <form class="flex flex-col gap-3 px-3.5 py-3" onSubmit={save}>
@@ -365,11 +365,11 @@ export default function McpServers() {
             />
           </label>
           <p class="text-meta text-muted">
-            The mcpServers entry other clients use: command, args, env, and cwd
-            for a local program; url and headers for HTTP. Write secrets as $
-            {'{'}VARIABLE{'}'} to read them from Bica's environment. Saving
-            disables the server until you enable it again. Keep &lt;redacted&gt;
-            values to preserve saved secrets.
+            The same entry other MCP clients use: command, args, env, and cwd
+            for a local program, or url and headers for a remote one. Write
+            secrets as ${'{'}VARIABLE{'}'} to read them from Bica's environment,
+            and leave &lt;redacted&gt; values as they are to keep saved ones.
+            Saving turns the server off until you turn it on again.
           </p>
           <div class="flex flex-wrap gap-1">
             <Button

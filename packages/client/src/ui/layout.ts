@@ -1,5 +1,7 @@
 import { createSignal } from 'solid-js';
 
+import { stored } from './stored';
+
 // Wide screens: panels are columns the user can hide.
 export const [sidebarHidden, setSidebarHidden] = createSignal(false);
 export const [sidePanelHidden, setSidePanelHidden] = createSignal(false);
@@ -9,9 +11,13 @@ export const [noPanels, setNoPanels] = createSignal(false);
 // Column widths in px, dragged by the user. The signals hold what the user
 // asked for; the exported `sidebarW` / `sidePanelW` are what is rendered, always
 // within the column's bounds and what fits the window.
-export const sidebarWidth = { min: 200, initial: 256, max: 420 };
+export const sidebarWidth = { min: 220, initial: 272, max: 420 };
 export const sidePanelWidth = { min: 280, initial: 360, max: 720 };
-const [sidebarWanted, setSidebarW] = createSignal(sidebarWidth.initial);
+// The sidebar's width is kept per device, as in Linear.
+const [sidebarWanted, setSidebarW] = stored(
+  'sidebarWidth',
+  sidebarWidth.initial,
+);
 const [sidePanelWanted, setSidePanelW] = createSignal(sidePanelWidth.initial);
 export { setSidebarW, setSidePanelW };
 

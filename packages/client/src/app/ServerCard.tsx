@@ -32,7 +32,7 @@ export default function ServerCard() {
   return (
     <Errored fallback={(error) => <Failed error={error()} />}>
       <Loading>
-        <Card title="Server">
+        <Card>
           <Setting
             label="Address"
             hint={
@@ -48,15 +48,12 @@ export default function ServerCard() {
             label="Runs as"
             hint={
               <>
-                Process {info().pid},{' '}
                 {timeAgo(info().startedAt) === 'now'
-                  ? 'just started'
-                  : `up ${timeAgo(info().startedAt)}`}
-                .
+                  ? 'Just started.'
+                  : `Up ${timeAgo(info().startedAt)}.`}
                 <Show when={info().launchd}>
                   {' '}
-                  Started by launchd as <code>{info().launchd}</code>, so it
-                  keeps running after the Mac app quits.
+                  Keeps running after the Mac app quits.
                 </Show>
               </>
             }
@@ -66,23 +63,21 @@ export default function ServerCard() {
           <Show when={info().commit}>
             {(commit) => (
               <Setting
-                label="Code"
+                label="Commit"
                 hint={
                   <>
-                    <span class="break-words">{commit().subject}</span>,
-                    committed {committed(commit().date)}.
+                    Committed {committed(commit().date)}
                     <Show when={commit().dirty}>
-                      {' '}
-                      With uncommitted changes.
+                      , with uncommitted changes
                     </Show>
+                    .
                     <Show when={info().behind}>
                       {(n) => (
                         <>
                           {' '}
-                          The repo has {n()} newer{' '}
-                          {n() === 1 ? 'commit' : 'commits'};{' '}
-                          {info().runs === 'binary' ? 'rebuild' : 'restart'} to
-                          run {n() === 1 ? 'it' : 'them'}.
+                          {info().runs === 'binary' ? 'Rebuild' : 'Restart'} to
+                          run the {n()} newer {n() === 1 ? 'commit' : 'commits'}
+                          .
                         </>
                       )}
                     </Show>
@@ -92,7 +87,7 @@ export default function ServerCard() {
                 <Show when={info().behind}>
                   {(n) => <Tag tone="warn">{n()} behind</Tag>}
                 </Show>
-                <span class="font-mono text-meta">
+                <span class="font-mono text-meta" title={commit().subject}>
                   {commit().hash.slice(0, 7)}
                 </span>
                 <CopyButton
@@ -104,8 +99,8 @@ export default function ServerCard() {
             )}
           </Show>
           <Setting
-            label="Data"
-            hint={<span class="font-mono break-all">{info().dataDir}</span>}
+            label="Data folder"
+            hint="Where sessions, settings, and sign-ins are saved."
           >
             <CopyButton
               size="sm"

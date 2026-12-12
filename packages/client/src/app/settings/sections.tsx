@@ -4,7 +4,6 @@ import { For, Show } from 'solid-js';
 import {
   CpuIcon,
   Key2Icon,
-  MoonClearIcon,
   PaletteIcon,
   PlugIcon,
   ServerIcon,
@@ -20,6 +19,7 @@ import Input from '../../ui/Input';
 import ModelFavorites from '../../models/ModelFavorites';
 import ModelPicker from '../../models/ModelPicker';
 import ServerCard from '../ServerCard';
+import { paths } from '../../router';
 import { Segmented, segmentClass } from '../../ui/Segmented';
 import {
   MODE_LABELS,
@@ -84,7 +84,7 @@ function General() {
         </Setting>
         <Setting
           label="Motion"
-          hint="System follows your device's reduce motion setting. Full animates here even when it's on."
+          hint="System follows your device's Reduce motion setting."
         >
           <Segmented>
             <For each={MOTIONS}>
@@ -103,13 +103,13 @@ function General() {
         </Setting>
         <Toggle
           label="Hide thinking"
-          hint="Leave the model's thinking out of transcripts. Tool calls still show."
+          hint="Leaves the model's thinking out of transcripts. Tool calls still show."
           checked={hideThinking()}
           onChange={setHideThinking}
         />
         <Toggle
           label="Sounds"
-          hint="A chime when a session finishes, a double tap when it asks you something, a low one when it fails."
+          hint="Plays when a session finishes, asks you something, or fails."
           checked={soundOn()}
           onChange={setSoundOn}
         />
@@ -117,6 +117,7 @@ function General() {
       <Show when={voiceReady()}>
         <VoiceSettings />
       </Show>
+      <Dreams />
       <Card
         title="Telemetry"
         footer={
@@ -135,14 +136,14 @@ function General() {
       >
         <Toggle
           label="Usage data and errors"
-          hint="Counts and timings of what you use in Bica, and its own crashes, to see what to fix and build next. Never your prompts, code, file names, or paths."
+          hint="Counts of what you use, and Bica's own errors, to see what to fix next. Never your prompts, code, file names, or paths."
           checked={settings().telemetry && !forcedOff()}
           disabled={!!forcedOff()}
           onChange={(on) => void updateSettings({ telemetry: on })}
         />
         <Toggle
           label="Screen recordings"
-          hint="Opt-in recordings of the app with every text, input, and image hidden, to see where it gets in the way. Only with usage data on."
+          hint="Recordings of the app with all text, inputs, and images hidden, to see where it gets in the way. Needs usage data on."
           checked={settings().replays && settings().telemetry && !forcedOff()}
           disabled={!!forcedOff() || !settings().telemetry}
           onChange={(on) => void updateSettings({ replays: on })}
@@ -159,17 +160,20 @@ function Models() {
     catalog().providers.some((p) => p.id === settings().model.provider);
   return (
     <>
-      <Card title="Models">
+      <Card>
         <Show when={!hasKey()}>
           <div class="p-2">
             <Alert>
-              The default model's provider isn't connected. Add it under
-              Providers or pick another model.
+              The default model's provider isn't connected. Add it in{' '}
+              <a class="underline" href={paths.settings('providers')()}>
+                Providers
+              </a>{' '}
+              or pick another model.
             </Alert>
           </div>
         </Show>
         <Setting
-          label="New sessions"
+          label="Default model"
           hint={
             <>
               The model and effort a session starts with.
@@ -224,8 +228,8 @@ function Models() {
           </Show>
         </Setting>
         <Toggle
-          label="Keep the cache for an hour"
-          hint="The context stays cached through breaks of up to an hour instead of 5 minutes, so coming back doesn't resend it all. Cache writes cost 2x input instead of 1.25x. Some OpenAI models keep it 24 hours instead."
+          label="Keep the prompt cache for an hour"
+          hint="Instead of 5 minutes, so a break doesn't resend the whole context. Writing the cache costs 2x input instead of 1.25x."
           checked={settings().longCache}
           onChange={(on) => void updateSettings({ longCache: on })}
         />
@@ -241,20 +245,14 @@ function Dreams() {
     <Card title="Dreams">
       <Toggle
         label="Dream every night"
-        hint={
-          <>
-            An agent goes back over the day's sessions. It proposes small
-            changes to each project's instructions and to your own, to review on
-            the Dreams page, and updates bots' memory files.
-          </>
-        }
+        hint="An agent reads the day's sessions, proposes small changes to project instructions and your own for the Dreams page, and updates bots' memory."
         checked={settings().dreams}
         onChange={(on) => void updateSettings({ dreams: on })}
       />
       <Show when={settings().dreams}>
         <Setting
           label="Time"
-          hint="When the night's dreams start, on this machine's clock. If it's asleep then, they start when it wakes."
+          hint="On the server's clock. If the machine sleeps then, dreams start when it wakes."
         >
           <Input
             type="time"
@@ -280,10 +278,10 @@ function Server() {
       <Show when={import.meta.env.DEV}>
         <Card
           title="Test data"
-          description="Reopens Bica on made-up data, to see how screens hold up with long names, huge lists, or nothing at all. Real sessions are left alone, and commands aren't sent. Only in development, for this tab."
+          description="Reopens this tab on made-up data, such as long names, huge lists, or nothing at all. Real sessions are left alone. Only in development."
           bare={
-            <div class="px-2 pb-2">
-              <Segmented class="self-start">
+            <div class="flex">
+              <Segmented>
                 <For each={[undefined, ...MODES]}>
                   {(m) => (
                     <button
@@ -313,58 +311,47 @@ export interface SettingsSection {
   content: () => JSX.Element;
 }
 
-// Today's single list, split so each part fits a screen. The ids are the
+// In the order a new install needs them: a provider before a model. The ids are the
 // URL's last segment: /settings/models.
 export const SECTIONS: SettingsSection[] = [
   {
     id: 'general',
     label: 'General',
-    hint: 'Theme, motion, sounds, voice, and telemetry.',
+    hint: 'Theme, sounds, voice calls, dreams, and telemetry.',
     icon: PaletteIcon,
     content: General,
   },
   {
+    id: 'providers',
+    label: 'Providers',
+    hint: 'Where models come from: plans you sign in to, and API keys.',
+    icon: Key2Icon,
+    content: Accounts,
+  },
+  {
     id: 'models',
     label: 'Models',
-    hint: 'What new sessions run on, and the models you pick from.',
+    hint: 'The model new sessions start with, and the ones the picker offers.',
     icon: CpuIcon,
     content: Models,
   },
   {
-    id: 'providers',
-    label: 'Providers',
-    hint: 'Plans you sign in to, API keys, and web access.',
-    icon: Key2Icon,
-    content: () => (
-      <>
-        <Accounts />
-        <WebAccess />
-      </>
-    ),
-  },
-  {
-    id: 'connections',
-    label: 'Connections',
-    hint: 'Apps and MCP servers the agent can use.',
+    id: 'tools',
+    label: 'Tools',
+    hint: 'Web access, apps, and MCP servers the agent can use.',
     icon: PlugIcon,
     content: () => (
       <>
+        <WebAccess />
         <ConnectedApps />
         <McpServers />
       </>
     ),
   },
   {
-    id: 'dreams',
-    label: 'Dreams',
-    hint: 'The nightly look back over your sessions.',
-    icon: MoonClearIcon,
-    content: Dreams,
-  },
-  {
     id: 'server',
     label: 'Server',
-    hint: 'The machine Bica runs on, and how to reach it.',
+    hint: 'Which server this page talks to, and the code it runs.',
     icon: ServerIcon,
     content: Server,
   },
@@ -372,16 +359,27 @@ export const SECTIONS: SettingsSection[] = [
 
 // Links into the old single page used anchors such as #providers.
 const OLD_ANCHORS: Record<string, string> = {
-  connectors: 'connections',
-  web: 'providers',
+  connectors: 'tools',
+  web: 'tools',
   telemetry: 'general',
   voice: 'general',
-  mcp: 'connections',
+  mcp: 'tools',
   server: 'server',
 };
 
+// Sections that were renamed or folded into another keep their old address.
+const MOVED: Record<string, string> = {
+  connections: 'tools',
+  dreams: 'general',
+};
+
+export function movedSection(id: string) {
+  return MOVED[id];
+}
+
 export function sectionFromAnchor(hash: string) {
-  return OLD_ANCHORS[hash.slice(1)];
+  const anchor = hash.slice(1);
+  return OLD_ANCHORS[anchor] ?? sectionById(anchor)?.id;
 }
 
 export function sectionById(id: string | undefined) {
