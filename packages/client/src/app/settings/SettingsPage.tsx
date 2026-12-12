@@ -63,12 +63,23 @@ export default function SettingsPage(props: { section?: string }) {
             <ArrowLeftSIcon class="size-5" />
           </a>
         </Show>
-        <h1 class="truncate font-semibold">{section()?.label ?? 'Settings'}</h1>
+        {/* From md the page's own header carries the title. */}
+        <h1 class={['truncate', section() && 'md:hidden']}>
+          {section()?.label ?? 'Settings'}
+        </h1>
       </TopBar>
       <div class="flex-1 overflow-y-auto overscroll-contain">
-        <div class="chat-column flex flex-col gap-6 py-8">
+        <div class="chat-column flex flex-col gap-6 pt-4 pb-8 md:pt-10">
           <Show when={section()} fallback={<SectionList />}>
-            {(s) => <>{s().content()}</>}
+            {(s) => (
+              <>
+                <header class="flex flex-col gap-1 px-1">
+                  <h1 class="text-title-2-medium max-md:hidden">{s().label}</h1>
+                  <p class="text-body-2-regular text-muted">{s().hint}</p>
+                </header>
+                {s().content()}
+              </>
+            )}
           </Show>
         </div>
       </div>

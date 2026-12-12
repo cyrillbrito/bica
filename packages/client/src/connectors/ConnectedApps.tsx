@@ -168,11 +168,12 @@ export default function ConnectedApps() {
     <Card
       title="Connected apps"
       description="Apps the agent can read and act in, such as Gmail, Slack, or GitHub. It asks before it creates, changes, or deletes anything."
-      footer="Through Composio. Apps you connect in Composio's own apps don't show here."
+      footer="Connected through Composio. Apps connected on Composio's own site don't show here."
     >
       <Show when={data().keyHint} fallback={<KeyForm />}>
         {(hint) => (
           <div class="flex items-center gap-3 border-b border-line px-3.5 py-3">
+            <AppLogo tile name="Composio" logo={null} />
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="font-medium">Composio</span>
               <span class="truncate text-meta text-muted">

@@ -115,18 +115,14 @@ export default function Accounts() {
   return (
     <Card
       title="Providers"
-      description="Plans you sign in to, and API keys. A plan with more than one account uses the first until it passes 98% of a limit, then the next."
-      footer={
-        <>
-          Kept in <code>.data/auth.json</code>.
-        </>
-      }
+      description="Sign in with a plan, or add an API key. With more than one account on a plan, the first is used until it passes 98% of a limit, then the next."
+      footer="Saved on the server, readable only by you."
     >
       <Show
         when={!empty()}
         fallback={
           <p class="px-3.5 py-3 text-meta text-muted">
-            Nothing is connected yet. Add a provider to start a session.
+            Nothing connected yet. Add a provider to start a session.
           </p>
         }
       >
@@ -157,10 +153,10 @@ export function WebAccess() {
   return (
     <Card
       title="Web access"
-      description="The agents search the web and read pages through Exa. Without its key, both are off. Exa's free plan is enough."
+      description="Web search and page reading go through Exa. Without a key, both are off. Exa's free plan is enough."
       footer={
         <>
-          Kept in <code>.data/auth.json</code>. Usage and credits are on{' '}
+          Usage and credits are on{' '}
           <a
             class="underline underline-offset-2 hover:text-fg"
             href="https://dashboard.exa.ai/billing"
