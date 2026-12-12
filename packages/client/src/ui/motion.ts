@@ -32,3 +32,6 @@ export function reducedMotion() {
 
 /** Runs inline in <head> before first paint. */
 export const motionBootScript = `try{var m=localStorage.getItem('${storageKey(KEY)}');if(m==='full'||m==='reduced')document.documentElement.dataset.motion=m}catch(e){}`;
+
+/** `--ease-out` from App.css, for WAAPI, which can't read a CSS variable. */
+export const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';

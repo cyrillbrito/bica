@@ -1,4 +1,4 @@
-import { reducedMotion } from '../ui/motion';
+import { EASE_OUT, reducedMotion } from '../ui/motion';
 
 /*
  * A queued prompt the agent takes glides from its line above the composer
@@ -9,7 +9,6 @@ import { reducedMotion } from '../ui/motion';
  */
 
 const WAIT_MS = 1500;
-const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
 type Left = { rect: DOMRect; at: number };
 type Arrived = { el: HTMLElement; at: number };
@@ -47,7 +46,7 @@ function glide(el: HTMLElement, from: DOMRect) {
         { transform: `translate(${dx}px, ${dy}px)`, opacity: 0.5 },
         { transform: 'none', opacity: 1 },
       ],
-      { duration: 200, easing: EASE },
+      { duration: 200, easing: EASE_OUT },
     );
   });
 }
