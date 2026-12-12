@@ -1,6 +1,6 @@
 import { createEffect } from 'solid-js';
 
-import { EASE_OUT, reducedMotion } from './motion';
+import { EASE_OUT, reducedMotion } from '@bica/ui/motion/motion';
 
 /**
  * Rows that glide to their new place when a list changes, after affectUI's

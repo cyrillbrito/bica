@@ -5,7 +5,7 @@ import { isBusy } from '@bica/shared/status';
 import { setArchived } from './sessions';
 import { detachTerminal, useTerminals } from '../terminals/terminals';
 import { Button } from '@bica/ui/button/Button';
-import { CheckMark } from '../ui/CheckMark';
+import { CheckMark } from '@bica/ui/check-mark/CheckMark';
 import {
   Dialog,
   DialogBody,
@@ -13,7 +13,7 @@ import {
   DialogFooter,
   DialogHeader,
 } from '@bica/ui/dialog/Dialog';
-import { OptionGroup, OptionList, optionClass } from '../ui/Option';
+import { OptionGroup, OptionList, optionClass } from '@bica/ui/option/Option';
 import { toast } from '../ui/Toast';
 
 type Choice = { ids: string[]; detach: string[] } | null;

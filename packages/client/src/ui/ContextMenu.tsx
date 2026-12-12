@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
 import { Button, type ButtonSize } from '@bica/ui/button/Button';
-import { createHighlight } from './Highlight';
-import { moveFocus } from './listKeys';
+import { createHighlight } from '@bica/ui/option/Highlight';
+import { moveFocus } from '@bica/ui/option/listKeys';
 import { MoreIcon } from '@bica/ui/icons/icons';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 

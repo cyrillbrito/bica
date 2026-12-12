@@ -30,8 +30,8 @@ import {
 import { Spinner } from '../ui/Spinner';
 import Chevron from '../ui/Chevron';
 import { Kbd } from '@bica/ui/kbd/Kbd';
-import { OptionList, optionClass } from '../ui/Option';
-import { Popover } from '../ui/Popover';
+import { OptionList, optionClass } from '@bica/ui/option/Option';
+import { MenuPopover } from '@bica/ui/menu-popover/MenuPopover';
 import { errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
 
@@ -783,7 +783,7 @@ export default function Composer(props: {
               />
             </Button>
           </div>
-          <Popover
+          <MenuPopover
             ref={(el) => (sendMenu = el)}
             id={sendMenuId}
             label="More ways to send"
@@ -854,7 +854,7 @@ export default function Composer(props: {
                 </button>
               </Show>
             </OptionList>
-          </Popover>
+          </MenuPopover>
         </div>
         <drop.Overlay />
       </form>

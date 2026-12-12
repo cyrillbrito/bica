@@ -10,8 +10,16 @@ import type {
 import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
-import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
+import {
+  NoMatches,
+  OptionGroup,
+  OptionList,
+  optionClass,
+} from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -167,7 +175,7 @@ export default function ModelPicker(props: {
         </Show>
         <Chevron class="-rotate-90 text-muted/70" />
       </button>
-      <Popover
+      <MenuPopover
         ref={(el) => (popover = el)}
         id={id}
         label="Model and effort"
@@ -187,7 +195,7 @@ export default function ModelPicker(props: {
         }
       >
         <Show when={options().length > 12}>
-          <PopoverSearch
+          <MenuPopoverSearch
             label="Search models"
             value={query()}
             onInput={setQuery}
@@ -317,7 +325,7 @@ export default function ModelPicker(props: {
             </div>
           </div>
         </Show>
-      </Popover>
+      </MenuPopover>
     </Show>
   );
 }

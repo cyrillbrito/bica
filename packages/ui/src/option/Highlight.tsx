@@ -1,4 +1,4 @@
-import { reducedMotion } from './motion';
+import { reducedMotion } from '../motion/motion';
 
 /**
  * A grey pill that glides from row to row under the pointer, after the

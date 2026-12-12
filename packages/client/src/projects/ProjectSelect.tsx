@@ -15,9 +15,12 @@ import {
   PlusIcon,
   SparkleIcon,
 } from '@bica/ui/icons/icons';
-import { NoMatches, optionClass } from '../ui/Option';
-import { createActiveOption } from '../ui/listKeys';
-import { Popover, PopoverSearch } from '../ui/Popover';
+import { NoMatches, optionClass } from '@bica/ui/option/Option';
+import { createActiveOption } from '@bica/ui/option/listKeys';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
 import { matches } from '../ui/search';
 import { isTouch } from '../ui/layout';
 
@@ -131,7 +134,7 @@ export default function ProjectSelect(props: {
         </span>
         <Chevron class="rotate-90 text-muted/70" />
       </button>
-      <Popover
+      <MenuPopover
         ref={(el) => (popover = el)}
         id={id}
         label="Project"
@@ -144,7 +147,7 @@ export default function ProjectSelect(props: {
           if (!isTouch()) input?.focus();
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (input = el)}
           controls={`${id}-list`}
           activeId={nav.activeId()}
@@ -210,7 +213,7 @@ export default function ProjectSelect(props: {
             }}
           </For>
         </div>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }

@@ -13,8 +13,11 @@ import { checkKey } from '../models/keys';
 import { errorText } from '../ui/errors';
 import { CloseIcon, ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { isTouch } from '../ui/layout';
-import { NoMatches, OptionList, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
+import { NoMatches, OptionList, optionClass } from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
 import { Spinner } from '../ui/Spinner';
 import { Badge } from '@bica/ui/badge/Badge';
 import AppLogo from './AppLogo';
@@ -368,7 +371,7 @@ function ConnectApp(props: { onChoose: (choice: AppChoice) => void }) {
         </span>
         Connect app
       </button>
-      <Popover
+      <MenuPopover
         id={id}
         label="Connect app"
         onToggle={(on) => {
@@ -377,7 +380,7 @@ function ConnectApp(props: { onChoose: (choice: AppChoice) => void }) {
           if (!on) setQuery('');
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (search = el)}
           label="Search apps"
           value={query()}
@@ -406,7 +409,7 @@ function ConnectApp(props: { onChoose: (choice: AppChoice) => void }) {
             )}
           </For>
         </OptionList>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }

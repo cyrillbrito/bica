@@ -9,7 +9,7 @@ import {
   ResolvedRow,
 } from '../requests/RequestCard';
 import { Button } from '@bica/ui/button/Button';
-import { CheckMark } from '../ui/CheckMark';
+import { CheckMark } from '@bica/ui/check-mark/CheckMark';
 import { Input } from '@bica/ui/input/Input';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import { QuestionIcon } from '@bica/ui/icons/icons';

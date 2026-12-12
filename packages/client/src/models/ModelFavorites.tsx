@@ -8,10 +8,18 @@ import {
   addRowClass,
   addTileClass,
 } from '@bica/ui/settings-card/SettingsCard';
-import { CheckMark } from '../ui/CheckMark';
+import { CheckMark } from '@bica/ui/check-mark/CheckMark';
 import { CloseIcon, PlusIcon } from '@bica/ui/icons/icons';
-import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
+import {
+  NoMatches,
+  OptionGroup,
+  OptionList,
+  optionClass,
+} from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
 import { matches } from '../ui/search';
 import { isTouch } from '../ui/layout';
 
@@ -146,7 +154,7 @@ function AddModels(props: {
         </span>
         Add models
       </button>
-      <Popover
+      <MenuPopover
         id={id}
         label="Add models"
         onToggle={(open) => {
@@ -154,7 +162,7 @@ function AddModels(props: {
           if (!open) setQuery('');
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (search = el)}
           label="Search models"
           value={query()}
@@ -195,7 +203,7 @@ function AddModels(props: {
             )}
           </For>
         </OptionList>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }

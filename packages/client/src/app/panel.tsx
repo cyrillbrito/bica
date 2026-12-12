@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 
-import { moveFocus } from '../ui/listKeys';
+import { moveFocus } from '@bica/ui/option/listKeys';
 import { type Icon } from '@bica/ui/icons/icons';
 
 /**

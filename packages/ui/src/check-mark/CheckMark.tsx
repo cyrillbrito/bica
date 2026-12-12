@@ -1,6 +1,6 @@
 import { Show } from 'solid-js';
 
-import { DrawnCheckIcon } from '@bica/ui/icons/icons';
+import { DrawnCheckIcon } from '../icons/icons';
 
 /**
  * The box of a checkbox, or the dot of a radio, inside a row that carries

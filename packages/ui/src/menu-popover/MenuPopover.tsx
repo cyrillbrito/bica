@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 
-import { Input } from '@bica/ui/input/Input';
+import { Input } from '../input/Input';
 
 // Literal classes, so Tailwind sees them: where it opens from its button,
 // and which corner it grows from.
@@ -21,7 +21,7 @@ const WIDTH = { sm: 'md:w-72', md: 'md:w-80', lg: 'md:w-96' };
  * there's no room. A sheet from the bottom on phones. The children sit in
  * the white card (`card` adds to its classes), as in the model picker.
  */
-export function Popover(props: {
+export function MenuPopover(props: {
   id: string;
   label: string;
   place?: keyof typeof PLACE;
@@ -67,7 +67,7 @@ export function Popover(props: {
  * The search field at the top of a Popover. With `controls`, it drives the
  * list by keyboard as a combobox, and `activeId` names the row it's on.
  */
-export function PopoverSearch(props: {
+export function MenuPopoverSearch(props: {
   ref?: (el: HTMLInputElement) => void;
   controls?: string;
   activeId?: string;

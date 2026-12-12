@@ -21,6 +21,9 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `Select` | Select | select |
 | `Tooltip` | Tooltip | tooltip |
 | `Popover` | Popover | popover |
+| `MenuPopover`, `MenuPopoverSearch` | none, Bica's | none |
+| `OptionList`, `optionClass`, `OptionGroup`, `NoMatches`, `createActiveOption`, `moveFocus` | none, Bica's | none |
+| `CheckMark` | none, Bica's | none |
 | `Dialog` | Dialog | modal |
 | `Drawer` | Drawer | drawer |
 | `Toaster`, `toast` | ToastRegion, toast | toast |
@@ -69,3 +72,12 @@ A UI SDK part that renders its own button or field, such as a popover's trigger,
 - A form control goes inside a `Field`, with a `FieldLabel`, and a `FieldDescription` or `FieldError` under it, so the label and messages reach the control.
 - `Dialog` and `Drawer` have a header, a body, and a footer part, and `Card` a header and a footer. The title and close button go in the header, and the actions in the footer.
 - Mount one `Toaster` near the root, then call `toast()` from anywhere.
+
+## Bica's own pieces
+
+Some components have no BoardUI twin: Bica built them, and the app uses them where BoardUI has nothing that fits. They follow BoardUI's tokens and surfaces, and have behavior tests, but no parity suite.
+
+- `MenuPopover` is the app's menu: a white card on a grey tray, anchored with CSS anchor positioning to whatever element names it, which can be a group of buttons such as a split button, on the native `popover` attribute. Its search field drives the list as a combobox through `createActiveOption`. The kit's `Popover` is UI SDK's and anchors to its own trigger, so menus anchored to a group stay on `MenuPopover`.
+- `OptionList` and `optionClass` are its rows, with a hover fill that glides from row to row.
+- `CheckMark` is the box or dot of a checkbox or radio row in a menu.
+- `reducedMotion()` (`src/motion/motion.tsx`) tells JS animations whether to run: `data-motion` on `<html>` wins over the system setting, as the `motion-safe` and `motion-reduce` variants do.

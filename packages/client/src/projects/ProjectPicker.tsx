@@ -12,7 +12,7 @@ import {
   DialogHeader,
 } from '@bica/ui/dialog/Dialog';
 import { ArrowUpIcon, FolderIcon } from '@bica/ui/icons/icons';
-import { NoMatches, OptionList, optionClass } from '../ui/Option';
+import { NoMatches, OptionList, optionClass } from '@bica/ui/option/Option';
 import { Badge } from '@bica/ui/badge/Badge';
 import { errorText } from '../ui/errors';
 

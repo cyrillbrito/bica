@@ -22,8 +22,16 @@ import { TextField } from '@bica/ui/text-field/TextField';
 import { checkKey } from './keys';
 import { ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
-import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
-import { Popover, PopoverSearch } from '../ui/Popover';
+import {
+  NoMatches,
+  OptionGroup,
+  OptionList,
+  optionClass,
+} from '@bica/ui/option/Option';
+import {
+  MenuPopover,
+  MenuPopoverSearch,
+} from '@bica/ui/menu-popover/MenuPopover';
 import { Badge } from '@bica/ui/badge/Badge';
 import { providerLogo } from './provider-logos';
 import { matches } from '../ui/search';
@@ -389,7 +397,7 @@ function AddProvider(props: {
         </span>
         Add provider
       </button>
-      <Popover
+      <MenuPopover
         id={id}
         label="Add provider"
         onToggle={(on) => {
@@ -397,7 +405,7 @@ function AddProvider(props: {
           if (!on) setQuery('');
         }}
       >
-        <PopoverSearch
+        <MenuPopoverSearch
           ref={(el) => (search = el)}
           label="Search providers"
           value={query()}
@@ -446,7 +454,7 @@ function AddProvider(props: {
             )}
           </For>
         </OptionList>
-      </Popover>
+      </MenuPopover>
     </>
   );
 }
