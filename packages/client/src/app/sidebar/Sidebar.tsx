@@ -15,7 +15,6 @@ import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
 import { kept } from '../../files/files';
 import PullRequestBadge from '../../projects/PullRequestBadge';
-import { isRemoving } from '../../projects/remove';
 import { useProjects, whereOf } from '../../projects/projects';
 import { paths } from '../../router';
 import { useChimes } from '../../sessions/alerts';
@@ -164,7 +163,7 @@ function SearchButton() {
 // The sidebar's links. The page you're on gets a quiet grey fill, as in
 // Linear, so the sidebar doesn't compete with the page.
 const NAV =
-  'flex h-9 w-full items-center gap-2 rounded-lg p-2 text-left text-ui font-medium text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
+  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-ui font-medium text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
 
 function NavItem(props: {
   href?: string;
@@ -275,7 +274,7 @@ function FoldHeading(props: {
 }) {
   return (
     <button
-      class="group flex h-8 items-center gap-1 rounded-lg px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg touch:h-11"
+      class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg touch:h-11"
       aria-expanded={props.open ? 'true' : 'false'}
       onClick={() => props.onToggle()}
     >
@@ -294,7 +293,7 @@ function FoldHeading(props: {
 // A row in the tree: muted until it's open, its
 // age in a small pill at the end, or what it needs from you.
 const TREE_ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
 
 function TreeSession(props: { data: Data; session: SessionSummary }) {
   const s = () => props.session;
@@ -367,37 +366,28 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
     </>
   );
   return (
-    <div
-      class={[
-        'flex flex-col gap-0.5 transition-opacity',
-        isRemoving(g().target?.cwd) && 'pointer-events-none opacity-40',
-      ]}
-    >
-      <Show when={props.named} fallback={items()}>
-        <a
-          href={href()}
-          class={[TREE_ROW, 'context-target']}
-          aria-current={
-            href() && location.pathname + location.search === href()
-              ? 'page'
-              : undefined
-          }
-          onClick={closeDrawer}
-          {...contextMenu(() => menus.workspaceMenu(g()))}
-        >
-          <BranchIcon class="size-4 shrink-0" />
-          <span class="flex-1 truncate">
-            {g().branch ?? g().folder ?? 'main'}
-          </span>
-          <Show when={g().pr}>
-            {(pr) => <PullRequestBadge pr={pr()} plain />}
-          </Show>
-        </a>
-        <Show when={g().sessions.length || g().terminals.length}>
-          <Guide>{items()}</Guide>
-        </Show>
+    <Show when={props.named} fallback={items()}>
+      <a
+        href={href()}
+        class={[TREE_ROW, 'context-target']}
+        aria-current={
+          href() && location.pathname + location.search === href()
+            ? 'page'
+            : undefined
+        }
+        onClick={closeDrawer}
+        {...contextMenu(() => menus.workspaceMenu(g()))}
+      >
+        <BranchIcon class="size-4 shrink-0" />
+        <span class="flex-1 truncate">
+          {g().branch ?? g().folder ?? 'main'}
+        </span>
+        <Show when={g().pr}>{(pr) => <PullRequestBadge pr={pr()} />}</Show>
+      </a>
+      <Show when={g().sessions.length || g().terminals.length}>
+        <Guide>{items()}</Guide>
       </Show>
-    </div>
+    </Show>
   );
 }
 
@@ -411,33 +401,22 @@ function ProjectTree(props: {
   section: { key: string; name: string; groups: Group[] };
 }) {
   const menus = createSidebarMenus({ rename: () => {} });
-  const location = useLocation();
-  const statuses = () =>
-    props.section.groups.flatMap((g) => g.sessions.map(props.data.statusOf));
-  // On a folded project, what its sessions hold: blue when one needs you,
-  // as everywhere, and green while one only runs.
-  const dot = () =>
-    statuses().some(needsYou)
-      ? 'bg-accent'
-      : statuses().some(isBusy)
-        ? 'bg-running'
-        : undefined;
-  // Closed by default, so a long list stays short; the one you're in opens
-  // itself.
+  const live = () =>
+    props.section.groups.some((g) =>
+      g.sessions.some((s) => props.data.statusOf(s) !== 'idle'),
+    );
+  // Closed by default, so a long list stays short; one with work going on,
+  // or the one you're in, opens itself.
   const open = () =>
     openProjects().includes(props.section.key) ||
-    props.section.groups.some(
-      (g) =>
-        g.sessions.some(props.data.isOpen) ||
-        g.terminals.some((t) => location.pathname === paths.t(t.id)()),
-    );
+    props.section.groups.some((g) => g.sessions.some(props.data.isOpen));
   const main = () => props.section.groups.find((g) => !g.worktree);
   const named = () =>
     props.section.groups.length > 1 || !!props.section.groups[0]?.worktree;
   return (
     <div class="flex flex-col gap-px">
       <div
-        class="group context-target flex h-9 items-center rounded-lg pr-1 text-muted hover:bg-hover hover:text-fg touch:h-11"
+        class="group context-target flex h-9 items-center rounded-card pr-1 text-muted hover:bg-hover hover:text-fg touch:h-11"
         {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
       >
         <button
@@ -455,10 +434,8 @@ function ProjectTree(props: {
             <FolderOpenIcon class="size-5 shrink-0" />
           </Show>
           <span class="truncate">{props.section.name}</span>
-          <Show when={!open() && dot()}>
-            {(color) => (
-              <span class={['size-1.5 shrink-0 rounded-full', color()]} />
-            )}
+          <Show when={live() && !open()}>
+            <span class="size-1.5 shrink-0 rounded-full bg-accent" />
           </Show>
         </button>
         <Show when={main()?.target}>
