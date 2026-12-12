@@ -61,7 +61,6 @@ import Minus from 'lucide/dist/esm/icons/minus.mjs';
 import Monitor from 'lucide/dist/esm/icons/monitor.mjs';
 import Moon from 'lucide/dist/esm/icons/moon.mjs';
 import Clock from 'lucide/dist/esm/icons/clock.mjs';
-import Repeat from 'lucide/dist/esm/icons/repeat.mjs';
 import PanelLeft from 'lucide/dist/esm/icons/panel-left.mjs';
 import Coffee from 'lucide/dist/esm/icons/coffee.mjs';
 import PanelRight from 'lucide/dist/esm/icons/panel-right.mjs';
@@ -253,7 +252,6 @@ export const ChevronLeftIcon = icon(ChevronLeft);
 export const SunIcon = icon(Sun);
 export const MoonIcon = icon(Moon);
 export const ClockIcon = icon(Clock);
-export const RepeatIcon = icon(Repeat);
 export const SystemThemeIcon = icon(Monitor);
 
 // Review: filtering changes, dropping files.

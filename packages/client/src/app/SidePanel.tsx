@@ -2,7 +2,7 @@ import { useLocation } from '@solidjs/router';
 import { Dynamic } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo } from 'solid-js';
 
-import { PanelHeader, PillTabs } from './chrome';
+import { PanelHeader, PillTabs } from './panel';
 import { openFromSearch } from '../files/files';
 import { filesTab } from '../files/FilesTab';
 import { gitTab } from '../git/GitTab';

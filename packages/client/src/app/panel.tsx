@@ -5,10 +5,8 @@ import { moveFocus } from '../ui/listKeys';
 import { type Icon } from '../ui/icons';
 
 /**
- * BoardUI's pill tabs, from its AI chat's side panel: icon and label in a
- * pill. The picked one gets the sidebar's grey fill rather than BoardUI's
- * blue tint, so the chrome stays quiet next to the page. It belongs in
- * packages/ui, with tests.
+ * Tabs as pills, each an icon and a label. The picked one gets the sidebar's
+ * grey fill rather than the accent, so a panel stays quiet next to the page.
  */
 export function PillTabs<T extends string>(props: {
   tabs: { value: T; label: string; icon: Icon }[];

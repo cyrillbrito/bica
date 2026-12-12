@@ -4,7 +4,7 @@ import { Show } from 'solid-js';
 /**
  * A quiet centred message filling the space: not found, nothing picked.
  * With `icon` and `title` it becomes a small empty state: the icon on a
- * raised tile, as BoardUI draws a featured icon, a title, a line or two
+ * raised tile, a title, a line or two
  * saying what goes here and how to get one, and an optional action.
  */
 export default function Empty(props: {

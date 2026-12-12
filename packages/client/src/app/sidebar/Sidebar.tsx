@@ -160,7 +160,7 @@ function SearchButton() {
   );
 }
 
-// BoardUI's nav rows. The page you're on gets a quiet grey fill, as in
+// The sidebar's links. The page you're on gets a quiet grey fill, as in
 // Linear, so the sidebar doesn't compete with the page.
 const NAV =
   'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-ui font-medium text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
@@ -290,7 +290,7 @@ function FoldHeading(props: {
   );
 }
 
-// A row in the tree, as in BoardUI's AI chat: muted until it's open, its
+// A row in the tree: muted until it's open, its
 // age in a small pill at the end, or what it needs from you.
 const TREE_ROW =
   'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
@@ -326,7 +326,7 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
   );
 }
 
-/** The guide line BoardUI draws down the left of an open folder. */
+/** The guide line down the left of an open folder, tying its rows to it. */
 function Guide(props: { children: JSX.Element }) {
   return (
     <div class="ml-[17px] flex flex-col gap-0.5 border-l border-line pl-2">
@@ -405,8 +405,8 @@ function ProjectTree(props: {
     props.section.groups.some((g) =>
       g.sessions.some((s) => props.data.statusOf(s) !== 'idle'),
     );
-  // Closed by default, as BoardUI's repositories are; one with work going
-  // on, or the one you're in, opens itself.
+  // Closed by default, so a long list stays short; one with work going on,
+  // or the one you're in, opens itself.
   const open = () =>
     openProjects().includes(props.section.key) ||
     props.section.groups.some((g) => g.sessions.some(props.data.isOpen));

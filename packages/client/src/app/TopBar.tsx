@@ -73,7 +73,7 @@ function SidebarButton() {
 export default function TopBar(props: {
   children?: JSX.Element;
   actions?: JSX.Element;
-  // Pages with their own header (BoardUI's page header) need this bar only
+  // Pages with their own header (PageHeader) need this bar only
   // for the toggles: on the phone, or once the sidebar hides.
   bare?: boolean;
 }) {

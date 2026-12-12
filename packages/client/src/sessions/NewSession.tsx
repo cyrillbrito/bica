@@ -10,8 +10,8 @@ const HEADINGS = [
 ];
 
 /**
- * A new session, as BoardUI's AI chat opens an empty one: a plain heading
- * over the composer, right on the page, with the project and folder under it.
+ * A new session: a plain heading over the composer, right on the page,
+ * with the project and folder under it.
  * Home and a workspace page with nothing open both show it; `at` is the
  * workspace page's folder.
  */
