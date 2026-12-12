@@ -7,7 +7,7 @@ hero:
   tagline: Run coding agents on your own machine, and watch, steer, and review them from any browser, on the laptop or the phone.
   image:
     file: ../../../assets/screens/hero-desktop-light.png
-    alt: Bica with the sidebar of sessions, a session's transcript, and the Git tab with the changes ready to commit
+    alt: Bica with the sidebar of sessions, a session's transcript, and the Changes tab with the changes ready to commit
   actions:
     - text: Install
       link: /docs/start/install/
@@ -21,7 +21,7 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 Bica runs coding agents on the machine that holds your code and gives you one web page to work with them. You give an agent a task, watch it work, steer it while it runs, and review what it changed.
 
-Each agent works in a session, and you can run many sessions at once. A feature can get its own git worktree, so agents working in parallel don't touch the same files. You read their changes in full-size diffs and commit them from the Git tab. Closing the browser stops nothing: the agents keep working, and a run that was cut off by a restart picks up where it stopped.
+Each agent works in a session, and you can run many sessions at once. A feature can get its own git worktree, so agents working in parallel don't touch the same files. You read their changes in full-size diffs and commit them from the Changes tab. Closing the browser stops nothing: the agents keep working, and a run that was cut off by a restart picks up where it stopped.
 
 ```d2 title="Your browsers talk to bica on your machine, and bica talks to the model providers"
 direction: down

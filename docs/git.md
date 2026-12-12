@@ -1,8 +1,8 @@
 # Git
 
-The [side panel](./layout.md)'s Git tab is where you stage, commit, and push the agent's work. It is modelled on VS Code's source control.
+The [side panel](./layout.md)'s Changes tab is where you stage, commit, and push the agent's work. It is modelled on VS Code's source control.
 
-## The Git tab
+## The Changes tab
 
 - The branch row offers pull (fast-forward only), push, or publish for a new branch.
 - The commit box holds the message, with Commit in its footer. Commit takes what's staged, or everything when nothing is staged, and then reads Commit all. Its arrow has Commit and push, and Amend last commit.
@@ -29,4 +29,4 @@ The message is one short line that says what the commit does. The model works fr
 
 ## Folders without git
 
-New projects and chats without git get `git init`, unless they sit inside another repo. Any other folder without git has no Git tab.
+New projects and chats without git get `git init`, unless they sit inside another repo. Any other folder without git has no Changes tab.

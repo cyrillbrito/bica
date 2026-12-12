@@ -83,7 +83,7 @@ export default function Shell(props: { children: JSX.Element }) {
       <main
         class={[
           'relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg',
-          'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-card',
+          'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-raised',
           sidebarHidden() && 'md:ml-2',
         ]}
         style={{ '--sidebar-w': '0px', '--panel-w': '0px' }}

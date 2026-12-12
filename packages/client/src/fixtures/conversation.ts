@@ -64,8 +64,8 @@ export interface Chat {
   detail: (key: string) => StepDetail | null;
 }
 
-// A model the live catalog has, so the picker shows its name.
-const MODEL = { provider: 'anthropic', modelId: 'claude-opus-5-5' };
+// A model both the live and the test catalog have, so the picker shows its name.
+const MODEL = { provider: 'anthropic', modelId: 'claude-opus-4-5' };
 const CATALOG = {
   providers: [],
   models: [

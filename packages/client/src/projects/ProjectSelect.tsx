@@ -190,7 +190,7 @@ export default function ProjectSelect(props: {
                       {i().label}
                     </span>
                     <Show when={isOn(i())}>
-                      <span class="shrink-0 text-accent">
+                      <span class="shrink-0 text-muted">
                         <CheckIcon />
                       </span>
                     </Show>

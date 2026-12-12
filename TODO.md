@@ -4,7 +4,7 @@ The one list of work still to do on Bica. Release is what ships before the next 
 
 ## Release
 
-- A new look after BoardUI, built up in `packages/ui`. Its basics exist and are measured against BoardUI's real components by `packages/ui-lab`'s parity suite. Left to do: the complex components (combobox, command palette, date pickers, tables, trees), the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter), and moving the app onto it. Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
+- Kept files and Pin project do nothing visible in the sidebar: Keep open and Pin project are still offered, but the sidebar lists no kept files and has no Parked section to keep a project out of. Bring kept files back under their workspace, or drop both actions.
 - The home page at bica.sh reworked for the release.
 - The user docs at bica.sh brought up to date with what Bica does now. See [website.md](docs/website.md).
 
@@ -20,6 +20,10 @@ The one list of work still to do on Bica. Release is what ships before the next 
 
 ## Ideas
 
+- `packages/ui`, BoardUI's look on UI SDK, stays a trial apart from the app. Left in it: the complex components (combobox, command palette, date pickers, tables, trees) and the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter). Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` and `monorepo-react-client`.
+- What the sidebar had before its rework and lacks now: dragging projects to reorder them (the server's `project.reorder` still exists), ⌘ or shift click to archive many sessions at once, and a branch's leading ticket key as a tag that opens the ticket.
+- A hint on home when no provider is connected, pointing to Settings → Providers, since the composer then has no model and says nothing.
+- A script for the home page's screenshots in `packages/site/src/assets/home/`, like `screens.sh` for the docs' ones: the review shot is 1280×600 with the sidebar hidden, and the sidebar shot a crop of the hero.
 - Opening, switching, and reconnecting faster on the phone. See [fast-loading.md](docs/explorations/fast-loading.md).
 - Cards and forms in the middle of a reply. See [rich-replies.md](docs/explorations/rich-replies.md).
 - Bot memory: search over past sessions, and a capped core with a fill gauge. See [agent-memory.md](docs/explorations/agent-memory.md).

@@ -69,7 +69,7 @@ The server's [events.ts](../packages/server/src/telemetry/events.ts) and the bro
 | `run_end` | How do runs go, and what do they cost? |
 | `tool_use` | Which tools make agents flail? |
 | `$ai_trace`, `$ai_generation`, `$ai_span` | What does each run look like, call by call, in PostHog's AI observability? |
-| `worktree_*`, `commit_create`, `terminal_start` | How often do people use worktrees, the Git tab, and terminals? |
+| `worktree_*`, `commit_create`, `terminal_start` | How often do people use worktrees, the Changes tab, and terminals? |
 | `voice_call_*`, `bot_*`, `mcp_server_*` | How many people use voice, bots, and MCP servers? |
 | `provider_connect`, `connected_app_use` | Which providers and connected apps get used? |
 | `palette_open`, `command_run`, `shortcut_use`, `side_panel_tab_open`, `file_open`, `diff_open`, `setting_change`, `dictation_start` | How do people get around the app, from the browser? |
