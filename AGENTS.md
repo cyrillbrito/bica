@@ -103,7 +103,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [layout.md](docs/layout.md): the sidebar, the centre, and the side panel on each screen size, and the side panel's tabs. Read before adding a side panel tab.
 - [files.md](docs/files.md): the workspace page, file and diff views, file lists.
 - [artifacts.md](docs/artifacts.md): the HTML report pages agents build, the kit with its themes and charts, the viewer, and export. Read before changing artifacts, the kit, or the artifacts skill.
-- [git.md](docs/git.md): the Git tab and commit messages.
+- [git.md](docs/git.md): the Changes tab and commit messages.
 - [command-palette.md](docs/command-palette.md): ⌘K and every keyboard shortcut. Read before adding a shortcut.
 - [terminals.md](docs/terminals.md): shared shells run by Rex, how Bica maps workspaces to Rex sessions, and the agent's terminal tools. Read before changing terminals.
 - [requests.md](docs/requests.md): requests, the cards a session waits on you with: questions and approvals, how they wait without running, and how an answer comes back. Read before adding a kind or changing how one is answered.

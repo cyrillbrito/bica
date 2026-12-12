@@ -80,7 +80,7 @@ Tokens are defined once with `light-dark()`. Light and dark follow the system un
 
 ### Color
 
-Only these exist. Tailwind's palette is removed, and the `bica/color-tokens` lint rule fails on its names (`bg-red-500`, `text-white`) and on raw values (`bg-[#fff]`). A new color goes in `@theme` and here.
+Only these exist. Tailwind's palette is removed, and the `bica/color-tokens` lint rule fails on its names (`bg-red-500`, `text-white`) on raw values (`bg-[#fff]`), and in the app on any color, shadow, or text name `@theme` doesn't define, which it reads from `App.css`. A new color goes in `@theme` and here.
 
 - Layers: `ground`, `frame`, `bg`, `panel`, `surface`, `well`, see Layers below. `backdrop` dims the page behind a dialog or drawer, and `paper` is plain white for a page that brings its own colors, like an HTML preview.
 - Fills and lines: `hover` (a wash, so it shows on the page and the ground alike), `active` (a picked row, a pressed or soft button, a field), `line`, `line-strong`. In dark they are all washes of white, so they show on every layer.

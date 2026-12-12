@@ -6,7 +6,7 @@ The files stay on the dev machine. The browser asks the server for them and neve
 
 ## With nothing open
 
-With nothing open, the workspace page is the new session page ([sessions.md](./sessions.md)) with this workspace picked. Picking another workspace or project moves to that workspace's page; New worktree and a new chat move to home, since they have no folder yet. What changed and the latest commits are in the side panel's Git tab.
+With nothing open, the workspace page is the new session page ([sessions.md](./sessions.md)) with this workspace picked. Picking another workspace or project moves to that workspace's page; New worktree and a new chat move to home, since they have no folder yet. What changed and the latest commits are in the side panel's Changes tab.
 
 ## Opening a file
 
