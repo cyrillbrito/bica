@@ -41,12 +41,12 @@ Each branch shows its pull request's number and state, and a click opens it on G
 
 ## The sidebar
 
-The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace, with each workspace's terminals above its sessions. How it shows on each screen is in [layout.md](./layout.md).
+The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace, with each workspace's terminals, pins, and preview ([files.md](./files.md#pins-and-the-preview)) above its sessions. How it shows on each screen is in [layout.md](./layout.md).
 
 - A workspace's header opens its workspace page: a new session there, with its changes and files in the side panel ([files.md](./files.md)).
 - A project whose only workspace is its main folder lists its sessions right under its name, as Chats do; otherwise each branch gets its own line under the project's name, with its terminals and sessions below it.
 - The levels differ more by type than by indent, with no guide lines: the project's name is semibold, a branch is small and muted, and sessions and terminals read in full colour, each session with its status ring in front. Branches sit 12px in and their sessions 20px.
-- A project starts folded, so a long list stays short, and opens itself while you're in one of its sessions or terminals. Folded, a dot says one of its sessions needs you, in blue, or runs, in green.
+- A project starts folded, so a long list stays short, and opens itself while you're in one of its sessions, terminals, or pins. Folded, a dot says one of its sessions needs you, in blue, or runs, in green.
 - A branch says "detached" when its HEAD is, and "folder removed" when its folder is gone but sessions remain.
 - Archived sessions leave the tree. An open project ends in a quiet Archived row with their count, which unfolds them newest first, ten at a time; each opens its session, and its menu has Unarchive. ⌘K finds them too.
 

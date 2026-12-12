@@ -407,6 +407,25 @@ export interface WorkspaceRef {
 }
 
 /**
+ * A file, diff, or commit of a workspace, as the sidebar lists it under that
+ * workspace: pinned, or the one preview. A file and its diff are one item.
+ */
+export type WorkspaceItem = WorkspaceRef &
+  (
+    | { kind: 'file'; path: string; view: 'file' | 'staged' | 'changes' }
+    | {
+        kind: 'commit';
+        hash: string;
+        // The submodule it is in, if any.
+        repo?: string;
+        // A file of the commit open in it.
+        path?: string;
+        // Its subject, once known.
+        title?: string;
+      }
+  );
+
+/**
  * One changed file. M modified, A added, D deleted, R renamed,
  * U untracked, ! conflicted.
  */
@@ -732,6 +751,9 @@ export interface Calls {
   // Project ids in their new sidebar order; ids left out keep their place after.
   'project.reorder': { args: { ids: string[] }; result: null };
   'project.update': { args: { id: string } & ProjectEdit; result: null };
+  // Pins replace the pin of the same item, so a pin keeps its latest view.
+  'pin.add': { args: WorkspaceItem; result: null };
+  'pin.remove': { args: WorkspaceItem; result: null };
   // Removes a worktree and its local branch, archives its sessions, closes its
   // terminals. Returns what would be lost and removes nothing, unless force.
   // Named when removing was called clean up.
@@ -963,6 +985,8 @@ export interface Topics {
   schedules: { params: Record<string, never>; value: Schedule[] };
   // The proposals still waiting, pending or conflicting, oldest first.
   dreams: { params: Record<string, never>; value: DreamProposal[] };
+  // In the order they were pinned.
+  pins: { params: Record<string, never>; value: WorkspaceItem[] };
   // null: no such terminal (closed, or Rex isn't running).
   terminal: { params: { id: string }; value: TerminalOutput | null };
 }

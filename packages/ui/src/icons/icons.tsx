@@ -15,6 +15,8 @@ import ChevronsUp from 'lucide/dist/esm/icons/chevrons-up.mjs';
 import CircleAlert from 'lucide/dist/esm/icons/circle-exclamation-point.mjs';
 import Copy from 'lucide/dist/esm/icons/copy.mjs';
 import Diff from 'lucide/dist/esm/icons/diff.mjs';
+import Pin from 'lucide/dist/esm/icons/pin.mjs';
+import PinOff from 'lucide/dist/esm/icons/pin-off.mjs';
 import Download from 'lucide/dist/esm/icons/download.mjs';
 import Ellipsis from 'lucide/dist/esm/icons/ellipsis.mjs';
 import Eraser from 'lucide/dist/esm/icons/eraser.mjs';
@@ -158,6 +160,9 @@ export const CopyIcon = icon(Copy);
 export const MoreIcon = icon(Ellipsis);
 export const DownloadIcon = icon(Download);
 export const ExternalIcon = icon(ExternalLink);
+/** Keeping a file, diff, or commit in the sidebar. */
+export const PinIcon = icon(Pin);
+export const UnpinIcon = icon(PinOff);
 export const PencilIcon = icon(Pencil);
 export const WrapIcon = icon(TextWrap);
 export const PreviewIcon = icon(Eye);

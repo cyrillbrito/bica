@@ -267,6 +267,8 @@ export function fixture(topic: Topic, params: unknown) {
       return { value: cached(m, 'schedules', () => fixtureSchedules(m)) };
     case 'dreams':
       return { value: cached(m, 'dreams', () => fixtureProposals(m)) };
+    case 'pins':
+      return { value: [] };
     // Terminal output isn't test data: an empty screen.
     case 'terminal':
       return { value: null };

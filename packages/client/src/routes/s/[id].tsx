@@ -19,10 +19,8 @@ import ContextNag from '../../context-usage/ContextNag';
 import { isPruning } from '../../context-usage/context-usage';
 import MessageRow from '../../sessions/MessageRow';
 import ModelPicker from '../../models/ModelPicker';
-import OpenFile from '../../files/OpenFile';
 import OutsideFile from '../../files/OutsideFile';
-import CommitView from '../../git/CommitView';
-import { commitFromSearch, sameCommit } from '../../git/git';
+import { commitFromSearch, commitHref } from '../../git/git';
 import {
   detachSession,
   unwatchSession,
@@ -56,8 +54,7 @@ import { drawer, setNoPanels } from '../../ui/layout';
 import {
   openFromSearch,
   outsideFromSearch,
-  sameOpen,
-  sessionFileHref,
+  workspaceHref,
 } from '../../files/files';
 import { useCurrentWorkspace } from '../../projects/projects';
 import { paths } from '../../router';
@@ -128,30 +125,32 @@ export default function Session(props: RouteProps<'/s/:id'>) {
   );
   const [renaming, setRenaming] = createSignal(false);
   const navigate = useNavigate();
-  // A file opened from the side panel shows over the chat, which stays
+  // A file outside every workspace shows over the chat, which stays
   // mounted underneath: closing it is back to the same draft and scroll.
   const location = useLocation();
   const workspace = useCurrentWorkspace();
-  const open = createMemo(() => openFromSearch(location.search), {
-    name: 'fileOverChat',
-    equals: sameOpen,
-  });
-  const commit = createMemo(() => commitFromSearch(location.search), {
-    name: 'commitOverChat',
-    equals: sameCommit,
-  });
   const outside = createMemo(() => outsideFromSearch(location.search), {
     name: 'outsideFileOverChat',
   });
+  // Links from before files and commits moved to the workspace page.
+  createEffect(
+    () => {
+      const ref = workspace()?.ref;
+      if (!ref) return undefined;
+      const commit = commitFromSearch(location.search);
+      if (commit) return commitHref(ref, commit);
+      const open = openFromSearch(location.search);
+      return open && workspaceHref(ref, open);
+    },
+    (href) => {
+      if (href) navigate(href, { replace: true });
+    },
+    { name: 'oldFileLink' },
+  );
   const closeFile = () => navigate(paths.s(props.params.id!)());
   onSettled(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (
-        e.key === 'Escape' &&
-        (open() || commit() || outside()) &&
-        !drawer() &&
-        !e.defaultPrevented
-      )
+      if (e.key === 'Escape' && outside() && !drawer() && !e.defaultPrevented)
         closeFile();
     };
     addEventListener('keydown', onKey);
@@ -429,7 +428,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
         <div
           ref={stick.scroller}
           class="flex flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain"
-          inert={!!open()}
+          inert={!!outside()}
         >
           <div
             ref={stick.content}
@@ -581,30 +580,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
             </div>
           </div>
         </div>
-        <Show when={workspace() && commit()}>
-          {(o) => (
-            <section
-              class="absolute inset-0 z-10 flex flex-col border-t border-line bg-bg"
-              aria-label={`Commit ${o().hash.slice(0, 7)}`}
-            >
-              <CommitView
-                workspace={workspace()!.ref}
-                open={o()}
-                actions={
-                  <Button
-                    square
-                    variant="ghost"
-                    size="compact"
-                    title="Back to the session (Esc)"
-                    onClick={closeFile}
-                  >
-                    <CloseIcon />
-                  </Button>
-                }
-              />
-            </section>
-          )}
-        </Show>
         <Show when={outside()}>
           {(path) => (
             <section
@@ -613,31 +588,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
             >
               <OutsideFile
                 path={path()}
-                actions={
-                  <Button
-                    square
-                    variant="ghost"
-                    size="compact"
-                    title="Back to the session (Esc)"
-                    onClick={closeFile}
-                  >
-                    <CloseIcon />
-                  </Button>
-                }
-              />
-            </section>
-          )}
-        </Show>
-        <Show when={workspace() && !commit() && open()}>
-          {(o) => (
-            <section
-              class="absolute inset-0 z-10 flex flex-col border-t border-line bg-bg"
-              aria-label={o().path}
-            >
-              <OpenFile
-                workspace={workspace()!}
-                open={o()}
-                href={(x) => sessionFileHref(props.params.id!, x)}
                 actions={
                   <Button
                     square

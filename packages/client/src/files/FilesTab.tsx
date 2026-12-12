@@ -3,11 +3,12 @@ import { useNavigate } from '@solidjs/router';
 import type { GitStatus, WorkspaceRef } from '@bica/shared/protocol';
 import { repos, useGitStatus } from '../git/git';
 import { copyText } from '@bica/ui/clipboard/clipboard';
-import { CodeIcon, CopyIcon, FilesIcon } from '@bica/ui/icons/icons';
+import { CodeIcon, CopyIcon, FilesIcon, PinIcon } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../ui/layout';
 import { TREE_STATUS } from './ChangeList';
 import FileTree from './FileTree';
-import { openHref, openInEditor, useFiles, type Open } from './files';
+import { openInEditor, useFiles, workspaceHref, type Open } from './files';
+import { pin } from '../pins/pins';
 
 /** The side panel's Files tab: the workspace's tree, marked with git changes. */
 export const filesTab = {
@@ -29,7 +30,7 @@ function FilesTab(props: { workspace: WorkspaceRef; open: Open | undefined }) {
       selected={props.open?.view === 'file' ? props.open.path : undefined}
       onOpen={(path) => {
         closeDrawer();
-        navigate(openHref(props.workspace, { path, view: 'file' }));
+        navigate(workspaceHref(props.workspace, { path, view: 'file' }));
       }}
       menu={(paths) => [
         ...(paths.length === 1
@@ -38,6 +39,17 @@ function FilesTab(props: { workspace: WorkspaceRef; open: Open | undefined }) {
                 label: 'Open in editor',
                 icon: <CodeIcon />,
                 onSelect: () => void openInEditor(props.workspace, paths[0]),
+              },
+              {
+                label: 'Pin to the sidebar',
+                icon: <PinIcon />,
+                onSelect: () =>
+                  void pin({
+                    ...props.workspace,
+                    kind: 'file',
+                    path: paths[0]!,
+                    view: 'file',
+                  }),
               },
             ]
           : []),

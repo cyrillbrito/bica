@@ -3,7 +3,9 @@ import type {
   PullRequest,
   SessionSummary,
   TerminalInfo,
+  WorkspaceItem,
 } from '@bica/shared/protocol';
+import { itemKey } from '@bica/shared/pins';
 import { CHATS_ID, folderName, type Target } from '../../projects/projects';
 
 export interface Group {
@@ -25,6 +27,9 @@ export interface Group {
   target?: Target;
   // Listed above the sessions: they belong to the workspace, not to a session.
   terminals: TerminalInfo[];
+  // Pinned files, diffs, and commits, then the preview, the one open now
+  // and not pinned: also the workspace's.
+  items: { item: WorkspaceItem; pinned: boolean }[];
   sessions: SessionSummary[];
 }
 
@@ -70,6 +75,8 @@ export function workspaceGroups(
   projects: Project[],
   terminals: TerminalInfo[],
   list: SessionSummary[],
+  pins: WorkspaceItem[] = [],
+  preview: WorkspaceItem | null = null,
 ) {
   const groups = new Map<string, Group>();
   // Chats share one flat group: a header per chat folder would be noise.
@@ -104,11 +111,22 @@ export function workspaceGroups(
           worktree: p.id === CHATS_ID || undefined,
         },
         terminals: [],
+        items: [],
         sessions: [],
       });
     }
   for (const t of terminals)
     groups.get(keyOf(t.projectId, t.cwd))?.terminals.push(t);
+  for (const item of pins)
+    groups.get(keyOf(item.projectId, item.cwd))?.items.push({
+      item,
+      pinned: true,
+    });
+  if (preview && !pins.some((p) => itemKey(p) === itemKey(preview)))
+    groups.get(keyOf(preview.projectId, preview.cwd))?.items.push({
+      item: preview,
+      pinned: false,
+    });
   for (const s of list) {
     const project = projects.find((p) => p.id === s.projectId);
     // Sessions without a known project share one group, whatever folder they ran in.
@@ -126,6 +144,7 @@ export function workspaceGroups(
         path: project ? (s.cwd ?? undefined) : undefined,
         bot: project?.bot,
         terminals: [],
+        items: [],
         sessions: [],
       };
       groups.set(key, group);

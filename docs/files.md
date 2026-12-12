@@ -1,6 +1,8 @@
 # Files and diffs
 
-Every workspace ([projects.md](./projects.md)) has a workspace page for reviewing the agent's work: one file or diff full size in the centre, with the [side panel](./layout.md)'s Files and Git ([git.md](./git.md)) tabs on the right. The same side panel sits next to every session.
+Every workspace ([projects.md](./projects.md)) has a workspace page for reviewing the agent's work: one file, diff, or commit full size in the centre, with the [side panel](./layout.md)'s Files and Git ([git.md](./git.md)) tabs on the right. The same side panel sits next to every session.
+
+Files, diffs, and commits belong to the workspace, not to a session, since several sessions can work in one worktree. So they always open on the workspace page, and Back returns to the session.
 
 The files stay on the dev machine. The browser asks the server for them and never reads the disk.
 
@@ -10,16 +12,22 @@ With nothing open, the workspace page is the new session page ([sessions.md](./s
 
 ## Opening a file
 
-There are no tabs. Opening something replaces what was there, and what's open lives in the URL, so reload, back, and links all work.
+What's open lives in the URL, so reload, back, and links all work.
 
-- Opened from a session, the file covers the chat, and ✕ or Esc goes back.
 - A switch jumps between a file and its diff. Diffs are side by side or unified, and always unified on a phone. Line numbers show only when the diff is at least 1024 pixels wide, so narrow views give the code that width. Changes that only touch whitespace are left out. Each change keeps 6 unchanged lines around it, or 4 in Markdown, where one line is a whole paragraph.
 - Images, PDFs, audio, and video show as themselves, before and after side by side in a diff.
 - Markdown, HTML, and Mermaid files open rendered, and the eye button shows the source. HTML runs in a sandbox with no access to Bica.
 - A Markdown file's YAML frontmatter shows at the top as properties, like Obsidian's: keys and values in two columns, lists as chips, empty values as "Empty", and nested maps indented under their key. YAML that isn't a map of keys shows as written. Replies don't get this, since a leading `---` there is usually a rule. Obsidian's `[[wikilinks]]`, in files and replies, read as links but don't open, since Obsidian finds them by name across the vault.
 - Open in editor starts your editor on the dev machine, from `VISUAL` or `EDITOR`.
 - Download saves the file through the browser, at any size, so it reaches a phone or another computer.
-- Paths in replies are links that open in Bica, so they work away from the dev machine. A file opens in its workspace, over the chat when it is the session's own, and a folder opens its workspace. A file outside every workspace, such as an agent's report in a temp folder, opens over the chat too, with a button for a new tab: Markdown and Mermaid rendered, PDFs, images, media, and HTML pages as themselves, and other text as plain text. Away from a session page it opens in a new tab. ⌘ click opens it in the editor instead, and Alt click shows it in Finder.
+- Paths in replies are links that open in Bica, so they work away from the dev machine. A file opens on its workspace page, and a folder opens its workspace. A file outside every workspace, such as an agent's report in a temp folder, opens over the chat, with a button for a new tab: Markdown and Mermaid rendered, PDFs, images, media, and HTML pages as themselves, and other text as plain text. Away from a session page it opens in a new tab. ⌘ click opens it in the editor instead, and Alt click shows it in Finder.
+
+## Pins and the preview
+
+- What's open shows in the sidebar under its workspace as the preview, in italics, like VS Code's preview tab. It goes once you leave the page.
+- Pin it to keep it: the pin at the row's end, the one in the view's header, a double-click, or a file's or commit's menu. The pin on a pinned row removes it.
+- A file and its diff are one row.
+- Pins live on the server, so every device lists the same ones. A removed worktree's pins go with it.
 
 ## File lists
 
@@ -43,5 +51,7 @@ Blobs need no token: anyone who reaches them already reaches the socket, which h
 
 ## Sources
 
+- VS Code's [preview mode](https://code.visualstudio.com/docs/editing/getting-started/userinterface#_preview-mode) and Zed's [preview tabs](https://zed.dev/docs/reference/all-settings#preview-tabs): one tab in italics for what you're looking at, kept by a double-click.
+- Arc's sidebar, with pinned tabs above the ones that come and go: https://start.arc.net/cure-tab-overload
 - [Cache-Control: immutable](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control#immutable), for responses that never change under their URL.
 - [git status --porcelain=v2](https://git-scm.com/docs/git-status#_porcelain_format_version_2), which gives the HEAD and index hashes of every change.

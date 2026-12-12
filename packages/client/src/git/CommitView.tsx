@@ -1,5 +1,4 @@
 import { useNavigate } from '@solidjs/router';
-import type { JSX } from '@solidjs/web';
 import { Show, createEffect, createMemo, createSignal } from 'solid-js';
 
 import type { GitCommitDetail, WorkspaceRef } from '@bica/shared/protocol';
@@ -18,6 +17,9 @@ import {
 } from '@bica/ui/icons/icons';
 import { Badge } from '@bica/ui/badge/Badge';
 import { commitHref, showCommit, type OpenCommit } from './git';
+import PinButton from '../pins/PinButton';
+import { nameCommit } from '../pins/pins';
+import type { WorkspaceItem } from '@bica/shared/protocol';
 
 function shortHash(hash: string) {
   return hash.slice(0, 7);
@@ -38,13 +40,11 @@ export function openRemote(url: string) {
 
 /**
  * A commit full size: its message, author, date, and changed files, or one
- * file's diff against the commit's first parent. `actions` go at the end of
- * the header.
+ * file's diff against the commit's first parent.
  */
 export default function CommitView(props: {
   workspace: WorkspaceRef;
   open: OpenCommit;
-  actions?: JSX.Element;
 }) {
   const navigate = useNavigate();
   const [loaded, setLoaded] = createSignal<GitCommitDetail>();
@@ -83,7 +83,29 @@ export default function CommitView(props: {
     },
     { name: 'openCommitFile' },
   );
+  const item = (): WorkspaceItem => ({
+    ...props.workspace,
+    kind: 'commit',
+    ...props.open,
+    title: detail()?.subject,
+  });
+  // The sidebar's preview row names the commit by its subject.
+  createEffect(
+    () => {
+      const subject = detail()?.subject;
+      return subject ? { item: item(), subject } : undefined;
+    },
+    (named) => {
+      if (named) nameCommit(named.item, named.subject);
+    },
+    { name: 'nameCommit' },
+  );
   const short = () => shortHash(props.open.hash);
+  const actions = () => (
+    <>
+      <PinButton item={item()} />
+    </>
+  );
   const page = () => {
     const d = detail();
     return d && remotePage(d);
@@ -119,7 +141,7 @@ export default function CommitView(props: {
               title="Copy hash"
               text={() => detail()?.hash ?? props.open.hash}
             />
-            {props.actions}
+            {actions()}
           </header>
         }
       >
@@ -152,7 +174,7 @@ export default function CommitView(props: {
             </span>
             <SplitSwitch />
             <WrapButton />
-            {props.actions}
+            {actions()}
           </header>
         )}
       </Show>

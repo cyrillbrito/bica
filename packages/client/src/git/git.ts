@@ -5,7 +5,7 @@ import type {
   WorkspaceRef,
 } from '@bica/shared/protocol';
 import { request, useLiveTopic, useTopic } from '../socket/socket';
-import { pageOf, paths } from '../router';
+import { paths } from '../router';
 
 export function useGitStatus(ref: () => WorkspaceRef) {
   return useTopic('git.status', ref);
@@ -174,15 +174,13 @@ export function sameCommit(a?: OpenCommit, b?: OpenCommit) {
 }
 
 /**
- * Where opening a commit goes: over the chat when a session is open, like
- * a file, the workspace page otherwise. Read at click time.
+ * A commit on its workspace page. Commits belong to the workspace, not to
+ * any one session working in it.
  */
 export function commitHref(ref: WorkspaceRef, open: OpenCommit) {
-  const page = pageOf(location);
-  const q = new URLSearchParams(page.kind === 's' ? {} : { w: ref.cwd });
+  const q = new URLSearchParams({ w: ref.cwd });
   q.set('c', open.hash);
   if (open.repo) q.set('cr', open.repo);
   if (open.path) q.set('cd', open.path);
-  const at = page.kind === 's' ? paths.s(page.id) : paths.p(ref.projectId);
-  return `${String(at)}?${q}`;
+  return `${String(paths.p(ref.projectId))}?${q}`;
 }

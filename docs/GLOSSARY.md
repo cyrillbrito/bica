@@ -190,7 +190,11 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Side panel**: The column on the right, with the open workspace's Changes and Files tabs. _Avoid_: right panel, inspector
 
-**Sidebar**: The column on the left, listing bots, projects, workspaces, and their sessions and terminals. _Avoid_: left panel, nav
+**Sidebar**: The column on the left, listing bots, projects, workspaces, and their sessions, terminals, pins, and the preview. _Avoid_: left panel, nav
+
+**Preview**: The file, diff, or commit open on the page and not pinned, in italics under its workspace in the sidebar until the page moves on. Not the rendered view of a Markdown file. _Avoid_: temporary tab, recent file
+
+**Pin**: A file, diff, or commit kept in the sidebar under its workspace, on every device. _Avoid_: kept file, bookmark, tab
 
 **Not pushed**: A commit no remote branch has yet, marked with an arrow in the Changes tab's Commits. _Avoid_: local commit, unpublished
 

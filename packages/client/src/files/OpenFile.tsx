@@ -1,4 +1,3 @@
-import type { JSX } from '@solidjs/web';
 import { useNavigate } from '@solidjs/router';
 import { Show, createMemo, createSignal } from 'solid-js';
 
@@ -14,6 +13,7 @@ import {
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
 import { stored } from '../ui/stored';
+import PinButton from '../pins/PinButton';
 
 // Side by side by default; remembered for the tab's lifetime, and shared
 // with commit diffs (git/CommitView).
@@ -36,8 +36,6 @@ export default function OpenFile(props: {
   workspace: { ref: WorkspaceRef; workspace: Workspace };
   open: Open;
   href: (open: Open) => string;
-  // Extra buttons at the end of the header.
-  actions?: JSX.Element;
 }) {
   const ref = () => props.workspace.ref;
   const status = useGitStatus(ref);
@@ -130,7 +128,7 @@ export default function OpenFile(props: {
         >
           <DownloadIcon />
         </Button>
-        {props.actions}
+        <PinButton item={{ ...ref(), kind: 'file', ...o() }} />
       </header>
       <CodeView
         workspace={ref()}

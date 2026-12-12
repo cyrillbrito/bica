@@ -14,7 +14,8 @@ import {
   suggestMessage,
   unstage,
 } from './git';
-import { openHref, type View } from '../files/files';
+import { workspaceHref, type View } from '../files/files';
+import { pin } from '../pins/pins';
 import ChangeList from '../files/ChangeList';
 import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
@@ -30,6 +31,7 @@ import {
   CopyIcon,
   FilesIcon,
   MinusIcon,
+  PinIcon,
   PlusIcon,
   DeleteIcon,
   DiscardIcon,
@@ -376,12 +378,23 @@ function Repo(props: {
                 onSelect: () => {
                   closeDrawer();
                   navigate(
-                    openHref(props.workspace, {
+                    workspaceHref(props.workspace, {
                       path: one.path,
                       view: 'file',
                     }),
                   );
                 },
+              },
+              {
+                label: 'Pin to the sidebar',
+                icon: <PinIcon />,
+                onSelect: () =>
+                  void pin({
+                    ...props.workspace,
+                    kind: 'file',
+                    path: one.path,
+                    view: p.view,
+                  }),
               },
             ]
           : []),
@@ -458,7 +471,7 @@ function Repo(props: {
               onOpen={(c) => {
                 closeDrawer();
                 navigate(
-                  openHref(props.workspace, {
+                  workspaceHref(props.workspace, {
                     path: c.path,
                     view: p.view,
                   }),
