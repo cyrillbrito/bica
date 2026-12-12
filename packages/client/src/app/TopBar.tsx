@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
 import { LayoutLeftIcon, LayoutRightIcon } from '@bica/ui/icons/icons';
+import { Button } from '@bica/ui/button/Button';
 import { needsYou } from '@bica/shared/status';
 import { paths } from '../router';
 import { useSessions } from '../sessions/sessions';
@@ -13,25 +14,51 @@ import {
   toggleSidebar,
 } from '../ui/layout';
 import CallPill from '../voice/CallPill';
+import { useInWorkspace } from './Shell';
 import { ToolButton } from './sidebar/Sidebar';
 
-function AttentionCount() {
+// The sessions that need you, which the sidebar shows when it's in sight.
+function useAttention() {
   const sessions = useSessions();
   const location = useLocation();
-  const count = () =>
+  return () =>
     sessions().filter(
       (s) =>
         !s.archivedAt &&
         !s.bot &&
+        s.agent !== 'dream' &&
         needsYou(s.status) &&
         !(s.status === 'done' && location.pathname === paths.s(s.id)()),
     ).length;
+}
+
+/**
+ * Brings the sidebar back. With it out of sight, its Needs you count rides
+ * beside the icon, in the button, so it never covers the icon.
+ */
+function SidebarButton() {
+  const count = useAttention();
+  const label = () =>
+    count()
+      ? `Show the sidebar, ${count()} need you (⌘B)`
+      : 'Show the sidebar (⌘B)';
   return (
-    <Show when={count()}>
-      <span class="pointer-events-none absolute -top-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-caption-1-semibold text-on-fill tabular-nums">
-        {count()}
-      </span>
-    </Show>
+    <Button
+      variant="ghost"
+      size="small"
+      square={!count()}
+      icon={LayoutLeftIcon}
+      aria-label={label()}
+      title={label()}
+      class="text-muted hover:text-fg"
+      onClick={toggleSidebar}
+    >
+      <Show when={count()}>
+        <span class="text-caption-1-semibold text-accent-ink tabular-nums">
+          {count()}
+        </span>
+      </Show>
+    </Button>
   );
 }
 
@@ -44,8 +71,7 @@ export default function TopBar(props: {
   // for the toggles: on the phone, or once the sidebar hides.
   bare?: boolean;
 }) {
-  const location = useLocation();
-  const onWorkspacePage = () => /^\/[ps]\//.test(location.pathname);
+  const inWorkspace = useInWorkspace();
   return (
     <header
       class={[
@@ -53,16 +79,17 @@ export default function TopBar(props: {
         props.bare && !sidebarHidden() && 'md:hidden',
       ]}
     >
-      <span class={['relative', !sidebarHidden() && 'md:hidden']}>
-        <ToolButton
-          icon={LayoutLeftIcon}
-          label="Show the sidebar (⌘B)"
-          onClick={toggleSidebar}
-        />
-        {/* With the sidebar out of sight, its Needs you count rides on
-            the button that brings it back. */}
-        <Loading>
-          <AttentionCount />
+      <span class={['flex', !sidebarHidden() && 'md:hidden']}>
+        <Loading
+          fallback={
+            <ToolButton
+              icon={LayoutLeftIcon}
+              label="Show the sidebar (⌘B)"
+              onClick={toggleSidebar}
+            />
+          }
+        >
+          <SidebarButton />
         </Loading>
       </span>
       <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-body-regular [&_h1]:truncate [&_h1]:text-body-medium">
@@ -70,13 +97,15 @@ export default function TopBar(props: {
       </div>
       <CallPill />
       {props.actions}
-      <Show when={!noPanels() && onWorkspacePage()}>
-        <ToolButton
-          icon={LayoutRightIcon}
-          label="Files and changes (⌥⌘B)"
-          onClick={toggleSidePanel}
-        />
-      </Show>
+      <Loading>
+        <Show when={!noPanels() && inWorkspace()}>
+          <ToolButton
+            icon={LayoutRightIcon}
+            label="Files and changes (⌥⌘B)"
+            onClick={toggleSidePanel}
+          />
+        </Show>
+      </Loading>
     </header>
   );
 }

@@ -26,8 +26,10 @@ import { openProjectPicker } from '../../projects/ProjectPicker';
 import StatusDot from '../../sessions/StatusDot';
 import {
   ArrowDownIcon,
+  ArtifactIcon,
   BranchIcon,
   CheckIcon,
+  ClockIcon,
   FolderIcon,
   BotIcon,
   SidePanelIcon,
@@ -349,6 +351,23 @@ export function useCommands() {
         keys: { code: 'KeyB', mod: true, alt: true },
         group,
         run: toggleSidePanel,
+      },
+      // The sidebar lists these only once there's one, so here they always are.
+      {
+        id: 'a:schedules',
+        label: 'Schedules',
+        words: 'reminders routines cron later',
+        icon: ClockIcon,
+        group,
+        run: () => navigate(paths.schedules()),
+      },
+      {
+        id: 'a:artifacts',
+        label: 'Artifacts',
+        words: 'reports pages dashboards html',
+        icon: ArtifactIcon,
+        group,
+        run: () => navigate(paths.artifacts()),
       },
       {
         id: 'a:theme',

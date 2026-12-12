@@ -67,7 +67,7 @@ Each session in the sidebar shows its status:
 - Unread: finished with a reply you haven't opened.
 - Idle: everything else.
 
-The right end of a row shows a live clock while it runs, in one unit like `3m` (hover for the exact time), a tag when it needs you, or how long ago it last moved. Needs you means waiting for you, unread, or failed, in that order of urgency (`packages/shared/src/status.ts`). Tabs on top of the sidebar filter to All or Active: what needs you, what runs, and any session that moved in the last few minutes.
+The right end of a row is one muted line: a live clock while it runs, in one unit like `3m` (hover for the exact time), Waiting when it waits for you, or how long ago it last moved. The status ring before it carries the color. A failed session shows a Failed tag instead. Needs you means waiting for you, unread, or failed, in that order of urgency (`packages/shared/src/status.ts`).
 
 A run that ends without an answer says why at the end of the transcript (`pi.live.runFailure`), such as a step that crashed Bica too often in a row, or a model that's gone. A new prompt runs again. Work is stuck when its code is gone from Bica, such as a removed extension's tool: Pi Durable can't run it, so a strip above the composer says so, and Stop ends it.
 

@@ -8,35 +8,68 @@ import {
   closeDrawer,
   drawer,
   noPanels,
+  setSidebarW,
   sidePanelHidden,
   sidePanelW,
   sidebarHidden,
+  sidebarMax,
+  sidebarW,
+  sidebarWidth,
   sliding,
 } from '../ui/layout';
+import Resizer from '../ui/Resizer';
 import { reportError } from '../telemetry/telemetry';
+import { useCurrentWorkspace } from '../projects/projects';
+import { pageOf } from '../router';
+import { useSessions } from '../sessions/sessions';
 import SidePanel from './SidePanel';
 import Sidebar from './sidebar/Sidebar';
+
+/**
+ * Whether the page is in a workspace, so it has files and changes to show.
+ * A bot's session and a dream's belong to no workspace of yours, and pages
+ * such as Schedules, Artifacts, and Settings to none at all.
+ */
+export function useInWorkspace() {
+  const current = useCurrentWorkspace();
+  const sessions = useSessions();
+  const location = useLocation();
+  return () => {
+    const w = current();
+    if (!w || w.project.bot) return false;
+    const page = pageOf(location);
+    if (page.kind !== 's') return true;
+    const s = sessions().find((s) => s.id === page.id);
+    return !!s && !s.bot && s.agent !== 'dream';
+  };
+}
 
 // The app's frame, after Linear: the sidebar on the left and files and
 // changes on the right sit flat on the grey ground, and the page is the one
 // card in front, with a hairline edge and as little inset as reads. On the
 // phone the page fills the screen, and both panels come in as drawers.
 export default function Shell(props: { children: JSX.Element }) {
-  const sidebarWidth = () => 272;
-  const location = useLocation();
-  // Only pages in a workspace have files and changes to show.
-  const inWorkspace = () => /^\/[pst]\//.test(location.pathname);
+  const inWorkspace = useInWorkspace();
   return (
     <div class="flex h-dvh overflow-hidden bg-bg md:bg-ground">
       <div
         class={[
-          'hidden shrink-0 justify-end overflow-hidden md:flex',
+          'relative hidden shrink-0 justify-end overflow-hidden md:flex',
           sliding() &&
             'motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
         ]}
-        style={{ width: sidebarHidden() ? '0px' : `${sidebarWidth()}px` }}
+        style={{ width: sidebarHidden() ? '0px' : `${sidebarW()}px` }}
       >
-        <div class="flex shrink-0" style={{ width: `${sidebarWidth()}px` }}>
+        <Resizer
+          side="right"
+          label="Resize the sidebar"
+          width={sidebarW()}
+          min={sidebarWidth.min}
+          initial={sidebarWidth.initial}
+          max={sidebarMax()}
+          onResize={setSidebarW}
+        />
+        <div class="flex shrink-0" style={{ width: `${sidebarW()}px` }}>
           <Errored
             fallback={(error) => <Failed error={reportError(error())} />}
           >
@@ -50,7 +83,7 @@ export default function Shell(props: { children: JSX.Element }) {
       <main
         class={[
           'relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg',
-          'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-[0_1px_2px_#0000000a]',
+          'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-card',
           sidebarHidden() && 'md:ml-2',
         ]}
         style={{ '--sidebar-w': '0px', '--panel-w': '0px' }}
@@ -61,22 +94,24 @@ export default function Shell(props: { children: JSX.Element }) {
       </main>
 
       {/* From xl, files and changes are a column, like the sidebar. */}
-      <Show when={!noPanels() && inWorkspace()}>
-        <div
-          class={[
-            'hidden shrink-0 overflow-hidden xl:flex',
-            sliding() &&
-              'motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
-          ]}
-          style={{ width: sidePanelHidden() ? '0px' : `${sidePanelW()}px` }}
-        >
-          <div class="flex shrink-0" style={{ width: `${sidePanelW()}px` }}>
-            <Loading fallback={<aside class="flex-1" />}>
-              <SidePanel column />
-            </Loading>
+      <Loading>
+        <Show when={!noPanels() && inWorkspace()}>
+          <div
+            class={[
+              'hidden shrink-0 overflow-hidden xl:flex',
+              sliding() &&
+                'motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
+            ]}
+            style={{ width: sidePanelHidden() ? '0px' : `${sidePanelW()}px` }}
+          >
+            <div class="flex shrink-0" style={{ width: `${sidePanelW()}px` }}>
+              <Loading fallback={<aside class="flex-1" />}>
+                <SidePanel column />
+              </Loading>
+            </div>
           </div>
-        </div>
-      </Show>
+        </Show>
+      </Loading>
 
       <Drawer
         placement="start"
@@ -85,7 +120,7 @@ export default function Shell(props: { children: JSX.Element }) {
       >
         <DrawerContent size="sm" aria-label="Sessions" class="flex! p-0!">
           <Loading fallback={<nav class="flex-1" />}>
-            <Sidebar drawer />
+            <Sidebar />
           </Loading>
         </DrawerContent>
       </Drawer>
