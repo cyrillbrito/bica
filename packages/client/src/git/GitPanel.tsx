@@ -2,7 +2,7 @@ import { useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { For, Show, createSignal } from 'solid-js';
 
-import { copyText } from '../ui/clipboard';
+import { copyText } from '@bica/ui/clipboard/clipboard';
 import { closeDrawer } from '../ui/layout';
 import type { GitChange, GitStatus, WorkspaceRef } from '@bica/shared/protocol';
 import {
@@ -20,9 +20,9 @@ import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
 import { Button } from '@bica/ui/button/Button';
 import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import Chevron from '@bica/ui/chevron/Chevron';
-import { contextMenu, type MenuEntry } from '../ui/ContextMenu';
+import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import {
   ArrowDownIcon,
   ArrowUpIcon,

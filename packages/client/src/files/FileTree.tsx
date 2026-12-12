@@ -1,7 +1,10 @@
 import type { FileTreeRowDecoration, GitStatusEntry } from '@pierre/trees';
 import { createEffect, createMemo, onSettled, untrack } from 'solid-js';
 
-import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
+import {
+  openContextMenu,
+  type MenuEntry,
+} from '@bica/ui/context-menu/ContextMenu';
 import { isTouch } from '../ui/layout';
 
 type Tree = InstanceType<(typeof import('@pierre/trees'))['FileTree']>;

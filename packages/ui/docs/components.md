@@ -26,7 +26,7 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `CheckMark` | none, Bica's | none |
 | `Dialog` | Dialog | modal |
 | `Drawer` | Drawer | drawer |
-| `Toaster`, `toast` | ToastRegion, toast | toast |
+| `Toaster`, `toast` | none, Bica's stack | toast |
 | `Progress` | Progress | progress |
 | `Divider` | Separator | divider |
 | `Card` | none | the card recipe in the `boardui` skill |
@@ -88,3 +88,6 @@ Some components have no BoardUI twin: Bica built them, and the app uses them whe
 - `Resizer` drags a column's edge, and `createDropZone` takes files dropped on an area.
 - The motion helpers are `createFlip` (rows glide to their new place, `src/motion/flip.tsx`) and `arrive` (`src/motion/arrive.tsx`), and `src/scroll/stick-to-bottom.tsx` keeps a growing list at its end on a spring.
 - `Spinner` keeps BoardUI's API and role, but draws Bica's eight rays in place of BoardUI's arc, a documented departure.
+- `Toaster` and `toast` are Bica's: up to three stack at the top centre, the ones behind peek out and fan open on hover, focus, or a tap, swipe away, update in place by id, and `toast.promise` turns a spinner into a check or a cross. Each card is BoardUI's notification, with its status circle, title, grey line, a small action, and a round close button. UI SDK's toast and BoardUI's corner column with a countdown are not used.
+- `ContextMenu` with `contextMenu()` and `MenuButton` opens a menu on right click, the menu key, or a long press, in BoardUI's popover panel. Mount one `ContextMenu` near the root.
+- `copyText()` (`src/clipboard/clipboard.tsx`) copies and toasts, and `CopyButton` shows a drawn check instead.

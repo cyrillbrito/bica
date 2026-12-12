@@ -14,8 +14,8 @@ import type {
   GitStatus,
   WorkspaceRef,
 } from '@bica/shared/protocol';
-import { copyText } from '../ui/clipboard';
-import { contextMenu, type MenuEntry } from '../ui/ContextMenu';
+import { copyText } from '@bica/ui/clipboard/clipboard';
+import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { ArrowUpIcon, CopyIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../ui/layout';
 import { timeAgo } from '../ui/time';

@@ -21,7 +21,7 @@ import { createStopwatch, formatDuration, formatLive } from '../ui/time';
 import { paths } from '../router';
 import type { ToolCall, ToolStatus } from '@bica/shared/transcript';
 import DiffBlock, { type DiffSource } from '../files/DiffBlock';
-import { CopyButton } from '../ui/CopyButton';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 import {
   CodeIcon,
   DrawnCheckIcon,

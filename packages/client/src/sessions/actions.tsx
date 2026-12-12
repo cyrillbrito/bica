@@ -9,8 +9,8 @@ import { isBusy } from '@bica/shared/status';
 import { setCurrentTarget, type Target } from '../projects/projects';
 import { paths } from '../router';
 import { createTerminal } from '../terminals/terminals';
-import { copyText } from '../ui/clipboard';
-import type { MenuItem } from '../ui/ContextMenu';
+import { copyText } from '@bica/ui/clipboard/clipboard';
+import type { MenuItem } from '@bica/ui/context-menu/ContextMenu';
 import {
   ArchiveIcon,
   CopyIcon,
@@ -23,7 +23,7 @@ import {
   UnreadIcon,
 } from '@bica/ui/icons/icons';
 import { closeDrawer, isTouch } from '../ui/layout';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { archiveWithChildren } from './ArchiveDialog';
 import {
   forkSession,

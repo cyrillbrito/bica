@@ -27,7 +27,7 @@ import { useSchedules } from '../../schedules/schedules';
 import { useArtifacts } from '../../artifacts/artifacts';
 import { useProposals } from '../../dreams/dreams';
 import { useTerminals } from '../../terminals/terminals';
-import { contextMenu, type MenuEntry } from '../../ui/ContextMenu';
+import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { closeDrawer, inMacApp, toggleSidebar } from '../../ui/layout';
 import { HistoryButtons, dragRegion } from '../WindowBar';
 import { stored } from '../../ui/stored';

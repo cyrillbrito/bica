@@ -30,7 +30,7 @@ import { formatTokens } from '../ui/format';
 import { tick } from '../ui/time';
 import type { Message } from '@bica/shared/transcript';
 import { Button } from '@bica/ui/button/Button';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import {
   PruneIcon,
   CloseIcon,

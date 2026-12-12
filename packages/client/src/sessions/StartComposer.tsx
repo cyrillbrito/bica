@@ -13,7 +13,7 @@ import ScheduleDialog, {
   type SchedulePicker,
 } from '../schedules/ScheduleDialog';
 import { errorText } from '../ui/errors';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 
 export interface StartTarget {
   projectId: string;

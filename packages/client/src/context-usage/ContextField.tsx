@@ -24,7 +24,7 @@ import {
   compactHint,
   compactUnavailable,
 } from './context-usage';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '@bica/ui/chevron/Chevron';
 import { PruneIcon, CompactIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';

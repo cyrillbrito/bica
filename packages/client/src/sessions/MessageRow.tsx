@@ -7,7 +7,7 @@ import { SessionId } from './step-detail';
 import ErrorReply from './ErrorReply';
 import Markdown from '../markdown/Markdown';
 import { Button } from '@bica/ui/button/Button';
-import { CopyButton } from '../ui/CopyButton';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 import {
   PruneIcon,
   CompactIcon,
@@ -21,12 +21,12 @@ import {
 } from '@bica/ui/icons/icons';
 import Chevron from '@bica/ui/chevron/Chevron';
 import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
-import { copyText } from '../ui/clipboard';
+import { copyText } from '@bica/ui/clipboard/clipboard';
 import { paths } from '../router';
 import { imageUrl, openImage } from './images';
 import { clockTime } from '../ui/time';
 import { formatTokens } from '../ui/format';
-import { contextMenu } from '../ui/ContextMenu';
+import { contextMenu } from '@bica/ui/context-menu/ContextMenu';
 import type { ApprovalRequest } from '@bica/shared/requests';
 import { type Message, type Question } from '@bica/shared/transcript';
 import { promptArrived } from './queue-glide';

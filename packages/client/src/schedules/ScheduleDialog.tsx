@@ -20,7 +20,7 @@ import {
 } from '@bica/ui/segmented-control/SegmentedControl';
 import { Select } from '@bica/ui/select/Select';
 import { errorText } from '../ui/errors';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { createSchedule } from './schedules';
 
 export interface SchedulePicker {

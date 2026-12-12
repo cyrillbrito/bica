@@ -3,7 +3,7 @@ import { createSignal } from 'solid-js';
 import type { WorkspaceRef } from '@bica/shared/protocol';
 import { request } from '../socket/socket';
 import { confirmAction } from '../ui/Confirm';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 
 const [removing, setRemoving] = createSignal<ReadonlySet<string>>(new Set(), {
   name: 'removingWorktrees',

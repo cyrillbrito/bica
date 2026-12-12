@@ -1,4 +1,4 @@
-import { toast } from './Toast';
+import { toast } from '../toast/Toast';
 
 /**
  * Copies text and says so, with a toast unless `quiet` (the button shows it

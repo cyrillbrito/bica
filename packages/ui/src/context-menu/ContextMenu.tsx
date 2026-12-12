@@ -1,10 +1,10 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
-import { Button, type ButtonSize } from '@bica/ui/button/Button';
-import { createHighlight } from '@bica/ui/option/Highlight';
-import { moveFocus } from '@bica/ui/option/listKeys';
-import { MoreIcon } from '@bica/ui/icons/icons';
-import { Kbd } from '@bica/ui/kbd/Kbd';
+import { Button, type ButtonSize } from '../button/Button';
+import { createHighlight } from '../option/Highlight';
+import { moveFocus } from '../option/listKeys';
+import { MoreIcon } from '../icons/icons';
+import { Kbd } from '../kbd/Kbd';
 
 export interface MenuItem {
   label: string;
@@ -252,7 +252,7 @@ export default function ContextMenu() {
       popover="manual"
       role="menu"
       tabindex="-1"
-      class="pop fixed inset-auto m-0 min-w-48 flex-col rounded-card border border-line bg-surface p-1 text-fg shadow-menu outline-none open:flex"
+      class="pop fixed inset-auto m-0 min-w-48 flex-col rounded-tray border border-line bg-surface p-1.5 text-fg shadow-menu outline-none open:flex"
       onPointerLeave={() => highlight.move()}
       onKeyDown={(e) => {
         if (e.key === 'Tab') {
@@ -272,7 +272,7 @@ export default function ContextMenu() {
               <button
                 role="menuitem"
                 class={[
-                  'relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left transition-colors outline-none touch:py-3',
+                  'relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left transition-colors outline-none touch:py-3',
                   'focus-visible:bg-active disabled:pointer-events-none',
                   // A disabled item with a reason shows it; one without fades.
                   typeof item().disabled === 'string'

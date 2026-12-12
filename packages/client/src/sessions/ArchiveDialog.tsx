@@ -14,7 +14,7 @@ import {
   DialogHeader,
 } from '@bica/ui/dialog/Dialog';
 import { OptionGroup, OptionList, optionClass } from '@bica/ui/option/Option';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 
 type Choice = { ids: string[]; detach: string[] } | null;
 

@@ -7,8 +7,8 @@ import { CHATS_ID, type Target } from '../../projects/projects';
 import { removeWorktreeAsking } from '../../projects/remove';
 import { menuItem, useSessionActions } from '../../sessions/actions';
 import { isWorkspacePage, paths } from '../../router';
-import { copyText } from '../../ui/clipboard';
-import type { MenuEntry } from '../../ui/ContextMenu';
+import { copyText } from '@bica/ui/clipboard/clipboard';
+import type { MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import {
   CodeIcon,
   CopyIcon,

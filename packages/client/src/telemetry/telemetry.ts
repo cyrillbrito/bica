@@ -5,7 +5,7 @@ import type { TelemetryOnConfig } from '@bica/shared/protocol';
 import { openFromSearch } from '../files/files';
 import { hideThinking } from '../sessions/thinking';
 import { request, useTopicWhenReady } from '../socket/socket';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { motion } from '../ui/motion';
 import { soundOn } from '../ui/sound';
 import { theme } from '../ui/theme';

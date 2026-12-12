@@ -871,3 +871,33 @@
   color: transparent;
   animation: var(--animate-shimmer);
 }
+
+/* Rows with a context menu: no iOS callout or selection when long-pressed.
+   While held, the row sinks and darkens so the hold reads as "something is
+   coming"; it waits 120ms so a tap or scroll doesn't flash. Ends at the
+   450ms the menu opens (LONG_PRESS_MS). Kept under reduced motion: it's
+   feedback, not decoration. */
+@utility context-target {
+  -webkit-touch-callout: none;
+  @media (pointer: coarse) {
+    -webkit-user-select: none;
+    user-select: none;
+    & * {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    &[data-pressing] {
+      animation: context-press 330ms ease-out 120ms both;
+    }
+    &[data-menu-open] {
+      background-color: var(--color-active);
+    }
+  }
+}
+
+@keyframes context-press {
+  to {
+    scale: 0.97;
+    background-color: var(--color-active);
+  }
+}

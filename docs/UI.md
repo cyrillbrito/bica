@@ -208,7 +208,7 @@ What each screen size shows is in [layout.md](./layout.md): phone is below `md`,
 
 ### Context menus
 
-Right click (or the menu key / Shift+F10, or a long press on touch) opens a menu on the thing under the pointer: a session row, a workspace header. One `ContextMenu` is mounted in `App.tsx`; any element opts in by spreading `contextMenu(() => items)` (`packages/client/src/ui/ContextMenu.tsx`) and adding the `context-target` class (no iOS callout or text selection on long press).
+Right click (or the menu key / Shift+F10, or a long press on touch) opens a menu on the thing under the pointer: a session row, a workspace header. One `ContextMenu` is mounted in `App.tsx`; any element opts in by spreading `contextMenu(() => items)` (`@bica/ui/context-menu/ContextMenu.tsx`) and adding the `context-target` class (no iOS callout or text selection on long press).
 
 - Items are read when the menu opens, so they can look at current state. An item is `{ label, icon, onSelect, danger?, disabled?, hint?, keys? }`; `'separator'` splits groups. `disabled` can be a string, shown as the reason on hover, `hint` explains the item on hover, and `keys` shows a shortcut on the right.
 - It grows in from the pointer, and outside press, Esc, scroll, and resize close it. It is a manual popover, since light dismiss would close it on the right click's own pointerup.

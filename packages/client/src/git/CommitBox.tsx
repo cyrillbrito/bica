@@ -5,7 +5,10 @@ import { arrive } from '@bica/ui/motion/arrive';
 import Alert from '../ui/Alert';
 import { Button } from '@bica/ui/button/Button';
 import Chevron from '@bica/ui/chevron/Chevron';
-import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
+import {
+  openContextMenu,
+  type MenuEntry,
+} from '@bica/ui/context-menu/ContextMenu';
 import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 

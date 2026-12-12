@@ -44,7 +44,7 @@ import {
   TerminalIcon,
   ThemeIcon,
 } from '@bica/ui/icons/icons';
-import { toast } from '../../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import type { Command, Page } from './commands';
 
 /**

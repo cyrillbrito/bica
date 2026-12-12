@@ -3,7 +3,7 @@ import { Show, createSignal } from 'solid-js';
 import { Button } from '@bica/ui/button/Button';
 import type { DreamProposal } from '@bica/shared/protocol';
 import { CheckIcon, CloseIcon } from '@bica/ui/icons/icons';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { applyProposal, dismissProposal, placeWords } from './dreams';
 
 /**

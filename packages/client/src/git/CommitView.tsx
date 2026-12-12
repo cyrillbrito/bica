@@ -7,8 +7,8 @@ import ChangeList from '../files/ChangeList';
 import CodeView from '../files/CodeView';
 import { SplitSwitch, WrapButton, split, wrap } from '../files/OpenFile';
 import { Button } from '@bica/ui/button/Button';
-import { CopyButton } from '../ui/CopyButton';
-import { copyText } from '../ui/clipboard';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import { copyText } from '@bica/ui/clipboard/clipboard';
 import { errorText } from '../ui/errors';
 import {
   BackIcon,

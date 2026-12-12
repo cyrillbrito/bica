@@ -16,7 +16,7 @@ import {
 } from '../../artifacts/artifacts';
 import TopBar from '../../app/TopBar';
 import { paths } from '../../router';
-import { MenuButton } from '../../ui/ContextMenu';
+import { MenuButton } from '@bica/ui/context-menu/ContextMenu';
 import Empty from '@bica/ui/empty/Empty';
 import { Select } from '@bica/ui/select/Select';
 import {

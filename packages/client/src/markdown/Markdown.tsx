@@ -18,7 +18,7 @@ import {
   untrack,
 } from 'solid-js';
 
-import { CopyButton } from '../ui/CopyButton';
+import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 
 import { openPath, showPath } from '../files/files';
 

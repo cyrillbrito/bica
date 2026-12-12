@@ -12,7 +12,7 @@ import { Button, type ButtonVariant as Variant } from '@bica/ui/button/Button';
 import Chevron from '@bica/ui/chevron/Chevron';
 import { ApprovalIcon, WarningIcon } from '@bica/ui/icons/icons';
 import Summary from '@bica/ui/summary/Summary';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import AppLogo from './AppLogo';
 import { toolWords } from './connectors';
 

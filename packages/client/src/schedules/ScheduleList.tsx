@@ -12,7 +12,7 @@ import Empty from '@bica/ui/empty/Empty';
 import { ClockIcon, DeleteIcon, SessionIcon } from '@bica/ui/icons/icons';
 import { listClass, noteClass, rowClass } from '@bica/ui/list/List';
 import { timeUntil } from '../ui/time';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import { deleteSchedule, useSchedules } from './schedules';
 
 const LINK =

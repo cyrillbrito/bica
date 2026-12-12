@@ -3,7 +3,7 @@ import { createSignal } from 'solid-js';
 import { request, useTopicWhenReady } from '../socket/socket';
 import { toPromptImage } from '../sessions/images';
 import { errorText } from '../ui/errors';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import type { Message } from '@bica/shared/transcript';
 
 /**

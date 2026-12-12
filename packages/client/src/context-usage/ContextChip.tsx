@@ -12,7 +12,7 @@ import {
 import { formatCost, formatTokens } from '../ui/format';
 import { formatDuration, tick } from '../ui/time';
 import { PRUNE_HINT } from '@bica/shared/prune';
-import { toast } from '../ui/Toast';
+import { toast } from '@bica/ui/toast/Toast';
 import {
   pruneSession,
   compactSession,
@@ -25,7 +25,7 @@ import {
 import ContextDetails, { spendOf } from './ContextDetails';
 import { percent } from './ContextField';
 import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
-import { openContextMenu } from '../ui/ContextMenu';
+import { openContextMenu } from '@bica/ui/context-menu/ContextMenu';
 import { buttonClass } from '@bica/ui/button/Button';
 import {
   PruneIcon,
