@@ -1,4 +1,4 @@
-import { useLocation } from '@solidjs/router';
+import { useLocation, useNavigate } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import {
   For,
@@ -12,10 +12,11 @@ import {
 import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import BotMark from '../../bots/BotMark';
+import { openBotDialog } from '../../bots/BotDialog';
 import { useBots } from '../../bots/bots';
 import PullRequestBadge from '../../projects/PullRequestBadge';
 import { isRemoving } from '../../projects/remove';
-import { useProjects, whereOf } from '../../projects/projects';
+import { useProjects, whereOf, type Target } from '../../projects/projects';
 import { paths } from '../../router';
 import { useChimes } from '../../sessions/alerts';
 import { useSessions } from '../../sessions/sessions';
@@ -25,7 +26,7 @@ import { useSchedules } from '../../schedules/schedules';
 import { useArtifacts } from '../../artifacts/artifacts';
 import { useProposals } from '../../dreams/dreams';
 import { useTerminals } from '../../terminals/terminals';
-import { contextMenu } from '../../ui/ContextMenu';
+import { contextMenu, type MenuEntry } from '../../ui/ContextMenu';
 import { closeDrawer, inMacApp, toggleSidebar } from '../../ui/layout';
 import { HistoryButtons, dragRegion } from '../WindowBar';
 import { stored } from '../../ui/stored';
@@ -48,6 +49,7 @@ import {
   ClockIcon,
   ChevronIcon,
   MoonIcon,
+  DeleteIcon,
   type Icon,
 } from '../../ui/icons';
 import { IconButton } from '../../ui/Button';
@@ -87,15 +89,20 @@ function createSidebarData() {
   const running = createMemo(() => live().filter((s) => isBusy(s.status)), {
     name: 'sidebarRunning',
   });
-  const sections = createMemo(
-    () =>
-      bySection(
-        workspaceGroups(projects(), terminals(), live()).filter((g) => !g.bot),
-      ),
-    { name: 'sidebarSections' },
+  const groups = createMemo(
+    () => workspaceGroups(projects(), terminals(), live()),
+    { name: 'sidebarGroups' },
   );
+  const sections = createMemo(() => bySection(groups().filter((g) => !g.bot)), {
+    name: 'sidebarSections',
+  });
   const botSession = (b: Bot) =>
     sessions().find((s) => s.bot === b.id && !s.archivedAt);
+  // A bot's main folder, for its row's menu: the workspace's usual actions.
+  const botWorkspace = (b: Bot) =>
+    groups().find(
+      (g) => g.bot && g.projectKey === b.id && g.path === b.workspace,
+    );
   return {
     sessions,
     projects,
@@ -107,6 +114,7 @@ function createSidebarData() {
     statusOf,
     isOpen,
     botSession,
+    botWorkspace,
     whereOf: (s: SessionSummary) => whereOf(projects(), s),
   };
 }
@@ -553,6 +561,47 @@ const BOTS_SHOWN = 5;
 // last, up to five, and the one you're in; "N more" lists the rest.
 function BotList(props: { data: Data }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const menus = createSidebarMenus({ rename: setRenaming });
+  const target = (b: Bot): Target =>
+    props.data.botWorkspace(b)?.target ?? {
+      projectId: b.id,
+      cwd: b.workspace,
+    };
+  const menu = (b: Bot): MenuEntry[] => {
+    const main = props.data.botWorkspace(b);
+    return [
+      {
+        label: 'Open',
+        icon: <SessionIcon />,
+        onSelect: () => {
+          closeDrawer();
+          navigate(paths.b(b.id)());
+        },
+      },
+      ...(main
+        ? menus.workspaceMenu(main)
+        : [
+            {
+              label: 'New session here',
+              icon: <PlusIcon />,
+              onSelect: () => menus.newSession(target(b)),
+            },
+          ]),
+      'separator',
+      {
+        label: 'Edit bot',
+        icon: <SettingsIcon />,
+        onSelect: () => openBotDialog(b.id),
+      },
+      {
+        label: 'Delete bot',
+        icon: <DeleteIcon />,
+        danger: true,
+        onSelect: () => openBotDialog(b.id, { delete: true }),
+      },
+    ];
+  };
   const [all, setAll] = createSignal(false, { name: 'allBots' });
   const sessionOf = (b: Bot) => props.data.botSession(b);
   const statusOf = (b: Bot) => {
@@ -591,18 +640,35 @@ function BotList(props: { data: Data }) {
         <Show when={botsOpen()}>
           <For each={shown()} keyed={(b) => b.id}>
             {(b) => (
-              <a
-                href={paths.b(b().id)()}
-                class={[TREE_ROW, 'text-fg']}
-                aria-current={isOpen(b()) ? 'page' : undefined}
-                onClick={closeDrawer}
+              <div
+                class={[
+                  'group context-target flex items-center rounded-lg pr-1 transition-colors hover:bg-hover',
+                  isOpen(b()) && 'bg-active',
+                ]}
+                {...contextMenu(() => menu(b()))}
               >
-                <BotMark bot={b()} />
-                <span class="flex-1 truncate">{b().name}</span>
-                <Show when={statusOf(b()) !== 'idle'}>
-                  <StatusDot status={statusOf(b())} />
-                </Show>
-              </a>
+                <a
+                  href={paths.b(b().id)()}
+                  class="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left text-ui text-fg touch:h-11"
+                  aria-current={isOpen(b()) ? 'page' : undefined}
+                  onClick={closeDrawer}
+                >
+                  <BotMark bot={b()} />
+                  <span class="flex-1 truncate">{b().name}</span>
+                  <Show when={statusOf(b()) !== 'idle'}>
+                    <StatusDot status={statusOf(b())} />
+                  </Show>
+                </a>
+                <ToolButton
+                  icon={PlusIcon}
+                  label={`New session in ${b().name}'s workspace`}
+                  class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
+                  onClick={() => {
+                    closeDrawer();
+                    menus.newSession(target(b()));
+                  }}
+                />
+              </div>
             )}
           </For>
           <Show when={hidden() > 0}>
