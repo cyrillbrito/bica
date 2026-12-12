@@ -26,6 +26,7 @@ import { paths } from '../router';
 import type { ToolCall, ToolStatus } from '@bica/shared/transcript';
 import DiffBlock, { type DiffSource } from '../files/DiffBlock';
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import { CodeBlock } from '@bica/ui/code-block/CodeBlock';
 import {
   CodeIcon,
   DrawnCheckIcon,
@@ -293,7 +294,11 @@ function ChangeBody(props: { call: ToolCall; sources: DiffSource[] }) {
         )}
       </For>
       <Show when={props.call.status === 'error' && props.call.output}>
-        {(output) => <Code danger>{output()}</Code>}
+        {(output) => (
+          <Section label="Error" danger flush copy={output}>
+            <Code>{output()}</Code>
+          </Section>
+        )}
       </Show>
     </div>
   );
@@ -321,10 +326,13 @@ function ToolBody(props: { call: ToolCall }) {
       }
     >
       {(output) => (
-        <Section label={failed() ? 'Error' : label} copy={output}>
-          <Code danger={failed()} json>
-            {output()}
-          </Code>
+        <Section
+          label={failed() ? 'Error' : label}
+          danger={failed()}
+          flush
+          copy={output}
+        >
+          <Code json>{output()}</Code>
         </Section>
       )}
     </Show>
@@ -336,6 +344,7 @@ function ToolBody(props: { call: ToolCall }) {
           <>
             <Section
               label="Arguments"
+              flush
               copy={() => JSON.stringify(rest(), null, 2)}
             >
               <Code json>{JSON.stringify(rest(), null, 2)}</Code>
@@ -346,7 +355,7 @@ function ToolBody(props: { call: ToolCall }) {
       >
         <Match when={props.call.name === 'bash'}>
           {/* Like a terminal: the command, then what it printed. */}
-          <Section label="Command" copy={() => str(args().command)}>
+          <Section label="Command" flush copy={() => str(args().command)}>
             <Code>
               <span class="text-muted select-none">$ </span>
               {str(args().command)}
@@ -377,30 +386,39 @@ function ToolBody(props: { call: ToolCall }) {
 
 /**
  * A labelled part of an opened call, with its own copy button: arguments,
- * command, output (affectUI's Tool Call Card).
+ * command, output (affectUI's Tool Call Card), each in the kit's code tray.
+ * `flush`: the content is a `Code`, which brings its own padding.
  */
 function Section(props: {
   label: string;
   copy?: () => string;
+  danger?: boolean;
+  flush?: boolean;
   children: JSX.Element;
 }) {
   return (
     // Labels, not headings: a reply's headings are the transcript's outline.
-    <div class="flex min-w-0 flex-col gap-1">
-      <div class="flex h-6 items-center justify-between gap-2">
-        <span class="text-meta font-medium text-muted">{props.label}</span>
+    <CodeBlock
+      label={props.label}
+      tone={props.danger ? 'danger' : undefined}
+      actions={
         <Show when={props.copy}>
           {(copy) => (
             <CopyButton
               text={copy()}
               title={`Copy ${props.label.toLowerCase()}`}
-              class="-mr-1"
             />
           )}
         </Show>
-      </div>
-      {props.children}
-    </div>
+      }
+    >
+      <Show
+        when={props.flush}
+        fallback={<div class="px-2.5 py-2 md:px-3">{props.children}</div>}
+      >
+        {props.children}
+      </Show>
+    </CodeBlock>
   );
 }
 
@@ -431,9 +449,11 @@ function StartedSession(props: { call: ToolCall }) {
           </a>
         )}
       </Show>
-      <div class="rounded-md border border-line bg-well px-2.5 py-2 text-meta leading-relaxed whitespace-pre-wrap md:px-3">
-        {str(props.call.args.prompt)}
-      </div>
+      <Section label="Prompt">
+        <div class="text-meta leading-relaxed whitespace-pre-wrap">
+          {str(props.call.args.prompt)}
+        </div>
+      </Section>
     </>
   );
 }
@@ -460,7 +480,7 @@ function Script(props: { call: ToolCall }) {
   const output = () => props.call.output?.replace(SCRIPT_HEADER, '').trim();
   return (
     <>
-      <Section label="Script" copy={() => str(props.call.args.code)}>
+      <Section label="Script" flush copy={() => str(props.call.args.code)}>
         <Code>{str(props.call.args.code)}</Code>
       </Section>
       <Show when={calls().length}>
@@ -501,11 +521,11 @@ function Script(props: { call: ToolCall }) {
         {(text) => (
           <Section
             label={props.call.status === 'error' ? 'Error' : 'Output'}
+            danger={props.call.status === 'error'}
+            flush
             copy={text}
           >
-            <Code danger={props.call.status === 'error'} json>
-              {text()}
-            </Code>
+            <Code json>{text()}</Code>
           </Section>
         )}
       </Show>
@@ -521,11 +541,7 @@ const CAP_PX = 224;
  * them to full height (affectUI's Tool Call Card); on a phone that beats a
  * scroller inside the page's. `json` highlights it when it parses.
  */
-function Code(props: {
-  children: JSX.Element;
-  danger?: boolean;
-  json?: boolean;
-}) {
+function Code(props: { children: JSX.Element; json?: boolean }) {
   let pre!: HTMLPreElement;
   const [height, setHeight] = createSignal(0, { name: 'codeHeight' });
   const [full, setFull] = createSignal(false, { name: 'codeFull' });
@@ -544,17 +560,14 @@ function Code(props: {
     return props.json && t ? prettyJson(t) : undefined;
   });
   return (
-    <div class="flex flex-col items-start gap-1">
+    <div class="flex flex-col items-start">
       <pre
         ref={(el) => (pre = el)}
         class={[
-          'relative w-full overflow-hidden rounded-md border px-2.5 py-2 font-mono text-code break-words whitespace-pre-wrap motion-safe:transition-[max-height] motion-safe:duration-300 motion-safe:ease-out md:px-3',
-          props.danger
-            ? 'border-danger/25 bg-danger/5 text-danger-ink'
-            : 'border-line bg-well',
+          'relative w-full overflow-hidden px-2.5 py-2 font-mono text-code break-words whitespace-pre-wrap motion-safe:transition-[max-height] motion-safe:duration-300 motion-safe:ease-out md:px-3',
           capped() &&
             !full() &&
-            'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-linear-to-b after:from-transparent after:to-bg',
+            'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-linear-to-b after:from-transparent after:to-surface',
         ]}
         style={
           capped()
@@ -571,7 +584,7 @@ function Code(props: {
       <Show when={capped()}>
         <button
           type="button"
-          class="-ml-1 rounded-sm px-1 text-meta font-medium text-muted transition-colors hover:text-fg"
+          class="mb-1.5 ml-1.5 rounded-sm px-1 text-meta font-medium text-muted transition-colors hover:text-fg md:ml-2"
           aria-expanded={full() ? 'true' : 'false'}
           onClick={() => setFull(!full())}
         >

@@ -2,6 +2,8 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 import { errorText, readError } from '../ui/errors';
 import { toast } from '@bica/ui/toast/Toast';
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
+import { CodeBlock } from '@bica/ui/code-block/CodeBlock';
+import { STATUS } from '@bica/ui/alert/Alert';
 import Summary from '@bica/ui/summary/Summary';
 import { AlertIcon } from '@bica/ui/icons/icons';
 import Chevron from '@bica/ui/chevron/Chevron';
@@ -32,11 +34,17 @@ export default function ErrorReply(props: {
   return (
     <div class="group/err min-w-0" role="alert">
       <div class="flex items-start gap-2">
-        <span class="mt-0.5 text-danger-ink">
+        {/* BoardUI's notification circle, small enough for a row. */}
+        <span
+          class={[
+            'grid size-6 shrink-0 place-items-center rounded-full [&_svg]:size-3.5',
+            STATUS.error.class,
+          ]}
+        >
           <AlertIcon />
         </span>
         <div class="min-w-0 flex-1">
-          <div class="text-ui font-medium text-danger-ink">
+          <div class="flex min-h-6 items-center text-ui font-medium text-danger-ink">
             {error().signIn
               ? 'Sign-in expired'
               : error().offline
@@ -86,9 +94,11 @@ export default function ErrorReply(props: {
                   <Chevron class="group-open/full:rotate-90" />
                   Full response
                 </Summary>
-                <pre class="mt-1 rounded-md border border-line bg-well px-2.5 py-2 font-mono text-code whitespace-pre-wrap wrap-anywhere text-muted md:max-h-80 md:overflow-auto md:overscroll-contain">
-                  {details()}
-                </pre>
+                <CodeBlock class="mt-1">
+                  <pre class="px-2.5 py-2 font-mono text-code whitespace-pre-wrap wrap-anywhere text-muted md:max-h-80 md:overflow-auto md:overscroll-contain">
+                    {details()}
+                  </pre>
+                </CodeBlock>
               </details>
             )}
           </Show>

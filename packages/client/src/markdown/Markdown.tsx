@@ -353,14 +353,14 @@ export default function Markdown(props: {
           <div
             class="absolute"
             style={{
-              top: `${pre().offsetTop + 6}px`,
-              left: `${pre().offsetLeft + pre().offsetWidth - 34}px`,
+              top: `${pre().offsetTop + 10}px`,
+              left: `${pre().offsetLeft + pre().offsetWidth - 38}px`,
             }}
           >
             <CopyButton
               title="Copy code"
               text={() => pre().textContent ?? ''}
-              class="bg-panel text-muted"
+              class="bg-surface text-muted"
             />
           </div>
         )}

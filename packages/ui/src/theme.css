@@ -857,6 +857,17 @@
   }
 }
 
+/* Code in BoardUI's docs: a grey tray holding a white card, which carries
+   the code (CodeBlock). Utilities, so rendered Markdown's <pre> takes the
+   same look from CSS. 6px around a 10px card keeps the corners concentric
+   with the 16px tray, where BoardUI's is 4px around 12px. */
+@utility code-tray {
+  @apply flex min-w-0 flex-col rounded-sheet bg-panel p-1.5;
+}
+@utility code-card {
+  @apply relative min-w-0 rounded-card border border-line bg-surface shadow-raised;
+}
+
 /* Work in progress: a highlight sweeps across the text. Kept under reduced
    motion on purpose; it's the only sign the agent is still working. */
 @utility shimmer {

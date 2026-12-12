@@ -561,18 +561,20 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                   }
                   controls={modelPicker()}
                   onCall={() => void startCall(props.params.id!)}
-                />
-                <ComposerStatus
-                  context={
-                    <Ready>
-                      {(v) => (
-                        <ContextChip
-                          id={props.params.id!}
-                          view={v()}
-                          usage={usage()!}
-                        />
-                      )}
-                    </Ready>
+                  bottom={
+                    <ComposerStatus
+                      context={
+                        <Ready>
+                          {(v) => (
+                            <ContextChip
+                              id={props.params.id!}
+                              view={v()}
+                              usage={usage()!}
+                            />
+                          )}
+                        </Ready>
+                      }
+                    />
                   }
                 />
               </div>
