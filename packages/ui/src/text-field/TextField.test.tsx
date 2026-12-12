@@ -45,6 +45,9 @@ test('a value that passes clears the error', async () => {
     />
   ));
   await expect.element(page.getByText('Too short')).toBeVisible();
-  await userEvent.type(page.getByRole('textbox', { name: 'API key' }), 'defg');
+  await userEvent.fill(
+    page.getByRole('textbox', { name: 'API key' }),
+    'abcdefg',
+  );
   await expect.element(page.getByText('Too short')).not.toBeInTheDocument();
 });
