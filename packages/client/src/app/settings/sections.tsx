@@ -331,22 +331,18 @@ export const SECTIONS: SettingsSection[] = [
   {
     id: 'providers',
     label: 'Providers',
-    hint: 'Plans you sign in to, API keys, and web access.',
+    hint: 'Plans you sign in to, and API keys.',
     icon: Key2Icon,
-    content: () => (
-      <>
-        <Accounts />
-        <WebAccess />
-      </>
-    ),
+    content: Accounts,
   },
   {
     id: 'connections',
     label: 'Connections',
-    hint: 'Apps and MCP servers the agent can use.',
+    hint: 'Web access, apps, and MCP servers the agent can use.',
     icon: PlugIcon,
     content: () => (
       <>
+        <WebAccess />
         <ConnectedApps />
         <McpServers />
       </>
@@ -371,7 +367,7 @@ export const SECTIONS: SettingsSection[] = [
 // Links into the old single page used anchors such as #providers.
 const OLD_ANCHORS: Record<string, string> = {
   connectors: 'connections',
-  web: 'providers',
+  web: 'connections',
   telemetry: 'general',
   voice: 'general',
   mcp: 'connections',
