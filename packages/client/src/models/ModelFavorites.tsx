@@ -2,7 +2,7 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
 import { modelKey, useModels } from './models';
-import { Card } from '../ui/Card';
+import { Card, addRowClass } from '../ui/Card';
 import { CheckMark } from '../ui/CheckMark';
 import { CloseIcon, PlusIcon } from '../ui/icons';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
@@ -132,7 +132,7 @@ function AddModels(props: {
         type="button"
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
-        class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        class={addRowClass}
       >
         <PlusIcon />
         Add models

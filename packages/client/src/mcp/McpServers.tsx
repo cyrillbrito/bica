@@ -3,7 +3,7 @@ import { For, Show, createEffect, createSignal, untrack } from 'solid-js';
 import { request } from '../socket/socket';
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
-import { Card } from '../ui/Card';
+import { Card, addRowClass } from '../ui/Card';
 import { errorText } from '../ui/errors';
 import Input from '../ui/Input';
 import TextArea from '../ui/TextArea';
@@ -333,7 +333,7 @@ export default function McpServers() {
             type="button"
             disabled={!!busy()}
             onClick={() => edit()}
-            class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg disabled:pointer-events-none"
+            class={addRowClass}
           >
             <PlusIcon />
             Add server

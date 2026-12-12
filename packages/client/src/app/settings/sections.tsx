@@ -160,7 +160,7 @@ function Models() {
     catalog().providers.some((p) => p.id === settings().model.provider);
   return (
     <>
-      <Card title="Models">
+      <Card>
         <Show when={!hasKey()}>
           <div class="p-2">
             <Alert>
@@ -280,8 +280,8 @@ function Server() {
           title="Test data"
           description="Reopens this tab on made-up data, such as long names, huge lists, or nothing at all. Real sessions are left alone. Only in development."
           bare={
-            <div class="px-2 pb-2">
-              <Segmented class="self-start">
+            <div class="flex">
+              <Segmented>
                 <For each={[undefined, ...MODES]}>
                   {(m) => (
                     <button

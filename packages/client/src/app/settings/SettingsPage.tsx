@@ -86,9 +86,16 @@ export default function SettingsPage(props: { section?: string }) {
           <Show when={section()} fallback={<SectionList />}>
             {(s) => (
               <>
-                <header class="flex flex-col gap-1 px-1">
-                  <h1 class="text-title-2-medium max-md:hidden">{s().label}</h1>
-                  <p class="text-body-2-regular text-muted">{s().hint}</p>
+                {/* PageHeader's markup; on the phone the top bar has the title. */}
+                <header class="flex items-start gap-3">
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <h1 class="text-title-2-medium text-balance [overflow-wrap:anywhere] max-md:hidden">
+                      {s().label}
+                    </h1>
+                    <p class="text-body-regular text-pretty text-muted">
+                      {s().hint}
+                    </p>
+                  </div>
                 </header>
                 {s().content()}
               </>

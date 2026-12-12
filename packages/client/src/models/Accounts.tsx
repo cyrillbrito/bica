@@ -13,7 +13,7 @@ import {
 import type { Account, SignIn } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, buttonClass } from '../ui/Button';
-import { Card } from '../ui/Card';
+import { Card, addRowClass } from '../ui/Card';
 import { Field, checkKey } from '../ui/Field';
 import { ExternalIcon, PlusIcon } from '../ui/icons';
 import { Spinner } from '../ui/Spinner';
@@ -113,11 +113,7 @@ export default function Accounts() {
   );
 
   return (
-    <Card
-      title="Providers"
-      description="Sign in with a plan, or add an API key. With more than one account on a plan, the first is used until it passes 98% of a limit, then the next."
-      footer="Saved on the server, readable only by you."
-    >
+    <Card footer="With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
       <Show
         when={!empty()}
         fallback={
@@ -218,7 +214,6 @@ function AccountRow(props: {
               fallback={
                 <Button
                   size="sm"
-                  variant="primary"
                   onClick={() =>
                     props.attempt(signIn(a().id, a().methods[0]!.type))
                   }
@@ -372,7 +367,7 @@ function AddProvider(props: {
         type="button"
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
-        class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        class={addRowClass}
       >
         <span class="grid size-8 place-items-center" aria-hidden="true">
           <PlusIcon />

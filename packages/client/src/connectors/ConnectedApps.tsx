@@ -3,7 +3,7 @@ import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 import type { AppChoice, ConnectedApp } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, IconButton } from '../ui/Button';
-import { Card } from '../ui/Card';
+import { Card, addRowClass } from '../ui/Card';
 import { Field, checkKey } from '../ui/Field';
 import { errorText } from '../ui/errors';
 import { CloseIcon, ExternalIcon, PlusIcon } from '../ui/icons';
@@ -345,7 +345,7 @@ function ConnectApp(props: { onChoose: (choice: AppChoice) => void }) {
         type="button"
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
-        class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        class={addRowClass}
       >
         <span class="grid size-8 place-items-center" aria-hidden="true">
           <PlusIcon />
