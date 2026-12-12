@@ -9,7 +9,6 @@ import ArrowUp from 'lucide/dist/esm/icons/arrow-up.mjs';
 import ArrowLeft from 'lucide/dist/esm/icons/arrow-left.mjs';
 import Check from 'lucide/dist/esm/icons/check.mjs';
 import ChevronRight from 'lucide/dist/esm/icons/chevron-right.mjs';
-import ChevronsUpDown from 'lucide/dist/esm/icons/chevrons-up-down.mjs';
 import CornerLeftUp from 'lucide/dist/esm/icons/corner-left-up.mjs';
 import ChevronsUp from 'lucide/dist/esm/icons/chevrons-up.mjs';
 import CircleAlert from 'lucide/dist/esm/icons/circle-exclamation-point.mjs';
@@ -39,7 +38,6 @@ import Info from 'lucide/dist/esm/icons/info.mjs';
 import Keyboard from 'lucide/dist/esm/icons/keyboard.mjs';
 import Lightbulb from 'lucide/dist/esm/icons/lightbulb.mjs';
 import List from 'lucide/dist/esm/icons/list.mjs';
-import ListFilter from 'lucide/dist/esm/icons/list-filter.mjs';
 import Upload from 'lucide/dist/esm/icons/upload.mjs';
 import GitCommitHorizontal from 'lucide/dist/esm/icons/git-commit-horizontal.mjs';
 import ListChecks from 'lucide/dist/esm/icons/list-checks.mjs';
@@ -56,9 +54,7 @@ import Monitor from 'lucide/dist/esm/icons/monitor.mjs';
 import Moon from 'lucide/dist/esm/icons/moon.mjs';
 import Clock from 'lucide/dist/esm/icons/clock.mjs';
 import Repeat from 'lucide/dist/esm/icons/repeat.mjs';
-import Inbox from 'lucide/dist/esm/icons/inbox.mjs';
 import PanelLeft from 'lucide/dist/esm/icons/panel-left.mjs';
-import Command from 'lucide/dist/esm/icons/command.mjs';
 import Coffee from 'lucide/dist/esm/icons/coffee.mjs';
 import PanelRight from 'lucide/dist/esm/icons/panel-right.mjs';
 import Pencil from 'lucide/dist/esm/icons/pencil.mjs';
@@ -235,9 +231,6 @@ export const KeyboardIcon = icon(Keyboard);
 export const ThemeIcon = icon(SunMoon);
 
 // The app shell: the sidebar's menu, the command menu, themes.
-export const ChevronsUpDownIcon = icon(ChevronsUpDown);
-export const CommandIcon = icon(Command);
-export const InboxIcon = icon(Inbox);
 export const SunIcon = icon(Sun);
 export const MoonIcon = icon(Moon);
 export const ClockIcon = icon(Clock);
@@ -245,6 +238,5 @@ export const RepeatIcon = icon(Repeat);
 export const SystemThemeIcon = icon(Monitor);
 
 // Review: filtering changes, dropping files.
-export const FilterIcon = icon(ListFilter);
 export const UploadIcon = icon(Upload);
 export const CommitIcon = icon(GitCommitHorizontal);

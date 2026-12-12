@@ -3,10 +3,6 @@ import { For } from 'solid-js';
 
 import type { Icon } from '@bica/ui/icons/icons';
 
-/** A row in a panel's list: BoardUI's 36px rows with 10px corners. */
-export const PANEL_ROW =
-  'flex h-9 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-body-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11';
-
 /**
  * BoardUI's pill tabs, from its AI chat's side panel: icon and label in a
  * pill, the picked one tinted blue. It belongs in packages/ui, with tests.
