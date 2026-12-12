@@ -113,7 +113,7 @@ export default function OpenFile(props: {
         <Show when={canPreview()}>
           <IconButton
             size="md"
-            class="aria-pressed:bg-field aria-pressed:text-fg"
+            class="aria-pressed:bg-active aria-pressed:text-fg"
             title={preview() ? 'Show the source' : 'Show it rendered'}
             aria-pressed={preview() ? 'true' : 'false'}
             onClick={() => setPreview(!preview())}
@@ -126,7 +126,7 @@ export default function OpenFile(props: {
         </Show>
         <IconButton
           size="md"
-          class="aria-pressed:bg-field aria-pressed:text-fg"
+          class="aria-pressed:bg-active aria-pressed:text-fg"
           title={
             kept()
               ? 'Unpin: remove it from the sidebar'
@@ -194,7 +194,7 @@ export function WrapButton() {
   return (
     <IconButton
       size="md"
-      class="aria-pressed:bg-field aria-pressed:text-fg"
+      class="aria-pressed:bg-active aria-pressed:text-fg"
       title={wrap() ? 'Scroll long lines' : 'Wrap long lines'}
       aria-pressed={wrap() ? 'true' : 'false'}
       onClick={toggleWrap}

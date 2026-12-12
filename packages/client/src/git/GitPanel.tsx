@@ -491,7 +491,7 @@ function Repo(props: {
   const RepoHeader = (p: { title: string }) => (
     <h2 class="flex h-9 items-center px-2 pt-1 touch:h-11">
       <button
-        class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 text-left text-ui font-medium transition-colors hover:bg-panel-hover touch:h-10"
+        class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 text-left text-ui font-medium transition-colors hover:bg-hover touch:h-10"
         aria-expanded={folded() ? 'false' : 'true'}
         onClick={() => setFolded((f) => !f)}
       >

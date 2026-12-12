@@ -75,7 +75,7 @@ export function Segmented(props: { children: JSX.Element; class?: string }) {
       <span
         ref={(el) => (thumb = el)}
         aria-hidden="true"
-        class="glide pointer-events-none absolute inset-y-0.5 left-0 right-full rounded-md bg-thumb opacity-0 shadow-thumb group-has-[>[data-on]:active]/seg:motion-safe:scale-97"
+        class="glide pointer-events-none absolute inset-y-0.5 left-0 right-full rounded-md bg-thumb opacity-0 shadow-control group-has-[>[data-on]:active]/seg:motion-safe:scale-97"
       />
       {props.children}
     </div>

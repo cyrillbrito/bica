@@ -248,12 +248,12 @@ function Summary(props: {
             </span>
             <span class="flex gap-1 tabular-nums">
               <Show when={total('added')}>
-                <span class="text-running">
+                <span class="text-added">
                   +{total('added').toLocaleString()}
                 </span>
               </Show>
               <Show when={total('removed')}>
-                <span class="text-danger">
+                <span class="text-removed">
                   −{total('removed').toLocaleString()}
                 </span>
               </Show>

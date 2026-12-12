@@ -101,7 +101,7 @@ function MenuLink(props: {
   return (
     <a
       href={props.href}
-      class="flex h-8 items-center gap-2 rounded-lg px-2 text-ui text-muted transition-colors hover:bg-panel-hover hover:text-fg touch:h-11 [&>svg]:size-4"
+      class="flex h-8 items-center gap-2 rounded-lg px-2 text-ui text-muted transition-colors hover:bg-hover hover:text-fg touch:h-11 [&>svg]:size-4"
       onClick={() => props.onClick()}
     >
       {props.icon({})}
@@ -134,7 +134,7 @@ export default function ServerMenu() {
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
         aria-expanded={open() ? 'true' : 'false'}
-        class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-panel-hover aria-expanded:bg-panel-hover"
+        class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-hover aria-expanded:bg-hover"
       >
         <span class="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-surface">
           <Logo size={16} />

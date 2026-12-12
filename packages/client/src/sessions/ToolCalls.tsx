@@ -111,10 +111,10 @@ function ToolRow(props: { call: ToolCall }) {
           {(stats) => (
             <span class="shrink-0 font-mono text-meta tabular-nums">
               <Show when={stats().added}>
-                <span class="text-running-ink">+{stats().added}</span>
+                <span class="text-added">+{stats().added}</span>
               </Show>
               <Show when={stats().removed}>
-                <span class="ml-1.5 text-danger-ink">−{stats().removed}</span>
+                <span class="ml-1.5 text-removed">−{stats().removed}</span>
               </Show>
             </span>
           )}

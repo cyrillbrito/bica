@@ -139,7 +139,7 @@ export default function History(props: {
           {(c) => (
             <li>
               <button
-                class="context-target flex h-7 w-full items-center gap-2 rounded-lg px-1.5 text-left text-muted transition-colors hover:bg-panel-hover aria-current:bg-field touch:h-11"
+                class="context-target flex h-7 w-full items-center gap-2 rounded-lg px-1.5 text-left text-muted transition-colors hover:bg-hover aria-current:bg-active touch:h-11"
                 aria-current={openHash() === c().hash ? 'true' : undefined}
                 title={`${c().hash.slice(0, 7)} · ${new Date(c().time).toLocaleString()}${c().unpushed ? ' · Not pushed' : ''}`}
                 onClick={() => {

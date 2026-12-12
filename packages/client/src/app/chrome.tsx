@@ -37,7 +37,7 @@ export function PillTabs<T extends string>(props: {
             role="tab"
             aria-selected={props.value === t.value ? 'true' : 'false'}
             tabindex={props.value === t.value ? 0 : -1}
-            class="flex h-[30px] shrink-0 items-center gap-1 rounded-full px-2 text-ui text-muted transition-colors duration-150 hover:bg-panel-hover hover:text-fg aria-selected:bg-field aria-selected:text-fg touch:h-11 touch:px-3 [&>svg]:size-4"
+            class="flex h-[30px] shrink-0 items-center gap-1 rounded-full px-2 text-ui text-muted transition-colors duration-150 hover:bg-hover hover:text-fg aria-selected:bg-active aria-selected:text-fg touch:h-11 touch:px-3 [&>svg]:size-4"
             onClick={() => props.onChange(t.value)}
           >
             {t.icon({})}

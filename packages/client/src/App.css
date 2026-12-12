@@ -55,7 +55,6 @@
   --color-panel: light-dark(#f7f7f7, #212125);
   /* Raised things: cards, menus, the composer. */
   --color-surface: light-dark(#ffffff, #2a2a2f);
-  --color-rim: light-dark(#ffffff, #2a2a2f);
   /* A wash, so it reads as one step in on any layer: code blocks, inline
      code, table heads, the trays of cards and questions in the page. */
   --color-well: light-dark(#0a0a0a08, #ffffff0a);
@@ -64,12 +63,11 @@
   /* A page that brings its own colors, like an HTML preview. */
   --color-paper: #ffffff;
 
-  /* Fills and lines. Opaque greys in light; washes of white in dark, so
-     they show on every layer. */
-  --color-hover: light-dark(#f7f7f7, #ffffff0f);
-  --color-panel-hover: light-dark(#ebebeb99, #ffffff0f);
+  /* Fills and lines. `hover` is a wash, so it shows on the page and on the
+     ground alike; `active` (a picked row, a pressed button, a field) is an
+     opaque grey in light and a wash of white in dark. */
+  --color-hover: light-dark(#0a0a0a08, #ffffff0f);
   --color-active: light-dark(#ebebeb, #ffffff1a);
-  --color-field: light-dark(#ebebeb, #ffffff14);
   --color-line: light-dark(#ebebeb, #ffffff1f);
   --color-line-strong: light-dark(#d4d4d4, #ffffff4d);
 
@@ -144,10 +142,11 @@
   --shadow-*: initial;
   /* Resting on the page. */
   --shadow-raised: 0 1px 1px 0 light-dark(#0000000d, #00000024);
-  /* A control that stands up from its surface: a white button, a field. */
+  /* A control that stands up from its surface: a white button, the thumb
+     of a segmented control or a switch. */
   --shadow-control: 0 1px 2px 0 light-dark(#0000000d, #0000002e);
-  /* The composer, lifted a little more over the transcript under it. */
-  --shadow-sidebar:
+  /* Floating over what scrolls under it: the composer, the call bar. */
+  --shadow-float:
     0 1px 0 0 light-dark(#00000005, #0000001a),
     0 1px 12px 0 light-dark(#0000000f, #00000029),
     0 0 1px 0 light-dark(#00000052, #0000006b);
@@ -155,8 +154,6 @@
   --shadow-menu:
     0 1px 1px 0 light-dark(#0000000a, #00000024),
     0 4px 4px 0 light-dark(#00000005, #0000001a);
-  /* The thumb of a segmented control, raised in its tray. */
-  --shadow-thumb: 0 1px 2px 0 light-dark(#0000000d, #0000002e);
   /* Dialogs, sheets, drawers: lifted well above the page. */
   --shadow-sheet:
     0 10px 10px -5px light-dark(#0000000a, #00000014),
@@ -864,13 +861,13 @@
   --trees-fg-override: var(--color-fg);
   --trees-fg-muted-override: var(--color-muted);
   /* The sidebar's rows: a grey hover, a grey fill on the open one. */
-  --trees-bg-muted-override: var(--color-panel-hover);
-  --trees-selected-bg-override: var(--color-field);
+  --trees-bg-muted-override: var(--color-hover);
+  --trees-selected-bg-override: var(--color-active);
   --trees-selected-fg-override: var(--color-fg);
   --trees-border-radius-override: var(--radius-lg);
   --trees-border-color-override: var(--color-line);
-  --trees-search-bg-override: var(--color-field);
-  --trees-input-bg-override: var(--color-field);
+  --trees-search-bg-override: var(--color-active);
+  --trees-input-bg-override: var(--color-active);
   --trees-font-family-override: var(--font-ui);
   --trees-font-size-override: var(--text-ui);
   /* Same gutters as the Git tab: boxes 8px in, row icons at 14px. */
