@@ -4,7 +4,7 @@ Bica shows what fills a session's context window, what it cost, and whether the 
 
 ## What you see
 
-A chip in the session's top bar shows how full the window is. While idle, it counts down the prompt cache's last minutes, and shows a snowflake once the cache has expired. It turns yellow, then red, as the window fills or the session grows past the size where models get slower, pricier, and more forgetful.
+A chip at the end of the line under the composer shows how full the window is. While idle, it counts down the prompt cache's last minutes, and shows a snowflake once the cache has expired. It turns yellow, then red, as the window fills or the session grows past the size where models get slower, pricier, and more forgetful.
 
 A line above the composer speaks up only when there is something worth doing, and × hides it until things change:
 

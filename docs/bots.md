@@ -4,7 +4,7 @@ A bot is a long-lived agent you make, with a name, a color, a home folder, and a
 
 ## Making one
 
-New bot, in the sidebar's app menu after Add project or in ⌘K, opens a dialog. With no bots yet, the sidebar shows a New bot row too.
+New bot, the + beside the sidebar's Bots heading or in ⌘K, opens a dialog. With no bots yet, the sidebar shows the Bots heading with only its +.
 
 - Name and color. The color only fills the bot's mark, a small tile with its first letter, so status colors keep their meaning.
 - Workspace, required: the folder that holds your projects, such as `~/Repos`. Sessions it starts outside a project run there. A folder that doesn't exist is refused, since it is more likely a typo than a folder to create.

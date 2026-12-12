@@ -31,6 +31,8 @@ Either way it uses the same data folder as every other way to run Bica ([running
 
 A Bica window has no title bar: the page runs up under the window buttons, which sit in the sidebar's top row with the sidebar toggle and Back and Forward after them, as in Claude's Mac app. Dragging that row moves the window, and a double-click zooms it. The web view adds `BicaMac/<version>` to its user agent, which is how the page knows to draw that row; a browser and the phone get the usual layout. The picker keeps a standard title bar.
 
+Only a server whose `GET /health` says `macOverlay: true` gets that window, since only its page draws the row. An older server's window keeps a standard title bar and no `BicaMac/` token, so its page lays out as in a browser. The app asks when it connects, and Switch Server builds the window again when the new server differs.
+
 The File menu has New Window (⌘N), which opens another picker so each window can show a different server, and Switch Server… (⇧⌘S), which brings the picker back for the window in front.
 
 A released Mac app updates itself. It offers an update at launch and from Bica → Check for Updates…, and installing one restarts the app and the launchd server, since both run what's inside the app ([releasing.md](releasing.md#updates)).

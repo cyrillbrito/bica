@@ -114,6 +114,30 @@ export function authProvider(name: string, config: McpHttpServerConfig) {
   });
 }
 
+// Settings → Tools took MCP sign-in from `/settings`. Until no client asks
+// for the old path, a server takes both, so a client and server of either
+// version still sign in, and a sign-in started on one finishes on the other.
+const CALLBACK_PATHS = ['/settings/tools', '/settings'];
+
+// The page that lands on `/settings` moves to `/settings/tools`, query and
+// all, so a pasted URL may name either path. Both are this server's own
+// pages on the same origin, so the pending one stands in for it.
+function asPending(pasted: string, pending: string) {
+  try {
+    const url = new URL(pasted.trim());
+    const want = new URL(pending);
+    if (
+      url.origin === want.origin &&
+      CALLBACK_PATHS.includes(url.pathname) &&
+      CALLBACK_PATHS.includes(want.pathname)
+    )
+      url.pathname = want.pathname;
+    return url.href;
+  } catch {
+    return pasted;
+  }
+}
+
 // The socket must additionally require the browser's own origin: this helper
 // has no request to compare it with. No listener is opened on the dev machine.
 function callbackUrl(value: string) {
@@ -125,7 +149,7 @@ function callbackUrl(value: string) {
     url.password ||
     url.search ||
     url.hash ||
-    url.pathname !== '/settings/tools'
+    !CALLBACK_PATHS.includes(url.pathname)
   )
     throw new Error(
       'MCP callback must be HTTPS (or HTTP on localhost), at /settings/tools, without credentials, query, or fragment',
@@ -168,7 +192,10 @@ export function completeSignIn(
     const pending = context.saved()?.pending;
     if (!pending)
       throw new Error('No pending MCP sign-in; start sign-in again');
-    const response = responseFromRedirectUrl(pastedUrl, pending.authorization);
+    const response = responseFromRedirectUrl(
+      asPending(pastedUrl, pending.redirectUrl),
+      pending.authorization,
+    );
     await completeMcpSignIn({ ...context.options, ...pending, response });
     await context.change((value) => {
       delete value.pending;

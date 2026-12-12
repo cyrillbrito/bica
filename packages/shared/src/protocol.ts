@@ -304,8 +304,8 @@ export interface Project {
   name: string;
   path: string;
   git: boolean;
-  // Set by hand in projects.json: a link with `{key}`, so ticket tags in
-  // branch names open the ticket.
+  // Set by hand in projects.json: a link with `{key}` for ticket tags in
+  // branch names. Nothing shows the tags now, so it is read and unused.
   tickets?: string;
   // A bot's workspace, which Bica lists as a project under the bot's id and
   // name, so its sessions get terminals and panels like any other.
