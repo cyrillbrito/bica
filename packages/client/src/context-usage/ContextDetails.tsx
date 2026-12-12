@@ -12,7 +12,12 @@ import { Breakdown } from '../ui/Breakdown';
 import Alert from '../ui/Alert';
 import { Button } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
-import { Dialog, dialogBody } from '../ui/Dialog';
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+} from '@bica/ui/dialog/Dialog';
 import { Input } from '@bica/ui/input/Input';
 import Summary from '../ui/Summary';
 import { errorText } from '../ui/errors';
@@ -48,31 +53,26 @@ export default function ContextDetails(props: {
   id: string;
   usage: ContextUsage & ContextBreakdown;
   spend: Spend[];
-  ref: (dialog: HTMLDialogElement) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
-  let dialog!: HTMLDialogElement;
   return (
-    <Dialog
-      ref={(el) => {
-        dialog = el;
-        props.ref(el);
-      }}
-      title="Context"
-    >
-      <div
-        class={[dialogBody, 'flex flex-col divide-y divide-line px-4 *:py-4']}
-      >
-        <ContextField id={props.id} usage={props.usage} />
-        <Biggest
-          items={props.usage.biggest}
-          onJump={(target) => {
-            dialog.close();
-            jump(target);
-          }}
-        />
-        <Cache usage={props.usage} spend={props.spend} />
-        <Compact id={props.id} usage={props.usage} />
-      </div>
+    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+      <DialogContent size="md">
+        <DialogHeader title="Context" />
+        <DialogBody class="flex flex-col divide-y divide-line text-fg *:py-4">
+          <ContextField id={props.id} usage={props.usage} />
+          <Biggest
+            items={props.usage.biggest}
+            onJump={(target) => {
+              props.onOpenChange(false);
+              jump(target);
+            }}
+          />
+          <Cache usage={props.usage} spend={props.spend} />
+          <Compact id={props.id} usage={props.usage} />
+        </DialogBody>
+      </DialogContent>
     </Dialog>
   );
 }

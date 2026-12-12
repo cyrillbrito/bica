@@ -1,4 +1,4 @@
-import { Show } from 'solid-js';
+import { Show, createSignal } from 'solid-js';
 
 import type { ContextBreakdown } from '@bica/shared/context-breakdown';
 import type { ProjectedView } from '@bica/shared/projection';
@@ -41,7 +41,7 @@ export default function ContextChip(props: {
   view: ProjectedView;
   usage: ContextUsage & ContextBreakdown;
 }) {
-  let dialog: HTMLDialogElement | undefined;
+  const [open, setOpen] = createSignal(false, { name: 'contextDetailsOpen' });
   const usage = () => props.usage;
   const left = () => cacheLeft(usage(), tick());
   // An hour is long; the chip only speaks up near the end.
@@ -78,7 +78,7 @@ export default function ContextChip(props: {
           ? `Context and cost · ${formatCost(spent())}`
           : 'Context details',
         icon: <InfoIcon />,
-        onSelect: () => dialog?.showModal(),
+        onSelect: () => setOpen(true),
       },
     ]);
   };
@@ -125,7 +125,8 @@ export default function ContextChip(props: {
         id={props.id}
         usage={usage()}
         spend={spend()}
-        ref={(el) => (dialog = el)}
+        open={open()}
+        onOpenChange={setOpen}
       />
     </>
   );

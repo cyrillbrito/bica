@@ -1,7 +1,12 @@
 import { createSignal } from 'solid-js';
 
 import { Button } from '@bica/ui/button/Button';
-import { Dialog } from './Dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+} from '@bica/ui/dialog/Dialog';
 
 type Question = {
   title: string;
@@ -10,8 +15,9 @@ type Question = {
   resolve: (yes: boolean) => void;
 };
 
-let dialog: HTMLDialogElement | undefined;
 const [question, setQuestion] = createSignal<Question>();
+// What the dialog shows, kept while it closes after an answer.
+const [shown, setShown] = createSignal<Omit<Question, 'resolve'>>();
 
 /**
  * Asks a yes or no question in a dialog. The native apps' web view ignores
@@ -23,42 +29,44 @@ export function confirmAction(opts: {
   action: string;
 }): Promise<boolean> {
   question()?.resolve(false);
-  return new Promise((resolve) => {
-    setQuestion({ ...opts, resolve });
-    dialog?.showModal();
-  });
+  setShown(opts);
+  return new Promise((resolve) => setQuestion({ ...opts, resolve }));
 }
 
 /** The one dialog `confirmAction` opens; mounted once in App. */
 export default function Confirm() {
-  const answer = (yes: boolean) => {
+  let yes: HTMLButtonElement | undefined;
+  const answer = (ok: boolean) => {
     const q = question();
     setQuestion(undefined);
-    q?.resolve(yes);
-    dialog?.close();
+    q?.resolve(ok);
   };
   return (
-    <Dialog
-      ref={(el) => (dialog = el)}
-      title={question()?.title}
-      onClose={() => answer(false)}
-      footer={
-        <>
-          <Button size="small" variant="ghost" onClick={() => answer(false)}>
+    <Dialog open={!!question()} onOpenChange={(o) => !o && answer(false)}>
+      <DialogContent size="sm" initialFocus={() => yes}>
+        <DialogHeader
+          title={shown()?.title}
+          description={shown()?.message}
+          showCloseButton={false}
+        />
+        <DialogFooter>
+          <Button
+            size="small"
+            variant="secondary"
+            onClick={() => answer(false)}
+          >
             Cancel
           </Button>
           <Button
+            ref={(el: HTMLButtonElement) => (yes = el)}
             size="small"
             variant="danger"
-            autofocus
             onClick={() => answer(true)}
           >
-            {question()?.action}
+            {shown()?.action}
           </Button>
-        </>
-      }
-    >
-      <p class="p-4 text-pretty">{question()?.message}</p>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }
