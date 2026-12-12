@@ -228,6 +228,14 @@ function linkCodePaths(node: Node): void {
   });
 }
 
+// The page's title is its one h1, so a `#` in Markdown is an h2 under it.
+function shiftHeadings(html: string) {
+  return html.replace(
+    /<(\/?)h([1-6])\b/g,
+    (_, close: string, n: string) => `<${close}h${Math.min(6, +n + 1)}`,
+  );
+}
+
 // Model output is untrusted: TanStack escapes raw HTML and drops unsafe URLs.
 // Heading ids would change as a streamed heading grows.
 const options = {
@@ -271,9 +279,11 @@ export default function Markdown(props: {
         if (node.type === 'code' && node.lang === 'mermaid' && closed)
           return { key: `${i}:mermaid:${node.value}`, mermaid: node.value };
         linkCodePaths(node);
-        const html = renderHtml(
-          { type: 'root', children: [node] },
-          { highlighter: highlight },
+        const html = shiftHeadings(
+          renderHtml(
+            { type: 'root', children: [node] },
+            { highlighter: highlight },
+          ),
         );
         return { key: `${i}:${html}`, html };
       });

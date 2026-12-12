@@ -105,7 +105,7 @@ export default function ContextChip(props: {
         <RollingNumber value={usage().used} format={formatTokens} />
         <Show when={!usage().running && expiring()}>
           <span
-            class="flex items-center gap-1 text-warn"
+            class="flex items-center gap-1 text-warn-ink"
             title={`Prompt cache expires in ${formatDuration(left()!)}. A message sent before then rereads the context from cache, cheaper and faster.`}
           >
             <ExpiringIcon />

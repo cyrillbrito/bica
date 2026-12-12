@@ -155,12 +155,13 @@ export default function MessageRow(props: {
                   {user().text}
                 </div>
               </Show>
-              <div class="flex items-center gap-0.5 text-meta text-muted">
+              {/* Quiet until the prompt is hovered, like a reply's actions. */}
+              <div class="-mb-2 flex items-center gap-0.5 text-meta text-muted opacity-0 transition-opacity duration-200 group-hover/row:opacity-100 focus-within:opacity-100 touch:opacity-100">
                 <Show when={user().text}>
                   <CopyButton
                     title="Copy prompt"
                     text={() => user().text}
-                    class="opacity-0 transition-opacity duration-200 group-hover/row:opacity-100 focus-visible:opacity-100 touch:hidden"
+                    class="touch:hidden"
                   />
                 </Show>
                 <time
@@ -245,7 +246,7 @@ export default function MessageRow(props: {
                     <span
                       class={[
                         'mr-1.5 font-medium',
-                        line.who === 'you' ? 'text-muted' : 'text-accent',
+                        line.who === 'you' && 'text-muted',
                       ]}
                     >
                       {line.who === 'you' ? 'You' : 'Voice'}
@@ -257,7 +258,7 @@ export default function MessageRow(props: {
               <Show when={c().live}>
                 {(live) => (
                   <p class="text-ui" aria-live="polite">
-                    <span class="mr-1.5 font-medium text-accent">Voice</span>
+                    <span class="mr-1.5 font-medium">Voice</span>
                     {live()}
                   </p>
                 )}
@@ -275,7 +276,7 @@ export default function MessageRow(props: {
               aria-label="Reply actions"
             >
               <Show when={end().text}>
-                {(text) => <CopyButton title="Copy as Markdown" text={text} />}
+                {(text) => <CopyButton title="Copy reply" text={text} />}
               </Show>
               <Show when={props.onFork}>
                 {(fork) => (
@@ -396,7 +397,7 @@ export default function MessageRow(props: {
         >
           {(c) => (
             <div
-              class={[RULE, c().retry && 'text-warn']}
+              class={[RULE, c().retry && 'text-warn-ink']}
               title={c().retry}
               role="status"
             >

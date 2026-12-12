@@ -144,7 +144,7 @@ export function ResolvedRow(props: {
             class={[
               'grid size-5 shrink-0 place-items-center rounded-full [&_svg]:size-3 [&_svg]:stroke-[2.5]',
               props.outcome === 'done'
-                ? 'bg-running/15 text-running'
+                ? 'bg-running/15 text-running-ink'
                 : 'bg-active text-muted',
               props.seen && 'swap-in',
             ]}
