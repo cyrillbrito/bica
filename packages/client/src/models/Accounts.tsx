@@ -117,7 +117,7 @@ export default function Accounts() {
       <Show
         when={!empty()}
         fallback={
-          <p class="px-3.5 py-3 text-meta text-muted">
+          <p class="px-4 py-3 text-meta text-muted">
             Nothing connected yet. Add a provider to start a session.
           </p>
         }
@@ -192,7 +192,7 @@ function AccountRow(props: {
   const a = () => props.account;
   const signingIn = () => props.signIn?.account === a().id;
   return (
-    <li class="flex flex-col gap-2.5 px-3.5 py-3">
+    <li class="flex flex-col gap-2.5 px-4 py-3">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Tile id={a().id} name={a().name} on={!!a().status} />
         <span class="flex min-w-0 flex-1 flex-col">
@@ -528,7 +528,7 @@ function Panel(props: {
                   <For each={prompt().options}>
                     {(option) => (
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="md"
                         title={option.description}
                         onClick={() => props.onAnswer(prompt().id, option.id)}

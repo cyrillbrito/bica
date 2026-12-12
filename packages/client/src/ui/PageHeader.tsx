@@ -14,13 +14,11 @@ export default function PageHeader(props: {
   return (
     <header class="flex items-start gap-3">
       <div class="flex min-w-0 flex-1 flex-col gap-1">
-        <h1 class="text-title-2-medium text-balance [overflow-wrap:anywhere]">
+        <h1 class="text-title font-medium text-balance [overflow-wrap:anywhere]">
           {props.title}
         </h1>
         <Show when={props.description}>
-          <p class="text-body-regular text-pretty text-muted">
-            {props.description}
-          </p>
+          <p class="text-ui text-pretty text-muted">{props.description}</p>
         </Show>
       </div>
       <Show when={props.actions}>

@@ -46,9 +46,9 @@ export default function WatchingStrip(props: { sessionId: string }) {
         open={stripOpen()}
         onToggle={(e) => setStripOpen(e.currentTarget.open)}
       >
-        <summary class="chat-column flex min-h-8 items-center gap-1.5 text-caption-1-regular text-muted transition-colors hover:text-fg touch:min-h-11 [&::-webkit-details-marker]:hidden">
+        <summary class="chat-column flex min-h-8 items-center gap-1.5 text-meta text-muted transition-colors hover:text-fg touch:min-h-11 [&::-webkit-details-marker]:hidden">
           <Chevron class="group-open/watching:rotate-90 [&_svg]:size-3.5" />
-          <span class="text-caption-1-medium text-fg">Watching</span>
+          <span class="text-meta font-medium text-fg">Watching</span>
           <span class="tabular-nums">{watching().length}</span>
           <span class="min-w-0 flex-1 truncate">
             <Show when={waiting()}>

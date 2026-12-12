@@ -3,7 +3,7 @@ import { Show, omit } from 'solid-js';
 
 import { Spinner } from './Spinner';
 
-export type Variant = 'primary' | 'soft' | 'outline' | 'ghost' | 'danger';
+export type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
 export type Size = 'sm' | 'md' | 'lg';
 
 // `not-disabled:` rather than `enabled:` so the same classes work on links.
@@ -13,8 +13,9 @@ const VARIANT: Record<Variant, string> = {
     'bg-button-primary font-medium text-on-fill shadow-control not-disabled:hover:opacity-85 disabled:bg-active disabled:text-muted',
   // A main action that stays put (commit): filled, but not a black or white slab.
   soft: 'bg-active font-medium text-fg not-disabled:hover:bg-line-strong',
-  outline:
-    'border border-line text-muted not-disabled:hover:border-line-strong not-disabled:hover:text-fg',
+  // The usual action on a page or a card: white, raised on a hairline.
+  secondary:
+    'border border-line bg-surface font-medium text-fg shadow-control not-disabled:hover:border-line-strong not-disabled:hover:bg-hover',
   ghost: 'text-muted not-disabled:hover:bg-hover not-disabled:hover:text-fg',
   // Ends something live (a call): red, in the place of the main action.
   danger: 'bg-danger font-medium text-bg not-disabled:hover:opacity-85',

@@ -26,7 +26,7 @@ export function Switch(props: {
         props.onChange(!props.checked);
       }}
     >
-      <span class="ml-0.5 size-3 rounded-full bg-surface shadow-thumb transition-transform duration-200 ease-out group-aria-checked/switch:translate-x-3 touch:size-5 touch:group-aria-checked/switch:translate-x-4" />
+      <span class="ml-0.5 size-3 rounded-full bg-surface shadow-control transition-transform duration-200 ease-out group-aria-checked/switch:translate-x-3 touch:size-5 touch:group-aria-checked/switch:translate-x-4" />
     </button>
   );
 }

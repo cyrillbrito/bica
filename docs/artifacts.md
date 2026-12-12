@@ -32,7 +32,7 @@ Fonts are the app's own self-hosted files, served under `/artifact-kit/fonts/`.
 
 ## Themes
 
-Three themes, each with a light and a dark side: Bica, the app's own look; Paper, a book face on cream for calm reading; and Dashboard, a cool canvas with vivid chart colors and heavy headings. A theme is one CSS file in `packages/server/src/artifacts/kit/themes/` that sets every token under its `data-theme`, plus its line in `themes.ts`.
+Three themes, each with a light and a dark side: Bica, warm greys with the brand's copper; Paper, a book face on cream for calm reading; and Dashboard, a cool canvas with vivid chart colors and heavy headings. A theme is one CSS file in `packages/server/src/artifacts/kit/themes/` that sets every token under its `data-theme`, plus its line in `themes.ts`.
 
 The viewer's pick wins, then the page's own `data-theme`, then Bica. Light and dark is Match Bica (Bica's own appearance, forced or not), Light, or Dark. Both picks are kept per device. The page runs on an opaque origin, so Bica can't reach into it: the viewer passes the picks in the URL when it loads the page and by `postMessage` after, and the kit applies them.
 

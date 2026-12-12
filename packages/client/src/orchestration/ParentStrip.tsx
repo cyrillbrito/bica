@@ -28,7 +28,7 @@ export default function ParentStrip(props: {
       action={
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           title={
             props.detachTitle ??
             "Take it from its parent: it's yours, and the parent hears no more of it"

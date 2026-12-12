@@ -2,7 +2,7 @@ import { Title } from '@solidjs/meta';
 import { type RouteProps } from '@solidjs/router';
 import { For, Show, createMemo } from 'solid-js';
 
-import { buttonClass } from '@bica/ui/button/Button';
+import { buttonClass } from '../../ui/Button';
 
 import ArtifactViewer from '../../artifacts/ArtifactViewer';
 import {
@@ -61,7 +61,7 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
             action={
               <a
                 href={paths.artifacts()}
-                class={buttonClass({ variant: 'secondary', size: 'small' })}
+                class={buttonClass({ variant: 'secondary' })}
               >
                 <span class="px-0.5">Back to Artifacts</span>
               </a>

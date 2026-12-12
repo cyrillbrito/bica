@@ -151,7 +151,7 @@ export default function ContextNag(props: {
   const CompactButton = () => (
     <Button
       size="sm"
-      variant="outline"
+      variant="secondary"
       loading={compacting()}
       disabled={!!compactUnavailable(props.id, props.usage)}
       title={
@@ -186,7 +186,7 @@ export default function ContextNag(props: {
                 <Show when={h().clean}>
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     disabled={!!pruneUnavailable(props.id, props.usage)}
                     title={
                       pruneUnavailable(props.id, props.usage) ?? PRUNE_HINT

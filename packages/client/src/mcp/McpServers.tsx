@@ -121,11 +121,11 @@ export default function McpServers() {
       footer="The agent calls MCP tools without asking first, unlike connected apps."
     >
       <Show when={loaded() && servers().length === 0}>
-        <p class="px-3.5 py-3 text-meta text-muted">No servers yet.</p>
+        <p class="px-4 py-3 text-meta text-muted">No servers yet.</p>
       </Show>
       <For each={servers()}>
         {(server) => (
-          <div class="flex flex-col gap-2 px-3.5 py-3">
+          <div class="flex flex-col gap-2 px-4 py-3">
             <div class="flex min-w-0 flex-col gap-0.5">
               <span class="truncate font-medium" title={server.name}>
                 {server.name}
@@ -293,7 +293,7 @@ export default function McpServers() {
                 <div class="flex flex-wrap gap-1">
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     loading={busy() === `confirm:${server.name}`}
                     disabled={!!busy() && busy() !== `confirm:${server.name}`}
                     onClick={() => {
@@ -340,7 +340,7 @@ export default function McpServers() {
           </button>
         }
       >
-        <form class="flex flex-col gap-3 px-3.5 py-3" onSubmit={save}>
+        <form class="flex flex-col gap-3 px-4 py-3" onSubmit={save}>
           <label class="flex flex-col gap-1 text-meta">
             Name
             <Input

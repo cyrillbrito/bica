@@ -12,7 +12,7 @@ const LINK =
 /** The line under a proposal: its night, where it applies, and the dream's session and log. */
 export default function ProposalMeta(props: { p: DreamProposal }) {
   return (
-    <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption-1-regular text-muted">
+    <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-meta text-muted">
       <Show when={props.p.status === 'conflicting'}>
         <Tag
           tone="warn"

@@ -1,4 +1,4 @@
-import { Dynamic } from '@solidjs/web';
+import { Dynamic, type JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 // One module per icon: the `lucide` barrel ships every icon in dev.
 import Archive from 'lucide/dist/esm/icons/archive.mjs';
@@ -9,7 +9,6 @@ import ArrowUp from 'lucide/dist/esm/icons/arrow-up.mjs';
 import ArrowLeft from 'lucide/dist/esm/icons/arrow-left.mjs';
 import Check from 'lucide/dist/esm/icons/check.mjs';
 import ChevronRight from 'lucide/dist/esm/icons/chevron-right.mjs';
-import ChevronsUpDown from 'lucide/dist/esm/icons/chevrons-up-down.mjs';
 import CornerLeftUp from 'lucide/dist/esm/icons/corner-left-up.mjs';
 import ChevronsUp from 'lucide/dist/esm/icons/chevrons-up.mjs';
 import CircleAlert from 'lucide/dist/esm/icons/circle-exclamation-point.mjs';
@@ -33,6 +32,8 @@ import GitPullRequest from 'lucide/dist/esm/icons/git-pull-request.mjs';
 import GitPullRequestClosed from 'lucide/dist/esm/icons/git-pull-request-closed.mjs';
 import GitPullRequestDraft from 'lucide/dist/esm/icons/git-pull-request-draft.mjs';
 import Globe from 'lucide/dist/esm/icons/globe.mjs';
+import ChevronsUpDown from 'lucide/dist/esm/icons/chevrons-up-down.mjs';
+import FolderOpen from 'lucide/dist/esm/icons/folder-open.mjs';
 import type { IconNode } from 'lucide';
 import Image from 'lucide/dist/esm/icons/image.mjs';
 import Info from 'lucide/dist/esm/icons/info.mjs';
@@ -45,7 +46,6 @@ import Server from 'lucide/dist/esm/icons/server.mjs';
 import ChevronLeft from 'lucide/dist/esm/icons/chevron-left.mjs';
 import Lightbulb from 'lucide/dist/esm/icons/lightbulb.mjs';
 import List from 'lucide/dist/esm/icons/list.mjs';
-import ListFilter from 'lucide/dist/esm/icons/list-filter.mjs';
 import Upload from 'lucide/dist/esm/icons/upload.mjs';
 import GitCommitHorizontal from 'lucide/dist/esm/icons/git-commit-horizontal.mjs';
 import ListChecks from 'lucide/dist/esm/icons/list-checks.mjs';
@@ -61,10 +61,7 @@ import Minus from 'lucide/dist/esm/icons/minus.mjs';
 import Monitor from 'lucide/dist/esm/icons/monitor.mjs';
 import Moon from 'lucide/dist/esm/icons/moon.mjs';
 import Clock from 'lucide/dist/esm/icons/clock.mjs';
-import Repeat from 'lucide/dist/esm/icons/repeat.mjs';
-import Inbox from 'lucide/dist/esm/icons/inbox.mjs';
 import PanelLeft from 'lucide/dist/esm/icons/panel-left.mjs';
-import Command from 'lucide/dist/esm/icons/command.mjs';
 import Coffee from 'lucide/dist/esm/icons/coffee.mjs';
 import PanelRight from 'lucide/dist/esm/icons/panel-right.mjs';
 import Pencil from 'lucide/dist/esm/icons/pencil.mjs';
@@ -103,12 +100,14 @@ function drawn(node: IconNode) {
   );
 }
 
+/** An icon; `class` adds to its own, and a size there wins over its 16px. */
+export type Icon = (props?: { class?: string }) => JSX.Element;
+
 // Lucide's shapes, drawn by us: `lucide-solid` is built for Solid 1.
-// `class` sizes or hides one, as the kit's Button does with its icon.
-function icon(node: IconNode, extra?: string) {
-  return (props: { class?: string } = {}) => (
+function icon(node: IconNode, extra?: string): Icon {
+  return (props = {}) => (
     <svg
-      class={['size-4 shrink-0', extra, props.class]}
+      class={['shrink-0 [:where(&)]:size-4', extra, props.class]}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -145,6 +144,7 @@ export const CheckIcon = icon(Check);
 /** A check that draws itself in each time it mounts (`draw`). */
 export const DrawnCheckIcon = drawn(Check);
 export const ChevronIcon = icon(ChevronRight);
+export const ChevronsUpDownIcon = icon(ChevronsUpDown);
 export const ArchiveIcon = icon(Archive);
 export const RestoreIcon = icon(RotateCcw);
 export const RefreshIcon = icon(RefreshCw);
@@ -249,16 +249,12 @@ export const ServerIcon = icon(Server);
 export const ChevronLeftIcon = icon(ChevronLeft);
 
 // The app shell: the sidebar's menu, the command menu, themes.
-export const ChevronsUpDownIcon = icon(ChevronsUpDown);
-export const CommandIcon = icon(Command);
-export const InboxIcon = icon(Inbox);
 export const SunIcon = icon(Sun);
 export const MoonIcon = icon(Moon);
 export const ClockIcon = icon(Clock);
-export const RepeatIcon = icon(Repeat);
 export const SystemThemeIcon = icon(Monitor);
 
 // Review: filtering changes, dropping files.
-export const FilterIcon = icon(ListFilter);
 export const UploadIcon = icon(Upload);
 export const CommitIcon = icon(GitCommitHorizontal);
+export const FolderOpenIcon = icon(FolderOpen);

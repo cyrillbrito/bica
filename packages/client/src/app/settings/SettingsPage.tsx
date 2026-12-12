@@ -4,7 +4,8 @@ import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { paths } from '../../router';
 import { ChevronIcon, ChevronLeftIcon } from '../../ui/icons';
-import PageBody, { listClass, rowClass } from '../../ui/PageBody';
+import PageBody from '../../ui/PageBody';
+import { listClass, rowClass } from '../../ui/Card';
 import PageHeader from '../../ui/PageHeader';
 import TopBar from '../TopBar';
 import {
@@ -30,7 +31,7 @@ function SectionList() {
             ]}
           >
             {s.icon({})}
-            <span class="min-w-0 flex-1 truncate text-body-medium">
+            <span class="min-w-0 flex-1 truncate text-ui font-medium">
               {s.label}
             </span>
             <ChevronIcon class="text-faint" />

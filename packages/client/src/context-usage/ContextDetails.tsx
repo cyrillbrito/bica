@@ -284,7 +284,7 @@ function Compact(props: { id: string; usage: ContextUsage }) {
         />
         <Button
           type="submit"
-          variant="outline"
+          variant="secondary"
           loading={isCompacting(props.id, props.usage)}
         >
           Compact

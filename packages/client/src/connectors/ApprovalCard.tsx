@@ -55,7 +55,7 @@ export default function ApprovalCard(props: {
         : 'soft'
       : value === 'deny'
         ? 'ghost'
-        : 'outline';
+        : 'secondary';
 
   // Spins until the answer lands in the transcript and closes the card.
   const answer = (value: string) => {

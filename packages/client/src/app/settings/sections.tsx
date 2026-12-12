@@ -1,14 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
 
-import type { Icon } from '@bica/ui/icons/icons';
-import {
-  AppearanceIcon,
-  ConnectionIcon,
-  ModelIcon,
-  ProviderIcon,
-  ServerIcon,
-} from '../../ui/icons';
 import Accounts, { WebAccess } from '../../models/Accounts';
 import ConnectedApps from '../../connectors/ConnectedApps';
 import McpServers from '../../mcp/McpServers';
@@ -37,6 +29,14 @@ import { useTelemetry } from '../../telemetry/telemetry';
 import { TELEMETRY_DOCS } from '@bica/shared/telemetry';
 import type { TelemetryOff } from '@bica/shared/protocol';
 import VoiceSettings from '../../voice/VoiceSettings';
+import {
+  AppearanceIcon,
+  ConnectionIcon,
+  ModelIcon,
+  ProviderIcon,
+  ServerIcon,
+  type Icon,
+} from '../../ui/icons';
 import { useVoiceReady } from '../../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [

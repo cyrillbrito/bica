@@ -1,8 +1,6 @@
 import { createEffect } from 'solid-js';
 
-import { reducedMotion } from './motion';
-
-const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+import { EASE_OUT, reducedMotion } from './motion';
 
 /**
  * Rows that glide to their new place when a list changes, after affectUI's
@@ -44,7 +42,7 @@ export function createFlip(
         if (was === undefined)
           row.animate([{ opacity: 0, translate: '0 -4px' }, {}], {
             duration: 220,
-            easing: EASE,
+            easing: EASE_OUT,
             delay: 60,
             fill: 'backwards',
           });
@@ -53,7 +51,7 @@ export function createFlip(
             [{ translate: `0 ${was - top}px` }, { translate: '0 0' }],
             {
               duration: 300,
-              easing: EASE,
+              easing: EASE_OUT,
             },
           );
       }

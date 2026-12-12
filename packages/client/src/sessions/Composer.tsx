@@ -394,7 +394,7 @@ export default function Composer(props: {
       <form
         ref={() => props.ref?.(api)}
         {...drop.handlers}
-        class="@container/composer relative flex flex-col gap-1 rounded-tray border border-rim bg-surface py-2.5 pr-2.5 pl-3 shadow-sidebar transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
+        class="@container/composer relative flex flex-col gap-1 rounded-tray border border-surface bg-surface py-2.5 pr-2.5 pl-3 shadow-float transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
         onSubmit={(e) => {
           e.preventDefault();
           void send(!!props.busy);
@@ -423,7 +423,7 @@ export default function Composer(props: {
                   </span>
                   <button
                     type="button"
-                    class="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-muted shadow-thumb transition-[color,scale,opacity] duration-150 ease-out hover:text-fg motion-safe:active:scale-90 touch:size-7 [&_svg]:size-3"
+                    class="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-muted shadow-control transition-[color,scale,opacity] duration-150 ease-out hover:text-fg motion-safe:active:scale-90 touch:size-7 [&_svg]:size-3"
                     title="Remove image"
                     onClick={() => {
                       setImages((list) =>

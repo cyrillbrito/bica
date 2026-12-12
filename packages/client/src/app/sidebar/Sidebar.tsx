@@ -11,25 +11,6 @@ import {
 
 import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
-import { Button } from '@bica/ui/button/Button';
-import { Kbd } from '@bica/ui/kbd/Kbd';
-import {
-  AddIcon,
-  ArrowLeftSIcon,
-  ArrowRightSIcon,
-  LayoutLeftIcon,
-  MoonClearIcon,
-  ChatNewIcon,
-  Folder3Icon,
-  FolderOpenIcon,
-  GitBranchIcon,
-  PagesIcon,
-  SearchIcon,
-  Settings3Icon,
-  TerminalBoxIcon,
-  TimeIcon,
-  type Icon,
-} from '@bica/ui/icons/icons';
 import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
 import { kept } from '../../files/files';
@@ -50,6 +31,25 @@ import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from './groups';
 import { createSidebarMenus } from './menus';
 import ServerMenu from './ServerMenu';
+import {
+  PlusIcon,
+  ChevronLeftIcon,
+  SidebarIcon,
+  SessionIcon,
+  FolderIcon,
+  FolderOpenIcon,
+  BranchIcon,
+  ArtifactIcon,
+  SearchIcon,
+  SettingsIcon,
+  TerminalIcon,
+  ClockIcon,
+  ChevronIcon,
+  MoonIcon,
+  type Icon,
+} from '../../ui/icons';
+import { IconButton } from '../../ui/Button';
+import Kbd from '../../ui/Kbd';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -112,8 +112,6 @@ function createSidebarData() {
 }
 type Data = ReturnType<typeof createSidebarData>;
 
-const ICON_BUTTON = 'text-muted hover:text-fg';
-
 /** A toolbar button: transparent, one icon, named by its label. */
 export function ToolButton(props: {
   icon: Icon;
@@ -122,16 +120,13 @@ export function ToolButton(props: {
   class?: string;
 }) {
   return (
-    <Button
-      variant="ghost"
-      size="small"
-      square
-      icon={props.icon}
-      aria-label={props.label}
+    <IconButton
       title={props.label}
-      class={props.class ? `${ICON_BUTTON} ${props.class}` : ICON_BUTTON}
-      onClick={props.onClick}
-    />
+      class={props.class}
+      onClick={(e) => props.onClick?.(e)}
+    >
+      {props.icon({ class: 'size-4.5' })}
+    </IconButton>
   );
 }
 
@@ -140,7 +135,7 @@ function TopRow() {
     <div class="box-content flex h-12 shrink-0 items-center gap-0.5 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))]">
       <ServerMenu />
       <ToolButton
-        icon={LayoutLeftIcon}
+        icon={SidebarIcon}
         label="Hide the sidebar (⌘B)"
         class="max-md:hidden"
         onClick={toggleSidebar}
@@ -152,7 +147,7 @@ function TopRow() {
 function SearchButton() {
   return (
     <button
-      class="flex h-9 w-full items-center gap-2 rounded-full bg-field p-2 text-left text-body-regular text-muted transition-colors hover:bg-line-strong/40 touch:h-11"
+      class="flex h-9 w-full items-center gap-2 rounded-full bg-active p-2 text-left text-ui text-muted transition-colors hover:bg-line-strong/40 touch:h-11"
       onClick={() => {
         closeDrawer();
         openPalette();
@@ -160,15 +155,15 @@ function SearchButton() {
     >
       <SearchIcon class="size-5" />
       <span class="flex-1 truncate">Search</span>
-      <Kbd subtle>⌘K</Kbd>
+      <Kbd>⌘K</Kbd>
     </button>
   );
 }
 
-// BoardUI's nav rows. The page you're on gets a quiet grey fill, as in
+// The sidebar's links. The page you're on gets a quiet grey fill, as in
 // Linear, so the sidebar doesn't compete with the page.
 const NAV =
-  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-body-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
+  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-ui font-medium text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
 
 function NavItem(props: {
   href?: string;
@@ -201,7 +196,7 @@ function NavItem(props: {
       {props.icon({})}
       <span class="flex-1 truncate">{props.label}</span>
       <Show when={props.count}>
-        <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums">
+        <span class="rounded-sm bg-active px-1 py-px text-meta font-medium text-muted tabular-nums">
           {props.count}
         </span>
       </Show>
@@ -222,7 +217,7 @@ function MainNav() {
     <div class="flex flex-col gap-0.5">
       <NavItem
         href={paths()}
-        icon={ChatNewIcon}
+        icon={SessionIcon}
         label="New session"
         current={location.pathname === '/'}
       />
@@ -230,7 +225,7 @@ function MainNav() {
         <Show when={schedules().length || on('/schedules')}>
           <NavItem
             href={paths.schedules()}
-            icon={TimeIcon}
+            icon={ClockIcon}
             label="Schedules"
             current={on('/schedules')}
           />
@@ -240,7 +235,7 @@ function MainNav() {
         <Show when={artifacts().list.length || on('/artifacts')}>
           <NavItem
             href={paths.artifacts()}
-            icon={PagesIcon}
+            icon={ArtifactIcon}
             label="Artifacts"
             current={on('/artifacts')}
           />
@@ -250,7 +245,7 @@ function MainNav() {
         <Show when={dreams().length || on('/dreams')}>
           <NavItem
             href={String(paths.dreams())}
-            icon={MoonClearIcon}
+            icon={MoonIcon}
             label="Dreams"
             count={dreams().length}
             countLabel={`${dreams().length} to review`}
@@ -264,7 +259,7 @@ function MainNav() {
 
 function Heading(props: { label: string; end?: JSX.Element }) {
   return (
-    <div class="flex h-8 items-center px-2 text-body-medium text-muted">
+    <div class="flex h-8 items-center px-2 text-ui font-medium text-muted">
       <span class="flex-1">{props.label}</span>
       {props.end}
     </div>
@@ -279,12 +274,12 @@ function FoldHeading(props: {
 }) {
   return (
     <button
-      class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-body-medium text-muted transition-colors hover:text-fg touch:h-11"
+      class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg touch:h-11"
       aria-expanded={props.open ? 'true' : 'false'}
       onClick={() => props.onToggle()}
     >
       {props.label}
-      <ArrowRightSIcon
+      <ChevronIcon
         class={
           props.open
             ? 'size-4 rotate-90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 touch:opacity-100'
@@ -295,10 +290,10 @@ function FoldHeading(props: {
   );
 }
 
-// A row in the tree, as in BoardUI's AI chat: muted until it's open, its
+// A row in the tree: muted until it's open, its
 // age in a small pill at the end, or what it needs from you.
 const TREE_ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-body-regular text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11';
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-ui text-muted transition-colors hover:bg-hover hover:text-fg aria-[current=page]:bg-active aria-[current=page]:text-fg touch:h-11';
 
 function TreeSession(props: { data: Data; session: SessionSummary }) {
   const s = () => props.session;
@@ -314,7 +309,7 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
     >
       <span
         dir="auto"
-        class={['flex-1 truncate', needsYou(status()) && 'text-body-medium']}
+        class={['flex-1 truncate', needsYou(status()) && 'text-ui font-medium']}
       >
         {s().title || 'New session'}
       </span>
@@ -331,7 +326,7 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
   );
 }
 
-/** The guide line BoardUI draws down the left of an open folder. */
+/** The guide line down the left of an open folder, tying its rows to it. */
 function Guide(props: { children: JSX.Element }) {
   return (
     <div class="ml-[17px] flex flex-col gap-0.5 border-l border-line pl-2">
@@ -360,7 +355,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
             }
             onClick={closeDrawer}
           >
-            <TerminalBoxIcon class="size-4 shrink-0" />
+            <TerminalIcon class="size-4 shrink-0" />
             <span class="flex-1 truncate">{t().title}</span>
           </a>
         )}
@@ -383,7 +378,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
         onClick={closeDrawer}
         {...contextMenu(() => menus.workspaceMenu(g()))}
       >
-        <GitBranchIcon class="size-4 shrink-0" />
+        <BranchIcon class="size-4 shrink-0" />
         <span class="flex-1 truncate">
           {g().branch ?? g().folder ?? 'main'}
         </span>
@@ -410,8 +405,8 @@ function ProjectTree(props: {
     props.section.groups.some((g) =>
       g.sessions.some((s) => props.data.statusOf(s) !== 'idle'),
     );
-  // Closed by default, as BoardUI's repositories are; one with work going
-  // on, or the one you're in, opens itself.
+  // Closed by default, so a long list stays short; one with work going on,
+  // or the one you're in, opens itself.
   const open = () =>
     openProjects().includes(props.section.key) ||
     props.section.groups.some((g) => g.sessions.some(props.data.isOpen));
@@ -421,11 +416,11 @@ function ProjectTree(props: {
   return (
     <div class="flex flex-col gap-px">
       <div
-        class="group context-target flex h-9 items-center rounded-card pr-1 text-muted hover:bg-panel-hover hover:text-fg touch:h-11"
+        class="group context-target flex h-9 items-center rounded-card pr-1 text-muted hover:bg-hover hover:text-fg touch:h-11"
         {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
       >
         <button
-          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-body-medium"
+          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-ui font-medium"
           aria-expanded={open() ? 'true' : 'false'}
           onClick={() =>
             setOpenProjects(
@@ -435,10 +430,7 @@ function ProjectTree(props: {
             )
           }
         >
-          <Show
-            when={open()}
-            fallback={<Folder3Icon class="size-5 shrink-0" />}
-          >
+          <Show when={open()} fallback={<FolderIcon class="size-5 shrink-0" />}>
             <FolderOpenIcon class="size-5 shrink-0" />
           </Show>
           <span class="truncate">{props.section.name}</span>
@@ -448,7 +440,7 @@ function ProjectTree(props: {
         </button>
         <Show when={main()?.target}>
           <ToolButton
-            icon={AddIcon}
+            icon={PlusIcon}
             label={`New session in ${props.section.name}`}
             class="size-6! opacity-0 group-hover:opacity-100 touch:opacity-100"
             onClick={() => {
@@ -558,7 +550,7 @@ function Footer() {
         }
         onClick={closeDrawer}
       >
-        <Settings3Icon />
+        <SettingsIcon />
         <span class="flex-1">Settings</span>
       </a>
     </div>
@@ -580,7 +572,7 @@ function SettingsNav(props: { data: Data }) {
     <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
       <NavItem
         href={lastAppPath()}
-        icon={ArrowLeftSIcon}
+        icon={ChevronLeftIcon}
         label="Back to app"
         count={props.data.attention().length}
         countLabel={`${props.data.attention().length} ${props.data.attention().length === 1 ? 'needs' : 'need'} you`}

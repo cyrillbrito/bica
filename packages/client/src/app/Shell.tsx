@@ -2,7 +2,7 @@ import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show } from 'solid-js';
 
-import { Drawer, DrawerContent } from '@bica/ui/drawer/Drawer';
+import { Drawer, DrawerContent } from '../ui/Drawer';
 import Failed from '../ui/Failed';
 import {
   closeDrawer,
@@ -118,7 +118,7 @@ export default function Shell(props: { children: JSX.Element }) {
         open={drawer() === 'sidebar'}
         onOpenChange={(open) => !open && closeDrawer()}
       >
-        <DrawerContent size="sm" aria-label="Sessions" class="flex! p-0!">
+        <DrawerContent size="sm" aria-label="Sessions">
           <Loading fallback={<nav class="flex-1" />}>
             <Sidebar />
           </Loading>
@@ -129,7 +129,7 @@ export default function Shell(props: { children: JSX.Element }) {
         open={drawer() === 'side-panel'}
         onOpenChange={(open) => !open && closeDrawer()}
       >
-        <DrawerContent aria-label="Workspace" class="flex! h-[80dvh] p-0!">
+        <DrawerContent aria-label="Workspace" class="h-[80dvh]">
           <Loading fallback={<aside class="flex-1" />}>
             <SidePanel onClose={closeDrawer} />
           </Loading>

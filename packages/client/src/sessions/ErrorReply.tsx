@@ -56,7 +56,7 @@ export default function ErrorReply(props: {
               <Show when={props.onRetry}>
                 {(run) => (
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     loading={retrying()}
                     onClick={() => retry(run())}
@@ -68,7 +68,7 @@ export default function ErrorReply(props: {
               <Show when={error().signIn}>
                 <a
                   href={`${paths.settings()}#providers`}
-                  class={buttonClass({ variant: 'outline', size: 'sm' })}
+                  class={buttonClass({ variant: 'secondary', size: 'sm' })}
                 >
                   Open Providers
                 </a>

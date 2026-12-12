@@ -118,7 +118,7 @@ export default function ConnectedApps() {
   const Row = (app: ConnectedApp) => {
     const status = () => statusText(app.status);
     return (
-      <li class="flex items-center gap-3 px-3.5 py-3">
+      <li class="flex items-center gap-3 px-4 py-3">
         <AppLogo
           tile
           name={app.name}
@@ -172,7 +172,7 @@ export default function ConnectedApps() {
     >
       <Show when={data().keyHint} fallback={<KeyForm />}>
         {(hint) => (
-          <div class="flex items-center gap-3 border-b border-line px-3.5 py-3">
+          <div class="flex items-center gap-3 border-b border-line px-4 py-3">
             <AppLogo tile name="Composio" logo={null} />
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="font-medium">Composio</span>
@@ -201,7 +201,7 @@ export default function ConnectedApps() {
         </Show>
         <Show when={!signInRow() && waiting()}>
           {(p) => (
-            <div class="flex items-center gap-3 px-3.5 py-3">
+            <div class="flex items-center gap-3 px-4 py-3">
               <AppLogo tile muted name={p().name} logo={p().logo} />
               <span class="flex min-w-0 flex-1 flex-col">
                 <span class="truncate font-medium">{p().name}</span>
@@ -261,7 +261,7 @@ function KeyForm() {
       .finally(() => setSaving(false));
   };
   return (
-    <form class="flex flex-col gap-2 px-3.5 py-3" onSubmit={save}>
+    <form class="flex flex-col gap-2 px-4 py-3" onSubmit={save}>
       <Field
         label="Composio project API key"
         type="password"

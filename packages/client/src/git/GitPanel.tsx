@@ -221,14 +221,14 @@ function Repo(props: {
           <BranchIcon />
         </span>
         <span
-          class="min-w-0 flex-1 truncate text-body-medium"
+          class="min-w-0 flex-1 truncate text-ui font-medium"
           title={s().upstream ? `Tracking ${s().upstream}` : 'No upstream'}
         >
           {s().branch ?? 'Detached HEAD'}
         </span>
         <Show when={s().behind > 0}>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             title={`Pull ${plural(s().behind, 'commit')} (fast-forward)`}
             loading={busy() === 'pull'}
@@ -247,7 +247,7 @@ function Repo(props: {
         </Show>
         <Show when={canPush()}>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             title={
               s().upstream
@@ -305,7 +305,7 @@ function Repo(props: {
       {...(p.menu ? contextMenu(p.menu) : {})}
     >
       <button
-        class="flex h-full min-w-0 flex-1 items-center gap-1.5 px-1.5 text-left text-body-medium text-muted transition-colors hover:text-fg"
+        class="flex h-full min-w-0 flex-1 items-center gap-1.5 px-1.5 text-left text-ui font-medium text-muted transition-colors hover:text-fg"
         aria-expanded={closed()[p.id] ? 'false' : 'true'}
         onClick={() => setClosed((c) => ({ ...c, [p.id]: !c[p.id] }))}
       >
@@ -491,7 +491,7 @@ function Repo(props: {
   const RepoHeader = (p: { title: string }) => (
     <h2 class="flex h-9 items-center px-2 pt-1 touch:h-11">
       <button
-        class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 text-left text-body-medium transition-colors hover:bg-panel-hover touch:h-10"
+        class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 text-left text-ui font-medium transition-colors hover:bg-hover touch:h-10"
         aria-expanded={folded() ? 'false' : 'true'}
         onClick={() => setFolded((f) => !f)}
       >
@@ -531,7 +531,7 @@ function Repo(props: {
           <Section title="Changes" view="changes" changes={unstaged()} />
         </Show>
         <Show when={!staged().length && !unstaged().length}>
-          <p class="px-3.5 pb-4 text-body-regular text-muted">No changes</p>
+          <p class="px-3.5 pb-4 text-ui text-muted">No changes</p>
         </Show>
         <Show when={props.status.recent.length}>
           <Commits />

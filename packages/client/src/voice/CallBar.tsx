@@ -122,7 +122,7 @@ export default function CallBar(props: {
         return (
           <div
             // The composer's frame: the panel takes its place during a call.
-            class="appear flex flex-col gap-1 rounded-tray border border-rim bg-surface py-2.5 pr-2.5 pl-3 shadow-sidebar"
+            class="appear flex flex-col gap-1 rounded-tray border border-surface bg-surface py-2.5 pr-2.5 pl-3 shadow-float"
             role="group"
             aria-label="Voice call"
           >

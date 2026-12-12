@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from 'solid-js';
 
-import { buttonClass } from '@bica/ui/button/Button';
+import { buttonClass } from '../ui/Button';
 import type { Schedule } from '@bica/shared/protocol';
 import { momentWords, timeWords } from '@bica/shared/schedules';
 import { useBots } from '../bots/bots';
@@ -11,7 +11,7 @@ import { IconButton } from '../ui/Button';
 import { confirmAction } from '../ui/Confirm';
 import Empty from '../ui/Empty';
 import { ClockIcon, DeleteIcon, SessionIcon } from '../ui/icons';
-import { listClass, noteClass, rowClass } from '../ui/PageBody';
+import { listClass, noteClass, rowClass } from '../ui/Card';
 import { timeUntil } from '../ui/time';
 import { toast } from '../ui/Toast';
 import { deleteSchedule, useSchedules } from './schedules';
@@ -31,10 +31,7 @@ export default function ScheduleList() {
           icon={<ClockIcon />}
           title="No schedules yet"
           action={
-            <a
-              href={paths()}
-              class={buttonClass({ variant: 'secondary', size: 'small' })}
-            >
+            <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
               <SessionIcon />
               <span class="px-0.5">New session</span>
             </a>
@@ -81,10 +78,10 @@ function Row(props: { s: Schedule }) {
   return (
     <li class={[rowClass, 'items-start']}>
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="line-clamp-2 text-body-medium [overflow-wrap:anywhere]">
+        <span class="line-clamp-2 text-ui font-medium [overflow-wrap:anywhere]">
           {props.s.prompt}
         </span>
-        <span class="text-caption-1-regular text-muted [overflow-wrap:anywhere]">
+        <span class="text-meta text-muted [overflow-wrap:anywhere]">
           {repeat() ? timeWords(props.s.time) : momentWords(props.s.next ?? 0)}
           <Show when={props.s.next}>
             {(next) => (
@@ -135,7 +132,7 @@ function Where(props: { s: Schedule }) {
     </Show>
   );
   return (
-    <span class="truncate text-caption-1-regular text-muted">
+    <span class="truncate text-meta text-muted">
       <Show when={props.s.start} fallback={<>Comes back to {link()}</>}>
         {(start) => (
           <Show

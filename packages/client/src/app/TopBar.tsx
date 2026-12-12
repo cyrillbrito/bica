@@ -2,8 +2,6 @@ import { useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
-import { LayoutLeftIcon, LayoutRightIcon } from '@bica/ui/icons/icons';
-import { Button } from '@bica/ui/button/Button';
 import { needsYou } from '@bica/shared/status';
 import { paths } from '../router';
 import { useSessions } from '../sessions/sessions';
@@ -15,6 +13,8 @@ import {
 } from '../ui/layout';
 import CallPill from '../voice/CallPill';
 import { useInWorkspace } from './Shell';
+import { Button } from '../ui/Button';
+import { SidebarIcon, SidePanelIcon } from '../ui/icons';
 import { ToolButton } from './sidebar/Sidebar';
 
 // The sessions that need you, which the sidebar shows when it's in sight.
@@ -43,22 +43,28 @@ function SidebarButton() {
       ? `Show the sidebar, ${count()} need you (⌘B)`
       : 'Show the sidebar (⌘B)';
   return (
-    <Button
-      variant="ghost"
-      size="small"
-      square={!count()}
-      icon={LayoutLeftIcon}
-      aria-label={label()}
-      title={label()}
-      class="text-muted hover:text-fg"
-      onClick={toggleSidebar}
+    <Show
+      when={count()}
+      fallback={
+        <ToolButton
+          icon={SidebarIcon}
+          label={label()}
+          onClick={toggleSidebar}
+        />
+      }
     >
-      <Show when={count()}>
-        <span class="text-caption-1-semibold text-accent-ink tabular-nums">
+      <Button
+        aria-label={label()}
+        title={label()}
+        class="gap-1 px-2"
+        onClick={toggleSidebar}
+      >
+        <SidebarIcon class="size-4.5" />
+        <span class="text-meta font-semibold text-accent-ink tabular-nums">
           {count()}
         </span>
-      </Show>
-    </Button>
+      </Button>
+    </Show>
   );
 }
 
@@ -67,7 +73,7 @@ function SidebarButton() {
 export default function TopBar(props: {
   children?: JSX.Element;
   actions?: JSX.Element;
-  // Pages with their own header (BoardUI's page header) need this bar only
+  // Pages with their own header (PageHeader) need this bar only
   // for the toggles: on the phone, or once the sidebar hides.
   bare?: boolean;
 }) {
@@ -83,7 +89,7 @@ export default function TopBar(props: {
         <Loading
           fallback={
             <ToolButton
-              icon={LayoutLeftIcon}
+              icon={SidebarIcon}
               label="Show the sidebar (⌘B)"
               onClick={toggleSidebar}
             />
@@ -92,7 +98,7 @@ export default function TopBar(props: {
           <SidebarButton />
         </Loading>
       </span>
-      <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-body-regular [&_h1]:truncate [&_h1]:text-body-medium">
+      <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-ui [&_h1]:truncate [&_h1]:text-ui [&_h1]:font-medium">
         {props.children}
       </div>
       <CallPill />
@@ -100,7 +106,7 @@ export default function TopBar(props: {
       <Loading>
         <Show when={!noPanels() && inWorkspace()}>
           <ToolButton
-            icon={LayoutRightIcon}
+            icon={SidePanelIcon}
             label="Files and changes (⌥⌘B)"
             onClick={toggleSidePanel}
           />

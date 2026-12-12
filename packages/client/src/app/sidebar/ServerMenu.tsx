@@ -1,23 +1,25 @@
-import { For, Loading, Show, createMemo, createSignal } from 'solid-js';
+import {
+  For,
+  Loading,
+  Show,
+  createMemo,
+  createSignal,
+  createUniqueId,
+} from 'solid-js';
 
 import type { PlanWindow, ProviderUsage } from '@bica/shared/protocol';
-import {
-  ExpandUpDownIcon,
-  Key2Icon,
-  ServerIcon,
-  type Icon,
-} from '@bica/ui/icons/icons';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTitle,
-  PopoverTrigger,
-} from '@bica/ui/popover/Popover';
-import { Progress } from '@bica/ui/progress/Progress';
 import { paths } from '../../router';
 import { useTopic } from '../../socket/socket';
 import { closeDrawer } from '../../ui/layout';
 import { Logo } from '../../ui/Logo';
+import { Popover } from '../../ui/Popover';
+import { Progress } from '../../ui/Progress';
+import {
+  ChevronsUpDownIcon,
+  ProviderIcon,
+  ServerIcon,
+  type Icon,
+} from '../../ui/icons';
 import { timeUntil } from '../../ui/time';
 
 function percent(w: PlanWindow) {
@@ -28,16 +30,6 @@ function percent(w: PlanWindow) {
 function tone(w: PlanWindow) {
   if (w.limited) return 'text-danger-ink';
   return w.utilization >= 0.8 ? 'text-warn-ink' : '';
-}
-
-// A meter only measures, so it stays grey until a limit gets close.
-// The kit's bar is accent, so the track's color is set from here.
-function meter(w: PlanWindow) {
-  if (w.limited)
-    return '[&_[data-slot=progress-track]]:text-danger [&_[data-slot=progress-value]]:text-danger-ink';
-  if (w.utilization >= 0.8)
-    return '[&_[data-slot=progress-track]]:text-warn [&_[data-slot=progress-value]]:text-warn-ink';
-  return '[&_[data-slot=progress-track]]:text-muted';
 }
 
 // The limit closest to running out, on the account the next request takes.
@@ -54,7 +46,7 @@ function Usage(props: { list: ProviderUsage[] }) {
     <Show
       when={accounts().length}
       fallback={
-        <p class="text-body-2-regular text-muted">
+        <p class="text-meta text-muted">
           Sign in to a plan to see its limits here.
         </p>
       }
@@ -62,7 +54,7 @@ function Usage(props: { list: ProviderUsage[] }) {
       <For each={accounts()} keyed={(u) => u.id}>
         {(u) => (
           <div class="flex flex-col gap-2.5">
-            <span class="-mb-0.5 flex min-w-0 items-center gap-1.5 text-caption-1-medium text-muted">
+            <span class="-mb-0.5 flex min-w-0 items-center gap-1.5 text-meta font-medium text-muted">
               <span class="truncate">{u().name}</span>
               <Show when={u().inUse && accounts().length > 1}>
                 <span class="shrink-0">· in use</span>
@@ -71,13 +63,18 @@ function Usage(props: { list: ProviderUsage[] }) {
             <For each={u().windows} keyed={(w) => w.key}>
               {(w) => (
                 <Progress
-                  size="sm"
-                  class={meter(w())}
                   value={percent(w())}
+                  tone={
+                    w().limited
+                      ? 'danger'
+                      : w().utilization >= 0.8
+                        ? 'warn'
+                        : 'plain'
+                  }
                   label={
                     <>
                       {w().label}
-                      <span class="truncate text-body-2-regular text-muted">
+                      <span class="truncate text-meta text-muted">
                         <Show when={w().limited}> · at the limit</Show>
                         <Show when={w().resetsAt}>
                           {(at) => <> · resets in {timeUntil(at())}</>}
@@ -104,7 +101,7 @@ function MenuLink(props: {
   return (
     <a
       href={props.href}
-      class="flex h-8 items-center gap-2 rounded-lg px-2 text-body-regular text-muted transition-colors hover:bg-panel-hover hover:text-fg touch:h-11 [&>svg]:size-4"
+      class="flex h-8 items-center gap-2 rounded-lg px-2 text-ui text-muted transition-colors hover:bg-hover hover:text-fg touch:h-11 [&>svg]:size-4"
       onClick={() => props.onClick()}
     >
       {props.icon({})}
@@ -119,24 +116,32 @@ function MenuLink(props: {
  * the menu lists every limit of every account, with when it resets.
  */
 export default function ServerMenu() {
+  const id = createUniqueId();
+  let popover: HTMLDivElement | undefined;
   const [open, setOpen] = createSignal(false, { name: 'serverMenuOpen' });
   const usage = useTopic('plan.usage', () => ({}));
   const limit = createMemo(() => tightest(usage() ?? []), {
     name: 'planTightest',
   });
   const go = () => {
-    setOpen(false);
+    popover?.hidePopover();
     closeDrawer();
   };
   return (
-    <Popover open={open()} onOpenChange={setOpen}>
-      <PopoverTrigger class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-panel-hover data-open:bg-panel-hover">
+    <>
+      <button
+        type="button"
+        popovertarget={id}
+        style={{ 'anchor-name': `--${id}` }}
+        aria-expanded={open() ? 'true' : 'false'}
+        class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-hover aria-expanded:bg-hover"
+      >
         <span class="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-surface">
           <Logo size={16} />
         </span>
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="truncate text-body-medium">Bica</span>
-          <span class="truncate text-caption-1-regular text-muted">
+          <span class="truncate text-ui font-medium">Bica</span>
+          <span class="truncate text-meta text-muted">
             {location.hostname}
             <Loading>
               <Show when={limit()}>
@@ -152,17 +157,24 @@ export default function ServerMenu() {
             </Loading>
           </span>
         </span>
-        <ExpandUpDownIcon class="size-4 shrink-0 text-muted" />
-      </PopoverTrigger>
-      <PopoverContent align="start" class="w-68">
-        <PopoverTitle>Bica on {location.hostname}</PopoverTitle>
+        <ChevronsUpDownIcon class="size-4 shrink-0 text-muted" />
+      </button>
+      <Popover
+        ref={(el) => (popover = el)}
+        id={id}
+        label={`Bica on ${location.hostname}`}
+        width="sm"
+        card="gap-3 p-3"
+        onToggle={setOpen}
+      >
+        <h2 class="text-ui font-medium text-fg">Bica on {location.hostname}</h2>
         <Loading>
           <Usage list={usage() ?? []} />
         </Loading>
         <div class="-mx-1.5 -mb-1.5 flex flex-col border-t border-line pt-1">
           <MenuLink
             href={paths.settings('providers')()}
-            icon={Key2Icon}
+            icon={ProviderIcon}
             label="Accounts"
             onClick={go}
           />
@@ -173,7 +185,7 @@ export default function ServerMenu() {
             onClick={go}
           />
         </div>
-      </PopoverContent>
-    </Popover>
+      </Popover>
+    </>
   );
 }

@@ -160,10 +160,6 @@ function close(restoreFocus = true) {
 }
 
 /** Closes the open menu, if any, leaving focus where it is. */
-export function closeContextMenu() {
-  return close(false);
-}
-
 function enabled() {
   return [
     ...(menu?.querySelectorAll<HTMLElement>('[role=menuitem]:not(:disabled)') ??

@@ -4,7 +4,7 @@ import { Show } from 'solid-js';
 /**
  * A quiet centred message filling the space: not found, nothing picked.
  * With `icon` and `title` it becomes a small empty state: the icon on a
- * raised tile, as BoardUI draws a featured icon, a title, a line or two
+ * raised tile, a title, a line or two
  * saying what goes here and how to get one, and an optional action.
  */
 export default function Empty(props: {
@@ -19,7 +19,7 @@ export default function Empty(props: {
   return (
     <div
       class={[
-        'grid flex-1 place-items-center p-6 text-center text-body-regular text-muted',
+        'grid flex-1 place-items-center p-6 text-center text-ui text-muted',
         props.class,
       ]}
     >
@@ -30,7 +30,7 @@ export default function Empty(props: {
               class={[
                 'mb-3 grid size-10 place-items-center rounded-card [&_svg]:size-5',
                 props.danger
-                  ? 'bg-danger-tint text-danger-tint-ink'
+                  ? 'bg-danger/12 text-danger-ink'
                   : 'border border-line bg-surface text-muted shadow-control',
               ]}
             >
@@ -38,7 +38,7 @@ export default function Empty(props: {
             </span>
           </Show>
           <Show when={props.title}>
-            <p class="text-body-medium text-fg">{props.title}</p>
+            <p class="text-ui font-medium text-fg">{props.title}</p>
           </Show>
           <div class="text-pretty">{props.children}</div>
           <Show when={props.action}>

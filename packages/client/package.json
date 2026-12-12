@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@bica/shared": "workspace:*",
-    "@bica/ui": "workspace:*",
     "@dnd-kit/dom": "^0.5.3",
     "@earendil-works/chord": "catalog:",
     "@earendil-works/pi-ai": "catalog:",
@@ -21,6 +20,7 @@
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "catalog:",
     "@tanstack/markdown": "^1.2.1",
+    "@ui-sdk/solid": "catalog:",
     "ghostty-web": "^0.4.0",
     "lucide": "^1.88.0",
     "pele": "^1.13.0",

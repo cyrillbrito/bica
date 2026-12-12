@@ -1,10 +1,10 @@
 import { For, Show } from 'solid-js';
 
-import { buttonClass } from '@bica/ui/button/Button';
+import { buttonClass } from '../ui/Button';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
 import { ArtifactIcon, SessionIcon } from '../ui/icons';
-import { listClass, rowClass } from '../ui/PageBody';
+import { listClass, rowClass } from '../ui/Card';
 import { age, clockTime } from '../ui/time';
 import { artifactHref, useArtifacts } from './artifacts';
 
@@ -20,10 +20,7 @@ export default function ArtifactList() {
           icon={<ArtifactIcon />}
           title="No artifacts yet"
           action={
-            <a
-              href={paths()}
-              class={buttonClass({ variant: 'secondary', size: 'small' })}
-            >
+            <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
               <SessionIcon />
               <span class="px-0.5">New session</span>
             </a>
@@ -46,11 +43,11 @@ export default function ArtifactList() {
                   'items-center transition-colors hover:bg-hover',
                 ]}
               >
-                <span class="min-w-0 flex-1 truncate text-body-medium">
+                <span class="min-w-0 flex-1 truncate text-ui font-medium">
                   {a().title}
                 </span>
                 <time
-                  class="shrink-0 text-caption-1-regular text-muted tabular-nums"
+                  class="shrink-0 text-meta text-muted tabular-nums"
                   datetime={new Date(a().updated).toISOString()}
                   title={clockTime(a().updated)}
                 >
