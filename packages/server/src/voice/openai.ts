@@ -1,3 +1,5 @@
+import type { Voice } from '@bica/shared/protocol';
+
 import { models } from '../models/registry';
 
 /*
@@ -10,8 +12,9 @@ import { models } from '../models/registry';
 const SIGNALING_URL =
   'https://chatgpt.com/backend-api/codex/realtime/calls?intent=quicksilver&architecture=avas';
 const CLIENT_VERSION = '0.144.1';
-const MODEL = 'gpt-live-1-codex';
-const VOICE = 'sol';
+// Codex's model (openai/codex#61259). Without a voice from Settings, none is
+// sent, so the one picked in ChatGPT's settings speaks.
+const MODEL = 'gpt-live-1.1-codex';
 // Context appends are capped; pi-live-codex keeps them to 500 bytes.
 const CHUNK_BYTES = 500;
 
@@ -128,7 +131,11 @@ export async function transcribe(audio: string, mimeType: string) {
  * events and results. Bun's WebSocket takes headers, which the browser's
  * can't.
  */
-export async function connect(sdp: string, instructions: string) {
+export async function connect(
+  sdp: string,
+  instructions: string,
+  voice?: Voice,
+) {
   const auth = await token();
   const id = crypto.randomUUID();
   const response = await fetch(SIGNALING_URL, {
@@ -139,7 +146,7 @@ export async function connect(sdp: string, instructions: string) {
       session: {
         model: MODEL,
         instructions,
-        audio: { output: { voice: VOICE } },
+        ...(voice && { audio: { output: { voice } } }),
         delegation: { type: 'client' },
       },
     }),
@@ -166,15 +173,22 @@ export async function connect(sdp: string, instructions: string) {
     callId,
     socket,
     open,
+    /** Ends the call on OpenAI's side too, then closes the sideband. */
+    close() {
+      if (open()) socket.send(JSON.stringify({ type: 'session.close' }));
+      if (socket.readyState <= WebSocket.OPEN) socket.close(1000, 'done');
+    },
     /**
      * Adds context to the call, for one handoff or, with `null`, the whole
-     * call, as pi-live-codex sends it. `commentary` is read silently;
-     * `speakable` and a result are spoken.
+     * call, as pi-live-codex sends it. `commentary` is read quietly; with
+     * no channel or `speakable` it is spoken (openai/codex,
+     * realtime_conversation.rs). `developer` counts as instructions and
+     * stays through compaction (openclaw#194114).
      */
     append(
       text: string,
       delegation: string | null,
-      channel?: 'commentary' | 'speakable',
+      channel?: 'commentary' | 'speakable' | 'developer',
     ) {
       if (!open()) return;
       for (const content of chunks(text))

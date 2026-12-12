@@ -30,7 +30,6 @@ import { useTelemetry } from '../telemetry/telemetry';
 import { TELEMETRY_DOCS } from '@bica/shared/telemetry';
 import type { TelemetryOff } from '@bica/shared/protocol';
 import VoiceSettings from '../voice/VoiceSettings';
-import { useVoiceReady } from '../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -64,7 +63,6 @@ export default function Settings() {
   const settings = useSettings();
   const telemetry = useTelemetry();
   const forcedOff = () => FORCED_OFF[telemetry()?.off ?? 'setting'];
-  const voiceReady = useVoiceReady();
   const hasKey = () =>
     catalog().providers.some((p) => p.id === settings().model.provider);
 
@@ -287,11 +285,9 @@ export default function Settings() {
               />
             </Card>
           </div>
-          <Show when={voiceReady()}>
-            <div id="voice">
-              <VoiceSettings />
-            </div>
-          </Show>
+          <div id="voice">
+            <VoiceSettings />
+          </div>
 
           <div id="server">
             <ServerCard />

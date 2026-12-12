@@ -83,6 +83,40 @@ test('a handoff whose run ends on a question says it waits for the user', async 
   expect(waits).toEqual(['Question: Which branch? (main / dev)']);
 });
 
+test("a call's last words reach the next prompt's context without a run of their own", async () => {
+  const tab = await bica.connect();
+  const { voiceSession } = await import('./session');
+  const { lastWords } = await import('./prompt');
+  bica.reply(fauxAssistantMessage('Ready.'));
+  const { projectId } = await bica.project(tab, 'voice-last-words');
+  const { id } = await tab.request('session.create', {
+    projectId,
+    prompt: 'Hello',
+    requestId: crypto.randomUUID(),
+  });
+  const conversation = tab.watch('conversation', { id });
+  await conversation.until((c) => shows(c, 'Ready.'));
+
+  (await voiceSession(id)).saveLastWords(
+    lastWords(['User: and clean up the branch after']),
+  );
+  let seen = '';
+  bica.reply((context) => {
+    seen = JSON.stringify(context.messages);
+    return fauxAssistantMessage('Cleaned up.');
+  });
+  await tab.request('session.submit', {
+    id,
+    prompt: 'Go on',
+    requestId: crypto.randomUUID(),
+  });
+  const view = await conversation.until((c) => shows(c, 'Cleaned up.'));
+  expect(seen).toContain('clean up the branch after');
+  expect(seen).toContain('Go on');
+  // The call shows those lines, so the transcript doesn't repeat them.
+  expect(shows(toMessages(view!), 'clean up the branch')).toBe(false);
+});
+
 test('a refused call reads as a sentence, with when the usage limit resets', async () => {
   const { refusal } = await import('./openai');
   const now = Date.UTC(2026, 0, 1);

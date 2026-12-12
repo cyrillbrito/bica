@@ -127,7 +127,8 @@ export default function Composer(props: {
   const empty = () => !typed() && !images().length;
   // Working with nothing typed: the send button stops instead.
   const stopHere = () => !!props.busy && !!props.onStop && empty();
-  // Without the sign-in voice needs, calls and dictation don't show at all.
+  // Without the sign-in voice needs, or with voice off in Settings, calls
+  // and dictation don't show at all.
   const voiceReady = useVoiceReady();
   const canCall = () => !!props.onCall && voiceReady();
   // Idle with nothing typed: the send button starts a voice call instead.

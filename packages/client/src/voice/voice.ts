@@ -11,10 +11,17 @@ import type { Message } from '@bica/shared/transcript';
  * sign-in (docs/voice.md). True until the providers load, so their buttons
  * don't flash away for everyone who has it.
  */
-export function useVoiceReady() {
+export function useVoiceSignedIn() {
   const catalog = useTopicWhenReady('models', () => ({}));
   return () =>
     catalog()?.providers.some((p) => p.id === 'openai-codex') ?? true;
+}
+
+/** Signed in, and not turned off in Settings → Voice. */
+export function useVoiceReady() {
+  const signedIn = useVoiceSignedIn();
+  const settings = useTopicWhenReady('settings', () => ({}));
+  return () => signedIn() && (settings()?.voice.enabled ?? true);
 }
 
 // One voice call at a time, on one session. The browser owns the mic and the
@@ -42,6 +49,12 @@ export type CallState = {
 // A real mic always picks up some noise; a dead track reads exactly zero.
 const DEAD_RMS = 1e-5;
 const DEAD_MS = 4000;
+// A mic louder than this and than the voice's echo is the user talking, as
+// oh-my-pi's live mode decides. Told a second before their transcript
+// arrives, the server holds news for a quiet moment sooner.
+const TALK_RMS = 0.03;
+const ECHO_RATIO = 0.65;
+const TALK_EVERY_MS = 1000;
 
 const [call, setCall] = createSignal<CallState | undefined>(undefined, {
   name: 'voiceCall',
@@ -132,6 +145,7 @@ export async function startCall(session: string | Promise<string>) {
   };
   let callId: string | undefined;
   let watch: ReturnType<typeof setInterval> | undefined;
+  let listen: ReturnType<typeof setInterval> | undefined;
   const self: NonNullable<typeof current> = {
     end: () => end(),
     // Speech sits around 0.02–0.2 RMS; stretch that over the meter.
@@ -143,6 +157,7 @@ export async function startCall(session: string | Promise<string>) {
     if (current !== self) return;
     current = undefined;
     clearInterval(watch);
+    clearInterval(listen);
     pc.close();
     self.mic?.getTracks().forEach((t) => t.stop());
     audio.srcObject = null;
@@ -188,6 +203,14 @@ export async function startCall(session: string | Promise<string>) {
       if (dead === !!call()?.micSilent) return;
       update({ micSilent: dead });
     }, 500);
+    let toldTalking = 0;
+    listen = setInterval(() => {
+      if (!callId || call()?.muted || Date.now() - toldTalking < TALK_EVERY_MS)
+        return;
+      if (rms('you') < Math.max(TALK_RMS, rms('voice') * ECHO_RATIO)) return;
+      toldTalking = Date.now();
+      void request('voice.talking', { callId }).catch(() => {});
+    }, 150);
     pc.ontrack = (e) => {
       const stream = e.streams[0];
       if (!stream) return;

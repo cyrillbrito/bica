@@ -8,6 +8,8 @@ const QUIET_MS = 3000;
 // The same while GPT-Live keeps their turn open, as it can for minutes after
 // a trailing "um": a result held until then reads as the call hanging.
 const OPEN_TURN_MS = 10_000;
+// Sound that never stops, such as a TV, mustn't hold a result all call.
+const HOLD_MS = 30_000;
 
 /**
  * What was said in a call. Each line goes to the transcript once its turn is
@@ -32,14 +34,15 @@ export function heard(save: (line: VoiceLine) => void) {
 
     /** Resolves once the user isn't talking, so a result isn't spoken over them. */
     async quiet(open: () => boolean) {
-      while (talking() && open()) await Bun.sleep(250);
+      const until = Date.now() + HOLD_MS;
+      while (talking() && open() && Date.now() < until) await Bun.sleep(250);
     },
 
     /**
-     * The user started a turn. Their first transcript piece lags their
-     * voice by a second or more, so this is the earliest sign of them talking.
+     * The browser's mic hears the user. Their transcript lags their voice by
+     * a second or more, so this is the earliest sign of them talking.
      */
-    started() {
+    heardMic() {
       turns.you.heard = Date.now();
     },
 

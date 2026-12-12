@@ -4,12 +4,24 @@ import type { PromptImage } from '@bica/shared/protocol';
 import { withCallWords } from '@bica/shared/transcript';
 import { settings } from '../settings';
 import { heard } from './heard';
-import { APPEND_BYTES, chunks, connect, type LiveEvent } from './openai';
+import {
+  APPEND_BYTES,
+  chunks,
+  connect,
+  transcribe as transcribeAudio,
+  type LiveEvent,
+} from './openai';
 import * as prompt from './prompt';
-import { voiceSession } from './session';
+import { voiceSession, type Ending } from './session';
 import { track } from '../telemetry/telemetry';
 
-export { transcribe } from './openai';
+const VOICE_OFF = 'Voice is off: Settings → Voice';
+
+/** Dictation, unless voice is off in Settings. */
+export function transcribe(audio: string, mimeType: string) {
+  if (!settings().voice.enabled) throw new Error(VOICE_OFF);
+  return transcribeAudio(audio, mimeType);
+}
 
 /*
  * Voice calls on a session (docs/voice.md). GPT-Live talks with the user in
@@ -25,11 +37,14 @@ const PHOTOS_ALONE_MS = 5000;
 // A handoff claims its run's end within this; an end still unclaimed after
 // it came from a run the call didn't start.
 const CLAIM_MS = 2000;
-// Long runs: how often the voice hears the work is alive, so it waits.
-const ALIVE_MS = 20_000;
+// The conversation so far that the voice hears at the start. The whole
+// setup has to stay short: at 16 pieces the voice knew the conversation but
+// said it was ChatGPT; at 9 it held both.
+const RECENT_CHARS = 1200;
 
 type Call = {
   stop: () => void;
+  heardMic: () => void;
   // Resolves once the photos go to the agent.
   photos: (images: PromptImage[]) => Promise<void>;
 };
@@ -41,22 +56,24 @@ const calls = new Map<string, Call>();
  * come here.
  */
 export async function startCall(sessionId: string, sdp: string) {
+  const voice = settings().voice;
+  if (!voice.enabled) throw new Error(VOICE_OFF);
   const session = await voiceSession(sessionId);
   const [recent, brief] = await Promise.all([
-    session.recent(6000),
+    session.recent(RECENT_CHARS),
     session.brief(),
   ]);
-  const rules = prompt.rules(brief, settings().voice);
   // The ChatGPT route ignores the instructions sent at setup and refuses to
-  // change them later, so the rules go again as silent commentary once the
-  // call starts (openclaw#199052). Setup keeps them, as Codex sends them
-  // there, along with the recent conversation.
-  const line = await connect(
-    sdp,
-    [rules, recent && prompt.recentContext(recent)]
-      .filter(Boolean)
-      .join('\n\n'),
-  );
+  // change them later, so the setup goes again on the `developer` channel
+  // once the call starts (openclaw#194114). Setup keeps it too, as Codex
+  // sends it there.
+  const setup = [
+    prompt.rules(brief, voice),
+    recent && prompt.recentContext(recent),
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+  const line = await connect(sdp, setup, voice.voice);
   const { callId, append, open } = line;
 
   const said = heard((l) => session.save(l));
@@ -72,18 +89,26 @@ export async function startCall(sessionId: string, sdp: string) {
   const waiting: string[] = [];
   const answered = new Set<EntryId>();
   let latest = { text: '', at: 0 };
+  // On `commentary`, as Codex sends its quiet status: with no channel this
+  // route speaks it.
   const stopProgress = session.onProgress((text) => {
     latest = { text, at: Date.now() };
     if (waiting[0]) append(text, waiting[0], 'commentary');
   });
   // A run the call didn't start, such as a bot hearing that a session
   // finished: the voice tells the user, as Codex's voice brings back results
-  // and blockers on its own.
+  // and blockers on its own. The first update waits for a quiet moment and
+  // the rest join it, so a bot hearing from three sessions speaks once.
+  const updates: Ending[] = [];
+  const update = async (ending: Ending) => {
+    if (updates.push(ending) > 1) return;
+    await quiet();
+    append(prompt.update(updates.splice(0)), null, 'speakable');
+  };
   const stopRuns = session.onRunEnd((ending) =>
-    setTimeout(async () => {
-      if (!open() || (ending.answer && answered.has(ending.answer))) return;
-      await quiet();
-      append(prompt.update(ending.text, ending.waits), null, 'speakable');
+    setTimeout(() => {
+      if (open() && !(ending.answer && answered.has(ending.answer)))
+        void update(ending);
     }, CLAIM_MS),
   );
 
@@ -134,16 +159,6 @@ export async function startCall(sessionId: string, sdp: string) {
     }
     const images = takePhotos();
     waiting.push(delegation);
-    const started = Date.now();
-    const alive = setInterval(
-      () =>
-        append(
-          prompt.stillWorking(Math.round((Date.now() - started) / 1000)),
-          delegation,
-          'commentary',
-        ),
-      ALIVE_MS,
-    );
     try {
       const ending = await session.ask(
         withCallWords(request, said.take(request)),
@@ -159,7 +174,6 @@ export async function startCall(sessionId: string, sdp: string) {
           : prompt.finalMessage(ending.text, ending.waits),
       );
     } finally {
-      clearInterval(alive);
       waiting.splice(waiting.indexOf(delegation), 1);
     }
   }
@@ -168,15 +182,12 @@ export async function startCall(sessionId: string, sdp: string) {
     const { type, item } = event;
     switch (type) {
       case 'session.started': {
-        const parts = chunks(rules, APPEND_BYTES - 120);
+        const parts = chunks(setup, APPEND_BYTES - 120);
         parts.forEach((part, i) =>
-          append(prompt.setupPart(part, i, parts.length), null, 'commentary'),
+          append(prompt.setupPart(part, i, parts.length), null, 'developer'),
         );
         return;
       }
-      case 'turn.created':
-        if (event.turn?.role === 'user') said.started();
-        return;
       case 'input_transcript.added':
         if (item?.text) said.piece('you', item.text);
         return;
@@ -232,19 +243,22 @@ export async function startCall(sessionId: string, sdp: string) {
       photosLater();
       return new Promise<void>((resolve) => photosSent.push(resolve));
     },
+    heardMic: () => said.heardMic(),
     stop: () => {
-      if (!calls.has(callId)) return;
+      if (!calls.delete(callId)) return;
       // Hung up mid-sentence: keep what was said so far.
       said.done('you');
       said.done('voice');
       stopProgress();
       stopRuns();
-      calls.delete(callId);
-      if (line.socket.readyState <= WebSocket.OPEN)
-        line.socket.close(1000, 'done');
-      // Photos no handoff took still reach the agent, with what was said
-      // about them, instead of being lost with the call.
-      sendPhotos(prompt.PHOTOS_AFTER_CALL);
+      line.close();
+      // What no handoff took still reaches the agent: photos ask it to look,
+      // so they start a run, and words wait in its context.
+      if (photos.length) sendPhotos(prompt.PHOTOS_AFTER_CALL);
+      else {
+        const lines = said.take();
+        if (lines.length) session.saveLastWords(prompt.lastWords(lines));
+      }
       track('voice_call_end', {
         session: sessionId,
         duration_ms: Date.now() - connected,
@@ -261,6 +275,11 @@ export async function startCall(sessionId: string, sdp: string) {
 
 export function stopCall(callId: string) {
   calls.get(callId)?.stop();
+}
+
+/** The browser's mic hears the user, ahead of their transcript. */
+export function heardMic(callId: string) {
+  calls.get(callId)?.heardMic();
 }
 
 /** Adds photos to a call; resolves once they go to the agent. */

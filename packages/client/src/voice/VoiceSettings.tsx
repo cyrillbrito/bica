@@ -1,65 +1,101 @@
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 
+import { VOICES, type VoiceSettings } from '@bica/shared/protocol';
 import { updateSettings, useSettings } from '../settings';
 import { Card, Setting } from '../ui/Card';
-import { Segmented, segmentClass } from '../ui/Segmented';
+import Select from '../ui/Select';
+import { Switch } from '../ui/Switch';
 import TextArea from '../ui/TextArea';
+import { useVoiceSignedIn } from './voice';
 
-const SPEEDS = [
-  { label: 'Slow', value: 0.75 },
-  { label: 'Relaxed', value: 0.9 },
-  { label: 'Normal', value: 1 },
-  { label: 'Fast', value: 1.2 },
-];
-
-/** How voice calls sound, in every session; each applies from the next call. */
+/**
+ * Calls and dictation, in every session. Shown without the sign-in too, so
+ * anyone finds that voice exists and what it needs.
+ */
 export default function VoiceSettings() {
   const settings = useSettings();
+  const signedIn = useVoiceSignedIn();
   const voice = () => settings().voice;
+  const change = (next: Partial<VoiceSettings>) =>
+    void updateSettings({ voice: { ...voice(), ...next } });
 
   return (
-    <Card title="Voice calls" footer="Applies from the next call.">
-      <Setting label="Speed">
-        <Segmented>
-          <For each={SPEEDS} keyed={(s) => s.value}>
-            {(s) => (
-              <button
-                type="button"
-                class={segmentClass}
-                data-on={voice().speed === s().value ? '' : undefined}
-                aria-pressed={voice().speed === s().value ? 'true' : 'false'}
-                onClick={() =>
-                  void updateSettings({
-                    voice: { ...voice(), speed: s().value },
-                  })
-                }
-              >
-                {s().label}
-              </button>
-            )}
-          </For>
-        </Segmented>
-      </Setting>
-      <label class="flex flex-col gap-2 px-3.5 py-3">
-        <span class="flex flex-col gap-0.5">
-          <span>Instructions</span>
-          <span class="text-meta text-muted">
-            Added to what the voice is told: a language, a pace, a role.
-          </span>
-        </span>
-        <TextArea
-          rows="3"
-          framed
-          class="max-h-60 min-h-20 px-3 py-2.5"
-          value={voice().instructions}
-          placeholder="E.g. I'm learning French. Talk with me yourself in simple French, speak slowly with clear pauses, and gently correct my mistakes."
-          onChange={(e) =>
-            void updateSettings({
-              voice: { ...voice(), instructions: e.currentTarget.value },
-            })
+    <Card
+      title="Voice"
+      description="Talk to a session in a call, and dictate on the phone."
+      aside={
+        <Show when={signedIn()}>
+          <Switch
+            label="Voice"
+            checked={voice().enabled}
+            onChange={(enabled) => change({ enabled })}
+          />
+        </Show>
+      }
+      footer={signedIn() && voice().enabled && 'Applies from the next call.'}
+    >
+      <Show
+        when={signedIn()}
+        fallback={
+          <p class="px-3.5 py-3 text-muted">
+            Voice runs on a ChatGPT plan, through the OpenAI Codex (legacy)
+            sign-in in{' '}
+            <a href="/settings#providers" class="underline hover:text-fg">
+              Providers
+            </a>
+            .
+          </p>
+        }
+      >
+        <Show
+          when={voice().enabled}
+          fallback={
+            <p class="px-3.5 py-3 text-muted">
+              Off: no call or dictate buttons anywhere.
+            </p>
           }
-        />
-      </label>
+        >
+          <Setting label="Voice" hint="Who speaks in calls.">
+            <Select
+              aria-label="Voice"
+              onChange={(e) =>
+                change({
+                  voice: VOICES.find((v) => v === e.currentTarget.value),
+                })
+              }
+            >
+              <option value="" selected={!voice().voice}>
+                Same as ChatGPT
+              </option>
+              <For each={VOICES}>
+                {(v) => (
+                  // `selected`, not the select's `value`, which is set
+                  // before the options exist.
+                  <option value={v} selected={voice().voice === v}>
+                    {v[0]!.toUpperCase() + v.slice(1)}
+                  </option>
+                )}
+              </For>
+            </Select>
+          </Setting>
+          <label class="flex flex-col gap-2 px-3.5 py-3">
+            <span class="flex flex-col gap-0.5">
+              <span>Instructions</span>
+              <span class="text-meta text-muted">
+                Added to what the voice is told in every call.
+              </span>
+            </span>
+            <TextArea
+              rows="3"
+              framed
+              class="max-h-60 min-h-20 px-3 py-2.5"
+              value={voice().instructions}
+              placeholder="E.g. Speak slowly, and keep answers to a sentence or two."
+              onChange={(e) => change({ instructions: e.currentTarget.value })}
+            />
+          </label>
+        </Show>
+      </Show>
     </Card>
   );
 }

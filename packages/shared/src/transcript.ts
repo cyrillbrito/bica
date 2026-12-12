@@ -116,6 +116,12 @@ function senderOf(text: string): { from?: Sender; text: string } {
  */
 export type VoiceLine = { who: 'you' | 'voice'; text: string; at: number };
 export const VoiceEntry = entryKind<VoiceLine>('bica.voice');
+/**
+ * A call's lines that no handoff took, written into the agent's context when
+ * the call ends, without a run. The call shows them already, so the
+ * transcript doesn't.
+ */
+export const LastWordsEntry = entryKind('bica.voice-last-words');
 
 // A handoff from a call carries what was said since the last one, as
 // Codex's voice sends a transcript delta, so the agent reads the user's own
@@ -422,6 +428,7 @@ export function toMessages(
       answerRow(`${entry.id}`, entry.data, prompt?.timestamp ?? 0);
       return;
     }
+    if (LastWordsEntry.is(entry)) return;
     if (VoiceEntry.is(entry)) {
       const line = entry.data;
       const last = messages.at(-1);
