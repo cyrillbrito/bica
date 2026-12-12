@@ -44,8 +44,9 @@ Each branch shows its pull request's number and state, and a click opens it on G
 The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace, with each workspace's terminals and kept files above its sessions. How it shows on each screen is in [layout.md](./layout.md).
 
 - A workspace's header opens its workspace page: a new session there, with its changes and files in the side panel ([files.md](./files.md)).
-- Every header is one line. A project whose only workspace is its main folder on `main` shares that line; otherwise each branch gets its own line under the project's name, at the same indent, with its sessions on a guide line below it.
-- A project starts folded, so a long list stays short, and opens itself while you're in one of its sessions. Folded, a dot says one of its sessions is working or has news.
+- A project whose only workspace is its main folder lists its sessions right under its name, as Chats do; otherwise each branch gets its own line under the project's name, with its terminals and sessions below it.
+- The levels differ more by type than by indent, with no guide lines: the project's name is semibold, a branch is small and muted, and sessions and terminals read in full colour, each session with its status ring in front. Branches sit 12px in and their sessions 20px.
+- A project starts folded, so a long list stays short, and opens itself while you're in one of its sessions or terminals. Folded, a dot says one of its sessions needs you, in blue, or runs, in green.
 - Archived sessions leave the sidebar; ⌘K still finds them.
 
 ## Safety
