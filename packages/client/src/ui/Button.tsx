@@ -6,25 +6,32 @@ import { Spinner } from './Spinner';
 export type Variant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger';
 export type Size = 'sm' | 'md' | 'lg';
 
-// `not-disabled:` rather than `enabled:` so the same classes work on links.
-// A disabled primary drops to a quiet fill: a grey slab shouts "nothing here".
+// BoardUI's buttons. `not-disabled:` rather than `enabled:` so the same
+// classes work on links. Filled ones are a gradient that lightens on hover
+// and darkens when pressed (`bg-button-*` in App.css), with light on the top
+// edge; disabled, they turn to BoardUI's grey gradient.
+const FILLED =
+  'font-medium text-on-fill shadow-fill disabled:text-on-fill-disabled disabled:shadow-none';
+
 const VARIANT: Record<Variant, string> = {
-  primary:
-    'bg-button-primary font-medium text-on-fill shadow-control not-disabled:hover:opacity-85 disabled:bg-active disabled:text-muted',
-  // A main action that stays put (commit): filled, but not a black or white slab.
-  soft: 'bg-active font-medium text-fg not-disabled:hover:bg-line-strong',
-  // The usual action on a page or a card: white, raised on a hairline.
+  primary: `bg-button-primary ${FILLED}`,
+  // A main action that stays put (commit): BoardUI's tinted button, blue
+  // but quieter than the one primary.
+  soft: 'bg-tint font-medium text-accent-ink not-disabled:hover:bg-tint-hover not-disabled:active:bg-tint-active',
+  // The usual action on a page or a card: white, raised on a hairline, its
+  // edge darkening as it's hovered and pressed.
   secondary:
-    'border border-line bg-surface font-medium text-fg shadow-control not-disabled:hover:border-line-strong not-disabled:hover:bg-hover',
-  ghost: 'text-muted not-disabled:hover:bg-hover not-disabled:hover:text-fg',
+    'border border-line bg-surface font-medium text-fg shadow-control not-disabled:hover:border-line-strong not-disabled:hover:bg-surface-hover not-disabled:active:border-line-active not-disabled:active:bg-active disabled:shadow-none',
+  ghost:
+    'text-muted not-disabled:hover:bg-hover not-disabled:hover:text-fg not-disabled:active:bg-active',
   // Ends something live (a call): red, in the place of the main action.
-  danger: 'bg-danger font-medium text-bg not-disabled:hover:opacity-85',
+  danger: `bg-button-danger ${FILLED}`,
 };
 
 // Sinks a little while pressed, so the press registers before the action,
 // and springs back fast on release. Not while busy: nothing will happen.
 const PRESS =
-  'transition-[color,background-color,border-color,opacity,scale] duration-150 ease-out motion-safe:not-disabled:not-aria-busy:active:scale-97 aria-busy:cursor-progress';
+  'transition-[color,background-color,border-color,box-shadow,opacity,scale] duration-150 ease-out motion-safe:not-disabled:not-aria-busy:active:scale-97 aria-busy:cursor-progress';
 
 // Heights step up to 44px hit areas on touch.
 const SIZE: Record<Size, string> = {
@@ -45,9 +52,15 @@ const ICON_SIZE: Record<Size, string> = {
   lg: 'size-8 touch:size-11',
 };
 
-// One faded look for every control that can't be used now (docs/UI.md).
+// One faded look for every control that can't be used now (docs/UI.md),
+// except filled ones, which turn grey instead.
 const DISABLED = 'disabled:opacity-40';
-const DISABLED_PRIMARY = 'disabled:opacity-100';
+const DISABLED_FILLED = 'disabled:opacity-100';
+function disabled(variant?: Variant) {
+  return variant === 'primary' || variant === 'danger'
+    ? DISABLED_FILLED
+    : DISABLED;
+}
 
 type Look = { variant?: Variant; size?: Size };
 
@@ -62,7 +75,7 @@ export function buttonClass(look: Look & { round?: boolean } = {}) {
     SIZE[look.size ?? 'lg'],
     look.round ? 'rounded-full' : RADIUS[look.size ?? 'lg'],
     PRESS,
-    look.variant === 'primary' ? DISABLED_PRIMARY : DISABLED,
+    disabled(look.variant),
   ].join(' ');
 }
 
@@ -78,7 +91,7 @@ function iconButtonClass(look: Look & { round?: boolean } = {}) {
         ? 'rounded-lg'
         : 'rounded-md',
     PRESS,
-    look.variant === 'primary' ? DISABLED_PRIMARY : DISABLED,
+    disabled(look.variant),
   ].join(' ');
 }
 

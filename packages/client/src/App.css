@@ -56,8 +56,17 @@
   /* Raised things: cards, menus, the composer. */
   --color-surface: light-dark(#ffffff, #2a2a2f);
   /* A wash, so it reads as one step in on any layer: code blocks, inline
-     code, table heads, the trays of cards and questions in the page. */
+     code, table heads, and BoardUI's grey tray that holds a white card (a
+     settings section, a question, a menu's foot). */
   --color-well: light-dark(#0a0a0a08, #ffffff0a);
+  /* What sits sunk in its surface: a text field, a switch's off track, a
+     segmented control's track (BoardUI's background-tertiary). A wash, so it
+     reads one step in on a card, a tray, or the page; darker in dark mode,
+     where a lighter fill would read as raised. */
+  --color-field: light-dark(#0a0a0a14, #00000038);
+  /* A white control under the pointer (BoardUI's background-primary-hover):
+     solid, so a raised button stays opaque on a tray. */
+  --color-surface-hover: light-dark(#f7f7f7, #323237);
   /* Behind a dialog, a drawer, or the command palette. */
   --color-backdrop: light-dark(#0a0a0a52, #00000080);
   /* A page that brings its own colors, like an HTML preview. */
@@ -70,6 +79,9 @@
   --color-active: light-dark(#ebebeb, #ffffff1a);
   --color-line: light-dark(#ebebeb, #ffffff1f);
   --color-line-strong: light-dark(#d4d4d4, #ffffff4d);
+  /* A pressed white control's edge and a focused field's ring (BoardUI's
+     border-button-active). */
+  --color-line-active: light-dark(#a1a1a1, #ffffff73);
 
   /* Text colors keep 4.5:1 (AA) on the page, the ground, and a card in both
      themes, so muted and colored text can be small. Warn is the exception:
@@ -93,10 +105,16 @@
      colorblind people can't tell apart (GitHub's colorblind palette). */
   --color-added: light-dark(#0969da, #58a6ff);
   --color-removed: light-dark(#bc4c00, #f0883e);
-  /* The raised thumb of a segmented control, on an `active` tray. */
+  /* The raised thumb of a segmented control or a switch, on a `field` track. */
   --color-thumb: light-dark(#ffffff, #3a3a40);
-  /* Text and icons on a filled button. */
+  /* Text and icons on a filled button, and on one that can't be used. */
   --color-on-fill: #ffffff;
+  --color-on-fill-disabled: light-dark(#a1a1a1, #737373);
+  /* BoardUI's tinted button, `soft` here: a blue wash by state, with
+     accent-ink text. */
+  --color-tint: light-dark(#dbeafe, #1c398e);
+  --color-tint-hover: light-dark(#bedbff, #193cb8);
+  --color-tint-active: light-dark(#8ec5ff, #1447e6);
   /* The primary button's blue, top to bottom, at rest, hovered, and
      pressed, and its grey when it can't be used (`bg-button-primary`). */
   --color-primary-from: #2b7fff;
@@ -107,6 +125,13 @@
   --color-primary-active-to: #1447e6;
   --color-fill-disabled-from: light-dark(#ebebeb, #404040);
   --color-fill-disabled-to: light-dark(#d4d4d4, #262626);
+  /* The danger button's red, the same way (`bg-button-danger`). */
+  --color-danger-from: #fb2c36;
+  --color-danger-to: #e7000b;
+  --color-danger-hover-from: #ff6467;
+  --color-danger-hover-to: #fb2c36;
+  --color-danger-active-from: #e7000b;
+  --color-danger-active-to: #c10007;
   /* A bot's color, picked by the user (packages/shared/src/bots.ts). Identity, not
      status, so only its mark wears it. Equal lightness, so no bot shouts;
      white letters keep AA on each in both themes. */
@@ -138,13 +163,31 @@
      of a bar or a sparkline. */
   --radius-cell: 2px;
 
-  /* Shadows: only these exist. Dark mode needs darker shadows to show. */
+  /* Shadows: only these exist. Dark mode needs darker shadows to show, and
+     there raised things also catch a one-pixel light on their top edge, the
+     inner highlight that makes BoardUI's controls feel pressable. */
   --shadow-*: initial;
   /* Resting on the page. */
   --shadow-raised: 0 1px 1px 0 light-dark(#0000000d, #00000024);
-  /* A control that stands up from its surface: a white button, the thumb
-     of a segmented control or a switch. */
-  --shadow-control: 0 1px 2px 0 light-dark(#0000000d, #0000002e);
+  /* The white card in a grey tray (BoardUI's shadow-card): a contact line. */
+  --shadow-card:
+    0 1px 2px 0 light-dark(#0000000a, #00000040),
+    inset 0 1px 0 0 light-dark(#ffffff00, #ffffff0a);
+  /* A control that stands up from its surface: a white button, a select. */
+  --shadow-control:
+    0 1px 2px 0 light-dark(#0000000d, #0000004d),
+    inset 0 1px 0 0 light-dark(#ffffff00, #ffffff12);
+  /* A filled button or a switch that's on: a drop, and light catching its
+     top edge over the gradient. */
+  --shadow-fill:
+    0 1px 2px 0 light-dark(#0000001f, #00000066), inset 0 1px 0 0 #ffffff40;
+  /* The thumb of a segmented control or a switch, lifted off its track. */
+  --shadow-thumb:
+    0 1px 2px 0 light-dark(#0000001a, #00000066),
+    0 0 0 0.5px light-dark(#0000000f, #00000080),
+    inset 0 1px 0 0 light-dark(#ffffff00, #ffffff14);
+  /* Sunk into its surface: a field or a track, shaded under its top edge. */
+  --shadow-sunk: inset 0 1px 1px 0 light-dark(#0000000d, #00000040);
   /* Floating over what scrolls under it: the composer, the call bar. */
   --shadow-float:
     0 1px 0 0 light-dark(#00000005, #0000001a),
@@ -960,6 +1003,62 @@
       180deg,
       var(--color-primary-active-from) 0%,
       var(--color-primary-active-to) 100%
+    );
+    &::before {
+      opacity: 0;
+    }
+  }
+  &:disabled,
+  &[aria-disabled='true']:not([aria-busy='true']) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-fill-disabled-from) 0%,
+      var(--color-fill-disabled-to) 100%
+    );
+    &::before {
+      display: none;
+    }
+  }
+}
+
+/* The danger button's red gradient, the same way as the primary's. */
+@utility bg-button-danger {
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(
+    180deg,
+    var(--color-danger-from) 0%,
+    var(--color-danger-to) 100%
+  );
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: linear-gradient(
+      180deg,
+      var(--color-danger-hover-from) 0%,
+      var(--color-danger-hover-to) 100%
+    );
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  &:is(:hover, [data-force~='hover'], [data-force~='hover'] *):not(
+      :disabled,
+      [aria-disabled='true']
+    )::before {
+    opacity: 1;
+  }
+  &:is(:active, [data-force~='active'], [data-force~='active'] *):not(
+      :disabled,
+      [aria-disabled='true']
+    ) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-danger-active-from) 0%,
+      var(--color-danger-active-to) 100%
     );
     &::before {
       opacity: 0;
