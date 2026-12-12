@@ -55,6 +55,7 @@ import {
   type Icon,
 } from '@bica/ui/icons/icons';
 import { Button } from '@bica/ui/button/Button';
+import { Counter } from '@bica/ui/counter/Counter';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import { age } from '@bica/ui/time/time';
 import { SECTIONS } from '../settings/sections';
@@ -241,9 +242,7 @@ function NavItem(props: {
       {props.icon({})}
       <span class="flex-1 truncate">{props.label}</span>
       <Show when={props.count}>
-        <span class="rounded-sm bg-active px-1 py-px text-meta font-medium text-muted tabular-nums">
-          {props.count}
-        </span>
+        <Counter class="tabular-nums">{props.count}</Counter>
       </Show>
     </a>
   );
@@ -628,7 +627,7 @@ function ArchivedList(props: { data: Data; projectKey: string }) {
       >
         <ArchiveIcon class="size-3.5 shrink-0" />
         <span class="flex-1 truncate">Archived</span>
-        <span class="tabular-nums">{list().length}</span>
+        <Counter class="tabular-nums">{list().length}</Counter>
       </button>
       <Show when={open()}>
         <For each={shown()} keyed={(s) => s.id}>
@@ -661,9 +660,7 @@ function ArchivedList(props: { data: Data; projectKey: string }) {
                 <span dir="auto" class="flex-1 truncate">
                   {s().title || 'New session'}
                 </span>
-                <span class="text-meta tabular-nums">
-                  {age(s().archivedAt!)}
-                </span>
+                <Counter class="tabular-nums">{age(s().archivedAt!)}</Counter>
               </a>
             </Show>
           )}
