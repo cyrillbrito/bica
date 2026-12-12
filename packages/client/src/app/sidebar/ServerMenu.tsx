@@ -30,6 +30,16 @@ function tone(w: PlanWindow) {
   return w.utilization >= 0.8 ? 'text-warn-ink' : '';
 }
 
+// A meter only measures, so it stays grey until a limit gets close.
+// The kit's bar is accent, so the track's color is set from here.
+function meter(w: PlanWindow) {
+  if (w.limited)
+    return '[&_[data-slot=progress-track]]:text-danger [&_[data-slot=progress-value]]:text-danger-ink';
+  if (w.utilization >= 0.8)
+    return '[&_[data-slot=progress-track]]:text-warn [&_[data-slot=progress-value]]:text-warn-ink';
+  return '[&_[data-slot=progress-track]]:text-muted';
+}
+
 // The limit closest to running out, on the account the next request takes.
 function tightest(list: ProviderUsage[]) {
   const p =
@@ -62,6 +72,7 @@ function Usage(props: { list: ProviderUsage[] }) {
               {(w) => (
                 <Progress
                   size="sm"
+                  class={meter(w())}
                   value={percent(w())}
                   label={
                     <>
