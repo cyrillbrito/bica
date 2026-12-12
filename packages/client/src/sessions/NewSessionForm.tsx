@@ -8,6 +8,9 @@ import ProjectSelect from '../projects/ProjectSelect';
 import WorkspaceSelect from '../projects/WorkspaceSelect';
 import StartComposer from './StartComposer';
 import { Button } from '../ui/Button';
+import { Strip } from '../ui/Strip';
+import { ProviderIcon } from '../ui/icons';
+import { useTopicWhenReady } from '../socket/socket';
 import { paths } from '../router';
 import {
   CHATS_ID,
@@ -26,6 +29,9 @@ import {
 export default function NewSessionForm(props: { at?: WorkspaceRef }) {
   const navigate = useNavigate();
   const projects = useProjects();
+  // Undefined until the catalog lands, so the line never flashes on load.
+  const catalog = useTopicWhenReady('models', () => ({}));
+  const noModels = () => catalog()?.models.length === 0;
   const target = createMemo(
     () => resolveTarget(projects(), props.at ?? currentTarget()),
     { name: 'newSessionTarget' },
@@ -62,6 +68,20 @@ export default function NewSessionForm(props: { at?: WorkspaceRef }) {
         const chat = () => t().project.id === CHATS_ID;
         return (
           <div class="flex flex-col gap-2">
+            <Show when={noModels()}>
+              <Strip
+                icon={<ProviderIcon />}
+                label="Connect a provider to start"
+                action={
+                  <a
+                    class="text-meta text-accent-ink hover:underline"
+                    href={paths.settings('providers')()}
+                  >
+                    Settings → Providers
+                  </a>
+                }
+              />
+            </Show>
             <StartComposer
               target={{
                 projectId: t().project.id,
