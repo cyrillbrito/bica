@@ -93,7 +93,7 @@ On a [voice call](./voice.md), what it says after a note is spoken too, so you h
 
 ## Its workspace
 
-Bica lists each bot's workspace as a project under the bot's id, so sessions there get terminals, the Files and Git panels, and voice like any other. In the sidebar they sit under the bot's row with the workspace's terminals and kept files, never with your projects, never in Parked. The project picker and ⌘K's New session in… call the folder "Ada's workspace", after the bot's name. A bot's workspace has no worktrees: code work goes to a real project's worktree. Sessions it starts in a project show in that project, with the usual parent link. A session started without a folder by one of the bot's child sessions stays in the workspace too.
+Bica lists each bot's workspace as a project under the bot's id, so sessions there get terminals, the side panel, and voice like any other. The sidebar never lists them with your projects: the bot's Watching strip lists the ones it started or watches. The project picker and ⌘K's New session in… call the folder "Ada's workspace", after the bot's name. A bot's workspace has no worktrees: code work goes to a real project's worktree. Sessions it starts in a project show in that project, with the usual parent link. A session started without a folder by one of the bot's child sessions stays in the workspace too.
 
 ## Deleting one
 

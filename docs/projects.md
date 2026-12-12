@@ -41,14 +41,12 @@ Each branch shows its pull request's number and state, and a click opens it on G
 
 ## The sidebar
 
-The sidebar starts with your [bots](./bots.md), each with the sessions in its workspace under it, then groups sessions by project and workspace, with each workspace's terminals and kept files above its sessions. How it shows on each screen is in [layout.md](./layout.md).
+The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace, with each workspace's terminals and kept files above its sessions. How it shows on each screen is in [layout.md](./layout.md).
 
-- A workspace's header opens its workspace page: a new session there, with its files and Git in the side panel ([files.md](./files.md)).
+- A workspace's header opens its workspace page: a new session there, with its changes and files in the side panel ([files.md](./files.md)).
 - Every header is one line. A project whose only workspace is its main folder on `main` shares that line; otherwise each branch gets its own line under the project's name, at the same indent, with its sessions on a guide line below it.
-- Drag a project's header to reorder projects.
-- Branch names drop their prefix, and a leading ticket key becomes a small tag that opens the ticket when the project has a tickets link.
-- Main folders with nothing open drop into Parked. Pin project keeps a main folder listed; worktrees stay under their project.
-- Archived sessions sit in a collapsed section at the bottom.
+- A project starts folded, so a long list stays short, and opens itself while you're in one of its sessions. Folded, a dot says one of its sessions is working or has news.
+- Archived sessions leave the sidebar; ⌘K still finds them.
 
 ## Safety
 

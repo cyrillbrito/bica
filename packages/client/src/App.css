@@ -778,8 +778,10 @@
     & .wikilink {
       @apply text-accent;
     }
+    /* In a 14px table or line, 0.85em would fall under text-meta, the floor. */
     & :not(pre) > code {
-      @apply rounded-sm bg-well px-1 py-px font-mono text-[0.85em];
+      @apply rounded-sm bg-well px-1 py-px font-mono;
+      font-size: max(0.85em, var(--text-meta));
     }
     & pre {
       @apply overflow-x-auto overscroll-x-contain rounded-card border border-line bg-well px-3.5 py-3 font-mono text-code [scrollbar-width:thin];

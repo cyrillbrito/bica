@@ -18,8 +18,6 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Chat**: A session with no project, in its own new folder. _Avoid_: scratch session
 
-**Parked**: The sidebar section for main folders with nothing open. A pinned project's main folder never parks. _Avoid_: hidden, inactive
-
 ## Sessions
 
 [sessions.md](./sessions.md)
@@ -112,8 +110,6 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Context chip**: The chip in a session's top bar that shows how full the context window is, with its menu of Compact, Prune, and the details. _Avoid_: context meter
 
-**Active**: The sidebar tab that keeps what is in play: sessions that need you, run, or moved in the last few minutes. Wider than Needs you. _Avoid_: inbox
-
 **Prompt cache**: The provider's copy of the context so far, cheap to reread while it is warm, gone once it expires. _Avoid_: cache (alone, when it could mean the browser's)
 
 **Compaction**: Summarizing the older part of the context into one summary that the model reads instead, as Claude Code, opencode, and Pi do. _Avoid_: summarizing, compression, condensing
@@ -194,11 +190,11 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Workspace card**: The summary of a workspace's changes, pull request, branch, and sync state on its page. _Avoid_: overview
 
-**Side panel**: The column on the right, with the open workspace's Files and Git tabs. _Avoid_: right panel, inspector
+**Side panel**: The column on the right, with the open workspace's Changes and Files tabs. _Avoid_: right panel, inspector
 
 **Sidebar**: The column on the left, listing bots, projects, workspaces, and their sessions, terminals, and kept files. _Avoid_: left panel, nav
 
-**Not pushed**: A commit no remote branch has yet, marked with an arrow in the Git tab's Commits. _Avoid_: local commit, unpublished
+**Not pushed**: A commit no remote branch has yet, marked with an arrow in the Changes tab's Commits. _Avoid_: local commit, unpublished
 
 **Kept file**: A file listed in the sidebar with Keep open, until you unpin it. _Avoid_: pinned file
 
