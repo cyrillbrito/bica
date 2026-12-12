@@ -8,7 +8,10 @@ import { commitFromSearch, sameCommit } from '../../git/git';
 import PullRequestBadge from '../../projects/PullRequestBadge';
 import TopBar from '../../app/TopBar';
 import NewSession from '../../sessions/NewSession';
+import { buttonClass } from '@bica/ui/button/Button';
 import Empty from '../../ui/Empty';
+import { FolderIcon } from '../../ui/icons';
+import { paths } from '../../router';
 import { workspaceName } from '../../projects/projects';
 import { openFromSearch, sameOpen, workspaceHref } from '../../files/files';
 import { useCurrentWorkspace } from '../../projects/projects';
@@ -30,8 +33,22 @@ export default function WorkspacePage(_props: RouteProps<'/p/:id'>) {
       when={current()}
       fallback={
         <>
+          <Title>Workspace not found</Title>
           <TopBar />
-          <Empty>Workspace not found</Empty>
+          <Empty
+            icon={<FolderIcon />}
+            title="Workspace not found"
+            action={
+              <a
+                href={paths()}
+                class={buttonClass({ variant: 'secondary', size: 'small' })}
+              >
+                <span class="px-0.5">Go home</span>
+              </a>
+            }
+          >
+            Its folder was removed, or the link is old.
+          </Empty>
         </>
       }
     >

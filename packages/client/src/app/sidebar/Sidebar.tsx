@@ -22,6 +22,7 @@ import { useSessions } from '../../sessions/sessions';
 import StatusDot, { StatusTag } from '../../sessions/StatusDot';
 import { useSchedules } from '../../schedules/schedules';
 import { useArtifacts } from '../../artifacts/artifacts';
+import { useProposals } from '../../dreams/dreams';
 import { useTerminals } from '../../terminals/terminals';
 import { contextMenu } from '../../ui/ContextMenu';
 import { closeDrawer, toggleSidebar } from '../../ui/layout';
@@ -43,6 +44,8 @@ import {
   SettingsIcon,
   TerminalIcon,
   ClockIcon,
+  ChevronIcon,
+  MoonIcon,
   type Icon,
 } from '../../ui/icons';
 import { IconButton } from '../../ui/Button';
@@ -168,8 +171,14 @@ function NavItem(props: {
   label: string;
   current?: boolean;
   count?: number;
+  /** What the count means, as the item's tooltip and accessible name. */
+  countLabel?: string;
   onClick?: () => void;
 }) {
+  const named = () =>
+    props.count && props.countLabel
+      ? `${props.label}, ${props.countLabel}`
+      : undefined;
   return (
     <a
       href={props.href}
@@ -177,6 +186,8 @@ function NavItem(props: {
       tabindex={props.href ? undefined : 0}
       class={[NAV, 'group cursor-pointer']}
       aria-current={props.current ? 'page' : undefined}
+      title={named()}
+      aria-label={named()}
       onClick={() => {
         closeDrawer();
         props.onClick?.();
@@ -185,7 +196,7 @@ function NavItem(props: {
       {props.icon({})}
       <span class="flex-1 truncate">{props.label}</span>
       <Show when={props.count}>
-        <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums group-aria-[current=page]:bg-on-fill/20 group-aria-[current=page]:text-on-fill">
+        <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums">
           {props.count}
         </span>
       </Show>
@@ -193,12 +204,14 @@ function NavItem(props: {
   );
 }
 
-// Schedules and Artifacts join the nav once there's one of them, so a new
-// install starts with less to read; ⌘K reaches both before that.
+// Schedules and Artifacts join the nav once there's one of them, and Dreams
+// while a proposal waits for review, so a new install starts with less to
+// read; ⌘K's Go to reaches all three before that.
 function MainNav() {
   const location = useLocation();
   const schedules = useSchedules();
   const artifacts = useArtifacts();
+  const dreams = useProposals();
   const on = (path: string) => location.pathname.startsWith(path);
   return (
     <div class="flex flex-col gap-0.5">
@@ -228,6 +241,18 @@ function MainNav() {
           />
         </Show>
       </Loading>
+      <Loading>
+        <Show when={dreams().length || on('/dreams')}>
+          <NavItem
+            href={String(paths.dreams())}
+            icon={MoonIcon}
+            label="Dreams"
+            count={dreams().length}
+            countLabel={`${dreams().length} to review`}
+            current={on('/dreams')}
+          />
+        </Show>
+      </Loading>
     </div>
   );
 }
@@ -238,6 +263,30 @@ function Heading(props: { label: string; end?: JSX.Element }) {
       <span class="flex-1">{props.label}</span>
       {props.end}
     </div>
+  );
+}
+
+/** A heading that folds what's under it, its chevron shown on hover. */
+function FoldHeading(props: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-body-medium text-muted transition-colors hover:text-fg touch:h-11"
+      aria-expanded={props.open ? 'true' : 'false'}
+      onClick={() => props.onToggle()}
+    >
+      {props.label}
+      <ChevronIcon
+        class={
+          props.open
+            ? 'size-4 rotate-90 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 touch:opacity-100'
+            : 'size-4'
+        }
+      />
+    </button>
   );
 }
 
@@ -414,39 +463,76 @@ function ProjectTree(props: {
   );
 }
 
+const [botsOpen, setBotsOpen] = stored('sidebar.botsOpen', true);
+// More than this and the bots push the projects off screen.
+const BOTS_SHOWN = 5;
+
+// Folds like a project. Shows the bots that need you, then the ones that ran
+// last, up to five, and the one you're in; "N more" lists the rest.
 function BotList(props: { data: Data }) {
   const location = useLocation();
+  const [all, setAll] = createSignal(false, { name: 'allBots' });
+  const sessionOf = (b: Bot) => props.data.botSession(b);
+  const statusOf = (b: Bot) => {
+    const s = sessionOf(b);
+    return s ? props.data.statusOf(s) : 'idle';
+  };
+  const isOpen = (b: Bot) => {
+    const s = sessionOf(b);
+    return !!s && location.pathname === paths.s(s.id)();
+  };
+  const ranked = createMemo(
+    () => {
+      const rows = [];
+      for (const b of props.data.bots())
+        rows.push({
+          b,
+          need: Number(needsYou(statusOf(b))),
+          at: sessionOf(b)?.updatedAt ?? 0,
+        });
+      rows.sort((x, y) => y.need - x.need || y.at - x.at);
+      return rows.map((r) => r.b);
+    },
+    { name: 'rankedBots' },
+  );
+  const shown = () =>
+    all() ? ranked() : ranked().filter((b, i) => i < BOTS_SHOWN || isOpen(b));
+  const hidden = () => ranked().length - shown().length;
   return (
     <Show when={props.data.bots().length}>
       <div class="flex flex-col gap-px">
-        <Heading label="Bots" />
-        <For each={props.data.bots()} keyed={(b) => b.id}>
-          {(b) => {
-            const session = () => props.data.botSession(b());
-            const status = () => {
-              const s = session();
-              return s && props.data.statusOf(s);
-            };
-            return (
+        <FoldHeading
+          label="Bots"
+          open={botsOpen()}
+          onToggle={() => setBotsOpen(!botsOpen())}
+        />
+        <Show when={botsOpen()}>
+          <For each={shown()} keyed={(b) => b.id}>
+            {(b) => (
               <a
                 href={paths.b(b().id)()}
                 class={[TREE_ROW, 'text-fg']}
-                aria-current={
-                  session() && location.pathname === paths.s(session()!.id)()
-                    ? 'page'
-                    : undefined
-                }
+                aria-current={isOpen(b()) ? 'page' : undefined}
                 onClick={closeDrawer}
               >
                 <BotMark bot={b()} />
                 <span class="flex-1 truncate">{b().name}</span>
-                <Show when={status() && status() !== 'idle'}>
-                  <StatusDot status={status()!} />
+                <Show when={statusOf(b()) !== 'idle'}>
+                  <StatusDot status={statusOf(b())} />
                 </Show>
               </a>
-            );
-          }}
-        </For>
+            )}
+          </For>
+          <Show when={hidden() > 0}>
+            <button
+              class={[TREE_ROW, 'text-meta']}
+              onClick={() => setAll(true)}
+            >
+              <span class="w-4 shrink-0" />
+              {hidden()} more
+            </button>
+          </Show>
+        </Show>
       </div>
     </Show>
   );
@@ -489,6 +575,7 @@ function SettingsNav(props: { data: Data }) {
         icon={ChevronLeftIcon}
         label="Back to app"
         count={props.data.attention().length}
+        countLabel={`${props.data.attention().length} ${props.data.attention().length === 1 ? 'needs' : 'need'} you`}
       />
       <div class="flex flex-col gap-0.5">
         <Heading label="Settings" />

@@ -1,4 +1,3 @@
-import { dynamic } from '@solidjs/web';
 import {
   For,
   Match,
@@ -16,7 +15,7 @@ import type { Activity as ActivityData, Step } from '@bica/shared/transcript';
 import { StepsIcon, ThoughtIcon } from '../ui/icons';
 import Chevron from '../ui/Chevron';
 import { ThinkingLoader } from '../ui/ThinkingLoader';
-import ToolCalls, { LABEL, ROW, RowChevron, toolIcon } from './ToolCalls';
+import ToolCalls, { LABEL, ROW, RowChevron } from './ToolCalls';
 
 // Finished groups this long load folded to their header.
 const FOLD_AT = 4;
@@ -24,9 +23,10 @@ const FOLD_AT = 4;
 /**
  * Thinking and tool calls between two pieces of prose, as one tight list.
  * Past one step a header sums it up, after affectUI's Tool Call Group and
- * Thinking State: "Working" with a live timer while it runs, then "Worked
- * for 18s · 6 tools", with the newest tools' icons stacked. It folds the
- * list away; long finished groups load folded.
+ * Thinking State: "Working" while it runs, then "Worked for 18s · 6 tools".
+ * It folds the list away; long finished groups load folded. No card around
+ * it, as in Claude and ChatGPT: muted rows between replies read as work
+ * done, and the prose stays the loudest thing in the transcript.
  */
 export default function Activity(props: { activity: ActivityData }) {
   // Seen running here: it keeps its header and stays open when it ends.
@@ -58,18 +58,18 @@ export default function Activity(props: { activity: ActivityData }) {
     </div>
   );
   return (
-    <div class="rounded-card border border-line bg-well p-1">
+    <div class="-mx-1.5">
       <Show when={grouped()} fallback={list}>
         <details class="group/act expand" open={open}>
-          <Header activity={props.activity} seen={seen()} />
-          <div class="mt-0.5 border-t border-line pt-0.5">{list}</div>
+          <Header activity={props.activity} />
+          <div class="mt-0.5 ml-3.5 border-l border-line pl-1.5">{list}</div>
         </details>
       </Show>
     </div>
   );
 }
 
-function Header(props: { activity: ActivityData; seen: boolean }) {
+function Header(props: { activity: ActivityData }) {
   const calls = createMemo(() =>
     props.activity.steps.flatMap((s) => (s.kind === 'tools' ? s.calls : [])),
   );
@@ -126,24 +126,9 @@ function Header(props: { activity: ActivityData; seen: boolean }) {
       ? `Worked for ${formatDuration(t)}`
       : 'Worked';
   };
-  // The newest few kinds of tool, oldest first; a new one pops in.
-  const stack = createMemo(
-    () => {
-      const names: string[] = [];
-      for (const c of calls().toReversed()) {
-        if (!names.includes(c.name)) names.unshift(c.name);
-        if (names.length === 3) break;
-      }
-      return names;
-    },
-    {
-      name: 'toolStack',
-      equals: (a, b) => a.length === b.length && a.every((n, i) => n === b[i]),
-    },
-  );
   return (
     <summary
-      class={[ROW, 'gap-2 text-muted hover:text-fg']}
+      class={[ROW, 'w-fit max-w-full gap-2 text-muted hover:text-fg']}
       aria-label={`${props.activity.active ? '' : `${doneLabel()}, `}${counts()}${failed() ? `, ${failed()} failed` : ''}`}
     >
       {/* While it runs, the line at the bottom of the transcript says so. */}
@@ -159,25 +144,8 @@ function Header(props: { activity: ActivityData; seen: boolean }) {
       <span class="flex min-w-0 items-baseline gap-1.5 truncate text-meta tabular-nums">
         <span class="truncate">{counts()}</span>
         <Show when={failed()}>
-          <span class="shrink-0 text-danger">· {failed()} failed</span>
+          <span class="shrink-0 text-danger-ink">· {failed()} failed</span>
         </Show>
-      </span>
-      <span class="ml-auto flex shrink-0 items-center pl-2" aria-hidden="true">
-        <For each={stack()} keyed={(n) => n}>
-          {(name) => {
-            const Icon = dynamic(() => toolIcon(name()));
-            return (
-              <span
-                class={[
-                  'grid size-5 place-items-center rounded-sm border border-line bg-surface text-muted ring-2 ring-panel not-first:-ml-1 [&_svg]:size-3',
-                  props.seen && 'swap-in',
-                ]}
-              >
-                <Icon />
-              </span>
-            );
-          }}
-        </For>
       </span>
       <Chevron class="group-open/act:rotate-90" />
     </summary>
@@ -208,7 +176,7 @@ function StepRow(props: { step: Step; live: boolean }) {
       <Match when={props.step.kind === 'thinking' ? props.step : undefined}>
         {(step) => (
           <details
-            class="group/row expand"
+            class="group/step expand"
             onToggle={(e) => e.currentTarget.open && open(step().key)}
           >
             <summary class={ROW}>
@@ -237,8 +205,8 @@ function StepRow(props: { step: Step; live: boolean }) {
               </Show>
               <RowChevron />
             </summary>
-            <div class="mt-1 mb-2 md:ml-7.5">
-              <div class="rounded-md border border-line bg-bg px-2.5 py-2 leading-relaxed whitespace-pre-wrap text-muted md:max-h-80 md:overflow-auto md:overscroll-contain md:px-3">
+            <div class="mt-0.5 mb-2 ml-2 md:ml-7.5">
+              <div class="border-l border-line pl-3 leading-relaxed whitespace-pre-wrap text-muted md:max-h-80 md:overflow-auto md:overscroll-contain">
                 {step().text || text()}
               </div>
             </div>

@@ -743,13 +743,14 @@
     [data-kind='text']:has(+ [data-kind='activity']) > & {
       @apply text-ui;
     }
-    & h1 {
+    /* One level down from the Markdown: a `#` renders as an h2. */
+    & h2 {
       @apply text-[1.375em];
     }
-    & h2 {
+    & h3 {
       @apply text-[1.2em];
     }
-    & h3 {
+    & h4 {
       @apply text-[1.05em];
     }
     & a {
@@ -793,11 +794,15 @@
       /* Data, not prose: the app face keeps columns tidy. */
       @apply block w-max max-w-full overflow-x-auto overscroll-x-contain border-collapse font-ui text-ui;
     }
+    /* Rows split by hairlines, no grid of boxes, after Linear's tables. */
     & :is(th, td) {
-      @apply border border-line px-2.5 py-1.5;
+      @apply border-b border-line px-2.5 py-1.5 first:pl-0 last:pr-0;
     }
     & th {
-      @apply bg-well text-left font-semibold;
+      @apply border-line-strong text-left font-medium text-muted;
+    }
+    & tr:last-child > td {
+      @apply border-b-0;
     }
     & img {
       @apply max-w-full rounded-card;

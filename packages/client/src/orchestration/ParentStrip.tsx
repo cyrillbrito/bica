@@ -23,7 +23,6 @@ export default function ParentStrip(props: {
 }) {
   return (
     <Strip
-      tone="accent"
       icon={<ParentIcon />}
       label="Parent in charge"
       action={

@@ -125,10 +125,10 @@ function callbackUrl(value: string) {
     url.password ||
     url.search ||
     url.hash ||
-    url.pathname !== '/settings'
+    url.pathname !== '/settings/tools'
   )
     throw new Error(
-      'MCP callback must be HTTPS (or HTTP on localhost), at /settings, without credentials, query, or fragment',
+      'MCP callback must be HTTPS (or HTTP on localhost), at /settings/tools, without credentials, query, or fragment',
     );
   return url.href;
 }

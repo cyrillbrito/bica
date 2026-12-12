@@ -682,16 +682,20 @@ export default function Composer(props: {
             // while the chevron shrinks.
             class={[
               'ml-1 flex overflow-hidden rounded-full transition-[opacity,scale] duration-150 ease-out',
+              // A ring, not a fill: a grey fill vanishes on the dark surface.
+              empty() && 'ring-1 ring-line-strong',
               empty() &&
                 !stopHere() &&
                 (!callHere() || micTaken()) &&
-                'opacity-30',
+                'opacity-50',
             ]}
             style={{ 'anchor-name': `--${sendMenuId}` }}
           >
+            {/* Blue only with something to send: the call and stop that
+              hold the spot while it's empty are plain actions. */}
             <IconButton
               class="rounded-none!"
-              variant="primary"
+              variant={empty() ? 'ghost' : 'primary'}
               size="md"
               type={stopHere() || callHere() ? 'button' : 'submit'}
               title={
@@ -754,7 +758,7 @@ export default function Composer(props: {
                 'before:absolute before:inset-y-1.5 before:left-0 before:w-px before:bg-bg/25',
                 split() ? 'w-6! touch:w-8!' : 'w-0!',
               ]}
-              variant="primary"
+              variant={empty() ? 'ghost' : 'primary'}
               size="md"
               title="More ways to send"
               aria-haspopup="menu"

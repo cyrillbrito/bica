@@ -16,7 +16,7 @@ Bots live in `bots.json` in the data folder, in sidebar order, read every time, 
 
 ## Its session
 
-Each bot has a row at the top of the sidebar with its mark, name, and its session's status when it isn't idle. The row opens the bot's session, starting it in its home the first time, and stays highlighted while that session is open. The row's + starts a session in its workspace, and its menu has Open, the workspace's usual actions, Edit bot, and Delete bot. ⌘K lists each bot by its name or "bot".
+Each bot has a row at the top of the sidebar with its mark, name, and its session's status when it isn't idle. The Bots heading folds, and past five bots the rest wait under "N more" ([layout.md](./layout.md)). The row opens the bot's session, starting it in its home the first time, and stays highlighted while that session is open. The row's + starts a session in its workspace, and its menu has Open, the workspace's usual actions, Edit bot, and Delete bot. ⌘K lists each bot by its name or "bot".
 
 The bot's session opens on the normal session page ([sessions.md](./sessions.md)), with the context chip, the model picker, the composer, and a [voice call](./voice.md) button. The top bar shows the bot's mark and name instead of a title. A few things differ:
 
@@ -24,7 +24,7 @@ The bot's session opens on the normal session page ([sessions.md](./sessions.md)
 - No Rename, Fork, or Archive. Its ⋯ menu adds Edit bot, Start a new session, and Delete bot. Start a new session archives the current one and starts fresh: its memory stays in its home.
 - A Watching strip above the transcript.
 
-The Watching strip lists the open sessions the bot hears from: its child sessions and the ones it watches, what needs you first, then the newest. Each row shows the session's status, workspace, last change, and cost at list prices, and opens that session. The header counts what needs you, what runs, and what they spent. The strip folds away, and stays as you left it.
+The Watching strip lists the open sessions the bot hears from: its child sessions and the ones it watches, what needs you first, then the newest. Each row shows the session's status, workspace, last change, and cost at list prices, and opens that session. The header counts what needs you, what runs, and what they spent. The strip starts folded to one line with those counts, and stays as you left it.
 
 ## Its model
 

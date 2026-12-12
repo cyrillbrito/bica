@@ -32,18 +32,18 @@ import GitPullRequest from 'lucide/dist/esm/icons/git-pull-request.mjs';
 import GitPullRequestClosed from 'lucide/dist/esm/icons/git-pull-request-closed.mjs';
 import GitPullRequestDraft from 'lucide/dist/esm/icons/git-pull-request-draft.mjs';
 import Globe from 'lucide/dist/esm/icons/globe.mjs';
-import ChevronLeft from 'lucide/dist/esm/icons/chevron-left.mjs';
 import ChevronsUpDown from 'lucide/dist/esm/icons/chevrons-up-down.mjs';
-import Cpu from 'lucide/dist/esm/icons/cpu.mjs';
-import KeyRound from 'lucide/dist/esm/icons/key-round.mjs';
-import Palette from 'lucide/dist/esm/icons/palette.mjs';
-import Plug from 'lucide/dist/esm/icons/plug.mjs';
-import Server from 'lucide/dist/esm/icons/server.mjs';
 import FolderOpen from 'lucide/dist/esm/icons/folder-open.mjs';
 import type { IconNode } from 'lucide';
 import Image from 'lucide/dist/esm/icons/image.mjs';
 import Info from 'lucide/dist/esm/icons/info.mjs';
 import Keyboard from 'lucide/dist/esm/icons/keyboard.mjs';
+import KeyRound from 'lucide/dist/esm/icons/key-round.mjs';
+import Palette from 'lucide/dist/esm/icons/palette.mjs';
+import Cpu from 'lucide/dist/esm/icons/cpu.mjs';
+import Plug from 'lucide/dist/esm/icons/plug.mjs';
+import Server from 'lucide/dist/esm/icons/server.mjs';
+import ChevronLeft from 'lucide/dist/esm/icons/chevron-left.mjs';
 import Lightbulb from 'lucide/dist/esm/icons/lightbulb.mjs';
 import List from 'lucide/dist/esm/icons/list.mjs';
 import Upload from 'lucide/dist/esm/icons/upload.mjs';
@@ -145,7 +145,6 @@ export const CheckIcon = icon(Check);
 /** A check that draws itself in each time it mounts (`draw`). */
 export const DrawnCheckIcon = drawn(Check);
 export const ChevronIcon = icon(ChevronRight);
-export const ChevronLeftIcon = icon(ChevronLeft);
 export const ChevronsUpDownIcon = icon(ChevronsUpDown);
 export const ArchiveIcon = icon(Archive);
 export const RestoreIcon = icon(RotateCcw);
@@ -242,6 +241,13 @@ export const QuestionIcon = icon(MessageCircleQuestion);
 export const PinIcon = icon(Pin);
 export const KeyboardIcon = icon(Keyboard);
 export const ThemeIcon = icon(SunMoon);
+// Settings sections.
+export const AppearanceIcon = icon(Palette);
+export const ProviderIcon = icon(KeyRound);
+export const ModelIcon = icon(Cpu);
+export const ConnectionIcon = icon(Plug);
+export const ServerIcon = icon(Server);
+export const ChevronLeftIcon = icon(ChevronLeft);
 
 // The app shell: the sidebar's menu, the command menu, themes.
 export const SunIcon = icon(Sun);
@@ -253,10 +259,4 @@ export const SystemThemeIcon = icon(Monitor);
 // Review: filtering changes, dropping files.
 export const UploadIcon = icon(Upload);
 export const CommitIcon = icon(GitCommitHorizontal);
-// Settings and the server menu.
 export const FolderOpenIcon = icon(FolderOpen);
-export const CpuIcon = icon(Cpu);
-export const KeyIcon = icon(KeyRound);
-export const PaletteIcon = icon(Palette);
-export const PlugIcon = icon(Plug);
-export const ServerIcon = icon(Server);

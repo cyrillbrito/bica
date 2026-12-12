@@ -3,8 +3,10 @@ import { useLocation, useNavigate } from '@solidjs/router';
 import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { paths } from '../../router';
+import { ChevronIcon, ChevronLeftIcon } from '../../ui/icons';
+import PageBody, { listClass, rowClass } from '../../ui/PageBody';
+import PageHeader from '../../ui/PageHeader';
 import TopBar from '../TopBar';
-import { ChevronLeftIcon, ChevronIcon } from '../../ui/icons';
 import {
   SECTIONS,
   movedSection,
@@ -17,15 +19,15 @@ import {
 // the sidebar already lists the sections.
 function SectionList() {
   return (
-    <nav
-      aria-label="Settings"
-      class="flex flex-col overflow-hidden rounded-card border border-line bg-surface"
-    >
+    <nav aria-label="Settings" class={listClass}>
       <For each={SECTIONS}>
         {(s) => (
           <a
             href={paths.settings(s.id)()}
-            class="flex min-h-12 items-center gap-3 border-t border-line px-4 py-2 first:border-t-0 hover:bg-hover [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted"
+            class={[
+              rowClass,
+              'min-h-12 items-center transition-colors hover:bg-hover [&>svg]:text-muted',
+            ]}
           >
             {s.icon({})}
             <span class="min-w-0 flex-1 truncate text-body-medium">
@@ -73,33 +75,25 @@ export default function SettingsPage(props: { section?: string }) {
             <ChevronLeftIcon class="size-5" />
           </a>
         </Show>
-        {/* From md the page's own header carries the title. */}
-        <h1 class={['truncate', section() && 'md:hidden']}>
-          {section()?.label ?? 'Settings'}
-        </h1>
       </TopBar>
-      <div class="flex-1 overflow-y-auto overscroll-contain">
-        <div class="chat-column flex flex-col gap-6 pt-4 pb-8 md:pt-10">
-          <Show when={section()} fallback={<SectionList />}>
-            {(s) => (
-              <>
-                {/* PageHeader's markup; on the phone the top bar has the title. */}
-                <header class="flex items-start gap-3">
-                  <div class="flex min-w-0 flex-1 flex-col gap-1">
-                    <h1 class="text-title-2-medium text-balance [overflow-wrap:anywhere] max-md:hidden">
-                      {s().label}
-                    </h1>
-                    <p class="text-body-regular text-pretty text-muted">
-                      {s().hint}
-                    </p>
-                  </div>
-                </header>
-                {s().content()}
-              </>
-            )}
-          </Show>
-        </div>
-      </div>
+      <PageBody>
+        <Show
+          when={section()}
+          fallback={
+            <>
+              <PageHeader title="Settings" />
+              <SectionList />
+            </>
+          }
+        >
+          {(s) => (
+            <>
+              <PageHeader title={s().label} description={s().hint} />
+              {s().content()}
+            </>
+          )}
+        </Show>
+      </PageBody>
     </>
   );
 }

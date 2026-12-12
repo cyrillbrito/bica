@@ -18,7 +18,7 @@ Gated connector calls in a run wait on an approval card as always ([connectors.m
 
 ## The Schedules page
 
-Schedules, in the sidebar once you have one and in ⌘K always, lists every schedule, soonest first: the prompt, when it fires and how long until the next time, where it goes, and Delete. A one-off leaves the list once it fired. There is no pause or edit: delete it and ask again.
+Schedules, in the sidebar once you have one and under Go to in ⌘K always, lists every schedule, soonest first: the prompt, when it fires and how long until the next time, where it goes, and Delete, which asks first. A one-off leaves the list once it fired. There is no pause or edit: delete it and ask again.
 
 ## When Bica is off or asleep
 

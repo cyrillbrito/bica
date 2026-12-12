@@ -86,7 +86,7 @@ function ToolRow(props: { call: ToolCall }) {
   };
   return (
     <details
-      class="group/row expand rounded-md"
+      class="group/step expand rounded-md"
       data-call={props.call.id}
       onToggle={(e) => e.currentTarget.open && setOpened(true)}
     >
@@ -111,10 +111,10 @@ function ToolRow(props: { call: ToolCall }) {
           {(stats) => (
             <span class="shrink-0 font-mono text-meta tabular-nums">
               <Show when={stats().added}>
-                <span class="text-running">+{stats().added}</span>
+                <span class="text-running-ink">+{stats().added}</span>
               </Show>
               <Show when={stats().removed}>
-                <span class="ml-1.5 text-danger">−{stats().removed}</span>
+                <span class="ml-1.5 text-danger-ink">−{stats().removed}</span>
               </Show>
             </span>
           )}
@@ -196,7 +196,7 @@ function CallStatus(props: { call: ToolCall }) {
           </span>
         </Match>
         <Match when={props.call.status === 'error'}>
-          <span class={[ran() ? 'swap-in' : 'inline-flex', 'text-danger']}>
+          <span class={[ran() ? 'swap-in' : 'inline-flex', 'text-danger-ink']}>
             Failed
           </span>
         </Match>
@@ -218,10 +218,10 @@ const SLOW_MS = 3000;
 /** A foldable step: a tool call or a thought. */
 export const ROW = summaryClass;
 
-/** Hidden until hover, turned while open; the parent is `group/row`. */
+/** Hidden until hover, turned while open; the parent is `group/step`. */
 export function RowChevron() {
   return (
-    <Chevron class="ml-auto opacity-0 transition-[rotate,opacity] group-open/row:rotate-90 group-hover/row:opacity-100 group-focus-visible/row:opacity-100" />
+    <Chevron class="ml-auto opacity-0 transition-[rotate,opacity] group-open/step:rotate-90 group-hover/step:opacity-100 group-has-focus-visible/step:opacity-100" />
   );
 }
 
@@ -264,7 +264,7 @@ function StatusIcon(props: { name: string; status: ToolStatus }) {
       class={{
         'flex shrink-0 transition-colors duration-200': true,
         'text-running': props.status === 'running',
-        'text-danger': props.status === 'error',
+        'text-danger-ink': props.status === 'error',
         'opacity-50': props.status === 'pending',
       }}
       role="img"
@@ -381,9 +381,10 @@ function Section(props: {
   children: JSX.Element;
 }) {
   return (
-    <section class="flex min-w-0 flex-col gap-1">
+    // Labels, not headings: a reply's headings are the transcript's outline.
+    <div class="flex min-w-0 flex-col gap-1">
       <div class="flex h-6 items-center justify-between gap-2">
-        <h4 class="text-meta font-medium text-muted">{props.label}</h4>
+        <span class="text-meta font-medium text-muted">{props.label}</span>
         <Show when={props.copy}>
           {(copy) => (
             <CopyButton
@@ -395,7 +396,7 @@ function Section(props: {
         </Show>
       </div>
       {props.children}
-    </section>
+    </div>
   );
 }
 
@@ -426,7 +427,7 @@ function StartedSession(props: { call: ToolCall }) {
           </a>
         )}
       </Show>
-      <div class="rounded-md border border-line bg-bg px-2.5 py-2 text-meta leading-relaxed whitespace-pre-wrap md:px-3">
+      <div class="rounded-md border border-line bg-well px-2.5 py-2 text-meta leading-relaxed whitespace-pre-wrap md:px-3">
         {str(props.call.args.prompt)}
       </div>
     </>
@@ -467,8 +468,8 @@ function Script(props: { call: ToolCall }) {
                   <div class="flex min-w-0 items-baseline gap-2">
                     <span
                       class={{
-                        'shimmer text-running': c().status === 'running',
-                        'text-danger': c().status === 'error',
+                        'shimmer text-running-ink': c().status === 'running',
+                        'text-danger-ink': c().status === 'error',
                         'text-muted': c().status === 'cancelled',
                       }}
                     >
@@ -484,7 +485,7 @@ function Script(props: { call: ToolCall }) {
                     </Show>
                   </div>
                   <Show when={c().error}>
-                    <span class="truncate text-danger">{c().error}</span>
+                    <span class="truncate text-danger-ink">{c().error}</span>
                   </Show>
                 </div>
               )}
@@ -545,8 +546,8 @@ function Code(props: {
         class={[
           'relative w-full overflow-hidden rounded-md border px-2.5 py-2 font-mono text-code break-words whitespace-pre-wrap motion-safe:transition-[max-height] motion-safe:duration-300 motion-safe:ease-out md:px-3',
           props.danger
-            ? 'border-danger/25 bg-danger/5 text-danger'
-            : 'border-line bg-bg',
+            ? 'border-danger/25 bg-danger/5 text-danger-ink'
+            : 'border-line bg-well',
           capped() &&
             !full() &&
             'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-14 after:bg-linear-to-b after:from-transparent after:to-bg',
@@ -627,9 +628,9 @@ function Json(props: { text: string }) {
 
 const JSON_TINT = {
   key: 'text-fg',
-  str: 'text-running',
-  num: 'text-accent',
-  lit: 'text-merged',
+  str: 'text-running-ink',
+  num: 'text-accent-ink',
+  lit: 'text-merged-ink',
 };
 
 /** What the call acts on, shown after its name. */

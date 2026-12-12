@@ -16,7 +16,7 @@ import { Popover } from '../../ui/Popover';
 import { Progress } from '../../ui/Progress';
 import {
   ChevronsUpDownIcon,
-  KeyIcon,
+  ProviderIcon,
   ServerIcon,
   type Icon,
 } from '../../ui/icons';
@@ -174,7 +174,7 @@ export default function ServerMenu() {
         <div class="-mx-1.5 -mb-1.5 flex flex-col border-t border-line pt-1">
           <MenuLink
             href={paths.settings('providers')()}
-            icon={KeyIcon}
+            icon={ProviderIcon}
             label="Accounts"
             onClick={go}
           />

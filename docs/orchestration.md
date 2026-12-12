@@ -13,7 +13,7 @@ A session an agent starts is a child session, and the agent's session is its par
         ◀── note after each run ──
 ```
 
-- In the sidebar, a child session sits under its parent when both work in the same workspace. A "Parent in charge" strip above its composer links to the parent.
+- In the sidebar, a child session sits under its parent when both work in the same workspace. Its top bar shows the parent before its title, as a path, and a "Parent in charge" strip above its composer links to the parent and holds Detach.
 - You can write to a child session at any time, and it stays with its parent. Your words come before the parent's plan, and the parent reads them in its next note with the reply, so it spends no run of its own on them.
 - Detach, in that strip, takes the child session from its parent for good. It's yours, the parent is told to leave it alone, and it hears nothing more of it. A line in the transcript marks where.
 - An agent can start a session detached, for work it hands off and doesn't need to hear about. That session is yours from the start.

@@ -30,10 +30,10 @@ import { TELEMETRY_DOCS } from '@bica/shared/telemetry';
 import type { TelemetryOff } from '@bica/shared/protocol';
 import VoiceSettings from '../../voice/VoiceSettings';
 import {
-  CpuIcon,
-  KeyIcon,
-  PaletteIcon,
-  PlugIcon,
+  AppearanceIcon,
+  ConnectionIcon,
+  ModelIcon,
+  ProviderIcon,
   ServerIcon,
   type Icon,
 } from '../../ui/icons';
@@ -318,28 +318,28 @@ export const SECTIONS: SettingsSection[] = [
     id: 'general',
     label: 'General',
     hint: 'Theme, sounds, voice calls, dreams, and telemetry.',
-    icon: PaletteIcon,
+    icon: AppearanceIcon,
     content: General,
   },
   {
     id: 'providers',
     label: 'Providers',
     hint: 'Where models come from: plans you sign in to, and API keys.',
-    icon: KeyIcon,
+    icon: ProviderIcon,
     content: Accounts,
   },
   {
     id: 'models',
     label: 'Models',
     hint: 'The model new sessions start with, and the ones the picker offers.',
-    icon: CpuIcon,
+    icon: ModelIcon,
     content: Models,
   },
   {
     id: 'tools',
     label: 'Tools',
     hint: 'Web access, apps, and MCP servers the agent can use.',
-    icon: PlugIcon,
+    icon: ConnectionIcon,
     content: () => (
       <>
         <WebAccess />

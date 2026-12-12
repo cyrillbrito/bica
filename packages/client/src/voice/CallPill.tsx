@@ -65,7 +65,9 @@ export default function CallPill() {
               <span
                 class={[
                   'hidden max-w-40 truncate @lg:inline',
-                  c().phase === 'error' || c().micSilent ? 'text-danger' : '',
+                  c().phase === 'error' || c().micSilent
+                    ? 'text-danger-ink'
+                    : '',
                 ]}
               >
                 {c().phase === 'error' ? state() : name()}
@@ -80,7 +82,7 @@ export default function CallPill() {
                 round
                 title={c().muted ? 'Unmute' : 'Mute'}
                 aria-pressed={c().muted ? 'true' : 'false'}
-                class={c().muted ? 'bg-active text-danger' : undefined}
+                class={c().muted ? 'bg-active text-danger-ink' : undefined}
                 onClick={toggleMute}
               >
                 <Show when={c().muted} fallback={<MicIcon />}>

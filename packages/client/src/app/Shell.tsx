@@ -88,7 +88,7 @@ export default function Shell(props: { children: JSX.Element }) {
         ]}
         style={{ '--sidebar-w': '0px', '--panel-w': '0px' }}
       >
-        <div class="@container flex min-w-0 flex-1 flex-col">
+        <div class="@container flex min-h-0 min-w-0 flex-1 flex-col">
           {props.children}
         </div>
       </main>
