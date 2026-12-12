@@ -293,7 +293,7 @@ export default function McpServers() {
                 <div class="flex flex-wrap gap-1">
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant="secondary"
                     loading={busy() === `confirm:${server.name}`}
                     disabled={!!busy() && busy() !== `confirm:${server.name}`}
                     onClick={() => {

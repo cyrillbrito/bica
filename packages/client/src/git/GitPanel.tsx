@@ -228,7 +228,7 @@ function Repo(props: {
         </span>
         <Show when={s().behind > 0}>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             title={`Pull ${plural(s().behind, 'commit')} (fast-forward)`}
             loading={busy() === 'pull'}
@@ -247,7 +247,7 @@ function Repo(props: {
         </Show>
         <Show when={canPush()}>
           <Button
-            variant="outline"
+            variant="secondary"
             size="sm"
             title={
               s().upstream

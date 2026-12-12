@@ -528,7 +528,7 @@ function Panel(props: {
                   <For each={prompt().options}>
                     {(option) => (
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         size="md"
                         title={option.description}
                         onClick={() => props.onAnswer(prompt().id, option.id)}

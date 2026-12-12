@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from 'solid-js';
 
-import { buttonClass } from '@bica/ui/button/Button';
+import { buttonClass } from '../ui/Button';
 import type { Schedule } from '@bica/shared/protocol';
 import { momentWords, timeWords } from '@bica/shared/schedules';
 import { useBots } from '../bots/bots';
@@ -31,10 +31,7 @@ export default function ScheduleList() {
           icon={<ClockIcon />}
           title="No schedules yet"
           action={
-            <a
-              href={paths()}
-              class={buttonClass({ variant: 'secondary', size: 'small' })}
-            >
+            <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
               <SessionIcon />
               <span class="px-0.5">New session</span>
             </a>

@@ -123,7 +123,7 @@ function ToolRow(props: { call: ToolCall }) {
           {(path) => (
             <Button
               size="sm"
-              variant="outline"
+              variant="secondary"
               class="shrink-0"
               onClick={(e) => {
                 // Inside the summary: open the page, not the row.
