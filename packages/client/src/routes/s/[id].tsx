@@ -17,7 +17,7 @@ import Composer, { type ComposerApi } from '../../sessions/Composer';
 import ContextChip from '../../context-usage/ContextChip';
 import ContextNag from '../../context-usage/ContextNag';
 import { isPruning } from '../../context-usage/context-usage';
-import MessageRow, { RULE } from '../../sessions/MessageRow';
+import MessageRow from '../../sessions/MessageRow';
 import ModelPicker from '../../models/ModelPicker';
 import OpenFile from '../../files/OpenFile';
 import OutsideFile from '../../files/OutsideFile';
@@ -49,7 +49,6 @@ import {
   ArchiveIcon,
   CloseIcon,
   DeleteIcon,
-  ParentIcon,
   PencilIcon,
   SessionIcon,
 } from '../../ui/icons';
@@ -348,6 +347,27 @@ export default function Session(props: RouteProps<'/s/:id'>) {
           </>
         }
       >
+        {/* A child session sits under its parent, as a path: the strip
+            above the composer says who is in charge and holds Detach. */}
+        <Show when={parent()}>
+          {(parent) => (
+            <>
+              <a
+                class="max-w-40 min-w-0 shrink truncate text-muted transition-colors hover:text-fg max-sm:hidden"
+                href={paths.s(parent().id)()}
+                title="Open the parent session, which is in charge"
+              >
+                {parentBot()?.name ?? (parent().title || 'Parent session')}
+              </a>
+              <span
+                class="shrink-0 text-faint max-sm:hidden"
+                aria-hidden="true"
+              >
+                /
+              </span>
+            </>
+          )}
+        </Show>
         <Show
           when={bot()}
           fallback={<AgentBadge agent={summary()?.agent ?? 'coding'} />}
@@ -394,18 +414,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
             />
           </Show>
         </Show>
-        <Show when={parent()}>
-          {(parent) => (
-            <a
-              class="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-meta text-accent-ink transition-colors hover:bg-hover [&_svg]:size-3.5"
-              href={paths.s(parent().id)()}
-              title="Its parent session is in charge. Open the parent."
-            >
-              <ParentIcon />
-              <span class="max-md:hidden">Parent in charge</span>
-            </a>
-          )}
-        </Show>
       </TopBar>
       <Show when={bot()}>
         <WatchingStrip sessionId={props.params.id!} />
@@ -422,20 +430,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
             onPointerOver={showFork}
             onPointerLeave={() => showFork()}
           >
-            <Show when={parent()}>
-              {(parent) => (
-                <a
-                  class={[RULE, 'min-w-0 self-center hover:text-fg']}
-                  href={paths.s(parent().id)()}
-                >
-                  <SessionIcon />
-                  <span class="truncate">
-                    Started by{' '}
-                    {parentBot()?.name ?? (parent().title || 'another session')}
-                  </span>
-                </a>
-              )}
-            </Show>
             <Ready>
               {(v) => {
                 // The sidebar shows only this model's plan.
