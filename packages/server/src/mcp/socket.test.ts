@@ -109,7 +109,7 @@ test('a foreign OAuth callback is refused before contacting the MCP service', as
       await refusal(
         tab.request('mcp.signIn', {
           name: 'oauth',
-          redirectUrl: 'https://foreign.example/settings',
+          redirectUrl: 'https://foreign.example/settings/tools',
         }),
       ),
     ).toContain('origin');

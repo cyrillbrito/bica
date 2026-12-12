@@ -173,8 +173,14 @@ function NavItem(props: {
   label: string;
   current?: boolean;
   count?: number;
+  /** What the count means, as the item's tooltip and accessible name. */
+  countLabel?: string;
   onClick?: () => void;
 }) {
+  const named = () =>
+    props.count && props.countLabel
+      ? `${props.label}, ${props.countLabel}`
+      : undefined;
   return (
     <a
       href={props.href}
@@ -182,6 +188,8 @@ function NavItem(props: {
       tabindex={props.href ? undefined : 0}
       class={[NAV, 'group cursor-pointer']}
       aria-current={props.current ? 'page' : undefined}
+      title={named()}
+      aria-label={named()}
       onClick={() => {
         closeDrawer();
         props.onClick?.();
@@ -497,6 +505,7 @@ function SettingsNav(props: { data: Data }) {
         icon={ArrowLeftSIcon}
         label="Back to app"
         count={props.data.attention().length}
+        countLabel={`${props.data.attention().length} ${props.data.attention().length === 1 ? 'needs' : 'need'} you`}
       />
       <div class="flex flex-col gap-0.5">
         <Heading label="Settings" />
