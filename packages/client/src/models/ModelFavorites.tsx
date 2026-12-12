@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
 import { modelKey, useModels } from './models';
+import { IconButton } from '../ui/Button';
 import { Card, addRowClass } from '../ui/Card';
 import { CheckMark } from '../ui/CheckMark';
 import { CloseIcon, PlusIcon } from '../ui/icons';
@@ -72,14 +73,14 @@ export default function ModelFavorites() {
                     {m().gone ? 'Provider not connected' : m().provider}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  class="grid size-6 place-items-center rounded-md text-muted opacity-0 transition-[opacity,background-color,color] group-hover/row:opacity-100 hover:bg-active hover:text-fg focus-visible:opacity-100 touch:size-9 touch:opacity-100"
-                  aria-label={`Remove ${m().name}`}
+                <IconButton
+                  size="sm"
+                  title={`Remove ${m().name}`}
+                  class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 touch:opacity-100"
                   onClick={() => set(enabled().filter((k) => k !== m().key))}
                 >
                   <CloseIcon />
-                </button>
+                </IconButton>
               </li>
             )}
           </For>

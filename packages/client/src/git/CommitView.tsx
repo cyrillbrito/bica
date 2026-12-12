@@ -216,7 +216,7 @@ function Summary(props: {
     <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
       <article class="mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-5 pb-[max(--spacing(6),env(safe-area-inset-bottom))] md:px-6">
         <div class="flex flex-col gap-2">
-          <h1 class="text-display font-semibold text-balance break-words">
+          <h1 class="text-title font-medium text-balance break-words">
             {d().subject}
           </h1>
           <Show when={d().body}>
