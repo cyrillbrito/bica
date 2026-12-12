@@ -448,12 +448,22 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
               ? 'page'
               : undefined
           }
+          title={[g().path, g().note].filter(Boolean).join('\n') || undefined}
           onClick={closeDrawer}
           {...contextMenu(() => menus.workspaceMenu(g()))}
         >
           <BranchIcon class="size-3.5 shrink-0" />
-          <span class="flex-1 truncate">
-            {g().branch ?? g().folder ?? 'main'}
+          <span class="flex min-w-0 flex-1 items-center gap-1">
+            <Show when={g().branch ?? g().folder ?? (g().note ? '' : 'main')}>
+              {(label) => <span class="min-w-0 truncate">{label()}</span>}
+            </Show>
+            {/* Its own span, so a long name can't push it out of sight. */}
+            <Show when={g().note}>
+              <span class="shrink-0 opacity-70">
+                {(g().branch ?? g().folder) && '· '}
+                {g().note}
+              </span>
+            </Show>
           </span>
           <Show when={g().pr}>
             {(pr) => <PullRequestBadge pr={pr()} plain />}
@@ -496,8 +506,12 @@ function ProjectTree(props: {
         g.terminals.some((t) => location.pathname === paths.t(t.id)()),
     );
   const main = () => props.section.groups.find((g) => !g.worktree);
+  // One workspace goes unnamed, unless it's a worktree or its HEAD is
+  // detached; a main folder without git says nothing new.
   const named = () =>
-    props.section.groups.length > 1 || !!props.section.groups[0]?.worktree;
+    props.section.groups.length > 1 ||
+    !!props.section.groups[0]?.worktree ||
+    props.section.groups[0]?.note === 'detached';
   return (
     <div class="flex flex-col gap-px">
       <div
