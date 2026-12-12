@@ -108,7 +108,7 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Context window**: How much context a model can read at once. _Avoid_: context size, token limit
 
-**Context chip**: The chip in a session's top bar that shows how full the context window is, with its menu of Compact, Prune, and the details. _Avoid_: context meter
+**Context chip**: The chip in the line under a session's composer that shows how full the context window is, with its menu of Compact, Prune, and the details. _Avoid_: context meter
 
 **Prompt cache**: The provider's copy of the context so far, cheap to reread while it is warm, gone once it expires. _Avoid_: cache (alone, when it could mean the browser's)
 
@@ -186,9 +186,7 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 [files.md](./files.md), [git.md](./git.md)
 
-**Workspace page**: A workspace's own page: the workspace card, or a file or diff full size, with the side panel. _Avoid_: project page
-
-**Workspace card**: The summary of a workspace's changes, pull request, branch, and sync state on its page. _Avoid_: overview
+**Workspace page**: A workspace's own page: a new session there, or a file or diff full size, with the side panel. _Avoid_: project page, overview
 
 **Side panel**: The column on the right, with the open workspace's Changes and Files tabs. _Avoid_: right panel, inspector
 

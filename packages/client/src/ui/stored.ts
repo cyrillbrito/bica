@@ -5,6 +5,24 @@ export function storageKey(key: string) {
   return `bica.${key}`;
 }
 
+// Keys that moved keep their value once; keys nothing reads any more go.
+const MOVED: Record<string, string> = {
+  'next.openProjects': 'sidebar.openProjects',
+};
+const DROPPED = ['kept', 'parkedOpen', 'watchingOpen'];
+try {
+  for (const [from, to] of Object.entries(MOVED)) {
+    const value = localStorage.getItem(storageKey(from));
+    if (value === null) continue;
+    if (localStorage.getItem(storageKey(to)) === null)
+      localStorage.setItem(storageKey(to), value);
+    localStorage.removeItem(storageKey(from));
+  }
+  for (const key of DROPPED) localStorage.removeItem(storageKey(key));
+} catch {
+  // No localStorage: under Bun at build time, or blocked by the browser.
+}
+
 /**
  * A setting kept on this device, not on the server: a phone and a laptop
  * may want different ones. The default is never written, so a new default

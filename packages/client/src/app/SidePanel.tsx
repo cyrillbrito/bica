@@ -1,6 +1,6 @@
 import { useLocation } from '@solidjs/router';
 import { Dynamic } from '@solidjs/web';
-import { Errored, Loading, Show, createMemo } from 'solid-js';
+import { Errored, Loading, Show, createMemo, createUniqueId } from 'solid-js';
 
 import { PanelHeader, PillTabs } from './panel';
 import { openFromSearch } from '../files/files';
@@ -11,8 +11,8 @@ import Empty from '../ui/Empty';
 import Failed from '../ui/Failed';
 import { stored } from '../ui/stored';
 import { ToolButton } from './sidebar/Sidebar';
-import { CloseIcon, FilesIcon, CommitIcon } from '../ui/icons';
-import { reportError } from '../telemetry/telemetry';
+import { CloseIcon } from '../ui/icons';
+import { reportError, track } from '../telemetry/telemetry';
 
 export type PanelTab = 'files' | 'git';
 const TABS = { files: filesTab, git: gitTab } as const;
@@ -33,6 +33,7 @@ export default function SidePanel(props: {
   const location = useLocation();
   const current = useCurrentWorkspace();
   const tab = () => TABS[picked()];
+  const panelId = createUniqueId();
   const open = createMemo(
     () =>
       /^\/[ps]\//.test(location.pathname)
@@ -72,12 +73,17 @@ export default function SidePanel(props: {
       >
         <PillTabs
           label="Side panel"
+          controls={panelId}
           value={picked()}
-          onChange={setPicked}
-          tabs={[
-            { value: 'git', label: 'Changes', icon: CommitIcon },
-            { value: 'files', label: 'Files', icon: FilesIcon },
-          ]}
+          onChange={(t) => {
+            if (t !== picked()) track('side_panel_tab_open', { tab: t });
+            setPicked(t);
+          }}
+          tabs={[gitTab, filesTab].map((t) => ({
+            value: t.id as PanelTab,
+            label: t.label,
+            icon: t.icon,
+          }))}
         />
       </PanelHeader>
       <Errored fallback={(error) => <Failed error={reportError(error())} />}>
@@ -87,7 +93,12 @@ export default function SidePanel(props: {
             fallback={<Empty>Open a project or session to see its files</Empty>}
           >
             {(c) => (
-              <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+              <div
+                id={panelId}
+                role="tabpanel"
+                aria-label={tab().label}
+                class="flex min-h-0 min-w-0 flex-1 flex-col"
+              >
                 <Dynamic
                   component={tab().content}
                   workspace={c().ref}

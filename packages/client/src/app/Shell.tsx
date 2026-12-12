@@ -8,9 +8,12 @@ import {
   closeDrawer,
   drawer,
   noPanels,
+  setSidePanelW,
   setSidebarW,
   sidePanelHidden,
+  sidePanelMax,
   sidePanelW,
+  sidePanelWidth,
   sidebarHidden,
   sidebarMax,
   sidebarW,
@@ -98,16 +101,29 @@ export default function Shell(props: { children: JSX.Element }) {
         <Show when={!noPanels() && inWorkspace()}>
           <div
             class={[
-              'hidden shrink-0 overflow-hidden xl:flex',
+              'relative hidden shrink-0 overflow-hidden xl:flex',
               sliding() &&
                 'motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
             ]}
             style={{ width: sidePanelHidden() ? '0px' : `${sidePanelW()}px` }}
           >
+            <Resizer
+              side="left"
+              label="Resize the side panel"
+              width={sidePanelW()}
+              min={sidePanelWidth.min}
+              initial={sidePanelWidth.initial}
+              max={sidePanelMax()}
+              onResize={setSidePanelW}
+            />
             <div class="flex shrink-0" style={{ width: `${sidePanelW()}px` }}>
-              <Loading fallback={<aside class="flex-1" />}>
-                <SidePanel column />
-              </Loading>
+              <Errored
+                fallback={(error) => <Failed error={reportError(error())} />}
+              >
+                <Loading fallback={<aside class="flex-1" />}>
+                  <SidePanel column />
+                </Loading>
+              </Errored>
             </div>
           </div>
         </Show>
@@ -119,9 +135,13 @@ export default function Shell(props: { children: JSX.Element }) {
         onOpenChange={(open) => !open && closeDrawer()}
       >
         <DrawerContent size="sm" aria-label="Sessions">
-          <Loading fallback={<nav class="flex-1" />}>
-            <Sidebar />
-          </Loading>
+          <Errored
+            fallback={(error) => <Failed error={reportError(error())} />}
+          >
+            <Loading fallback={<nav class="flex-1" />}>
+              <Sidebar />
+            </Loading>
+          </Errored>
         </DrawerContent>
       </Drawer>
       <Drawer
@@ -130,9 +150,13 @@ export default function Shell(props: { children: JSX.Element }) {
         onOpenChange={(open) => !open && closeDrawer()}
       >
         <DrawerContent aria-label="Workspace" class="h-[80dvh]">
-          <Loading fallback={<aside class="flex-1" />}>
-            <SidePanel onClose={closeDrawer} />
-          </Loading>
+          <Errored
+            fallback={(error) => <Failed error={reportError(error())} />}
+          >
+            <Loading fallback={<aside class="flex-1" />}>
+              <SidePanel onClose={closeDrawer} />
+            </Loading>
+          </Errored>
         </DrawerContent>
       </Drawer>
     </div>

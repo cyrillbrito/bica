@@ -47,7 +47,10 @@ const server = Bun.serve({
         exchanges++;
         if (
           !body.get('code_verifier') ||
-          body.get('redirect_uri') !== 'https://browser.example/settings/tools'
+          !['/settings/tools', '/settings'].some(
+            (path) =>
+              body.get('redirect_uri') === `https://browser.example${path}`,
+          )
         ) {
           return Response.json({ error: 'invalid_grant' }, { status: 400 });
         }
@@ -71,13 +74,13 @@ const config = {
 };
 const redirectUrl = 'https://browser.example/settings/tools';
 
-async function begin(name: string) {
-  const result = await startSignIn(name, config, redirectUrl);
+async function begin(name: string, redirect = redirectUrl) {
+  const result = await startSignIn(name, config, redirect);
   if (result.kind !== 'redirect') throw new Error('Expected browser sign-in');
   const url = new URL(result.authorizationUrl);
-  expect(url.searchParams.get('redirect_uri')).toBe(redirectUrl);
+  expect(url.searchParams.get('redirect_uri')).toBe(redirect);
   expect(url.searchParams.get('code_challenge_method')).toBe('S256');
-  const callback = new URL(redirectUrl);
+  const callback = new URL(redirect);
   callback.searchParams.set('state', url.searchParams.get('state')!);
   callback.searchParams.set('code', 'test-code');
   return callback;
@@ -121,7 +124,7 @@ test('wrong callbacks and superseded sign-ins never exchange an authorization co
   for (const value of [
     old.href,
     callback.href.replace('browser.example', 'other.example'),
-    callback.href.replace('/settings/tools', '/settings'),
+    callback.href.replace('/settings/tools', '/settings/general'),
     callback.href.replace('test-code', ''),
     'not a URL',
   ]) {
@@ -143,6 +146,26 @@ test('wrong callbacks and superseded sign-ins never exchange an authorization co
     (error: unknown) => error,
   );
   expect(String(repeated)).toContain('No pending');
+});
+
+test('a sign-in started at either settings path finishes from either', async () => {
+  // An older client asks for /settings, and the newer page moves its query
+  // to /settings/tools before it's pasted.
+  const old = await begin('old-path', 'https://browser.example/settings');
+  await completeSignIn(
+    'old-path',
+    config,
+    old.href.replace('/settings', '/settings/tools'),
+  );
+  expect(await authProvider('old-path', config).token()).toMatch(/^access-/);
+
+  const current = await begin('new-path');
+  await completeSignIn(
+    'new-path',
+    config,
+    current.href.replace('/settings/tools', '/settings'),
+  );
+  expect(await authProvider('new-path', config).token()).toMatch(/^access-/);
 });
 
 test('tokens are isolated by server name and configuration and Disconnect removes them', async () => {

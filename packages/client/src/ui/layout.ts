@@ -51,12 +51,15 @@ export const [noPanels, setNoPanels] = createSignal(false);
 // within the column's bounds and what fits the window.
 export const sidebarWidth = { min: 220, initial: 272, max: 420 };
 export const sidePanelWidth = { min: 280, initial: 360, max: 720 };
-// The sidebar's width is kept per device, as in Linear.
+// Both widths are kept per device, as in Linear.
 const [sidebarWanted, setSidebarW] = stored(
   'sidebarWidth',
   sidebarWidth.initial,
 );
-const [sidePanelWanted, setSidePanelW] = createSignal(sidePanelWidth.initial);
+const [sidePanelWanted, setSidePanelW] = stored(
+  'sidePanelWidth',
+  sidePanelWidth.initial,
+);
 export { setSidebarW, setSidePanelW };
 
 // Space the centre column keeps no matter how wide the side columns get.

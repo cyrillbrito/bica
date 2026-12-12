@@ -15,7 +15,6 @@ export interface Group {
   folder?: string;
   // "detached", "no git", or "folder removed".
   note?: string;
-  tickets?: string;
   pr?: PullRequest | null;
   path?: string;
   // A worktree, not the main folder: it can be removed.
@@ -95,7 +94,6 @@ export function workspaceGroups(
               : w.branch
                 ? undefined
                 : 'detached',
-        tickets: p.tickets,
         pr: w.pr,
         path: w.path,
         worktree: !w.main,

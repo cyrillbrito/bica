@@ -64,12 +64,14 @@ export async function serverInfo(): Promise<ServerInfo> {
 /**
  * `GET /health`: lets the native apps' server picker tell a Bica server from
  * another site at the same address. It names no paths or processes, since
- * it needs no host check.
+ * it needs no host check. `macOverlay` says the page it serves draws its own
+ * row for the Mac window buttons, so the Mac app hides its title bar only
+ * for servers that do; an older one gets a normal title bar.
  */
 export async function serveHealth() {
   const from = await commit;
   return Response.json(
-    { app: 'bica', runs: build.runs, commit: from?.hash },
+    { app: 'bica', runs: build.runs, commit: from?.hash, macOverlay: true },
     { headers: { 'cache-control': 'no-store' } },
   );
 }

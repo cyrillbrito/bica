@@ -57,6 +57,13 @@ export default function SettingsPage(props: { section?: string }) {
 
   onSettled(() => {
     if (props.section) return;
+    // An MCP sign-in started by an older client comes back to `/settings`;
+    // its query is the URL to paste on Tools, so it goes along.
+    const query = new URLSearchParams(location.search);
+    if (query.has('state') && (query.has('code') || query.has('error')))
+      return navigate(`${paths.settings('tools')()}${location.search}`, {
+        replace: true,
+      });
     const fromAnchor = sectionFromAnchor(location.hash);
     if (fromAnchor) navigate(paths.settings(fromAnchor)(), { replace: true });
     else if (matchMedia('(min-width: 768px)').matches)

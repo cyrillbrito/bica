@@ -13,6 +13,8 @@ export function PillTabs<T extends string>(props: {
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** The id of the `tabpanel` the tabs show. */
+  controls?: string;
 }) {
   return (
     <div
@@ -34,6 +36,7 @@ export function PillTabs<T extends string>(props: {
           <button
             role="tab"
             aria-selected={props.value === t.value ? 'true' : 'false'}
+            aria-controls={props.controls}
             tabindex={props.value === t.value ? 0 : -1}
             class="flex h-[30px] shrink-0 items-center gap-1 rounded-full px-2 text-ui text-muted transition-colors duration-150 hover:bg-hover hover:text-fg aria-selected:bg-active aria-selected:text-fg touch:h-11 touch:px-3 [&>svg]:size-4"
             onClick={() => props.onChange(t.value)}
