@@ -102,14 +102,20 @@
   --color-line: light-dark(#ebebeb, #404040);
   --color-line-strong: light-dark(#d4d4d4, #737373);
   --color-fg: light-dark(#0a0a0a, #fafafa);
-  --color-muted: #737373;
-  --color-accent: #2b7fff;
+  /* Text colors keep 4.5:1 (AA) on the page, the ground, and a card in both
+     themes, so muted and colored text can be small. Warn is the exception:
+     a yellow can't, so warn is for fills and dots, and text takes warn-ink.
+     Each -ink also keeps AA on a 12% tint of its color (a tag). */
+  --color-muted: light-dark(#696969, #a1a1a1);
+  --color-accent: light-dark(#155dfc, #51a2ff);
   --color-accent-ink: light-dark(#1447e6, #8ec5ff);
-  --color-danger: light-dark(#fb2c36, #ff6467);
-  --color-running: light-dark(#5ea500, #7ccf00);
+  --color-danger: light-dark(#d70010, #ff6467);
+  --color-danger-ink: light-dark(#a92321, #ffa2a2);
+  --color-running: light-dark(#467a00, #7ccf00);
   --color-running-ink: light-dark(#3d6300, #9ae600);
   --color-warn: light-dark(#f0b100, #f0b100);
   --color-warn-ink: light-dark(#894b00, #fdc700);
+  --color-merged-ink: light-dark(#6938a7, #c4b4ff);
   --color-thumb: light-dark(#ffffff, #404040);
   --radius-sm: 4px;
   --radius-md: 6px;
