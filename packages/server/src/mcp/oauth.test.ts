@@ -47,7 +47,7 @@ const server = Bun.serve({
         exchanges++;
         if (
           !body.get('code_verifier') ||
-          body.get('redirect_uri') !== 'https://browser.example/settings'
+          body.get('redirect_uri') !== 'https://browser.example/settings/tools'
         ) {
           return Response.json({ error: 'invalid_grant' }, { status: 400 });
         }
@@ -69,7 +69,7 @@ const config = {
     authServerMetadataUrl: `${server.url.origin}/metadata`,
   },
 };
-const redirectUrl = 'https://browser.example/settings';
+const redirectUrl = 'https://browser.example/settings/tools';
 
 async function begin(name: string) {
   const result = await startSignIn(name, config, redirectUrl);
@@ -121,7 +121,7 @@ test('wrong callbacks and superseded sign-ins never exchange an authorization co
   for (const value of [
     old.href,
     callback.href.replace('browser.example', 'other.example'),
-    callback.href.replace('/settings', '/wrong'),
+    callback.href.replace('/settings/tools', '/settings'),
     callback.href.replace('test-code', ''),
     'not a URL',
   ]) {
@@ -224,11 +224,11 @@ test('Disconnect during a refresh cannot restore the removed sign-in', async () 
 
 test('sign-in refuses insecure or non-settings callback destinations', () => {
   for (const value of [
-    'http://browser.example/settings',
+    'http://browser.example/settings/tools',
     'https://browser.example/other',
-    'https://user:password@browser.example/settings',
-    'https://browser.example/settings?secret=1',
-    'https://browser.example/settings#fragment',
+    'https://user:password@browser.example/settings/tools',
+    'https://browser.example/settings/tools?secret=1',
+    'https://browser.example/settings/tools#fragment',
     'javascript:alert(1)',
   ]) {
     expect(() => startSignIn('invalid', config, value)).toThrow();
