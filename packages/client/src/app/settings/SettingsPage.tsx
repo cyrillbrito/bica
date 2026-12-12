@@ -25,14 +25,11 @@ function SectionList() {
         {(s) => (
           <a
             href={paths.settings(s.id)()}
-            class="flex min-h-14 items-center gap-3 border-t border-line px-4 py-2 first:border-t-0 hover:bg-panel-hover [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted"
+            class="flex min-h-12 items-center gap-3 border-t border-line px-4 py-2 first:border-t-0 hover:bg-hover [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted"
           >
             {s.icon({})}
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="text-body-medium">{s.label}</span>
-              <span class="truncate text-caption-1-regular text-muted">
-                {s.hint}
-              </span>
+            <span class="min-w-0 flex-1 truncate text-body-medium">
+              {s.label}
             </span>
             <ArrowRightSIcon class="text-faint" />
           </a>
