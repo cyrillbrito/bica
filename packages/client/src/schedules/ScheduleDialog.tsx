@@ -154,7 +154,9 @@ export default function ScheduleDialog(props: {
     }
   };
 
-  onSettled(() => props.ref(picker));
+  onSettled(() => {
+    props.ref(picker);
+  });
   return (
     <Dialog
       open={open()}
