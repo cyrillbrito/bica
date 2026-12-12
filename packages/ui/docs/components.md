@@ -35,7 +35,8 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `Alert` | none | notification, set flat in the page |
 | `TextField` | Field, Input | the input's label and hint, with affectUI's check |
 | `SettingsCard`, `SettingsRow`, `SettingsToggle`, `addRowClass`, `addTileClass`, `valueClass` | none | the grey tray holding a white card, from the home page's widgets |
-| `listClass`, `rowClass`, `noteClass` (`list/`) | none | the card recipe, as a list of rows on a page |
+| `List`, `rowClass` (`list/`) | none | the grey tray holding a white card, as `SettingsCard`, with rows as list items |
+| `CodeBlock` and the `code-tray` and `code-card` utilities | none | the code tray of BoardUI's docs: a grey tray with a label, holding a white card of code |
 
 Props follow BoardUI's names, sizes, and defaults, such as Button's `xs`, `small`, and `medium`. Bica's additions are listed in each component's top comment, such as Button's 28px `compact`, `loading`, `round`, and `square` buttons with any icon.
 
@@ -79,9 +80,9 @@ Some components have no BoardUI twin: Bica built them, and the app uses them whe
 
 - `MenuPopover` is the app's menu: a white card on a grey tray, anchored with CSS anchor positioning to whatever element names it, which can be a group of buttons such as a split button, on the native `popover` attribute. Its search field drives the list as a combobox through `createActiveOption`. The kit's `Popover` is UI SDK's and anchors to its own trigger, so menus anchored to a group stay on `MenuPopover`.
 - `OptionList` and `optionClass` are its rows, with a hover fill that glides from row to row.
-- `CheckMark` is the box or dot of a checkbox or radio row in a menu.
+- `CheckMark` is the box or dot of a checkbox or radio row in a menu or a question card, drawn as BoardUI's Checkbox and Radio.
 - `reducedMotion()` (`src/motion/motion.tsx`) tells JS animations whether to run: `data-motion` on `<html>` wins over the system setting, as the `motion-safe` and `motion-reduce` variants do.
-- `Empty` and `Failed` fill a page or a panel with nothing to show, or a load that failed with a way to try again.
+- `Empty` and `Failed` fill a page or a panel with nothing to show, or a load that failed with a way to try again. `Empty tray` sits on the grey tray, in place of a list with nothing in it.
 - `PageHeader` and `PageBody` are a page's title row and its centred column.
 - `Strip` is a one-line notice above the composer, `Summary` the row of a `<details>`, and `Chevron` its arrow.
 - `InlineInput` edits a name in place, `RollingNumber` ticks a number to its new value, `Breakdown` is a stacked meter with its legend, and `ThinkingLoader` is the pill that shows a model thinking.
