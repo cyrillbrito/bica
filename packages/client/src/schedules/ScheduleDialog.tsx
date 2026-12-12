@@ -8,7 +8,10 @@ import Alert from '../ui/Alert';
 import { Button } from '@bica/ui/button/Button';
 import { Dialog } from '../ui/Dialog';
 import { Input } from '@bica/ui/input/Input';
-import { Segmented, segmentClass } from '../ui/Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import { Select } from '@bica/ui/select/Select';
 import { errorText } from '../ui/errors';
 import { toast } from '../ui/Toast';
@@ -179,21 +182,20 @@ export default function ScheduleDialog(props: {
         <Show when={error()}>
           <Alert>{error()}</Alert>
         </Show>
-        <Segmented class="self-start">
+        <SegmentedControl
+          class="self-start"
+          aria-label="When"
+          value={mode()}
+          onValueChange={(v) => v && setMode(v)}
+        >
           <For each={['once', 'repeat'] as const}>
             {(m) => (
-              <button
-                type="button"
-                class={segmentClass}
-                data-on={mode() === m || undefined}
-                aria-pressed={mode() === m ? 'true' : 'false'}
-                onClick={() => setMode(m)}
-              >
+              <SegmentedControlItem value={m}>
                 {m === 'once' ? 'Once' : 'Repeat'}
-              </button>
+              </SegmentedControlItem>
             )}
           </For>
-        </Segmented>
+        </SegmentedControl>
         <Show
           when={mode() === 'repeat'}
           fallback={

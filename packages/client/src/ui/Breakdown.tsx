@@ -3,7 +3,10 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 
 import { createFlip } from './flip';
 import { RollingNumber } from './RollingNumber';
-import { Segmented, segmentClass } from './Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 
 export interface BreakdownItem {
   id: string;
@@ -91,21 +94,20 @@ export function Breakdown(props: {
           <h3 class="min-w-0 flex-1 truncate font-medium">{props.title}</h3>
           <Show when={props.options}>
             {(options) => (
-              <Segmented>
+              <SegmentedControl
+                size="small"
+                aria-label="Measure"
+                value={props.option ?? null}
+                onValueChange={(v) => v && props.onOption?.(v)}
+              >
                 <For each={options()}>
                   {(o) => (
-                    <button
-                      type="button"
-                      class={segmentClass}
-                      data-on={props.option === o.id || undefined}
-                      aria-pressed={props.option === o.id ? 'true' : 'false'}
-                      onClick={() => props.onOption?.(o.id)}
-                    >
+                    <SegmentedControlItem value={o.id}>
                       {o.label}
-                    </button>
+                    </SegmentedControlItem>
                   )}
                 </For>
-              </Segmented>
+              </SegmentedControl>
             )}
           </Show>
         </div>

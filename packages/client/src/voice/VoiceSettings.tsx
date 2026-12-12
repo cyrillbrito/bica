@@ -2,7 +2,10 @@ import { For, untrack } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
 import { SettingsCard, SettingsRow } from '@bica/ui/settings-card/SettingsCard';
-import { Segmented, segmentClass } from '../ui/Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import { Textarea } from '@bica/ui/textarea/Textarea';
 
 const SPEEDS = [
@@ -20,25 +23,22 @@ export default function VoiceSettings() {
   return (
     <SettingsCard title="Voice calls" footer="Applies from the next call.">
       <SettingsRow label="Speed">
-        <Segmented>
+        <SegmentedControl
+          aria-label="Speed"
+          value={String(voice().speed)}
+          onValueChange={(v) =>
+            v &&
+            void updateSettings({ voice: { ...voice(), speed: Number(v) } })
+          }
+        >
           <For each={SPEEDS} keyed={(s) => s.value}>
             {(s) => (
-              <button
-                type="button"
-                class={segmentClass}
-                data-on={voice().speed === s().value ? '' : undefined}
-                aria-pressed={voice().speed === s().value ? 'true' : 'false'}
-                onClick={() =>
-                  void updateSettings({
-                    voice: { ...voice(), speed: s().value },
-                  })
-                }
-              >
+              <SegmentedControlItem value={String(s().value)}>
                 {s().label}
-              </button>
+              </SegmentedControlItem>
             )}
           </For>
-        </Segmented>
+        </SegmentedControl>
       </SettingsRow>
       <label class="flex flex-col gap-2 px-3.5 py-2.5">
         <span class="flex flex-col gap-0.5">

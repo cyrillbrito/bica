@@ -12,7 +12,10 @@ import Chevron from '../ui/Chevron';
 import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';
-import { Segmented, segmentClass } from '../ui/Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import { Switch } from '@bica/ui/switch/Switch';
 import { matches } from '../ui/search';
 import { formatTokens } from '../ui/format';
@@ -285,29 +288,30 @@ export default function ModelPicker(props: {
                   ]}
                 >
                   <span class="flex-1 text-meta text-muted">Effort</span>
-                  <Segmented>
+                  <SegmentedControl
+                    size="small"
+                    aria-label="Effort"
+                    value={props.value!.thinkingLevel}
+                    onValueChange={(level) => {
+                      if (!level) return;
+                      lastEffort = level;
+                      props.onChange({
+                        model: props.value!.model,
+                        thinkingLevel: level,
+                      });
+                    }}
+                  >
                     <For each={efforts()}>
                       {(level) => (
-                        <button
-                          type="button"
-                          class={segmentClass}
+                        <SegmentedControlItem
+                          value={level}
                           title={EFFORT[level][1]}
-                          data-on={
-                            props.value!.thinkingLevel === level || undefined
-                          }
-                          onClick={() => {
-                            lastEffort = level;
-                            props.onChange({
-                              model: props.value!.model,
-                              thinkingLevel: level,
-                            });
-                          }}
                         >
                           {EFFORT[level][0]}
-                        </button>
+                        </SegmentedControlItem>
                       )}
                     </For>
-                  </Segmented>
+                  </SegmentedControl>
                 </div>
               </div>
             </div>

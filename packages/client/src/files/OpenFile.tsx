@@ -1,4 +1,5 @@
 import type { JSX } from '@solidjs/web';
+import { useNavigate } from '@solidjs/router';
 import { Show, createMemo, createSignal } from 'solid-js';
 
 import type { GitStatus, Workspace, WorkspaceRef } from '@bica/shared/protocol';
@@ -8,7 +9,10 @@ import CodeView from './CodeView';
 import { Button } from '@bica/ui/button/Button';
 import { previewKind } from './FilePreview';
 import { DownloadIcon, PreviewIcon, WrapIcon } from '@bica/ui/icons/icons';
-import { Segmented, segmentClass } from '../ui/Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import { stored } from '../ui/stored';
 
 // Side by side by default; remembered for the tab's lifetime, and shared
@@ -57,6 +61,7 @@ export default function OpenFile(props: {
     { name: 'shownChange' },
   );
 
+  const navigate = useNavigate();
   const o = () => props.open;
   const canPreview = () => o().view === 'file' && !!previewKind(o().path);
   const previewing = () => canPreview() && preview();
@@ -76,25 +81,27 @@ export default function OpenFile(props: {
         <Show when={o().view === 'staged'}>
           <span class="shrink-0 text-meta text-muted">Staged</span>
         </Show>
-        <Segmented>
-          <a
-            class={segmentClass}
-            data-on={o().view === 'file' ? '' : undefined}
-            href={props.href({ ...o(), view: 'file' })}
-          >
-            File
-          </a>
-          <a
-            class={segmentClass}
-            data-on={o().view !== 'file' ? '' : undefined}
-            href={props.href({
-              ...o(),
-              view: o().view !== 'file' ? o().view : 'changes',
-            })}
-          >
-            Diff
-          </a>
-        </Segmented>
+        <SegmentedControl
+          size="small"
+          aria-label="Show"
+          value={o().view === 'file' ? 'file' : 'diff'}
+          onValueChange={(v) =>
+            v &&
+            navigate(
+              props.href(
+                v === 'file'
+                  ? { ...o(), view: 'file' }
+                  : {
+                      ...o(),
+                      view: o().view !== 'file' ? o().view : 'changes',
+                    },
+              ),
+            )
+          }
+        >
+          <SegmentedControlItem value="file">File</SegmentedControlItem>
+          <SegmentedControlItem value="diff">Diff</SegmentedControlItem>
+        </SegmentedControl>
         <Show when={o().view !== 'file'}>
           <SplitSwitch />
         </Show>
@@ -144,24 +151,16 @@ export default function OpenFile(props: {
 /** Split or unified, for any diff shown full size; unified on a phone. */
 export function SplitSwitch() {
   return (
-    <Segmented class="max-md:hidden">
-      <button
-        class={segmentClass}
-        data-on={split() ? '' : undefined}
-        aria-pressed={split() ? 'true' : 'false'}
-        onClick={() => setSplit(true)}
-      >
-        Split
-      </button>
-      <button
-        class={segmentClass}
-        data-on={split() ? undefined : ''}
-        aria-pressed={split() ? 'false' : 'true'}
-        onClick={() => setSplit(false)}
-      >
-        Unified
-      </button>
-    </Segmented>
+    <SegmentedControl
+      size="small"
+      class="max-md:hidden"
+      aria-label="Diff layout"
+      value={split() ? 'split' : 'unified'}
+      onValueChange={(v) => v && setSplit(v === 'split')}
+    >
+      <SegmentedControlItem value="split">Split</SegmentedControlItem>
+      <SegmentedControlItem value="unified">Unified</SegmentedControlItem>
+    </SegmentedControl>
   );
 }
 

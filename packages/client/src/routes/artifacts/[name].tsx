@@ -19,7 +19,10 @@ import { paths } from '../../router';
 import { MenuButton } from '../../ui/ContextMenu';
 import Empty from '../../ui/Empty';
 import { Select } from '@bica/ui/select/Select';
-import { Segmented, segmentClass } from '../../ui/Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import {
   ArtifactIcon,
   CheckIcon,
@@ -93,25 +96,26 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
                     value={artifactTheme()}
                     onValueChange={setArtifactTheme}
                   />
-                  <Segmented class="mr-1">
+                  <SegmentedControl
+                    size="small"
+                    class="mr-1"
+                    aria-label="Theme"
+                    value={artifactMode()}
+                    onValueChange={(v) => v && setArtifactMode(v)}
+                  >
                     <For each={MODES}>
                       {(m) => (
-                        <button
-                          type="button"
-                          class={[segmentClass, 'px-1.5 touch:px-2.5']}
+                        <SegmentedControlItem
+                          value={m.id}
+                          class="px-1.5! touch:px-2.5!"
                           title={m.label}
                           aria-label={m.label}
-                          data-on={artifactMode() === m.id || undefined}
-                          aria-pressed={
-                            artifactMode() === m.id ? 'true' : 'false'
-                          }
-                          onClick={() => setArtifactMode(m.id)}
                         >
                           <m.icon />
-                        </button>
+                        </SegmentedControlItem>
                       )}
                     </For>
-                  </Segmented>
+                  </SegmentedControl>
                 </div>
                 <Button
                   square

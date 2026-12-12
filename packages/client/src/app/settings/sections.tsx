@@ -16,7 +16,10 @@ import ModelFavorites from '../../models/ModelFavorites';
 import ModelPicker from '../../models/ModelPicker';
 import ServerCard from '../ServerCard';
 import { paths } from '../../router';
-import { Segmented, segmentClass } from '../../ui/Segmented';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@bica/ui/segmented-control/SegmentedControl';
 import {
   MODE_LABELS,
   MODES,
@@ -71,39 +74,37 @@ function General() {
     <>
       <SettingsCard title="Appearance" footer="Saved on this device.">
         <SettingsRow label="Theme" hint="System follows your device.">
-          <Segmented>
+          <SegmentedControl
+            aria-label="Theme"
+            value={theme()}
+            onValueChange={(v) => v && setTheme(v)}
+          >
             <For each={THEMES}>
               {(t) => (
-                <button
-                  class={segmentClass}
-                  data-on={theme() === t.value ? '' : undefined}
-                  aria-pressed={theme() === t.value ? 'true' : 'false'}
-                  onClick={() => setTheme(t.value)}
-                >
+                <SegmentedControlItem value={t.value}>
                   {t.label}
-                </button>
+                </SegmentedControlItem>
               )}
             </For>
-          </Segmented>
+          </SegmentedControl>
         </SettingsRow>
         <SettingsRow
           label="Motion"
           hint="System follows your device's Reduce motion setting."
         >
-          <Segmented>
+          <SegmentedControl
+            aria-label="Motion"
+            value={motion()}
+            onValueChange={(v) => v && setMotion(v)}
+          >
             <For each={MOTIONS}>
               {(m) => (
-                <button
-                  class={segmentClass}
-                  data-on={motion() === m.value ? '' : undefined}
-                  aria-pressed={motion() === m.value ? 'true' : 'false'}
-                  onClick={() => setMotion(m.value)}
-                >
+                <SegmentedControlItem value={m.value}>
                   {m.label}
-                </button>
+                </SegmentedControlItem>
               )}
             </For>
-          </Segmented>
+          </SegmentedControl>
         </SettingsRow>
         <SettingsToggle
           label="Hide thinking"
@@ -285,20 +286,24 @@ function Server() {
           description="Reopens this tab on made-up data, such as long names, huge lists, or nothing at all. Real sessions are left alone. Only in development."
           bare={
             <div class="flex">
-              <Segmented>
-                <For each={[undefined, ...MODES]}>
+              <SegmentedControl
+                aria-label="Test data"
+                value={testMode() ?? 'off'}
+                onValueChange={(v) =>
+                  v &&
+                  openWithTestData(
+                    v === 'off' ? undefined : (v as (typeof MODES)[number]),
+                  )
+                }
+              >
+                <For each={['off', ...MODES] as const}>
                   {(m) => (
-                    <button
-                      class={segmentClass}
-                      data-on={testMode() === m ? '' : undefined}
-                      aria-pressed={testMode() === m ? 'true' : 'false'}
-                      onClick={() => openWithTestData(m)}
-                    >
-                      {m ? MODE_LABELS[m] : 'Off'}
-                    </button>
+                    <SegmentedControlItem value={m}>
+                      {m === 'off' ? 'Off' : MODE_LABELS[m]}
+                    </SegmentedControlItem>
                   )}
                 </For>
-              </Segmented>
+              </SegmentedControl>
             </div>
           }
         />
