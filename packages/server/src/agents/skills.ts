@@ -77,7 +77,7 @@ async function readSkill(path: string): Promise<Skill | null> {
 }
 
 /** The skills visible to a session working in `cwd`. Re-read each prompt, so edits apply live. */
-export async function findSkills(cwd: string): Promise<Skill[]> {
+async function findSkills(cwd: string): Promise<Skill[]> {
   const found = await Promise.all(
     skillDirs(cwd).map(async (dir) => {
       const entries = await readdir(dir).catch(() => []);

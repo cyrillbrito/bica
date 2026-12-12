@@ -1,0 +1,13 @@
+# Keeps the workflows' pinned actions current, see docs/releasing.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # A release a week old has had time to be pulled if it was compromised.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

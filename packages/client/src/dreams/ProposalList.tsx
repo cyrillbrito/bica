@@ -48,7 +48,7 @@ export default function ProposalList() {
         </Empty>
       }
     >
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
         <div class="chat-column flex flex-col gap-6 pt-2 pb-[max(--spacing(8),env(safe-area-inset-bottom))]">
           <For each={sections()} keyed={(s) => s.key}>
             {(s) => (

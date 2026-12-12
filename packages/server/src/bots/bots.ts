@@ -13,6 +13,7 @@ import { SessionDoc } from '../sessions/session-doc';
 import { archive } from '../sessions/meta';
 import { stop } from '../sessions/prompts';
 import { allTerminals, removeTerminal } from '../terminals/terminals';
+import { track } from '../telemetry/telemetry';
 import {
   editSession,
   getConversation,
@@ -114,6 +115,7 @@ export async function createBot(edit: BotEdit) {
   await writeFiles(bot, home, edit.files);
   await editBots((list) => void list.push(bot));
   await refresh();
+  track('bot_create', {});
   return id;
 }
 
@@ -213,6 +215,13 @@ export async function openBot(id: string) {
     },
     context,
   );
+  track('session_create', {
+    agent: 'bot',
+    session: conversation.id,
+    is_child: false,
+    origin: 'user',
+    is_worktree: false,
+  });
   await sessions.refresh();
   return String(conversation.id);
 }
@@ -248,4 +257,5 @@ export async function deleteBot(id: string) {
   });
   await refresh();
   await sessions.refresh();
+  track('bot_delete', {});
 }

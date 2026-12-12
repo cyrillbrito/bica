@@ -18,7 +18,7 @@ export function configurations() {
   return file.read().mcpServers;
 }
 
-export function checkedConfig(name: string, raw: unknown) {
+function checkedConfig(name: string, raw: unknown) {
   // Stored as an object key, so `__proto__` and friends would change the object instead of adding to it.
   if (name in Object.prototype) throw new Error(`"${name}" is a reserved name`);
   const result = validateMcpServerConfig(name, raw);

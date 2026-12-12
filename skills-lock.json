@@ -1,6 +1,20 @@
 {
   "version": 2,
   "skills": {
+    "audit-events": {
+      "source": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/audit-events.zip",
+      "sourceType": "download",
+      "sourceUrl": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/audit-events.zip",
+      "skillPath": "SKILL.md",
+      "computedHash": "18d40b245423695c6259b0659164805832d0f797219d8719d146f260aa917d50"
+    },
+    "audit-session-replay": {
+      "source": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/audit-session-replay.zip",
+      "sourceType": "download",
+      "sourceUrl": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/audit-session-replay.zip",
+      "skillPath": "SKILL.md",
+      "computedHash": "0fb8b0002b50f326aded5af0eb1b6f4baabf65b6c6083244cf1f50a2afedae58"
+    },
     "boardui": {
       "source": "BoardUI/boardui",
       "commit": "c87984b6bb7cb691a1cd560e9ae2a75a7ffb6c89",
@@ -33,6 +47,27 @@
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "computedHash": "b78689833404148c769077355e12dbe5ad996a158a1e21e58ddf169e439d9d8c"
     },
+    "error-tracking-node": {
+      "source": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/error-tracking-node.zip",
+      "sourceType": "download",
+      "sourceUrl": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/error-tracking-node.zip",
+      "skillPath": "SKILL.md",
+      "computedHash": "9b603d2a3fa85d7ebf6c20eaa3e38fb2fe5f7dbc758b0449661c71018ba93d9d"
+    },
+    "error-tracking-upload-source-maps-node": {
+      "source": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/error-tracking-upload-source-maps-node.zip",
+      "sourceType": "download",
+      "sourceUrl": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/error-tracking-upload-source-maps-node.zip",
+      "skillPath": "SKILL.md",
+      "computedHash": "0b97ac70310da8a6452d30a8700aa2508df5b14b50d0caaaf6c7bdba7bda084c"
+    },
+    "error-tracking-upload-source-maps-vite": {
+      "source": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/error-tracking-upload-source-maps-vite.zip",
+      "sourceType": "download",
+      "sourceUrl": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/error-tracking-upload-source-maps-vite.zip",
+      "skillPath": "SKILL.md",
+      "computedHash": "90d87ad0f6c7c072291fd3c9aeaaf4daff5fa72078d91f41ba5fc5cf2807e2c9"
+    },
     "frontend-design": {
       "source": "anthropics/skills",
       "sourceType": "github",
@@ -50,6 +85,13 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "computedHash": "5334eba3370c6124922f8819447b42fabd8df8d11008a242083b8527589a8686"
+    },
+    "sdk-posthog-node-v6": {
+      "source": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/sdk-posthog-node-v6.zip",
+      "sourceType": "download",
+      "sourceUrl": "https://github.com/PostHog/context-mill/releases/download/v1.72.0/sdk-posthog-node-v6.zip",
+      "skillPath": "SKILL.md",
+      "computedHash": "ab51ebcb1022d7efd72e16af59892bb8fbf60de6f521d28b32f92d9d4dc84a33"
     },
     "show-me": {
       "source": "humanlayer/skills",

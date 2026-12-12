@@ -45,7 +45,7 @@ const ICON_SIZE: Record<Size, string> = {
 };
 
 // One faded look for every control that can't be used now (docs/UI.md).
-export const DISABLED = 'disabled:opacity-40';
+const DISABLED = 'disabled:opacity-40';
 const DISABLED_PRIMARY = 'disabled:opacity-100';
 
 type Look = { variant?: Variant; size?: Size };

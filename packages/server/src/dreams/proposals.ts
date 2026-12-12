@@ -7,6 +7,7 @@ import * as git from '../git/commands';
 import { live } from '../live';
 import { listProjects } from '../projects/projects';
 import { BICA_HOME, jsonFile } from '../storage';
+import { track } from '../telemetry/telemetry';
 
 // Proposals: what project dreams and the user's dream suggest, one patch
 // each, kept in the data folder until the user applies or dismisses them
@@ -220,10 +221,18 @@ export async function applyProposal(id: string) {
     );
   });
   await decide(id, 'applied');
+  track('dream_proposal_review', {
+    target_kind: p.target === 'user' ? 'user' : 'project',
+    decision: 'apply',
+  });
 }
 
 /** Records a proposal as rejected, so later dreams don't propose it again. */
 export async function dismissProposal(id: string) {
-  find(id);
+  const p = find(id);
   await decide(id, 'dismissed');
+  track('dream_proposal_review', {
+    target_kind: p.target === 'user' ? 'user' : 'project',
+    decision: 'dismiss',
+  });
 }

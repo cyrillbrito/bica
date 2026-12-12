@@ -1,17 +1,15 @@
 import type { ConversationId } from '@earendil-works/pi-durable';
 
 import type { AgentId } from '@bica/shared/agents';
-import type {
-  PullRequest,
-  VoiceSettings,
-  WorkspaceRef,
-} from '@bica/shared/protocol';
+import type { PullRequest, WorkspaceRef } from '@bica/shared/protocol';
 import { isBusy } from '@bica/shared/status';
 import { context } from '../harness';
 import { getAgent, selection } from '../agents/registry';
 import { getProject } from '../projects/projects';
 import { allTerminals, removeTerminal } from '../terminals/terminals';
+import { track } from '../telemetry/telemetry';
 import {
+  agentIdOf,
   editSession,
   getConversation,
   listSessions,
@@ -30,18 +28,6 @@ export async function setAgent(id: string, agent: AgentId) {
     { extensions: selection(getAgent(agent)) },
     context,
   );
-  await sessions.refresh();
-}
-
-/** How the session's next voice calls sound. */
-export async function setVoice(id: string, voice: VoiceSettings) {
-  const { id: conversationId } = await getConversation(id);
-  await editSession(conversationId, (meta) => {
-    meta.voice = {
-      speed: Math.min(1.5, Math.max(0.25, voice.speed)),
-      instructions: voice.instructions.trim().slice(0, 4000),
-    };
-  });
   await sessions.refresh();
 }
 
@@ -95,7 +81,7 @@ export async function retireSessions(
  * Detach: an archived parent hears nothing, so no one would lead them. It
  * isn't told, since a note would wake it.
  */
-export async function releaseChildren(parents: string[]) {
+async function releaseChildren(parents: string[]) {
   for (const s of await listSessions())
     if (s.parent && parents.includes(s.parent) && !s.archivedAt)
       await editSession(Number(s.id) as ConversationId, (meta) => {
@@ -133,13 +119,16 @@ export async function archive(
   archived: boolean,
 ): Promise<WorkspaceRef | null> {
   const { id: conversationId } = await getConversation(id);
-  await editSession(conversationId, (meta) => {
+  const newly = await editSession(conversationId, (meta) => {
+    const was = !!meta.archivedAt;
     // Done with, so nobody watches it any more.
     if (archived) {
       meta.archivedAt ||= Date.now();
       delete meta.watchedBy;
     } else delete meta.archivedAt;
+    return archived && !was && agentIdOf(meta);
   });
+  if (newly) track('session_archive', { agent: newly, session: id });
   if (!archived) return null;
   // The dev servers and shells it leads go with it; detached ones stay.
   await Promise.all(

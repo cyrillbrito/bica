@@ -1,0 +1,42 @@
+---
+title: 'Telemetry'
+description: 'What Bica sends to its author, what it never sends, and how to turn it off.'
+sidebar:
+  order: 5
+---
+
+The Mac app and the `bica` server send anonymous usage data and Bica's own errors to PostHog, an analytics service, so Bica's author can see which features get used and what breaks. Screen recordings are sent too, but only if you turn them on. Your prompts, code, and file names are never sent. The app tells you once, the first time it opens, with a link to these settings. A Bica you build from source sends nothing.
+
+## Turn it off
+
+- In Settings → Telemetry, turn off Usage data and errors. Bica then sends nothing at all.
+- Or set `DO_NOT_TRACK=1` or `BICA_TELEMETRY=0` where the server starts. This wins over Settings.
+
+## What is sent
+
+- Counts and timings: sessions started and archived, prompts, runs, and each model call and tool call in a run, with its errors, tokens, and cost.
+- Which features you use, such as worktrees, the Git tab, terminals, voice, bots, schedules, dreams, connected apps, and MCP servers, by kind and never by name.
+- Which page kinds you open and which commands, shortcuts, and settings you use. Clicks are sent without their text.
+- Bica's own bugs, with file paths, machine names, emails, and keys removed.
+
+Each install has a random id, kept in `telemetry.json` in [the data folder](/docs/reference/server/#the-data-folder). The app sends everything through your own Bica server, which strips cookies and your browser's address.
+
+## What is never sent
+
+- What you and the agents write: prompts, replies, notes, tool input and output, and terminal content.
+- Names from your work: files, projects, folders, branches, titles, commit messages, and pull requests.
+- Bica's address, accounts, emails, keys, environment values, skills, MCP servers, and your instructions.
+- Error messages from tools, git, providers, connected apps, or the shell.
+
+## Screen recordings
+
+Screen recordings start off and need Usage data and errors on. A recording shows the app's layout, the pointer, and what opens. Every text is shown as asterisks, inputs are masked, and images, terminals, and other canvases are blank boxes. A recording still shows how long each hidden text is, which is why it stays off until you turn it on.
+
+## The website
+
+bica.sh counts visits without cookies and records no screens. Browsers with Do Not Track or Global Privacy Control on don't load it.
+
+## Next
+
+- [Settings](/docs/setup/settings/): every card, including Telemetry.
+- [The server](/docs/reference/server/#environment-variables): the environment variables the server reads.

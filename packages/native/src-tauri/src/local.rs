@@ -337,6 +337,22 @@ pub fn start(app: &tauri::AppHandle, mode: Runs) -> Result<String, String> {
     Err(format!("Bica did not start. See {}", log.display()))
 }
 
+/// The agent runs the `bica` inside the app, and a running one keeps the old
+/// binary after an update until it restarts.
+pub fn restart_agent() {
+    let Ok(setup) = setup() else {
+        return;
+    };
+    let Ok(domain) = launchd_domain() else {
+        return;
+    };
+    if agent_loaded(&setup) {
+        let _ = Command::new("launchctl")
+            .args(["kickstart", "-k", &format!("{domain}/{}", setup.label)])
+            .status();
+    }
+}
+
 /// Stops the server the app started, either way; one started elsewhere is left alone.
 pub fn stop(app: &tauri::AppHandle) -> Result<(), String> {
     let setup = setup()?;

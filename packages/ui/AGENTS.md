@@ -90,7 +90,7 @@ Behavior tests run in headless Chromium through Vitest's browser mode and Playwr
 - Components take `class` and add it after their own classes.
 - Each component's first comment links the BoardUI page it follows, says what UI SDK gives it, and names where it departs from BoardUI.
 - Only the tokens in `src/theme.css`. Bica's token lint rules apply here.
-- Versions come from the root catalog, except what only the kit and the lab use: UI SDK, Vitest, Playwright, and Remix Icon, pinned to exact versions.
+- UI SDK, the font, Vitest, and Playwright come from the root catalog, pinned as [dependencies.md](../../docs/dependencies.md) says.
 
 ## Sources
 

@@ -16,6 +16,14 @@ import { startTerminals } from './terminals/terminals';
 import { upgrade, websocket } from './socket';
 import { closeMcp } from './mcp/manager';
 import { serveHealth, setServerInfo, type BuildInfo } from './server-info';
+import { startHeartbeat } from './telemetry/heartbeat';
+import { relay } from './telemetry/relay';
+import { watchRunTelemetry } from './telemetry/runs';
+import {
+  RELAY,
+  shutdownTelemetry,
+  startTelemetry,
+} from './telemetry/telemetry';
 
 // There is no login (docs/running.md), and a page on any website can point its
 // own name at 127.0.0.1 (DNS rebinding): the browser then treats Bica as that
@@ -34,12 +42,14 @@ function forbidden() {
 }
 
 /**
- * Bica's HTTP server: the socket, and the files it hands out links to.
+ * Bica's HTTP server: the socket, the files it hands out links to, and the
+ * telemetry relay.
  * `fallback` answers every other URL with the built app in production; in
  * dev, Vite serves the app and forwards the rest here, and anything else is
- * a 404. GET routes answer HEAD too, and other methods get a 404. Bica's
- * background work starts only once the port is taken, so a port in use
- * fails before any run resumes. `build` is absent in dev.
+ * a 404. GET routes answer HEAD too, and other methods get a 404, except
+ * at the relay, which forwards any method. Bica's background work starts
+ * only once the port is taken, so a port in use fails before any run
+ * resumes. `build` is absent in dev.
  */
 export function serve(
   port: number,
@@ -64,19 +74,23 @@ export function serve(
       },
       '/artifact-kit/kit.js': { GET: serveKit },
       '/artifact-kit/fonts/:file': { GET: serveFont },
+      [`${RELAY}/*`]: (req) => (knownHost(req) ? relay(req) : forbidden()),
     },
     fetch: fallback,
     websocket,
   });
   setServerInfo(port, build);
+  startTelemetry();
+  startHeartbeat();
   // Before the harness opens: it finds the agents' extensions by name.
   installAgents();
-  process.once('SIGTERM', () => {
-    void closeMcp().finally(() => process.exit(0));
-  });
-  process.once('SIGINT', () => {
-    void closeMcp().finally(() => process.exit(0));
-  });
+  // Telemetry sends what it holds, waiting a second at most.
+  const quit = () =>
+    void Promise.all([closeMcp(), shutdownTelemetry()]).finally(() =>
+      process.exit(0),
+    );
+  process.once('SIGTERM', quit);
+  process.once('SIGINT', quit);
   void installBundledSkills().catch((error) =>
     console.error('[skills]', error),
   );
@@ -90,5 +104,8 @@ export function serve(
   // follows them at once: a parent hears when one ends, open tab or not.
   onRunEnd(reportRunEnd);
   void watchRuns().catch((error) => console.error('[sessions]', error));
+  void watchRunTelemetry().catch((error) =>
+    console.error('[telemetry]', error),
+  );
   return server;
 }

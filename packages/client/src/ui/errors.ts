@@ -15,8 +15,11 @@ export function readError(raw: string): {
   message: string;
   details?: string;
   signIn?: boolean;
+  offline?: boolean;
 } {
   const text = raw.trim();
+  const offline = networkError(text);
+  if (offline) return { offline: true, message: offline, details: text };
   if (isExpiredSignIn(text)) {
     const readable = /sign-in expired or was revoked/i.test(text);
     return {
@@ -43,6 +46,27 @@ export function readError(raw: string): {
     message: found ?? (rest || 'Request failed'),
     details: JSON.stringify(body, null, 2),
   };
+}
+
+/**
+ * Node and Bun report a dropped network as their socket error codes, as in
+ * `Connection error.: getaddrinfo ENOTFOUND api.anthropic.com`. The codes
+ * mean nothing to a reader; what happened to the connection does.
+ */
+function networkError(text: string) {
+  const host = /\b(?:ENOTFOUND|EAI_AGAIN)\s+([\w.-]+)/.exec(text)?.[1];
+  if (/\b(?:ENOTFOUND|EAI_AGAIN)\b|getaddrinfo/.test(text))
+    return `No network: couldn't find ${host ?? 'the provider'}.`;
+  if (/\bETIMEDOUT\b|timed? out/i.test(text))
+    return 'The connection to the provider timed out.';
+  if (
+    /\b(?:ECONNRESET|ECONNABORTED|EPIPE)\b|socket connection was closed|socket hang up|other side closed/i.test(
+      text,
+    )
+  )
+    return 'The connection dropped while the model was answering.';
+  if (/\bECONNREFUSED\b|fetch failed|network.?error/i.test(text))
+    return "Couldn't reach the provider.";
 }
 
 function parse(json: string): unknown {

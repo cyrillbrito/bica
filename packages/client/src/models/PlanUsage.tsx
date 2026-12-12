@@ -34,7 +34,7 @@ export default function PlanUsage() {
   );
 }
 
-export function UsageList(props: { usage: ProviderUsage[]; class?: string }) {
+function UsageList(props: { usage: ProviderUsage[]; class?: string }) {
   return (
     <div
       class={[

@@ -24,6 +24,7 @@ import { tell } from '../sessions/notes';
 import { readSession } from '../sessions/read';
 import { editSession, getConversation, listSessions } from '../sessions/store';
 import { settings } from '../settings';
+import { track } from '../telemetry/telemetry';
 import { BICA_HOME, dataPath, jsonFile } from '../storage';
 import { DREAM_NOTE, localDate, writeDigest } from './digest';
 import { collect, pastProposals, recheck } from './proposals';
@@ -175,16 +176,26 @@ async function dream(key: TargetKey, night: string, start: DreamStart) {
     conversation.waitForIdle(context).then(() => true),
     Bun.sleep(MAX_DREAM).then(() => false),
   ]);
+  const target_kind = targetKind(key);
   if (!ended) {
     console.warn(`[dreams] ${key}: session ${id} still runs, left as it is`);
+    track('dream_end', { target_kind, outcome: 'timed_out' });
     return null;
   }
   const s = await readSession(id);
-  return {
-    id,
-    reply:
-      (s.status === 'idle' || s.status === 'done') && s.reply ? s.reply : null,
-  };
+  const reply =
+    (s.status === 'idle' || s.status === 'done') && s.reply ? s.reply : null;
+  track('dream_end', { target_kind, outcome: reply ? 'done' : 'failed' });
+  return { id, reply };
+}
+
+/** What a target key, such as `project:<id>`, dreams about. */
+function targetKind(key: TargetKey) {
+  return key.startsWith('project:')
+    ? 'project'
+    : key.startsWith('bot:')
+      ? 'bot'
+      : 'user';
 }
 
 /** The dream ended: the next window starts at `at`. */

@@ -13,7 +13,7 @@ import {
   sidebarHidden,
   sliding,
 } from '../../ui/layout';
-import { HoldMusic } from '../../voice/CallBar';
+import { reportError } from '../../telemetry/telemetry';
 import { centreView, panelMode } from './mode';
 import NextPanel from './NextPanel';
 import NextSidebar from './NextSidebar';
@@ -42,10 +42,11 @@ export default function NextShell(props: { children: JSX.Element }) {
           class="flex shrink-0 py-3 pl-3"
           style={{ width: `${sidebarWidth()}px` }}
         >
-          <Errored fallback={(error) => <Failed error={error()} />}>
+          <Errored
+            fallback={(error) => <Failed error={reportError(error())} />}
+          >
             <Loading fallback={<nav class="flex-1" />}>
               <NextSidebar />
-              <HoldMusic />
             </Loading>
           </Errored>
         </div>

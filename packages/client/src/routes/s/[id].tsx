@@ -40,7 +40,6 @@ import StatusDot from '../../sessions/StatusDot';
 import AgentBadge from '../../sessions/AgentBadge';
 import { menuItem, useSessionActions } from '../../sessions/actions';
 import { MenuButton, type MenuEntry } from '../../ui/ContextMenu';
-import VoiceSettings from '../../voice/VoiceSettings';
 import TitleInput from '../../sessions/TitleInput';
 import TopBar from '../../app/TopBar';
 import ComposerStatus from '../../app/next/ComposerStatus';
@@ -54,7 +53,6 @@ import {
   ParentIcon,
   PencilIcon,
   SessionIcon,
-  VoiceIcon,
 } from '../../ui/icons';
 import { drawer, setNoPanels } from '../../ui/layout';
 import {
@@ -285,8 +283,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
     name: 'sessionBusy',
   });
   const { actionsFor } = useSessionActions();
-  let voiceDialog: HTMLDialogElement | undefined;
-  // The session's own menu: what the sidebar row offers, plus its voice.
+  // The session's own menu: what the sidebar row offers, plus its bot's.
   const sessionMenu = (): MenuEntry[] => {
     const s = summary();
     if (!s) return [];
@@ -295,12 +292,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       ...actionsFor(s, () => setRenaming(true))
         .filter((a) => a.id !== 'new-tab')
         .map(menuItem),
-      'separator',
-      {
-        label: 'Voice settings',
-        icon: <VoiceIcon />,
-        onSelect: () => voiceDialog?.showModal(),
-      },
       ...(b ? botMenu(b.id, s.id, navigate) : []),
     ];
   };
@@ -420,7 +411,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
         <div
           ref={stick.scroller}
           class={[
-            'flex flex-1 flex-col overflow-y-auto overscroll-contain',
+            'flex flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain',
             !isNext() && 'border-t border-line',
           ]}
           inert={!!open()}
@@ -656,11 +647,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
           )}
         </Show>
       </div>
-      <VoiceSettings
-        id={props.params.id!}
-        voice={summary()?.voice ?? null}
-        ref={(el) => (voiceDialog = el)}
-      />
     </Show>
   );
 }

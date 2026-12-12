@@ -42,7 +42,7 @@ What the voice is told at the start of a call comes from four places, in this or
 
 1. The session's [agent](./agents.md) says who the voice is, and gives the names you may say. To you, the voice and the agent are one: the voice speaks the agent's results as its own work, and takes its name. Without that, GPT-Live answers "who are you" by itself and says it is ChatGPT.
 2. The call's rules: when to talk, when to hand off, and how to speak results. Fillers and listening sounds are allowed now and then, not in every turn.
-3. The session's voice settings, in its ⋯ menu in the top bar: speed, and instructions such as "talk with me in simple French".
+3. The voice settings, in Settings → Voice calls, the same for every session: speed, and instructions such as "talk with me in simple French".
 4. The recent conversation, so "continue" makes sense.
 
 Each agent decides its own part:
@@ -52,11 +52,7 @@ Each agent decides its own part:
 
 The call writes the names out so the voice hears and spells them right, and cuts the list at about 3,000 characters.
 
-The ChatGPT route ignores the instructions sent when the call is set up, and refuses to change them later. Without them the voice answers as ChatGPT and follows none of Bica's rules. So once the call starts, Bica sends the first three parts again as silent context, the channel the voice reads without speaking, as OpenClaw found ([openclaw#199052](https://github.com/openclaw/openclaw/pull/199052)). Each part starts with a label saying it is setup from Bica, not you, and to stay quiet until you speak: without it, the voice took the rules for you talking and answered them as the call connected. The recent conversation goes only at setup, since context sent after the call starts can read as a turn to answer. The `rules sent` line in the call log shows when the rules went.
-
-## Hold music
-
-While the agent works in silence, Groove Salad from [SomaFM](https://somafm.com) plays quietly, as a sign the agent is still working. It keeps playing when you look at another page or lock the phone, and goes quiet while anyone talks. Background music in the Voice dialog sets its volume on this device, and turning off Sounds in Settings → Appearance silences it. On iOS it plays at the phone's volume.
+The ChatGPT route ignores the instructions sent when the call is set up, and refuses to change them later. Without them the voice answers as ChatGPT and follows none of Bica's rules. So once the call starts, Bica sends the first three parts again as silent context, the channel the voice reads without speaking, as OpenClaw found ([openclaw#199052](https://github.com/openclaw/openclaw/pull/199052)). Each part starts with a label saying it is setup from Bica, not you, and to stay quiet until you speak: without it, the voice took the rules for you talking and answered them as the call connected. The recent conversation goes only at setup, since context sent after the call starts can read as a turn to answer.
 
 ## Dictation
 
@@ -64,13 +60,9 @@ On a phone, the mic button in the composer records until you tap its check, then
 
 ## Sign-in
 
-Calls and dictation need the OpenAI Codex (legacy) provider in Settings → Providers ([models.md](./models.md#providers)). Without it, their buttons don't show, and the empty composer's send spot is a faded send. In development, `?voice=off` fakes that for the tab, and `?voice=on` brings them back. The newer Sign in with ChatGPT under OpenAI only covers chat models, so it doesn't work for them. Both run on the plan, the way the `pi-live-codex` extension and Codex Desktop do. That route is unofficial and may break.
+Calls and dictation need the OpenAI Codex (legacy) provider in Settings → Providers ([models.md](./models.md#providers)). Without it, their buttons don't show, and the empty composer's send spot is a faded send. The newer Sign in with ChatGPT under OpenAI only covers chat models, so it doesn't work for them. Both run on the plan, the way the `pi-live-codex` extension and Codex Desktop do. That route is unofficial and may break.
 
 ## When a call goes wrong
-
-Every call logs each step to `voice-log.jsonl` in the data folder. The browser adds the mic's state, the connection, and errors. The server adds the signaling, the sideband opening and closing, and the first event of each kind. A call's lines share one `trace` id. The file rolls over to `voice-log.jsonl.1` at 2 MB.
-
-Skipped or garbled words usually mean a bad network. The browser checks the call's audio every 5 seconds and writes an `audio trouble` line for each 5 seconds that lost packets or had to make up sound. The line shows both directions: `lost` and `concealedMs` for the voice reaching you, `sentLost` for your mic reaching OpenAI, and `jitterMs` and `rttMs` for the connection. At hang-up, an `audio` line gives the totals. A call with only the `audio` line had clean audio, so the problem lies elsewhere.
 
 If the mic sends pure silence from the start, without even room noise, the call panel says "No sound from your mic". Once it has heard you, only the system muting or ending the mic brings that back, since iOS sends pure silence between words. In that case the browser or the system isn't passing the mic through, and the server and OpenAI aren't to blame.
 
@@ -82,7 +74,6 @@ If the mic sends pure silence from the start, without even room noise, the call 
 
 ## Sources
 
-- [SomaFM: how to link to us](https://somafm.com/linktous/): the official stream links.
 - openai/codex [methods_v2.rs](https://github.com/openai/codex/blob/f1affbac/codex-rs/codex-api/src/endpoint/realtime_websocket/methods_v2.rs) and [#18761](https://github.com/openai/codex/pull/18761): Codex's voice passes "the user's own words", steers a running task, and sends what was said since the last handoff.
 - ChatGPT, [ChatGPT Voice](https://learn.chatgpt.com/docs/features/voice): progress, blockers, and results from Codex tasks come back while you talk.
 - OpenAI, [Prompting GPT-Live](https://developers.openai.com/api/docs/guides/live-prompting) and [Delegation and tools](https://developers.openai.com/api/docs/guides/live-delegation): the policy headings, "delegate when" lists, and that a spoken "I'm checking that" doesn't start any work.

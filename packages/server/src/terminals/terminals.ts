@@ -9,6 +9,7 @@ import type {
 } from '@bica/shared/protocol';
 import { getProject, listProjects } from '../projects/projects';
 import { jsonFile } from '../storage';
+import { track } from '../telemetry/telemetry';
 import {
   REX_MISSING,
   onRexEvent,
@@ -108,7 +109,7 @@ const attached = new Map<string, string>();
 let workspaces = new Map<string, string>();
 
 /** A Rex session's label for a workspace: its path, with ~ for home. */
-export function sessionLabel(cwd: string) {
+function sessionLabel(cwd: string) {
   const home = homedir();
   return cwd.startsWith(`${home}/`) ? `~${cwd.slice(home.length)}` : cwd;
 }
@@ -696,6 +697,7 @@ export async function createTerminal(
   const t = byBlock.get(block);
   if (!t) throw new Error('Rex closed the terminal at once');
   announce();
+  track('terminal_start', { by: options.startedBy ? 'agent' : 'user' });
   return t.id;
 }
 

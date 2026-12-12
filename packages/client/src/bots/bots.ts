@@ -25,14 +25,6 @@ export function useBotSession(id: () => string | undefined) {
   );
 }
 
-/** The bot whose workspace a project is, for a project id. */
-export function botOfProject(
-  bots: { id: string }[],
-  projectId: string | undefined,
-) {
-  return projectId ? bots.find((b) => b.id === projectId) : undefined;
-}
-
 export function createBot(edit: BotEdit) {
   return request('bot.create', edit);
 }

@@ -14,7 +14,7 @@
     "typecheck": "bun check"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.10.0",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/bun": "catalog:"
   }
 }

@@ -3,6 +3,7 @@ import {
   type ConversationId,
   InboxDoc,
   type InboxItem,
+  LiveDoc,
 } from '@earendil-works/pi-durable';
 import type { JsonValue } from '@earendil-works/chord/json';
 
@@ -15,6 +16,8 @@ import { getAgent } from '../agents/registry';
 import { connectedAppsLine } from '../connectors/apps';
 import { defaultChoice, getCatalog } from '../models/models';
 import { checkChoice, models, reachable } from '../models/registry';
+import { lengthBucket } from '../telemetry/events';
+import { telemetryOn, track } from '../telemetry/telemetry';
 import { SentEntry, type Sent } from '@bica/shared/transcript';
 import { lastSender, named, readSession } from './read';
 import { readActive } from './active-view';
@@ -65,6 +68,11 @@ export async function submit(
   await keepCopies(conversation.id);
   await keepModel(conversation.id);
   await recordSender(conversation.id, from);
+  // Only telemetry asks whether it queues.
+  const busy =
+    telemetryOn() &&
+    !!(await (await getHarness()).snapshot(LiveDoc, conversation.id, context))
+      ?.run;
   // Pi Durable returns the existing submission for a repeated requestId.
   const submission = await conversation.submit(
     {
@@ -78,6 +86,14 @@ export async function submit(
     },
     context,
   );
+  track('prompt_send', {
+    agent: agentIdOf(meta),
+    session: id,
+    sender: from === 'user' ? 'user' : from === 'bica' ? 'bica' : 'agent',
+    mode: whenBusy === 'steer' ? 'steer' : busy ? 'queue' : 'prompt',
+    has_images: images.length > 0,
+    length_bucket: lengthBucket(prompt.length),
+  });
   if (whenBusy === 'steer') steered(conversation.id);
   return submission;
 }
@@ -123,7 +139,7 @@ async function label(id: string, prompt: string, from: Sender) {
 }
 
 /** Notes who sent the newest prompt, for session_read and notes. */
-export async function recordSender(id: ConversationId, from: Sender) {
+async function recordSender(id: ConversationId, from: Sender) {
   await editSession(id, (meta) => {
     meta.lastFrom = from;
   });
@@ -136,7 +152,7 @@ export async function recordSender(id: ConversationId, from: Sender) {
  * show the copies, so edits in between don't break the prompt cache. Every
  * prompt path calls it, voice included.
  */
-export async function keepCopies(id: ConversationId) {
+async function keepCopies(id: ConversationId) {
   const [agent, meta] = await Promise.all([
     (await getHarness()).snapshot(AgentDoc, id, context),
     sessionMeta(id),
@@ -171,7 +187,7 @@ export async function keepCopies(id: ConversationId) {
  * through another provider comes first, then the default; with neither, the
  * prompt is refused with what to sign in to.
  */
-export async function keepModel(id: ConversationId) {
+async function keepModel(id: ConversationId) {
   const agent = await (await getHarness()).snapshot(AgentDoc, id, context);
   const ref = agent?.model;
   if (ref && (await reachable(ref))) return;
@@ -255,12 +271,18 @@ function toPrompt(content: QueuedInput['content']) {
 }
 
 /** Plain text, or text and images as content blocks, each image saved. */
-export function input(prompt: string, images: PromptImage[]) {
+function input(prompt: string, images: PromptImage[]) {
   if (!images.length) return prompt;
   return promptBlocks(
     prompt,
     images.map((i) => ({ ...i, file: saveImage(i.mimeType, i.data) })),
   );
+}
+
+/** Answers again where a failed run stopped, with no new prompt. */
+export async function retry(id: string) {
+  const conversation = await getConversation(id);
+  await conversation.submit({ type: 'continue' }, context);
 }
 
 /** Switches the model or effort; the next request uses it. */

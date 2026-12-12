@@ -27,7 +27,7 @@ export default function ScheduleList() {
         </Empty>
       }
     >
-      <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
         <div class="chat-column pt-2 pb-[max(--spacing(8),env(safe-area-inset-bottom))]">
           <ul class="flex flex-col">
             <For each={schedules()} keyed={(s) => s.id}>

@@ -1,15 +1,29 @@
 ---
 title: Update and uninstall
-description: Rebuild the Mac app to update Bica, back up the ~/.bica folder, and what to delete to remove Bica.
+description: How the Mac app updates itself, updating the server alone or a build from the repo, backing up the ~/.bica folder, and what to delete to remove Bica.
 sidebar:
   order: 3
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-Bica has no updater. You update it by pulling the repo and building the Mac app again, and you remove it by deleting the Mac app, its background server, and the `~/.bica` folder.
+The Mac app updates itself. You remove Bica by deleting the Mac app, its background server, and the `~/.bica` folder.
 
 ## Update
+
+When a new version is out, the Mac app offers it at launch, and Bica → Check for Updates… looks for one any time. Install and Restart downloads it, restarts the server it keeps running in the background, and opens Bica again. With Only while the app is open, the server stops with the app, so start it again from the picker.
+
+Your sessions, projects, and sign-ins stay as they were, and runs that were going when the server restarted continue. Reload any window from another device, so it gets the new version of the page. Settings → Server shows the commit the server runs.
+
+If you installed the server alone, run the install script again, then restart `bica`:
+
+```sh
+curl -fsSL https://bica.sh/install | sh
+```
+
+### A build from the repo
+
+A Mac app you built yourself doesn't update itself.
 
 <Steps>
 
@@ -35,11 +49,11 @@ Bica has no updater. You update it by pulling the repo and building the Mac app 
    launchctl kickstart -k gui/$(id -u)/sh.bica.server
    ```
 
-4. Reload every open Bica window, so each one gets the new version of the page. Settings → Server shows the commit the server runs.
+4. Reload every open Bica window, so each one gets the new version of the page.
 
 </Steps>
 
-Your sessions, projects, and sign-ins stay as they were, and runs that were going when the server restarted continue. If you run the server yourself instead of the Mac app, rebuild it with `bun run build:bica` and start it again.
+If you run a server you built yourself instead of the Mac app, rebuild it with `bun run build:bica` and start it again.
 
 ## Back up
 

@@ -1,11 +1,7 @@
 import { defineDoc } from '@earendil-works/pi-durable';
 
 import { isAgent } from '@bica/shared/agents';
-import type {
-  InCharge,
-  PullRequest,
-  VoiceSettings,
-} from '@bica/shared/protocol';
+import type { InCharge, PullRequest } from '@bica/shared/protocol';
 
 // App metadata stored next to each conversation; Pi Durable has no titles.
 // Read and changed through sessionMeta and editSession (store.ts).
@@ -50,7 +46,6 @@ export type SessionMeta = {
   // Each time it left its parent, or went back to it. Named when leaving
   // was called taking over, and stored so.
   handoffs?: InCharge[];
-  voice?: VoiceSettings;
   // The bots' sessions that watch it (session_watch), which hear each run
   // it ends.
   watchedBy?: string[];

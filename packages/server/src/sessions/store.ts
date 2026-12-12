@@ -44,7 +44,7 @@ let loaded: Promise<void> | undefined;
  * Pi Durable has no watch over all conversations; streaming commits every
  * ~100 ms, hence the throttle.
  */
-export function load() {
+function load() {
   return (loaded ??= (async () => {
     const harness = await getHarness();
     let scheduled: ReturnType<typeof setTimeout> | undefined;
@@ -178,7 +178,6 @@ export async function summarize(
     cleanedUp: meta?.cleanedUp ?? null,
     agent: agentIdOf(meta),
     bot: meta?.bot ?? null,
-    voice: meta?.voice ?? null,
     stuck,
     cost: costOf(usage),
   };

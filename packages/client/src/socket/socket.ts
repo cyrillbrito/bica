@@ -40,6 +40,15 @@ interface Entry {
   ready: PromiseWithResolvers<unknown>;
 }
 
+/**
+ * What the server answered instead of a value. Its own bugs it reports
+ * itself, and the rest are the user's world, such as a missing file, so the
+ * browser never reports one as a bug of its own.
+ */
+export class ServerError extends Error {
+  override name = 'ServerError';
+}
+
 // The value before the first snapshot; `undefined` can be a real value.
 const UNSET = Symbol('unset');
 
@@ -47,8 +56,9 @@ const UNSET = Symbol('unset');
 // back shows it at once while the live value loads. This many at most.
 const KEEP = 12;
 // A terminal's output is gone once its shell is, so it isn't saved.
-// Presence carries nothing.
-const UNSAVED: ReadonlySet<Topic> = new Set(['terminal']);
+// Presence carries nothing. Telemetry's switch is read fresh, so a copy from before it was turned off
+// can't start sending.
+const UNSAVED: ReadonlySet<Topic> = new Set(['terminal', 'telemetry']);
 
 interface Pending {
   message: ClientMessage;
@@ -114,7 +124,7 @@ function receive(message: ServerMessage) {
     const request = pending.get(message.id);
     pending.delete(message.id);
     if (message.ok) request?.resolve(message.value);
-    else request?.reject(new Error(message.error));
+    else request?.reject(new ServerError(message.error));
     return;
   }
   const entry = bySub.get(message.sub);
@@ -138,8 +148,9 @@ function receive(message: ServerMessage) {
   } else {
     console.error(`[socket] ${entry.key}:`, message.error);
     // Before any data, the view can't render: let its error boundary show it.
-    if (entry.value() === UNSET) entry.first.reject(new Error(message.error));
-    entry.ready.reject(new Error(message.error));
+    if (entry.value() === UNSET)
+      entry.first.reject(new ServerError(message.error));
+    entry.ready.reject(new ServerError(message.error));
   }
 }
 

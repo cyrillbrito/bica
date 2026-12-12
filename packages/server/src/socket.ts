@@ -15,7 +15,7 @@ import {
   type Topics,
   type WorkspaceRef,
 } from '@bica/shared/protocol';
-import { archive, markSeen, rename, setVoice } from './sessions/meta';
+import { archive, markSeen, rename } from './sessions/meta';
 import { removeWorktree } from './projects/worktrees';
 import {
   pruneContext,
@@ -23,6 +23,7 @@ import {
   configure,
   push as pushSubmission,
   stop,
+  retry,
   submit,
   withdraw,
 } from './sessions/prompts';
@@ -50,7 +51,13 @@ import {
 } from './dreams/proposals';
 import { watchModels } from './models/models';
 import { updateSettings, watchSettings } from './settings';
-import { wsLogger } from './ws-log';
+import {
+  captureError,
+  isBug,
+  noticeSeen,
+  refreshTelemetry,
+  watchTelemetry,
+} from './telemetry/telemetry';
 import {
   addAccount,
   answer,
@@ -60,7 +67,6 @@ import {
   useFirst,
   watchAccounts,
 } from './models/accounts';
-import { voiceLog } from './voice/log';
 import {
   connectApp,
   disconnectApp,
@@ -151,7 +157,13 @@ const calls: Handlers = {
   'dream.apply': async ({ id }) => applyProposal(id),
   'dream.dismiss': async ({ id }) => dismissProposal(id),
   'session.configure': async ({ id, ...choice }) => configure(id, choice),
-  'settings.update': async (change) => updateSettings(change),
+  // Here because telemetry reads settings, so settings can't call it.
+  'settings.update': async (change) => {
+    await updateSettings(change);
+    if (change.telemetry !== undefined || change.replays !== undefined)
+      await refreshTelemetry();
+  },
+  'telemetry.noticeSeen': async () => noticeSeen(),
   'project.add': async ({ path }) => addProject(path),
   'project.reorder': async ({ ids }) => reorderProjects(ids),
   'project.pin': async ({ id, pinned }) => pinProject(id, pinned),
@@ -174,6 +186,7 @@ const calls: Handlers = {
   'session.withdraw': async ({ id, submission }) => withdraw(id, submission),
   'session.push': async ({ id, submission }) => pushSubmission(id, submission),
   'session.stop': async ({ id }) => stop(id),
+  'session.retry': async ({ id }) => retry(id),
   'session.archive': async ({ id, archived }) => archive(id, archived),
   'session.rename': async ({ id, title }) => rename(id, title),
   'session.compact': async ({ id, instructions }) => compact(id, instructions),
@@ -182,16 +195,13 @@ const calls: Handlers = {
   'bot.delete': async ({ id }) => deleteBot(id),
   'bot.open': async ({ id }) => openBot(id),
   'bot.files': async ({ id }) => readBotFiles(id),
-  'session.voice': async ({ id, voice }) => setVoice(id, voice),
   'session.cleanup': async ({ id }) => {
     await pruneContext(id);
   },
   'session.fork': async ({ id, at }) => fork(id, at),
   'session.detail': async ({ id, key }) => conversationDetail(id, key),
   'session.seen': async ({ id, seen }) => markSeen(id, seen !== false),
-  'voice.start': async ({ id, sdp, trace }) => startCall(id, sdp, trace),
-  'voice.log': async ({ trace, event, data }) =>
-    voiceLog(trace, 'browser', event, data),
+  'voice.start': async ({ id, sdp }) => startCall(id, sdp),
   'voice.transcribe': async ({ audio, mimeType }) =>
     transcribe(audio, mimeType),
   'voice.stop': async ({ callId }) => stopCall(callId),
@@ -296,6 +306,7 @@ const topics: {
   bots: (_params, sink) => watchBots(sink.snapshot),
   models: (_params, sink) => watchModels(sink.snapshot),
   settings: (_params, sink) => watchSettings(sink.snapshot),
+  telemetry: (_params, sink) => watchTelemetry(sink.snapshot),
   accounts: (_params, sink) => watchAccounts(sink.snapshot),
   connectors: (_params, sink) => watchConnectors(sink.snapshot),
   'plan.usage': (_params, sink) => watchPlanUsage(sink.snapshot),
@@ -348,12 +359,9 @@ export const websocket: WebSocketHandler<Socket['data']> = {
 
 function connect(ws: Socket) {
   const subs = new Map<number, () => void>();
-  const log = wsLogger();
   const send = (message: ServerMessage) => {
     if (ws.readyState !== WebSocket.OPEN) return;
-    const text = JSON.stringify(message);
-    log('out', text, message);
-    ws.send(text);
+    ws.send(JSON.stringify(message));
   };
 
   async function request({
@@ -375,6 +383,7 @@ function connect(ws: Socket) {
       const value = (await run(String(id), call, args ?? {})) ?? null;
       send({ type: 'reply', id, ok: true, value });
     } catch (error) {
+      if (isBug(error)) captureError(error, { source: 'socket_request', call });
       send({ type: 'reply', id, ok: false, error: messageOf(error) });
     }
   }
@@ -430,6 +439,8 @@ function connect(ws: Socket) {
       });
     } catch (error) {
       subs.delete(sub);
+      if (isBug(error))
+        captureError(error, { source: 'socket_topic', call: topic });
       if (live) send({ type: 'error', sub, error: messageOf(error) });
     }
   }
@@ -439,7 +450,6 @@ function connect(ws: Socket) {
       let message: ClientMessage;
       try {
         message = JSON.parse(text);
-        log('in', text, message);
       } catch {
         ws.close(1003, 'Bad message');
         return;

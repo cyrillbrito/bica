@@ -9,7 +9,7 @@ import { jsonFile } from '../storage';
  * https://docs.composio.dev/docs/configuring-sessions
  */
 
-export const COMPOSIO = 'composio';
+const COMPOSIO = 'composio';
 
 // Tests point this at a fake Composio.
 const API = `${process.env.BICA_COMPOSIO_URL ?? 'https://backend.composio.dev'}/api/v3.1`;
@@ -64,7 +64,7 @@ export async function removeKey() {
   await credentials.delete(COMPOSIO);
 }
 
-export class ComposioError extends Error {
+class ComposioError extends Error {
   constructor(
     message: string,
     readonly status: number,
@@ -112,7 +112,7 @@ export async function composio<T>(
  * Composio's error body as one sentence a person or the agent can act on,
  * with its request id, which Composio's support asks for.
  */
-export function failure(status: number, text: string) {
+function failure(status: number, text: string) {
   let error: {
     message?: string;
     slug?: string;

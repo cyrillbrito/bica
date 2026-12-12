@@ -1,0 +1,50 @@
+#!/bin/sh
+# Installs the bica server from the latest release:
+#   curl -fsSL https://bica.sh/install | sh
+# It only puts the binary in place. Starting it, at login or otherwise, is up to you.
+set -eu
+
+repo=cyrillbrito/bica
+dir=${BICA_INSTALL_DIR:-$HOME/.local/bin}
+
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64 | Linux-amd64) target=linux-x64 ;;
+  Linux-aarch64 | Linux-arm64) target=linux-arm64 ;;
+  Darwin-arm64) target=darwin-arm64 ;;
+  *)
+    echo "There's no bica for $(uname -s) $(uname -m). Releases cover Linux on x64 and arm64, and Apple silicon Macs." >&2
+    exit 1
+    ;;
+esac
+
+url=https://github.com/$repo/releases/latest/download
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+echo "Downloading bica for $target"
+curl -fsSL "$url/bica-$target.tar.gz" -o "$tmp/bica.tar.gz"
+curl -fsSL "$url/SHA256SUMS" -o "$tmp/SHA256SUMS"
+want=$(grep " bica-$target.tar.gz$" "$tmp/SHA256SUMS" | cut -d ' ' -f 1)
+if command -v sha256sum >/dev/null 2>&1; then
+  got=$(sha256sum "$tmp/bica.tar.gz" | cut -d ' ' -f 1)
+else
+  got=$(shasum -a 256 "$tmp/bica.tar.gz" | cut -d ' ' -f 1)
+fi
+if [ -z "$want" ] || [ "$want" != "$got" ]; then
+  echo "The download doesn't match the release's checksum. Nothing was installed." >&2
+  exit 1
+fi
+
+tar -xzf "$tmp/bica.tar.gz" -C "$tmp"
+mkdir -p "$dir"
+# A rename in the same folder swaps the file even while an old bica runs.
+cp "$tmp/bica" "$dir/.bica.new"
+chmod +x "$dir/.bica.new"
+mv -f "$dir/.bica.new" "$dir/bica"
+
+echo "Installed bica $("$dir/bica" --version) in $dir"
+case ":$PATH:" in
+  *":$dir:"*) ;;
+  *) echo "$dir isn't on your PATH. Add it, or run $dir/bica." ;;
+esac
+echo "Run bica, then open http://localhost:3141. A bica that's already running keeps the old version until you restart it."

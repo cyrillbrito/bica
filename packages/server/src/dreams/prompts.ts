@@ -4,7 +4,7 @@
 // to lean, and leaves the judgment to the agent.
 
 /** What every dream gets, whatever it dreams about. */
-export interface DreamInput {
+interface DreamInput {
   name: string;
   night: string;
   digest: string;

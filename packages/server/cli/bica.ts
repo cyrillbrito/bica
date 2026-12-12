@@ -6,10 +6,13 @@ import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import type { BuildCommit } from '@bica/shared/protocol';
+import { TELEMETRY_DOCS } from '@bica/shared/telemetry';
 
 /** The server and the built app, and in the binary the paths of codemode's embedded files. */
 export interface Build {
   runs: 'start' | 'binary';
+  /** The release version, set by the release workflow; source builds are 0.0.0. */
+  version?: string;
   /** The commit the binary was built from; start.ts reads it at start. */
   commit?: BuildCommit;
   /** The repo it was built in, to count the commits it gained since. */
@@ -25,18 +28,29 @@ export interface Build {
 const HELP = `Usage: bica [--port <port>]
 
   --port <port>  port to listen on, default 3141
+  -v, --version  print the version
   -h, --help     show this
 
 Data lives in ~/.bica/data, or in BICA_DATA_DIR.`;
+
+// Printed on each start until the app has shown its own notice.
+const NOTICE = `
+  Bica sends anonymous usage data and its own errors, to see what to fix
+  and build next: counts, durations, and which features run. Never your
+  prompts, code, file names, or paths.
+  Turn it off in Settings, or set DO_NOT_TRACK=1. More: ${TELEMETRY_DOCS}
+`;
 
 export async function run(build: Build) {
   const { values } = parseArgs({
     options: {
       port: { type: 'string', default: '3141' },
+      version: { type: 'boolean', short: 'v' },
       help: { type: 'boolean', short: 'h' },
     },
   });
   if (values.help) return console.log(HELP);
+  if (values.version) return console.log(build.version ?? '0.0.0');
   const port = Number(values.port);
   if (!Number.isInteger(port)) return fail(`Not a port: ${values.port}`);
 
@@ -46,6 +60,8 @@ export async function run(build: Build) {
   if (build.worker) process.env.BICA_CODEMODE_WORKER = build.worker;
 
   const { serve } = await build.load();
+  // Loaded here, not at the top: it reads BICA_DATA_DIR as it loads.
+  const telemetry = await import('../src/telemetry/telemetry');
   try {
     serve(port, (req) => sendClient(build.client, req), {
       runs: build.runs,
@@ -60,6 +76,7 @@ export async function run(build: Build) {
     );
   }
   console.log(`Bica running on http://localhost:${port}`);
+  if (telemetry.noticeDue()) console.log(NOTICE);
 }
 
 function fail(message: string): never {

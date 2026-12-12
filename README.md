@@ -21,7 +21,7 @@ The agent runs on [Pi Durable](https://github.com/earendil-works/pi/tree/main/pa
 
 ## For users
 
-Bica is early, and there are no downloads. On a Mac, build the app from the repo: `bun install && bun run build:bica && bun run build:native`, then copy `Bica.app` from `packages/native/src-tauri/target/release/bundle/macos` into `/Applications`. It starts its own server and keeps it running. Add a provider in Settings, add a project folder, and start a session. On another machine, run the server alone, as [docs/running.md](docs/running.md) describes.
+Download [Bica for Mac](https://github.com/cyrillbrito/bica/releases/latest/download/Bica-arm64.dmg), for Apple silicon, and drag it into Applications. It starts its own server, keeps it running, and updates itself. To build it from the repo instead: `bun install && bun run build:bica && bun run build:native`, then copy `Bica.app` from `packages/native/src-tauri/target/release/bundle/macos` into `/Applications`. Add a provider in Settings, add a project folder, and start a session. On Linux, install the server alone with `curl -fsSL https://bica.sh/install | sh`, as [docs/running.md](docs/running.md) describes.
 
 Bica has no login, so keep it on localhost or a private network. [docs/running.md](docs/running.md) covers reaching it from the phone over Tailscale, and [docs/native.md](docs/native.md) the Mac and iPhone apps.
 

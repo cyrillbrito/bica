@@ -4,7 +4,7 @@ A lock for Bica's socket that doesn't depend on the network. None is built. Toda
 
 ## What protects it today
 
-The socket accepts a handshake when the `Origin` host equals the `Host` header, and the socket and the diff blobs refuse a `Host` that isn't localhost, an IP address, or `.ts.net` ([running.md](../running.md)). Downloads and prompt images need no check: their URLs hold a random token or a hash of the bytes, which a page can't guess. The `Host` check stops DNS rebinding, where a page on `evil.example` points its own name at `127.0.0.1` so both headers say `evil.example`. Transmission had a code execution bug of exactly this kind in 2018. Anyone on the network Bica is served to still gets in, which is what the token is for.
+The socket accepts a handshake when the `Origin` host equals the `Host` header, and the socket, the diff blobs, and the telemetry relay refuse a `Host` that isn't localhost, an IP address, or `.ts.net` ([running.md](../running.md)). Downloads and prompt images need no check: their URLs hold a random token or a hash of the bytes, which a page can't guess. The `Host` check stops DNS rebinding, where a page on `evil.example` points its own name at `127.0.0.1` so both headers say `evil.example`. Transmission had a code execution bug of exactly this kind in 2018. Anyone on the network Bica is served to still gets in, which is what the token is for.
 
 ## The design: one token, a pairing link, a cookie
 

@@ -7,6 +7,7 @@ import { archive, retireSessions } from '../sessions/meta';
 import { named } from '../sessions/read';
 import { listSessions } from '../sessions/store';
 import { closeRexSessions } from '../terminals/terminals';
+import { track } from '../telemetry/telemetry';
 import { copyIgnored } from './copy-ignored';
 import { moveToTrash } from './trash';
 import { getProject, refreshProjects, slugify } from './projects';
@@ -53,6 +54,7 @@ export async function createWorktree(projectId: string, title: string) {
     console.warn(`Copying ignored files into ${path} failed:`, e),
   );
   await refreshProjects();
+  track('worktree_create', {});
   return { path, warning };
 }
 
@@ -69,7 +71,7 @@ function fetchProblem(e: unknown) {
 }
 
 /** What removing a worktree would lose, in words; null: nothing. */
-export async function worktreeRisk(path: string, pr: PullRequest | null) {
+async function worktreeRisk(path: string, pr: PullRequest | null) {
   const changed = await git.changedPaths(path);
   if (changed.length)
     return `${changed.length} uncommitted file${changed.length > 1 ? 's' : ''}`;
@@ -111,6 +113,7 @@ export async function removeWorktree(
   else await git.removeWorktree(project.path, cwd);
   if (w.branch) await git.deleteBranch(project.path, w.branch).catch(() => {});
   await refreshProjects();
+  track('worktree_remove', { is_forced: force });
   return null;
 }
 

@@ -1,15 +1,32 @@
-import { For, Show, createMemo } from 'solid-js';
-import { readError } from '../ui/errors';
+import { For, Show, createMemo, createSignal } from 'solid-js';
+import { errorText, readError } from '../ui/errors';
+import { toast } from '../ui/Toast';
 import { CopyButton } from '../ui/CopyButton';
 import Summary from '../ui/Summary';
 import { AlertIcon } from '../ui/icons';
 import Chevron from '../ui/Chevron';
-import { buttonClass } from '../ui/Button';
+import { Button, buttonClass } from '../ui/Button';
 import { paths } from '../router';
 
-/** A failed turn: the readable reason up front, the raw response folded away. */
-export default function ErrorReply(props: { text: string }) {
+/**
+ * A failed turn: the readable reason up front, the raw response folded away.
+ * The run already retried `tries` times; `onRetry` tries once more.
+ */
+export default function ErrorReply(props: {
+  text: string;
+  tries?: number;
+  onRetry?: () => Promise<unknown>;
+}) {
   const error = createMemo(() => readError(props.text), { name: 'readError' });
+  const [retrying, setRetrying] = createSignal(false, { name: 'retrying' });
+  const retry = (run: () => Promise<unknown>) => {
+    setRetrying(true);
+    run()
+      .catch((e) =>
+        toast.error({ title: "Couldn't retry", description: errorText(e) }),
+      )
+      .finally(() => setRetrying(false));
+  };
   return (
     <div
       class="min-w-0 rounded-card border border-danger/30 bg-danger/5 px-3 py-2.5"
@@ -23,13 +40,31 @@ export default function ErrorReply(props: { text: string }) {
           <div class="text-meta font-medium text-danger">
             {error().signIn
               ? 'Sign-in expired'
-              : error().status
-                ? `Error ${error().status}`
-                : 'Error'}
+              : error().offline
+                ? 'Connection lost'
+                : error().status
+                  ? `Error ${error().status}`
+                  : 'Error'}
           </div>
           <p class="mt-0.5 text-ui text-pretty whitespace-pre-wrap wrap-anywhere text-fg">
             <Linked text={error().message} />
+            <Show when={props.tries}>
+              {(n) => <span class="text-muted"> Tried {n()} times.</span>}
+            </Show>
           </p>
+          <Show when={props.onRetry}>
+            {(run) => (
+              <Button
+                variant="outline"
+                size="sm"
+                class="mt-2 w-fit"
+                disabled={retrying()}
+                onClick={() => retry(run())}
+              >
+                Retry
+              </Button>
+            )}
+          </Show>
           <Show when={error().signIn}>
             <a
               href={`${paths.settings()}#providers`}

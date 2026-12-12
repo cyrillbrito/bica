@@ -7,7 +7,7 @@ import { CloseIcon, FilterIcon } from './icons';
 import { moveFocus } from './listKeys';
 import { Popover } from './Popover';
 
-export type FilterOption = { id: string; label: string; count?: number };
+type FilterOption = { id: string; label: string; count?: number };
 export type FilterGroup = {
   id: string;
   label: string;
@@ -18,7 +18,7 @@ export type FilterGroup = {
 /** Picked option ids per group id. */
 export type FilterValue = Record<string, string[]>;
 
-export function filterCount(v: FilterValue) {
+function filterCount(v: FilterValue) {
   return Object.values(v).reduce((n, ids) => n + ids.length, 0);
 }
 

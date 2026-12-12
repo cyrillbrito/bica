@@ -47,7 +47,7 @@ export async function cleanUpWorktrees(now = Date.now()) {
 }
 
 /** The worktrees a sweep at `now` would remove, and why. Reads only. */
-export async function finishedWorktrees(
+async function finishedWorktrees(
   projects: Project[],
   sessions: SessionSummary[],
   now: number,

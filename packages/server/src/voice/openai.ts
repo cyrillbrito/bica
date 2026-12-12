@@ -128,14 +128,9 @@ export async function transcribe(audio: string, mimeType: string) {
  * events and results. Bun's WebSocket takes headers, which the browser's
  * can't.
  */
-export async function connect(
-  sdp: string,
-  instructions: string,
-  log: (event: string, data?: Record<string, unknown>) => void,
-) {
+export async function connect(sdp: string, instructions: string) {
   const auth = await token();
   const id = crypto.randomUUID();
-  const asked = Date.now();
   const response = await fetch(SIGNALING_URL, {
     method: 'POST',
     headers: { ...headers(auth, id), 'Content-Type': 'application/json' },
@@ -151,7 +146,6 @@ export async function connect(
   });
   const answer = await response.text();
   if (!response.ok) {
-    log('refused', { status: response.status, body: answer.slice(0, 1000) });
     throw new Error(refusal('Voice', response.status, answer));
   }
   const callId = response.headers
@@ -159,20 +153,11 @@ export async function connect(
     ?.split('?')[0]
     ?.split('/')
     .find((part) => /^rtc_[\w-]+$/.test(part));
-  log('signaled', {
-    callId,
-    ms: Date.now() - asked,
-    instructions: instructions.length,
-  });
   if (!callId) throw new Error('Voice call has no id');
 
   const socket = new WebSocket(
     `wss://api.openai.com/v1/live/${encodeURIComponent(callId)}`,
     { headers: headers(auth, id) },
-  );
-  const opening = Date.now();
-  socket.addEventListener('open', () =>
-    log('sideband open', { ms: Date.now() - opening }),
   );
   const open = () => socket.readyState === WebSocket.OPEN;
 

@@ -114,9 +114,9 @@ export async function submodulePaths(cwd: string) {
 // ---------- status ----------
 
 /** A letter from git's XY status pair; '.' is unchanged. */
-export type StatusLetter = '.' | 'M' | 'T' | 'A' | 'D' | 'R' | 'C';
+type StatusLetter = '.' | 'M' | 'T' | 'A' | 'D' | 'R' | 'C';
 
-export type StatusEntry =
+type StatusEntry =
   | { kind: 'untracked'; path: string }
   | { kind: 'conflict'; path: string }
   | {
@@ -295,7 +295,7 @@ export async function commitInfo(cwd: string, hash: string) {
   };
 }
 
-export interface CommitFile {
+interface CommitFile {
   path: string;
   oldPath?: string;
   status: 'A' | 'D' | 'M' | 'R';
