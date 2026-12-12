@@ -10,30 +10,13 @@
   --color-ground: light-dark(#f4f4f4, #0a0a0a);
   /* The page's hairline edge against the ground. */
   --color-frame: light-dark(#0a0a0a14, #ffffff12);
-  --color-backdrop-modal: #000000b3;
   --color-backdrop-drawer: #00000066;
-  --color-separator: light-dark(#ebebeb, #262626);
-  --color-danger-tint: light-dark(#ffe4e6, #a3003680);
-  --color-danger-tint-ink: light-dark(#ec003f, #ffa1ad);
   --color-disabled: light-dark(#f7f7f7, #262626);
   --color-field: light-dark(#ebebeb, #262626);
-  --color-field-disabled: light-dark(#f7f7f7, #2626264d);
-  --color-field-disabled-ink: light-dark(#d4d4d4, #73737366);
-  --color-field-disabled-icon: light-dark(#d4d4d4, #525252);
-  --color-field-error: light-dark(#ffe2e2, #46080999);
-  --color-field-error-icon: light-dark(#e7000b, #ff6467);
-  --color-field-error-placeholder: #ff6467;
   --color-line-active: light-dark(#a1a1a1, #525252);
-  --color-control-line: light-dark(#d4d4d4, #404040);
-  --color-control-line-hover: light-dark(#a1a1a1, #737373);
   --color-faint: light-dark(#a1a1a1, #525252);
-  --color-disabled-ink: light-dark(#d4d4d4, #262626);
   --color-icon: light-dark(#0a0a0a, #fafafa);
-  --color-icon-secondary: #737373;
   --color-icon-disabled: light-dark(#d4d4d4, #737373);
-  --color-accent-hover: #3392ff;
-  --color-accent-fill: #155dfc;
-  --color-danger-fill: #e7000b;
   --color-on-fill: #ffffff;
   --color-primary-from: #2b7fff;
   --color-primary-to: #155dfc;
@@ -58,74 +41,25 @@
   --color-tint-active: light-dark(#8ec5ff, #1447e6);
   --color-tint-disabled: light-dark(#eff6ff, #262626);
   --color-tint-ink-disabled: light-dark(#8ec5ff, #525252);
-  --color-notice-info: light-dark(#dbeafe, #1a3cb780);
-  --color-notice-info-ink: light-dark(#155dfc, #8ec5ff);
-  --color-notice-success: light-dark(#ecfcca, #3c620080);
-  --color-notice-success-ink: light-dark(#5ea500, #bbf451);
-  --color-notice-error: light-dark(#ffe4e6, #a3003680);
-  --color-notice-error-ink: light-dark(#ec003f, #ffa1ad);
-  --color-status-orange: light-dark(#ffd6a8, #44120799);
-  --color-status-orange-ink: light-dark(#9f2d00, #ff6900);
-  --color-status-lime: light-dark(#d8f999, #192f0399);
-  --color-status-lime-ink: light-dark(#3c6300, #7ccf00);
-  --color-status-rose: light-dark(#ffccd3, #4d021799);
-  --color-status-rose-ink: light-dark(#a50036, #ff2056);
-  --color-status-yellow: light-dark(#fff085, #43200399);
-  --color-status-yellow-ink: light-dark(#894b00, #f0b100);
-  --color-status-cyan: light-dark(#a2f4fd, #05344499);
-  --color-status-cyan-ink: light-dark(#005f78, #00d3f3);
-  --color-status-blue: light-dark(#bedbff, #16255799);
-  --color-status-blue-ink: light-dark(#193cb8, #8ec5ff);
-  --color-status-purple: light-dark(#f3e8ff, #5a168b80);
-  --color-status-purple-ink: light-dark(#9810fa, #dab2ff);
   --color-kbd: light-dark(#d4d4d4, #404040);
   --color-kbd-subtle: light-dark(#ebebeb, #404040);
   --color-kbd-ink: light-dark(#737373, #a1a1a1);
-  --color-segmented: light-dark(#f7f7f7, #121212);
-  --color-thumb-subtle: #f7f7f7;
-  --color-switch-chip-from: light-dark(#ffffff, #262626);
-  --color-switch-chip-to: light-dark(#f7f7f7, #262626);
-  --color-switch-chip-on-from: color-mix(
-    in oklab,
-    oklch(62.3% 0.214 259.815) 63%,
-    oklch(54.6% 0.245 262.881)
-  );
-  --color-switch-chip-on-to: color-mix(
-    in oklab,
-    oklch(54.6% 0.245 262.881) 16%,
-    oklch(48.8% 0.243 264.376)
-  );
-  --shadow-2xs: 0 1px 0 0 light-dark(#0000000d, #00000029);
   --shadow-control: 0 1px 2px 0 light-dark(#0000000d, #0000002e);
-  --shadow-checked:
-    inset 0 2px 0 0 #ffffff40, inset 0 0 0 1px var(--color-accent);
   --ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
-  --animate-check-draw: check-draw 200ms var(--ease-draw) both;
   --animate-sweep: sweep 1.6s var(--ease-draw) infinite;
-  --animate-countdown: countdown 5s linear forwards;
   /* BoardUI's chrome: the sidebar's lift and white rim, the pill tab's
      blue, and a hover that shows on the grey panels. */
   --shadow-sidebar:
     0 1px 0 0 light-dark(#00000005, #0000001a),
     0 1px 12px 0 light-dark(#0000000f, #00000029),
     0 0 1px 0 light-dark(#00000052, #0000006b);
-  --shadow-card: 0 1px 1px 0 light-dark(#0000000d, #00000024);
   --color-rim: light-dark(#ffffff, #27272a);
   --color-pill: light-dark(#eff6ff, #16245699);
   --color-panel-hover: light-dark(#ebebeb99, #262626);
   /* BoardUI's KPI and page-title sizes, which the kit doesn't have yet. */
-  --text-display-medium: 28px;
-  --text-display-medium--line-height: 34px;
-  --text-display-medium--font-weight: 500;
   --text-title-1-medium: 24px;
   --text-title-1-medium--line-height: 30px;
   --text-title-1-medium--font-weight: 500;
-  --text-title-2-medium: 20px;
-  --text-title-2-medium--line-height: 26px;
-  --text-title-2-medium--font-weight: 500;
-  --text-headline-semibold: 16px;
-  --text-headline-semibold--line-height: 22px;
-  --text-headline-semibold--font-weight: 600;
   --text-body-regular: 14px;
   --text-body-regular--line-height: 20px;
   --text-body-regular--font-weight: 400;
@@ -135,9 +69,6 @@
   --text-body-2-regular: 13px;
   --text-body-2-regular--line-height: 18px;
   --text-body-2-regular--font-weight: 400;
-  --text-body-2-medium: 13px;
-  --text-body-2-medium--line-height: 18px;
-  --text-body-2-medium--font-weight: 500;
   --text-caption-1-regular: 12px;
   --text-caption-1-regular--line-height: 16px;
   --text-caption-1-regular--letter-spacing: 0.15px;
@@ -150,28 +81,12 @@
   --text-caption-1-semibold--line-height: 16px;
   --text-caption-1-semibold--letter-spacing: 0.15px;
   --text-caption-1-semibold--font-weight: 600;
-  @keyframes check-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
   @keyframes sweep {
     from {
       translate: -100%;
     }
     to {
       translate: 250%;
-    }
-  }
-  @keyframes countdown {
-    from {
-      transform: scaleX(1);
-    }
-    to {
-      transform: scaleX(0);
     }
   }
 }

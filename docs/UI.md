@@ -133,7 +133,6 @@ Sizes are defined by role in `@theme`, and Tailwind's own sizes (`text-sm`, `tex
 - `text-code` (13px): code blocks, tool output, diffs, terminals.
 - `text-read` (16px, 1.65): the conversation (agent replies, your prompts, the composer) and touch inputs, since iOS zooms below 16px.
 - `text-display` (22px): one big number or title per screen.
-- `text-greeting` (32px): the greeting over the new session composer, in `font-reading`.
 - `font-ui` (Atkinson Hyperlegible Next, built for legibility and narrower than Lexend, so rows fit more) for the app, `font-reading` (Libron, a book face) for what the agent writes (`.markdown`), and `font-mono` (Atkinson Hyperlegible Mono, the same family) for code, paths, diffs and terminals. Fonts are self-hosted in `public/fonts/`. Tables in replies stay in `font-ui`, and Markdown headings scale in `em`.
 - The `bica/type-tokens` lint rule (`lint/bica.js`) fails on removed Tailwind names and raw sizes like `text-[13px]`. A new role goes in `@theme` and here, not inline.
 
@@ -173,8 +172,6 @@ In `App.css`:
 - `stream-in`: a block of a streaming reply fading (and unblurring) in, laid out like `contents`.
 - `cell`: a cell of a field or meter. A new fill sweeps through cell by cell (`--i` is its index), and `data-busy` makes it breathe in a wave while work runs (a fade under reduced motion, since it's progress).
 - `animate-grow`: a bar growing up from its base on first view (the days of a sparkline).
-- `rise-in`: rows of a summary arriving one after another on first view. Set `--i` to the row's place.
-- `animate-chip-in`: a filter chip arriving, fading and growing in a little.
 - `animate-breathe`: a halo swelling around a dot that waits on you (a session asking a question). It is `motion-safe` only, since the ring shape already says it.
 - `animate-ray`: the rays of the `Spinner`, lit one after another, so it turns without rotating.
 - `animate-steam` and `animate-fill`: the working cup's wisps rising one after another, and the cup filling from the bottom.

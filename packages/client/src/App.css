@@ -230,10 +230,6 @@
   /* One big number or one page title per screen. */
   --text-display: 22px;
   --text-display--line-height: 1.25;
-  /* The greeting over the new session composer, big enough to balance its
-     full-width box. */
-  --text-greeting: 32px;
-  --text-greeting--line-height: 1.2;
 
   /* A halo swelling and fading around a dot that waits on you (a session
      asking a question), after affectUI's Agent Inbox. */
@@ -312,16 +308,6 @@
     to {
       opacity: 0;
       transform: scaleY(1);
-    }
-  }
-
-  /* A filter chip arriving: fades and grows in a little. */
-  --animate-chip-in: chip-in 200ms var(--ease-out) backwards;
-
-  @keyframes chip-in {
-    from {
-      opacity: 0;
-      scale: 0.95;
     }
   }
 
@@ -538,32 +524,6 @@
     @starting-style {
       translate: 0 4px;
     }
-  }
-}
-
-/* Rows of a summary arriving one after another on first view (after
-   affectUI's Change Summary, shortened: 60ms, then 40ms per row up to the
-   eighth, so a long list doesn't keep arriving for seconds). Set --i to the
-   row's place, 0 for rows that turn up later. Fades only under reduced
-   motion. */
-@utility rise-in {
-  animation: rise-in-fade 240ms var(--ease-out)
-    calc(60ms + min(var(--i, 0), 8) * 40ms) backwards;
-  @variant motion-safe {
-    animation-name: rise-in;
-    animation-duration: 300ms;
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    translate: 0 4px;
-  }
-}
-@keyframes rise-in-fade {
-  from {
-    opacity: 0;
   }
 }
 
