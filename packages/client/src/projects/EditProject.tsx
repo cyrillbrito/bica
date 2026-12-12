@@ -4,7 +4,7 @@ import { updateProject, useProjects } from './projects';
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
-import { Field } from '../ui/Field';
+import { TextField } from '@bica/ui/text-field/TextField';
 import { errorText } from '../ui/errors';
 
 let dialog: HTMLDialogElement | undefined;
@@ -77,7 +77,7 @@ export default function EditProject() {
         >
           <bdi>{project()?.path}</bdi>
         </p>
-        <Field label="Name" value={name()} onInput={setName} required />
+        <TextField label="Name" value={name()} onInput={setName} required />
       </form>
     </Dialog>
   );

@@ -18,7 +18,8 @@ import {
   addRowClass,
   addTileClass,
 } from '@bica/ui/settings-card/SettingsCard';
-import { Field, checkKey } from '../ui/Field';
+import { TextField } from '@bica/ui/text-field/TextField';
+import { checkKey } from './keys';
 import { ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
@@ -566,7 +567,7 @@ function Panel(props: {
                 setTried(false);
               }}
             >
-              <Field
+              <TextField
                 label={prompt().message}
                 type={prompt().type === 'secret' ? 'password' : 'text'}
                 placeholder={prompt().placeholder ?? undefined}

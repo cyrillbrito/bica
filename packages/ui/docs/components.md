@@ -30,6 +30,7 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `Badge` | none | chip |
 | `Kbd` | none | kbd |
 | `Alert` | none | notification, set flat in the page |
+| `TextField` | Field, Input | the input's label and hint, with affectUI's check |
 | `SettingsCard`, `SettingsRow`, `SettingsToggle`, `addRowClass`, `addTileClass`, `valueClass` | none | the grey tray holding a white card, from the home page's widgets |
 | `listClass`, `rowClass`, `noteClass` (`list/`) | none | the card recipe, as a list of rows on a page |
 

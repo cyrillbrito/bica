@@ -11,7 +11,7 @@ import {
 } from '@bica/ui/settings-card/SettingsCard';
 import Alert from '../../ui/Alert';
 import { Button } from '../../ui/Button';
-import Input from '../../ui/Input';
+import { Input } from '@bica/ui/input/Input';
 import ModelFavorites from '../../models/ModelFavorites';
 import ModelPicker from '../../models/ModelPicker';
 import ServerCard from '../ServerCard';
@@ -261,10 +261,9 @@ function Dreams() {
         >
           <Input
             type="time"
-            class="h-8 rounded-lg"
+            size="small"
             value={settings().dreamTime}
-            onChange={(e) => {
-              const time = e.currentTarget.value;
+            onValueChange={(time: string) => {
               if (time) void updateSettings({ dreamTime: time });
             }}
             aria-label="Dream time"

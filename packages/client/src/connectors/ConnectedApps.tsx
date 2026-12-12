@@ -8,7 +8,8 @@ import {
   addRowClass,
   addTileClass,
 } from '@bica/ui/settings-card/SettingsCard';
-import { Field, checkKey } from '../ui/Field';
+import { TextField } from '@bica/ui/text-field/TextField';
+import { checkKey } from '../models/keys';
 import { errorText } from '../ui/errors';
 import { CloseIcon, ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { isTouch } from '../ui/layout';
@@ -274,7 +275,7 @@ function KeyForm() {
   };
   return (
     <form class="flex flex-col gap-2 px-3.5 py-3" onSubmit={save}>
-      <Field
+      <TextField
         label="Composio project API key"
         type="password"
         placeholder="ak_…"

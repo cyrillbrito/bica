@@ -10,7 +10,7 @@ import {
 } from '../requests/RequestCard';
 import { Button } from '../ui/Button';
 import { CheckMark } from '../ui/CheckMark';
-import Input from '../ui/Input';
+import { Input } from '@bica/ui/input/Input';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import { QuestionIcon } from '@bica/ui/icons/icons';
 
@@ -195,11 +195,11 @@ export default function QuestionCard(props: {
                     }}
                   </For>
                   <Input
-                    class="h-10 rounded-lg px-2.5 touch:h-11"
+                    class="touch:h-11"
                     placeholder="Your own answer, or a note…"
                     aria-label={`Your answer to: ${q().question}`}
                     value={notes()[i] ?? ''}
-                    onInput={(e) => write(i, e.currentTarget.value)}
+                    onValueChange={(value: string) => write(i, value)}
                   />
                 </div>
               </fieldset>

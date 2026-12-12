@@ -9,8 +9,8 @@ import {
   addTileClass,
 } from '@bica/ui/settings-card/SettingsCard';
 import { errorText } from '../ui/errors';
-import Input from '../ui/Input';
-import TextArea from '../ui/TextArea';
+import { Input } from '@bica/ui/input/Input';
+import { Textarea } from '@bica/ui/textarea/Textarea';
 import { PlusIcon } from '@bica/ui/icons/icons';
 
 type Server = {
@@ -260,12 +260,12 @@ export default function McpServers() {
                 <label class="flex min-w-0 flex-col gap-1 text-meta">
                   After signing in, paste the full URL of the page you land on.
                   <Input
-                    class="h-8"
+                    size="small"
                     type="url"
                     required
                     value={callback()}
                     autocomplete="off"
-                    onInput={(event) => setCallback(event.currentTarget.value)}
+                    onValueChange={(value: string) => setCallback(value)}
                   />
                 </label>
                 <div class="flex flex-wrap gap-1">
@@ -359,24 +359,24 @@ export default function McpServers() {
           <label class="flex flex-col gap-1 text-meta">
             Name
             <Input
-              class="h-8"
+              size="small"
               value={name()}
               required
               disabled={original() !== null || !!busy()}
-              onInput={(event) => setName(event.currentTarget.value)}
+              onValueChange={(value: string) => setName(value)}
               autocomplete="off"
             />
           </label>
           <label class="flex min-w-0 flex-col gap-1 text-meta">
             Configuration (JSON)
-            <TextArea
-              framed
-              class="min-h-40 max-h-96 w-full p-2 font-mono text-code"
+            <Textarea
+              autoResize
+              class="w-full [&_textarea]:max-h-96 [&_textarea]:min-h-40 [&_textarea]:font-mono [&_textarea]:text-code"
               value={config()}
               required
               disabled={!!busy()}
               spellcheck={false}
-              onInput={(event) => setConfig(event.currentTarget.value)}
+              onValueChange={(value: string) => setConfig(value)}
             />
           </label>
           <p class="text-meta text-muted">

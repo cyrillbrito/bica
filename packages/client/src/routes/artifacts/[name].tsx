@@ -19,7 +19,7 @@ import { paths } from '../../router';
 import { IconButton } from '../../ui/Button';
 import { MenuButton } from '../../ui/ContextMenu';
 import Empty from '../../ui/Empty';
-import Select from '../../ui/Select';
+import { Select } from '@bica/ui/select/Select';
 import { Segmented, segmentClass } from '../../ui/Segmented';
 import {
   ArtifactIcon,
@@ -81,23 +81,15 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
                 {/* On the phone these two go into the ⋯ menu. */}
                 <div class="contents max-md:hidden">
                   <Select
-                    title="Theme"
+                    size="sm"
                     aria-label="Theme"
-                    onChange={(e) => setArtifactTheme(e.currentTarget.value)}
-                  >
-                    <For each={artifacts().themes}>
-                      {(t) => (
-                        // `selected`, not the select's `value`, which is set
-                        // before the options exist.
-                        <option
-                          value={t.id}
-                          selected={t.id === artifactTheme()}
-                        >
-                          {t.label}
-                        </option>
-                      )}
-                    </For>
-                  </Select>
+                    items={artifacts().themes.map((t) => ({
+                      value: t.id,
+                      label: t.label,
+                    }))}
+                    value={artifactTheme()}
+                    onValueChange={setArtifactTheme}
+                  />
                   <Segmented class="mr-1">
                     <For each={MODES}>
                       {(m) => (

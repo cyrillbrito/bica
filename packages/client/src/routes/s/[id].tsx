@@ -407,7 +407,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
               id={props.params.id!}
               value={summary()?.title ?? ''}
               onClose={() => setRenaming(false)}
-              class="-mx-1.5 max-w-120 py-0.5 font-semibold"
+              class="-mx-1.5 max-w-120 [&_input]:font-semibold"
             />
           </Show>
         </Show>

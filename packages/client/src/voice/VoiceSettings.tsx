@@ -1,9 +1,9 @@
-import { For } from 'solid-js';
+import { For, untrack } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
 import { SettingsCard, SettingsRow } from '@bica/ui/settings-card/SettingsCard';
 import { Segmented, segmentClass } from '../ui/Segmented';
-import TextArea from '../ui/TextArea';
+import { Textarea } from '@bica/ui/textarea/Textarea';
 
 const SPEEDS = [
   { label: 'Slow', value: 0.75 },
@@ -47,11 +47,12 @@ export default function VoiceSettings() {
             Added to what the voice is told: a language, a pace, a role.
           </span>
         </span>
-        <TextArea
+        <Textarea
           rows="3"
-          framed
-          class="max-h-60 min-h-20 px-3 py-2.5"
-          value={voice().instructions}
+          autoResize
+          class="[&_textarea]:max-h-60 [&_textarea]:min-h-20"
+          // Read once: a settings update must not wipe what's being typed.
+          defaultValue={untrack(() => voice().instructions)}
           placeholder="E.g. I'm learning French. Talk with me yourself in simple French, speak slowly with clear pauses, and gently correct my mistakes."
           onChange={(e) =>
             void updateSettings({

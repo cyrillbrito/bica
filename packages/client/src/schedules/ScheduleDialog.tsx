@@ -7,9 +7,9 @@ import { paths } from '../router';
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
-import Input from '../ui/Input';
+import { Input } from '@bica/ui/input/Input';
 import { Segmented, segmentClass } from '../ui/Segmented';
-import Select from '../ui/Select';
+import { Select } from '@bica/ui/select/Select';
 import { errorText } from '../ui/errors';
 import { toast } from '../ui/Toast';
 import { createSchedule } from './schedules';
@@ -198,9 +198,10 @@ export default function ScheduleDialog(props: {
           fallback={
             <Input
               type="datetime-local"
-              class="h-8 self-start rounded-lg"
+              size="small"
+              class="self-start"
               value={at()}
-              onInput={(e) => setAt(e.currentTarget.value)}
+              onValueChange={(value: string) => setAt(value)}
               aria-label="Date and time"
               required
             />
@@ -208,42 +209,42 @@ export default function ScheduleDialog(props: {
         >
           <div class="flex flex-wrap items-center gap-2">
             <Select
+              size="sm"
+              items={REPEATS.map((r) => ({ value: r.id, label: r.label }))}
               value={repeat()}
-              onChange={(e) => setRepeat(e.currentTarget.value as Repeat)}
+              onValueChange={(v) => setRepeat(v as Repeat)}
               aria-label="How often"
-            >
-              <For each={REPEATS}>
-                {(r) => <option value={r.id}>{r.label}</option>}
-              </For>
-            </Select>
+            />
             <Show when={repeat() === 'weekly'}>
               <Select
+                size="sm"
+                items={DAYS.map((d, i) => ({
+                  value: String((i + 1) % 7),
+                  label: d,
+                }))}
                 value={weekday()}
-                onChange={(e) => setWeekday(e.currentTarget.value)}
+                onValueChange={setWeekday}
                 aria-label="Day"
-              >
-                <For each={DAYS}>
-                  {(d, i) => <option value={String((i() + 1) % 7)}>{d}</option>}
-                </For>
-              </Select>
+              />
             </Show>
             <Show
               when={repeat() === 'cron'}
               fallback={
                 <Input
                   type="time"
-                  class="h-8 rounded-lg"
+                  size="small"
                   value={clock()}
-                  onInput={(e) => setClock(e.currentTarget.value)}
+                  onValueChange={(value: string) => setClock(value)}
                   aria-label="Time"
                   required
                 />
               }
             >
               <Input
-                class="h-8 flex-1 rounded-lg font-mono"
+                size="small"
+                class="flex-1 [&_input]:font-mono"
                 value={cron()}
-                onInput={(e) => setCron(e.currentTarget.value)}
+                onValueChange={(value: string) => setCron(value)}
                 placeholder="0 8 * * 1-5"
                 aria-label="Cron expression"
                 required

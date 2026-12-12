@@ -16,8 +16,8 @@ import {
 import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
-import { Field } from '../ui/Field';
-import TextArea from '../ui/TextArea';
+import { TextField } from '@bica/ui/text-field/TextField';
+import { Textarea } from '@bica/ui/textarea/Textarea';
 import { DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
@@ -229,7 +229,7 @@ export default function BotDialog() {
           class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 *:shrink-0"
           onSubmit={save}
         >
-          <Field
+          <TextField
             label="Name"
             value={name()}
             onInput={setName}
@@ -265,7 +265,7 @@ export default function BotDialog() {
               </For>
             </div>
           </fieldset>
-          <Field
+          <TextField
             label="Workspace"
             value={workspace()}
             onInput={setWorkspace}
@@ -273,7 +273,7 @@ export default function BotDialog() {
             hint="The folder that holds your projects. Sessions it starts outside a project run here."
             required
           />
-          <Field
+          <TextField
             label="Home"
             value={home()}
             onInput={setHome}
@@ -288,16 +288,16 @@ export default function BotDialog() {
                     {FILE_LABELS[k]}{' '}
                     <span class="font-normal text-muted">{BOT_FILES[k]}</span>
                   </label>
-                  <TextArea
+                  <Textarea
                     id={`bot-file-${k}`}
                     aria-describedby={`bot-file-${k}-hint`}
-                    framed
-                    class="max-h-80 min-h-20 px-2.5 py-2"
+                    autoResize
+                    class="[&_textarea]:max-h-80 [&_textarea]:min-h-20"
                     value={files()[k]}
                     disabled={!loaded()}
                     placeholder={loaded() ? 'Empty' : 'Reading…'}
-                    onInput={(e) =>
-                      setFiles({ ...files(), [k]: e.currentTarget.value })
+                    onValueChange={(value: string) =>
+                      setFiles({ ...files(), [k]: value })
                     }
                   />
                   <p id={`bot-file-${k}-hint`} class="text-meta text-muted">

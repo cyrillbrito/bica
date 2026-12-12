@@ -13,7 +13,7 @@ import Alert from '../ui/Alert';
 import { Button } from '../ui/Button';
 import Chevron from '../ui/Chevron';
 import { Dialog, dialogBody } from '../ui/Dialog';
-import Input from '../ui/Input';
+import { Input } from '@bica/ui/input/Input';
 import Summary from '../ui/Summary';
 import { errorText } from '../ui/errors';
 
@@ -279,7 +279,8 @@ function Compact(props: { id: string; usage: ContextUsage }) {
       >
         <Input
           ref={(el) => (focus = el)}
-          class="h-8 min-w-0 flex-1 touch:h-11"
+          size="small"
+          class="min-w-0 flex-1 touch:h-11"
           placeholder="What to keep (optional)"
         />
         <Button

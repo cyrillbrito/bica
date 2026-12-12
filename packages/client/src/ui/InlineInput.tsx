@@ -1,6 +1,6 @@
 import { onSettled, untrack } from 'solid-js';
 
-import Input from './Input';
+import { Input } from '@bica/ui/input/Input';
 
 /**
  * Renames something in place (a session title, a branch). Enter or leaving
@@ -37,9 +37,10 @@ export default function InlineInput(props: {
 
   return (
     <Input
-      ref={(el) => (input = el)}
+      ref={(el: HTMLInputElement) => (input = el)}
+      size="small"
       // Read once: a value arriving mid-edit must not wipe what's typed.
-      value={untrack(() => props.value)}
+      defaultValue={untrack(() => props.value)}
       maxlength={props.maxlength}
       aria-label={props.label}
       enterkeyhint="done"
@@ -47,7 +48,7 @@ export default function InlineInput(props: {
       autocorrect={props.code ? 'off' : undefined}
       // A string: Solid drops a false attribute, which leaves spellcheck on.
       spellcheck={props.code ? 'false' : undefined}
-      class={['flex-1', props.class]}
+      class={props.class ? `flex-1 ${props.class}` : 'flex-1'}
       onKeyDown={(e) => {
         if (e.key === 'Enter') {
           e.preventDefault();

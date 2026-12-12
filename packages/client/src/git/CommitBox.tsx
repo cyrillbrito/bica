@@ -4,7 +4,6 @@ import { Show, createSignal, onCleanup } from 'solid-js';
 import { arrive } from '../ui/arrive';
 import Alert from '../ui/Alert';
 import { Button, IconButton } from '../ui/Button';
-import TextArea from '../ui/TextArea';
 import Chevron from '../ui/Chevron';
 import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
 import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
@@ -166,12 +165,12 @@ export default function CommitBox(props: {
           drafting() ? 'border-line-strong' : 'border-line',
         ]}
       >
-        <TextArea
+        <textarea
           ref={(el) => (box = el)}
           name="message"
           rows="2"
           aria-label="Commit message"
-          class="max-h-60 min-h-13 px-3 pt-2.5 pb-1"
+          class="max-h-60 min-h-13 resize-none bg-transparent px-3 pt-2.5 pb-1 leading-snug text-fg outline-none [field-sizing:content] placeholder:text-muted touch:text-read"
           placeholder={
             drafting() && !message()
               ? 'Writing a message…'

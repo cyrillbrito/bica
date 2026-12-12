@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 
-import Input from './Input';
+import { Input } from '@bica/ui/input/Input';
 
 // Literal classes, so Tailwind sees them: where it opens from its button,
 // and which corner it grows from.
@@ -81,7 +81,8 @@ export function PopoverSearch(props: {
     <div class="border-b border-line p-1.5">
       <Input
         ref={props.ref}
-        class="h-8 w-full touch:h-11"
+        size="small"
+        class="w-full touch:h-11"
         type="search"
         aria-label={props.label}
         role={props.controls ? 'combobox' : undefined}
@@ -92,7 +93,7 @@ export function PopoverSearch(props: {
         value={props.value}
         autocomplete="off"
         spellcheck="false"
-        onInput={(e) => props.onInput(e.currentTarget.value)}
+        onValueChange={(value: string) => props.onInput(value)}
         onKeyDown={(e) => props.onKeyDown?.(e)}
       />
     </div>

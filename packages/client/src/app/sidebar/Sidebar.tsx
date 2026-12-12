@@ -405,7 +405,7 @@ function TreeSession(props: {
             id={s().id}
             value={s().title}
             onClose={() => setRenaming(null)}
-            class="h-7 py-0.5"
+            class="min-w-0"
           />
         </div>
       }
@@ -638,7 +638,7 @@ function ArchivedList(props: { data: Data; projectKey: string }) {
                     id={s().id}
                     value={s().title}
                     onClose={() => setRenaming(null)}
-                    class="h-7 py-0.5"
+                    class="min-w-0"
                   />
                 </div>
               }
