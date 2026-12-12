@@ -4,7 +4,7 @@ import type { WorkspaceRef } from '@bica/shared/protocol';
 import type { Open } from '../files/files';
 import { asList, toggleAsList } from '../files/ChangeList';
 import { Button } from '@bica/ui/button/Button';
-import Empty from '../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { CommitIcon, ListIcon, TreeIcon } from '@bica/ui/icons/icons';
 import { useGitStatus } from './git';
 import GitPanel from './GitPanel';

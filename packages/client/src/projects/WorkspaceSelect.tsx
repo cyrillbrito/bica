@@ -2,7 +2,7 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Project, Workspace } from '@bica/shared/protocol';
 
 import { buttonClass } from '@bica/ui/button/Button';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import {
   BranchIcon,
   CheckIcon,

@@ -9,7 +9,7 @@ import ProposalMeta from '../../dreams/ProposalMeta';
 import { useProposals } from '../../dreams/dreams';
 import TopBar from '../../app/TopBar';
 import { paths } from '../../router';
-import Empty from '../../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { MoonIcon } from '@bica/ui/icons/icons';
 
 /** One proposal: its message and why over its whole diff, full size. */

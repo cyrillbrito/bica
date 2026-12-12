@@ -6,7 +6,7 @@ import ParentStrip from '../../orchestration/ParentStrip';
 import TerminalView from '../../terminals/TerminalView';
 import TopBar from '../../app/TopBar';
 import { MenuButton } from '../../ui/ContextMenu';
-import Empty from '../../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { Badge } from '@bica/ui/badge/Badge';
 import { RestoreIcon, CloseIcon, TerminalIcon } from '@bica/ui/icons/icons';
 import { toast } from '../../ui/Toast';

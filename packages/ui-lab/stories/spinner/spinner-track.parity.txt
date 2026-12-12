@@ -1,3 +1,37 @@
 # spinner-track: what differs from BoardUI, apart from what parts.ts accepts.
-# 0 accepted. Sheets: light-desktop 0.0%, dark-desktop 0.0%, in screenshots/parity/spinner-track/.
+# 0 accepted. Sheets: light-desktop 5.3%, dark-desktop 5.1%, in screenshots/parity/spinner-track/.
 
+light-desktop [0] glyph.ink: ref -  ours rgba(43,127,255,1)
+light-desktop [1] glyph.ink: ref -  ours rgba(10,10,10,1)
+light-desktop [2] glyph.ink: ref -  ours rgba(115,115,115,1)
+light-desktop paint span: only in BoardUI, 61.84×61.84 at 401.08,269.08
+light-desktop paint span #2: only in BoardUI, 61.84×61.84 at 449.08,269.08
+light-desktop paint span #3: only in BoardUI, 61.84×61.84 at 497.08,269.08
+light-desktop paint span #4: only in BoardUI, 37.18×37.18 at 413.41,281.41
+light-desktop paint span #5: only in BoardUI, 37.18×37.18 at 461.41,281.41
+light-desktop paint span #6: only in BoardUI, 37.18×37.18 at 509.41,281.41
+light-desktop paint span #7: only in BoardUI, 24×24 at 420,288
+light-desktop paint span #8: only in BoardUI, 24×24 at 420,288
+light-desktop paint span #9: only in BoardUI, 2.5×2.5 at 430.75,288
+light-desktop paint span #10: only in BoardUI, 24×24 at 468,288
+light-desktop paint span #11: only in BoardUI, 2.5×2.5 at 478.75,288
+light-desktop paint span #12: only in BoardUI, 24×24 at 516,288
+light-desktop paint span #13: only in BoardUI, 24×24 at 516,288
+light-desktop paint span #14: only in BoardUI, 2.5×2.5 at 526.75,288
+dark-desktop [0] glyph.ink: ref -  ours rgba(43,127,255,1)
+dark-desktop [1] glyph.ink: ref -  ours rgba(250,250,250,1)
+dark-desktop [2] glyph.ink: ref -  ours rgba(115,115,115,1)
+dark-desktop paint span: only in BoardUI, 61.84×61.84 at 401.08,269.08
+dark-desktop paint span #2: only in BoardUI, 61.84×61.84 at 449.08,269.08
+dark-desktop paint span #3: only in BoardUI, 61.84×61.84 at 497.08,269.08
+dark-desktop paint span #4: only in BoardUI, 37.18×37.18 at 413.41,281.41
+dark-desktop paint span #5: only in BoardUI, 37.18×37.18 at 461.41,281.41
+dark-desktop paint span #6: only in BoardUI, 37.18×37.18 at 509.41,281.41
+dark-desktop paint span #7: only in BoardUI, 24×24 at 420,288
+dark-desktop paint span #8: only in BoardUI, 24×24 at 420,288
+dark-desktop paint span #9: only in BoardUI, 2.5×2.5 at 430.75,288
+dark-desktop paint span #10: only in BoardUI, 24×24 at 468,288
+dark-desktop paint span #11: only in BoardUI, 2.5×2.5 at 478.75,288
+dark-desktop paint span #12: only in BoardUI, 24×24 at 516,288
+dark-desktop paint span #13: only in BoardUI, 24×24 at 516,288
+dark-desktop paint span #14: only in BoardUI, 2.5×2.5 at 526.75,288

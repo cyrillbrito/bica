@@ -98,7 +98,6 @@
   --color-running: light-dark(#467a00, #7ccf00);
   --color-danger: light-dark(#d70010, #ff6467);
   --color-merged: light-dark(#8451c9, #a78bfa);
-  --color-danger-ink: light-dark(#a92321, #ffa2a2);
   --color-merged-ink: light-dark(#6938a7, #c4b4ff);
   /* Diff lines: blue and orange instead of green and red, which many
      colorblind people can't tell apart (GitHub's colorblind palette). */
@@ -161,13 +160,8 @@
 
   /* The kit's theme has the roles text-meta (12px, the floor), text-ui
      (14px, the body), text-code (13px), and text-read (16px, the
-     conversation and touch inputs). */
-  /* A page's title, in its header. */
-  --text-title: 20px;
-  --text-title--line-height: 26px;
-  /* One big number or greeting per screen. */
-  --text-display: 24px;
-  --text-display--line-height: 30px;
+     conversation and touch inputs), and Bica's text-title and
+     text-display, the page title and the one big number. */
 
   /* A halo swelling and fading around a dot that waits on you (a session
      asking a question), after affectUI's Agent Inbox. */
@@ -199,29 +193,6 @@
     }
     4% {
       rotate: 6deg;
-    }
-  }
-
-  /* The eight rays of the thinking pill, lit one after another. */
-  --animate-ray: ray 800ms linear infinite;
-
-  @keyframes ray {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0.18;
-    }
-  }
-
-  --animate-shimmer: shimmer 2s linear infinite;
-
-  @keyframes shimmer {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: 0 0;
     }
   }
 }
@@ -329,21 +300,6 @@
     scale: 0.97;
     background-color: var(--color-active);
   }
-}
-
-/* Work in progress: a highlight sweeps across the text. Kept under reduced
-   motion on purpose; it's the only sign the agent is still working. */
-@utility shimmer {
-  background: linear-gradient(
-      90deg,
-      var(--color-muted) 35%,
-      var(--color-fg) 50%,
-      var(--color-muted) 65%
-    )
-    0 0 / 250% 100%;
-  background-clip: text;
-  color: transparent;
-  animation: var(--animate-shimmer);
 }
 
 /* Rendered Markdown (markdown/Markdown.tsx). Blocks are flex items,

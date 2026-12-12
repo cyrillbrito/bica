@@ -7,7 +7,7 @@ import { pushQueued, withdrawQueued } from './sessions';
 import type { ComposerApi } from './Composer';
 import { Button } from '@bica/ui/button/Button';
 import { ArrowDownIcon, PushIcon, QueueIcon } from '@bica/ui/icons/icons';
-import { Spinner } from '../ui/Spinner';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 import { errorText } from '../ui/errors';
 import { queuedLeft } from './queue-glide';
 
@@ -92,7 +92,7 @@ export default function Queue(props: {
                   }
                 >
                   {pending() ? (
-                    <Spinner />
+                    <SpinnerGlyph />
                   ) : steer() ? (
                     <PushIcon />
                   ) : (

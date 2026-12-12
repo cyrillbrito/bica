@@ -8,7 +8,7 @@ import {
   untrack,
 } from 'solid-js';
 
-import { Spinner } from './Spinner';
+import { SpinnerGlyph } from '../spinner/Spinner';
 
 /**
  * "The agent is working": the spinner and a shimmering label, laid out by the
@@ -74,7 +74,7 @@ export function ThinkingLoader(props: {
   return (
     <span class="contents" data-done={props.done ? '' : undefined}>
       <span class="relative size-4 shrink-0" aria-hidden="true">
-        <Spinner
+        <SpinnerGlyph
           class={[
             'absolute inset-0 size-full transition-[opacity,scale,rotate] duration-200 ease-out',
             props.done && 'scale-60 -rotate-45 opacity-0',

@@ -8,7 +8,7 @@ import { useProjects } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { paths } from '../router';
 import { confirmAction } from '../ui/Confirm';
-import Empty from '../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { ClockIcon, DeleteIcon, SessionIcon } from '@bica/ui/icons/icons';
 import { listClass, noteClass, rowClass } from '@bica/ui/list/List';
 import { timeUntil } from '../ui/time';

@@ -22,12 +22,12 @@ Bica is a professional tool with a little warmth, never a cartoon. The warmth co
 
 - Tailwind v4 is configured in CSS, with no config file. `packages/client/src/App.css` imports the kit's `packages/ui/src/theme.css` (BoardUI's tokens, exactly), scans `packages/ui/src` with `@source`, and adds Bica's own tokens and overrides in its `@theme`. Reusable class groups are `@utility`.
 - Shared components come from `@bica/ui` (`packages/ui`), BoardUI's look on UI SDK's behavior. Read its [AGENTS.md](../packages/ui/AGENTS.md) before adding one. Platform features still come first inside it: `<dialog>`, `popover`, CSS anchor positioning, `<details>`, `field-sizing: content`, view transitions.
-- Components live in their feature's folder, such as `packages/client/src/sessions/`, and building blocks with no app knowledge (buttons, inputs, menus, toasts, icons) in `packages/client/src/ui/`.
+- Components live in their feature's folder, such as `packages/client/src/sessions/`, and building blocks with no app knowledge (buttons, inputs, menus, toasts, icons) in the component library, `packages/ui`, imported as `@bica/ui/<folder>/<Name>`. `packages/client/src/ui/` keeps only what holds app state or app knowledge, such as the per-device settings and the error reader.
 - Third-party views (`@pierre/diffs`, `@pierre/trees`) are themed through their CSS variables, not Tailwind classes. Files and diffs take their options from `packages/client/src/files/pierre.ts`, so a diff splits, numbers its lines, and themes the same everywhere, Markdown's code blocks included.
 
 ## Building blocks
 
-By job. Parts named `@bica/ui/...` come from the component library in `packages/ui`; the rest are still in `packages/client/src/ui/` while they move there. Reach for these before styling a raw `<button>` or `<input>`. If two places style the same control by hand, it belongs in the library.
+By job. Parts come from the component library in `packages/ui` (`@bica/ui/<folder>/<Name>`) unless the table names a client path. Reach for these before styling a raw `<button>` or `<input>`. If two places style the same control by hand, it belongs in the library.
 
 | Job | Parts |
 | --- | --- |
@@ -161,7 +161,7 @@ Hover and press take about 150ms, and panels and sheets at most 200ms. `ease-out
 - The hover fill of menus and option lists glides to the row under the pointer (`createHighlight`, built into `OptionList`), while keyboard moves land at once.
 - Sidebar rows glide to their new place when the order changes, as with a new session, one archived, or a filter picked (`createFlip`, also the ranked rows of a `Breakdown`), but not when switching sessions.
 - Toasts slide in from the top edge, stack with the older ones peeking out below, fan into a list on hover, focus, or a tap, and swipe away sideways or up.
-- Text the fast model writes in place, like a session title or a commit message, fades in with an accent tint that settles over about a second (`arrive` in `packages/client/src/ui/arrive.ts`, or `createArrival` for a ref that plays it on each change). Otherwise the swap is instant and easy to miss. The idea comes from [How I make apps feel premium](https://youtu.be/MXLF8b15GhQ), which starts with feedback for an AI summary.
+- Text the fast model writes in place, like a session title or a commit message, fades in with an accent tint that settles over about a second (`arrive` in `@bica/ui/motion/arrive`, or `createArrival` for a ref that plays it on each change). Otherwise the swap is instant and easy to miss. The idea comes from [How I make apps feel premium](https://youtu.be/MXLF8b15GhQ), which starts with feedback for an AI summary.
 - A prompt the agent takes slides from its queue line into the transcript (`sessions/queue-glide.ts`).
 
 ### Utilities

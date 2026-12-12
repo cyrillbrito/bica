@@ -1,10 +1,10 @@
 import { Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import Chevron from './Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import { AlertIcon } from '@bica/ui/icons/icons';
 import { CopyButton } from './CopyButton';
 import { readError } from './errors';
-import Summary from './Summary';
+import Summary from '@bica/ui/summary/Summary';
 
 /**
  * An error the user should read: what failed and, ideally, why. A message

@@ -1,6 +1,6 @@
 import { onSettled, untrack } from 'solid-js';
 
-import { Input } from '@bica/ui/input/Input';
+import { Input } from '../input/Input';
 
 /**
  * Renames something in place (a session title, a branch). Enter or leaving

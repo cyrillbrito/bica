@@ -57,11 +57,12 @@ test('stays busy while its action runs, shows the spinner, and ignores presses',
   await save.click();
   await expect.element(save).toHaveAttribute('aria-busy', 'true');
   await expect.element(save).toHaveAttribute('aria-disabled', 'true');
-  const spinner = save.element().querySelector('svg + span')!;
+  const spinner = save.element().querySelector('[data-spinner]')!;
   expect(getComputedStyle(spinner).display).not.toBe('none');
-  expect(getComputedStyle(save.element().querySelector('svg')!).display).toBe(
-    'none',
-  );
+  expect(
+    getComputedStyle(save.element().querySelector('svg:not([data-spinner])')!)
+      .display,
+  ).toBe('none');
   // Playwright waits for an aria-disabled button to enable, so force it.
   await save.click({ force: true });
   expect(presses).toBe(1);

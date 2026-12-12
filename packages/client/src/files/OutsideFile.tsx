@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo } from 'solid-js';
 
 import { request } from '../socket/socket';
-import Failed from '../ui/Failed';
+import Failed from '@bica/ui/failed/Failed';
 import { Button } from '@bica/ui/button/Button';
 import { DownloadIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import FilePreview, { previewKind } from './FilePreview';

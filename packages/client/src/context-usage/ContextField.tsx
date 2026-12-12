@@ -26,10 +26,10 @@ import {
 } from './context-usage';
 import { toast } from '../ui/Toast';
 import { buttonClass } from '@bica/ui/button/Button';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import { PruneIcon, CompactIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
-import { Spinner } from '../ui/Spinner';
-import { RollingNumber } from '../ui/RollingNumber';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
+import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
 
 // What the field shows, in the order it fills. Tool output is its own kind
 // because it's what pruning clears.
@@ -471,7 +471,7 @@ function Action(props: {
           <>
             <span class={['inline-flex', s !== 'idle' && 'swap-in']}>
               {s === 'busy' ? (
-                <Spinner />
+                <SpinnerGlyph />
               ) : s === 'done' ? (
                 <DrawnCheckIcon />
               ) : (

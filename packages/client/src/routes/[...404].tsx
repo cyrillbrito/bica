@@ -3,7 +3,7 @@ import { Title } from '@solidjs/meta';
 import { buttonClass } from '@bica/ui/button/Button';
 import TopBar from '../app/TopBar';
 import { paths } from '../router';
-import Empty from '../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { SearchIcon } from '@bica/ui/icons/icons';
 
 export default function NotFound() {

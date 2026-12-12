@@ -19,9 +19,9 @@ import ChangeList from '../files/ChangeList';
 import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
 import { Button } from '@bica/ui/button/Button';
-import { RollingNumber } from '../ui/RollingNumber';
+import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
 import { toast } from '../ui/Toast';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import { contextMenu, type MenuEntry } from '../ui/ContextMenu';
 import {
   ArrowDownIcon,

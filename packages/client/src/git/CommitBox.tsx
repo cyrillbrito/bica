@@ -1,10 +1,10 @@
 import type { JSX } from '@solidjs/web';
 import { Show, createSignal, onCleanup } from 'solid-js';
 
-import { arrive } from '../ui/arrive';
+import { arrive } from '@bica/ui/motion/arrive';
 import Alert from '../ui/Alert';
 import { Button } from '@bica/ui/button/Button';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
 import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';

@@ -13,8 +13,8 @@ import { useStepDetail } from './step-detail';
 import { createStopwatch, formatDuration } from '../ui/time';
 import type { Activity as ActivityData, Step } from '@bica/shared/transcript';
 import { StepsIcon, ThoughtIcon } from '@bica/ui/icons/icons';
-import Chevron from '../ui/Chevron';
-import { ThinkingLoader } from '../ui/ThinkingLoader';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { ThinkingLoader } from '@bica/ui/thinking-loader/ThinkingLoader';
 import ToolCalls, { LABEL, ROW, RowChevron } from './ToolCalls';
 
 // Finished groups this long load folded to their header.

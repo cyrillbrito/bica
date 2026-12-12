@@ -81,3 +81,10 @@ Some components have no BoardUI twin: Bica built them, and the app uses them whe
 - `OptionList` and `optionClass` are its rows, with a hover fill that glides from row to row.
 - `CheckMark` is the box or dot of a checkbox or radio row in a menu.
 - `reducedMotion()` (`src/motion/motion.tsx`) tells JS animations whether to run: `data-motion` on `<html>` wins over the system setting, as the `motion-safe` and `motion-reduce` variants do.
+- `Empty` and `Failed` fill a page or a panel with nothing to show, or a load that failed with a way to try again.
+- `PageHeader` and `PageBody` are a page's title row and its centred column.
+- `Strip` is a one-line notice above the composer, `Summary` the row of a `<details>`, and `Chevron` its arrow.
+- `InlineInput` edits a name in place, `RollingNumber` ticks a number to its new value, `Breakdown` is a stacked meter with its legend, and `ThinkingLoader` is the pill that shows a model thinking.
+- `Resizer` drags a column's edge, and `createDropZone` takes files dropped on an area.
+- The motion helpers are `createFlip` (rows glide to their new place, `src/motion/flip.tsx`) and `arrive` (`src/motion/arrive.tsx`), and `src/scroll/stick-to-bottom.tsx` keeps a growing list at its end on a spring.
+- `Spinner` keeps BoardUI's API and role, but draws Bica's eight rays in place of BoardUI's arc, a documented departure.

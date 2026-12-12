@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 
-import { ChevronIcon } from '@bica/ui/icons/icons';
+import { ChevronIcon } from '../icons/icons';
 
 /**
  * Points right, down when `open`. Inside `<details>`, pass a `group-open/*`

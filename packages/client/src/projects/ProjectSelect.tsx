@@ -7,7 +7,7 @@ import type { Project } from '@bica/shared/protocol';
 import { useSessions } from '../sessions/sessions';
 import { age } from '../ui/time';
 import { buttonClass } from '@bica/ui/button/Button';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import {
   BotIcon,
   CheckIcon,

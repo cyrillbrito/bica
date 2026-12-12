@@ -17,7 +17,7 @@ import {
 import TopBar from '../../app/TopBar';
 import { paths } from '../../router';
 import { MenuButton } from '../../ui/ContextMenu';
-import Empty from '../../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { Select } from '@bica/ui/select/Select';
 import {
   SegmentedControl,

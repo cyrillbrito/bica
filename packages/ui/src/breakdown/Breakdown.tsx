@@ -1,12 +1,12 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show, createMemo, createSignal } from 'solid-js';
 
-import { createFlip } from './flip';
-import { RollingNumber } from './RollingNumber';
+import { createFlip } from '../motion/flip';
+import { RollingNumber } from '../rolling-number/RollingNumber';
 import {
   SegmentedControl,
   SegmentedControlItem,
-} from '@bica/ui/segmented-control/SegmentedControl';
+} from '../segmented-control/SegmentedControl';
 
 export interface BreakdownItem {
   id: string;

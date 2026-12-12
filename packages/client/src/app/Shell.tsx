@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show } from 'solid-js';
 
 import { Drawer, DrawerContent } from '@bica/ui/drawer/Drawer';
-import Failed from '../ui/Failed';
+import Failed from '@bica/ui/failed/Failed';
 import {
   closeDrawer,
   drawer,
@@ -20,7 +20,7 @@ import {
   sidebarWidth,
   sliding,
 } from '../ui/layout';
-import Resizer from '../ui/Resizer';
+import Resizer from '@bica/ui/resizer/Resizer';
 import { reportError } from '../telemetry/telemetry';
 import { useCurrentWorkspace } from '../projects/projects';
 import { pageOf } from '../router';

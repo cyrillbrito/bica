@@ -8,7 +8,7 @@ import {
   valueClass,
 } from '@bica/ui/settings-card/SettingsCard';
 import { CopyButton } from '../ui/CopyButton';
-import Failed from '../ui/Failed';
+import Failed from '@bica/ui/failed/Failed';
 import { Badge } from '@bica/ui/badge/Badge';
 import { age, timeAgo } from '../ui/time';
 

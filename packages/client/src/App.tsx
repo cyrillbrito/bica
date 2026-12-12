@@ -8,7 +8,7 @@ import ContextMenu from './ui/ContextMenu';
 import Confirm from './ui/Confirm';
 import DataToggle from './app/DataToggle';
 import Toaster from './ui/Toast';
-import Failed from './ui/Failed';
+import Failed from '@bica/ui/failed/Failed';
 import EditProject from './projects/EditProject';
 import BotDialog from './bots/BotDialog';
 import ProjectPicker from './projects/ProjectPicker';

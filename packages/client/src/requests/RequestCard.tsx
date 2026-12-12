@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { Show, createEffect, createSignal, onSettled, untrack } from 'solid-js';
 
 import { reducedMotion } from '@bica/ui/motion/motion';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import { CheckIcon, CloseIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 
 /*

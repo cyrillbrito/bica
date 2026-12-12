@@ -6,7 +6,7 @@ import { buttonClass } from '@bica/ui/button/Button';
 import { openBotDialog } from '../../bots/BotDialog';
 import { openBot, useBot, useBotSession } from '../../bots/bots';
 import TopBar from '../../app/TopBar';
-import Empty from '../../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { BotIcon } from '@bica/ui/icons/icons';
 import { toast } from '../../ui/Toast';
 import { paths } from '../../router';

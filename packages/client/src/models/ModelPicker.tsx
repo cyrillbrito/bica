@@ -8,7 +8,7 @@ import type {
   ThinkingLevel,
 } from '@bica/shared/protocol';
 import { buttonClass } from '@bica/ui/button/Button';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import {
   NoMatches,

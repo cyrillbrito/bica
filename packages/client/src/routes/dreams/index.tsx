@@ -2,8 +2,8 @@ import { Title } from '@solidjs/meta';
 
 import ProposalList from '../../dreams/ProposalList';
 import TopBar from '../../app/TopBar';
-import PageBody from '../../ui/PageBody';
-import PageHeader from '../../ui/PageHeader';
+import PageBody from '@bica/ui/page/PageBody';
+import PageHeader from '@bica/ui/page/PageHeader';
 
 /** What dreams propose, to apply or dismiss (docs/dreams.md). */
 export default function DreamsPage() {

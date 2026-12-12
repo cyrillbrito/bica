@@ -9,7 +9,7 @@ import PullRequestBadge from '../../projects/PullRequestBadge';
 import TopBar from '../../app/TopBar';
 import NewSession from '../../sessions/NewSession';
 import { buttonClass } from '@bica/ui/button/Button';
-import Empty from '../../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { FolderIcon } from '@bica/ui/icons/icons';
 import { paths } from '../../router';
 import { workspaceName } from '../../projects/projects';

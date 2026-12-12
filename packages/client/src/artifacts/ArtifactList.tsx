@@ -2,7 +2,7 @@ import { For, Show } from 'solid-js';
 
 import { buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
-import Empty from '../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { ArtifactIcon, SessionIcon } from '@bica/ui/icons/icons';
 import { listClass, rowClass } from '@bica/ui/list/List';
 import { age, clockTime } from '../ui/time';

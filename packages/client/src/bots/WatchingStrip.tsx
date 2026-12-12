@@ -9,7 +9,7 @@ import { timeAgo } from '../ui/time';
 import { paths } from '../router';
 import StatusDot, { STATUS } from '../sessions/StatusDot';
 import { stored } from '../ui/stored';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 
 // Folded by default: one line above the transcript, which opens to the list.
 const [stripOpen, setStripOpen] = stored('watchingList', false);

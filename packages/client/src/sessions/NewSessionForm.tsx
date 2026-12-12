@@ -8,7 +8,7 @@ import ProjectSelect from '../projects/ProjectSelect';
 import WorkspaceSelect from '../projects/WorkspaceSelect';
 import StartComposer from './StartComposer';
 import { Button } from '@bica/ui/button/Button';
-import { Strip } from '../ui/Strip';
+import { Strip } from '@bica/ui/strip/Strip';
 import { ProviderIcon } from '@bica/ui/icons/icons';
 import { useTopicWhenReady } from '../socket/socket';
 import { paths } from '../router';

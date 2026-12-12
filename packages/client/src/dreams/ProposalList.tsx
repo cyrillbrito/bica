@@ -4,7 +4,7 @@ import type { DreamProposal } from '@bica/shared/protocol';
 import { useProjects } from '../projects/projects';
 import { buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
-import Empty from '../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import { MoonIcon } from '@bica/ui/icons/icons';
 import { listClass, rowClass } from '@bica/ui/list/List';
 import { useSettings } from '../settings';

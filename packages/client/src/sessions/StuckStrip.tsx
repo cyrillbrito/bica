@@ -1,5 +1,5 @@
 import { AlertIcon } from '@bica/ui/icons/icons';
-import { Strip } from '../ui/Strip';
+import { Strip } from '@bica/ui/strip/Strip';
 
 /**
  * On the composer's tray of a session whose work Pi Durable won't run because

@@ -8,10 +8,10 @@ import { compactHint, compactSession, isCompacting } from './context-usage';
 import { formatCost, formatTokens } from '../ui/format';
 import { formatDuration, tick } from '../ui/time';
 import ContextField, { percent } from './ContextField';
-import { Breakdown } from '../ui/Breakdown';
+import { Breakdown } from '@bica/ui/breakdown/Breakdown';
 import Alert from '../ui/Alert';
 import { Button } from '@bica/ui/button/Button';
-import Chevron from '../ui/Chevron';
+import Chevron from '@bica/ui/chevron/Chevron';
 import {
   Dialog,
   DialogBody,
@@ -19,7 +19,7 @@ import {
   DialogHeader,
 } from '@bica/ui/dialog/Dialog';
 import { Input } from '@bica/ui/input/Input';
-import Summary from '../ui/Summary';
+import Summary from '@bica/ui/summary/Summary';
 import { errorText } from '../ui/errors';
 
 export interface Spend {

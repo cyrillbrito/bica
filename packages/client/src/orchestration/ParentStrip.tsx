@@ -5,7 +5,7 @@ import BotMark from '../bots/BotMark';
 import { paths } from '../router';
 import { Button } from '@bica/ui/button/Button';
 import { DetachIcon, ParentIcon } from '@bica/ui/icons/icons';
-import { Strip } from '../ui/Strip';
+import { Strip } from '@bica/ui/strip/Strip';
 
 /**
  * A line above a child session's composer, or a terminal a session started: a

@@ -4,10 +4,10 @@ import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { paths } from '../../router';
 import { ChevronIcon, ChevronLeftIcon } from '@bica/ui/icons/icons';
-import PageBody from '../../ui/PageBody';
+import PageBody from '@bica/ui/page/PageBody';
 import { rowClass } from '@bica/ui/list/List';
 import { trayCardClass, trayClass } from '@bica/ui/settings-card/SettingsCard';
-import PageHeader from '../../ui/PageHeader';
+import PageHeader from '@bica/ui/page/PageHeader';
 import TopBar from '../TopBar';
 import {
   SECTIONS,

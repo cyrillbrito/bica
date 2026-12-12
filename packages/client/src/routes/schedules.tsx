@@ -2,8 +2,8 @@ import { Title } from '@solidjs/meta';
 
 import ScheduleList from '../schedules/ScheduleList';
 import TopBar from '../app/TopBar';
-import PageBody from '../ui/PageBody';
-import PageHeader from '../ui/PageHeader';
+import PageBody from '@bica/ui/page/PageBody';
+import PageHeader from '@bica/ui/page/PageHeader';
 
 /** Every schedule (docs/schedules.md). */
 export default function SchedulesPage() {

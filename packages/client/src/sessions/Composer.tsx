@@ -15,7 +15,7 @@ import { imageUrl, toPromptImage } from './images';
 import type { PromptImage } from '@bica/shared/protocol';
 import { imageMarker, imageMarkers } from '@bica/shared/images';
 import Alert from '../ui/Alert';
-import { createDropZone } from '../ui/DropZone';
+import { createDropZone } from '@bica/ui/drop-zone/DropZone';
 import { Button } from '@bica/ui/button/Button';
 import {
   ArrowUpIcon,
@@ -27,8 +27,8 @@ import {
   StopIcon,
   VoiceIcon,
 } from '@bica/ui/icons/icons';
-import { Spinner } from '../ui/Spinner';
-import Chevron from '../ui/Chevron';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
+import Chevron from '@bica/ui/chevron/Chevron';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import { OptionList, optionClass } from '@bica/ui/option/Option';
 import { MenuPopover } from '@bica/ui/menu-popover/MenuPopover';
@@ -415,7 +415,7 @@ export default function Composer(props: {
                   />
                   <Show when={!image().data}>
                     <span class="absolute inset-0 grid place-items-center text-fg">
-                      <Spinner />
+                      <SpinnerGlyph />
                     </span>
                   </Show>
                   <span class="absolute bottom-0.5 left-0.5 rounded-sm bg-bg/80 px-1 text-meta text-fg tabular-nums">

@@ -24,7 +24,7 @@ import {
 } from './context-usage';
 import ContextDetails, { spendOf } from './ContextDetails';
 import { percent } from './ContextField';
-import { RollingNumber } from '../ui/RollingNumber';
+import { RollingNumber } from '@bica/ui/rolling-number/RollingNumber';
 import { openContextMenu } from '../ui/ContextMenu';
 import { buttonClass } from '@bica/ui/button/Button';
 import {

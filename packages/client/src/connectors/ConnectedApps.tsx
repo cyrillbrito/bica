@@ -18,7 +18,7 @@ import {
   MenuPopover,
   MenuPopoverSearch,
 } from '@bica/ui/menu-popover/MenuPopover';
-import { Spinner } from '../ui/Spinner';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 import { Badge } from '@bica/ui/badge/Badge';
 import AppLogo from './AppLogo';
 import {
@@ -225,7 +225,7 @@ export default function ConnectedApps() {
                   when={p().url}
                   fallback={
                     <span class="flex items-center gap-1.5 text-meta text-muted">
-                      <Spinner />
+                      <SpinnerGlyph />
                       Getting the sign-in page
                     </span>
                   }

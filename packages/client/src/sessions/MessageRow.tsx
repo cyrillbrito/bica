@@ -19,8 +19,8 @@ import {
   DetachIcon,
   VoiceIcon,
 } from '@bica/ui/icons/icons';
-import Chevron from '../ui/Chevron';
-import { Spinner } from '../ui/Spinner';
+import Chevron from '@bica/ui/chevron/Chevron';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 import { copyText } from '../ui/clipboard';
 import { paths } from '../router';
 import { imageUrl, openImage } from './images';
@@ -404,7 +404,7 @@ export default function MessageRow(props: {
               role="status"
             >
               <div class="h-px flex-1 bg-line" />
-              <Spinner />
+              <SpinnerGlyph />
               <span class={c().retry ? undefined : 'shimmer'}>
                 {c().retry
                   ? 'Compacting failed, retrying…'
@@ -422,7 +422,7 @@ export default function MessageRow(props: {
           {(c) => (
             <div class={RULE} role="status">
               <div class="h-px flex-1 bg-line" />
-              <Spinner />
+              <SpinnerGlyph />
               <span class="shimmer">
                 {c().running
                   ? 'Pruning old output at the next turn…'

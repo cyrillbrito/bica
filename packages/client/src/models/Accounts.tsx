@@ -21,7 +21,7 @@ import {
 import { TextField } from '@bica/ui/text-field/TextField';
 import { checkKey } from './keys';
 import { ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
-import { Spinner } from '../ui/Spinner';
+import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 import {
   NoMatches,
   OptionGroup,
@@ -617,7 +617,7 @@ function Panel(props: {
       </Show>
       <Show when={props.signIn.progress && !props.signIn.error}>
         <p class="flex items-center gap-1.5 text-meta text-muted">
-          <Spinner />
+          <SpinnerGlyph />
           {props.signIn.progress}
         </p>
       </Show>

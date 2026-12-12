@@ -10,8 +10,8 @@ import {
   onSettled,
 } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { createStickToBottom } from '../../ui/stick-to-bottom';
-import { createArrival } from '../../ui/arrive';
+import { createStickToBottom } from '@bica/ui/scroll/stick-to-bottom';
+import { createArrival } from '@bica/ui/motion/arrive';
 import CallBar from '../../voice/CallBar';
 import Composer, { type ComposerApi } from '../../sessions/Composer';
 import ContextChip from '../../context-usage/ContextChip';
@@ -44,7 +44,7 @@ import TitleInput from '../../sessions/TitleInput';
 import TopBar from '../../app/TopBar';
 import ComposerStatus from '../../sessions/ComposerStatus';
 import { Button, buttonClass } from '@bica/ui/button/Button';
-import Empty from '../../ui/Empty';
+import Empty from '@bica/ui/empty/Empty';
 import {
   ArchiveIcon,
   CloseIcon,

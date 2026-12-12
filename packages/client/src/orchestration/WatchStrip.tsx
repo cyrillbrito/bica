@@ -5,7 +5,7 @@ import BotMark from '../bots/BotMark';
 import { paths } from '../router';
 import { Button } from '@bica/ui/button/Button';
 import { CloseIcon, WatchIcon } from '@bica/ui/icons/icons';
-import { Strip } from '../ui/Strip';
+import { Strip } from '@bica/ui/strip/Strip';
 
 /** A session that watches this one; a bot's session shows as the bot. */
 export type Watcher = { id: string; name: string; bot?: Bot };
