@@ -8,7 +8,7 @@ import {
   RequestTray,
   ResolvedRow,
 } from '../requests/RequestCard';
-import { Button, type Variant } from '../ui/Button';
+import { Button, type ButtonVariant as Variant } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import { ApprovalIcon, WarningIcon } from '@bica/ui/icons/icons';
 import Summary from '../ui/Summary';
@@ -139,6 +139,7 @@ export default function ApprovalCard(props: {
           <For each={choices()}>
             {(choice) => (
               <Button
+                size="small"
                 variant={variant(choice.value)}
                 loading={answering() === choice.value}
                 disabled={!!answering() && answering() !== choice.value}

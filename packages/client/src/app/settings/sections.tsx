@@ -10,7 +10,7 @@ import {
   SettingsToggle,
 } from '@bica/ui/settings-card/SettingsCard';
 import Alert from '../../ui/Alert';
-import { Button } from '../../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { Input } from '@bica/ui/input/Input';
 import ModelFavorites from '../../models/ModelFavorites';
 import ModelPicker from '../../models/ModelPicker';
@@ -224,7 +224,7 @@ function Models() {
           />
           <Show when={settings().fastModel}>
             <Button
-              size="sm"
+              size="xs"
               variant="secondary"
               onClick={() => void updateSettings({ fastModel: null })}
             >

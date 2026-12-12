@@ -34,7 +34,7 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `SettingsCard`, `SettingsRow`, `SettingsToggle`, `addRowClass`, `addTileClass`, `valueClass` | none | the grey tray holding a white card, from the home page's widgets |
 | `listClass`, `rowClass`, `noteClass` (`list/`) | none | the card recipe, as a list of rows on a page |
 
-Props follow BoardUI's names, sizes, and defaults, such as Button's `xs`, `small`, and `medium`.
+Props follow BoardUI's names, sizes, and defaults, such as Button's `xs`, `small`, and `medium`. Bica's additions are listed in each component's top comment, such as Button's 28px `compact`, `loading`, `round`, and `square` buttons with any icon.
 
 ## Where they differ from BoardUI
 
@@ -50,7 +50,7 @@ Each component's top comment lists its departures; these run through several.
 
 ## What UI SDK adds
 
-- A `Button` whose `onClick` returns a Promise stays busy until it settles, for screen readers too, and ignores presses meanwhile.
+- A `Button` whose `onClick` returns a Promise stays busy until it settles, for screen readers too, and ignores presses meanwhile. `loading` does the same for an action the app tracks itself.
 - `Dialog` and `Popover` open as bottom sheets on a small touch screen, and a `Drawer` swipes closed.
 - Toasts pause while hovered or focused, swipe away, and F6 reaches them.
 

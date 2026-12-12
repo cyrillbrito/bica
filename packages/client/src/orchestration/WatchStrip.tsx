@@ -3,7 +3,7 @@ import { For, Show } from 'solid-js';
 import type { Bot } from '@bica/shared/protocol';
 import BotMark from '../bots/BotMark';
 import { paths } from '../router';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { CloseIcon, WatchIcon } from '@bica/ui/icons/icons';
 import { Strip } from '../ui/Strip';
 
@@ -26,7 +26,7 @@ export default function WatchStrip(props: {
       label="Watched by"
       action={
         <Button
-          size="sm"
+          size="xs"
           variant="ghost"
           title="No session hears more of this session's turns"
           onClick={() => props.onStop()}

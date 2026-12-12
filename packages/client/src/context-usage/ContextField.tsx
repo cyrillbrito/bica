@@ -25,7 +25,7 @@ import {
   compactUnavailable,
 } from './context-usage';
 import { toast } from '../ui/Toast';
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import { PruneIcon, CompactIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
@@ -453,7 +453,7 @@ function Action(props: {
     <button
       type="button"
       class={[
-        buttonClass({ size: 'sm' }),
+        buttonClass({ plain: true, size: 'xs', variant: 'ghost' }),
         '-mr-1 max-md:px-1.5',
         props.state === 'done' && 'text-running-ink',
         props.state === 'busy' && 'text-fg',

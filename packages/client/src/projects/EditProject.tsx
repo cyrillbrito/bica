@@ -2,7 +2,7 @@ import { Show, createSignal } from 'solid-js';
 
 import { updateProject, useProjects } from './projects';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { Dialog } from '../ui/Dialog';
 import { TextField } from '@bica/ui/text-field/TextField';
 import { errorText } from '../ui/errors';
@@ -53,6 +53,7 @@ export default function EditProject() {
       onOpen={fill}
       footer={
         <Button
+          size="small"
           variant="primary"
           type="submit"
           form="edit-project"

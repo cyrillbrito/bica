@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { Show, createUniqueId } from 'solid-js';
 
-import { IconButton } from './Button';
+import { Button } from '@bica/ui/button/Button';
 import { CloseIcon } from '@bica/ui/icons/icons';
 
 /**
@@ -46,9 +46,15 @@ export function Dialog(props: {
         <h2 id={id} class="min-w-0 flex-1 truncate font-medium">
           {props.title}
         </h2>
-        <IconButton title="Close" onClick={() => dialog.close()}>
+        <Button
+          square
+          variant="ghost"
+          size="small"
+          title="Close"
+          onClick={() => dialog.close()}
+        >
           <CloseIcon />
-        </IconButton>
+        </Button>
       </header>
       {props.children}
       <Show when={props.footer}>

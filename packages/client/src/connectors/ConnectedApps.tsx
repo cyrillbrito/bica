@@ -2,7 +2,7 @@ import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 
 import type { AppChoice, ConnectedApp } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
-import { Button, IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import {
   SettingsCard,
   addRowClass,
@@ -160,7 +160,7 @@ export default function ConnectedApps() {
         </span>
         <span class="flex shrink-0 justify-end">
           <Button
-            size="sm"
+            size="xs"
             variant="secondary"
             loading={leaving().includes(app.id)}
             onClick={() => remove(app)}
@@ -189,7 +189,7 @@ export default function ConnectedApps() {
               </span>
             </span>
             <Button
-              size="sm"
+              size="xs"
               variant="secondary"
               loading={removing()}
               onClick={removeKey}
@@ -230,13 +230,15 @@ export default function ConnectedApps() {
                   {(url) => <SignInLink url={url()} />}
                 </Show>
               </span>
-              <IconButton
-                size="sm"
+              <Button
+                square
+                variant="ghost"
+                size="xs"
                 title="Dismiss"
                 onClick={() => setPending(null)}
               >
                 <CloseIcon />
-              </IconButton>
+              </Button>
             </div>
           )}
         </Show>
@@ -298,6 +300,7 @@ function KeyForm() {
       <Show when={failed()}>{(message) => <Alert>{message()}</Alert>}</Show>
       <div class="flex justify-end">
         <Button
+          size="small"
           type="submit"
           variant="soft"
           loading={saving()}

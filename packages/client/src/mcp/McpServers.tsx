@@ -2,7 +2,7 @@ import { For, Show, createEffect, createSignal, untrack } from 'solid-js';
 
 import { request } from '../socket/socket';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import {
   SettingsCard,
   addRowClass,
@@ -114,7 +114,7 @@ export default function McpServers() {
       description="Tools from MCP servers, local or remote. Turn on only servers you trust."
       aside={
         <Button
-          size="sm"
+          size="xs"
           variant="secondary"
           loading={busy() === 'refresh'}
           disabled={!!busy() && busy() !== 'refresh'}
@@ -149,7 +149,7 @@ export default function McpServers() {
             </div>
             <div class="flex flex-wrap gap-1">
               <Button
-                size="sm"
+                size="xs"
                 variant="secondary"
                 disabled={!!busy()}
                 onClick={() => edit(server)}
@@ -157,7 +157,7 @@ export default function McpServers() {
                 Edit
               </Button>
               <Button
-                size="sm"
+                size="xs"
                 variant="secondary"
                 loading={busy() === `enable:${server.name}`}
                 disabled={!!busy() && busy() !== `enable:${server.name}`}
@@ -177,7 +177,7 @@ export default function McpServers() {
               </Button>
               <Show when={server.enabled}>
                 <Button
-                  size="sm"
+                  size="xs"
                   variant="secondary"
                   loading={busy() === `reconnect:${server.name}`}
                   disabled={!!busy() && busy() !== `reconnect:${server.name}`}
@@ -200,7 +200,7 @@ export default function McpServers() {
                 }
               >
                 <Button
-                  size="sm"
+                  size="xs"
                   variant="secondary"
                   loading={busy() === `signin:${server.name}`}
                   disabled={!!busy() && busy() !== `signin:${server.name}`}
@@ -224,7 +224,7 @@ export default function McpServers() {
                 </Button>
               </Show>
               <Button
-                size="sm"
+                size="xs"
                 variant="secondary"
                 disabled={!!busy()}
                 onClick={() =>
@@ -270,7 +270,7 @@ export default function McpServers() {
                 </label>
                 <div class="flex flex-wrap gap-1">
                   <Button
-                    size="sm"
+                    size="xs"
                     variant="secondary"
                     type="submit"
                     loading={busy() === `complete:${server.name}`}
@@ -282,7 +282,7 @@ export default function McpServers() {
                     Complete sign-in
                   </Button>
                   <Button
-                    size="sm"
+                    size="xs"
                     variant="secondary"
                     disabled={!!busy()}
                     onClick={() => {
@@ -304,7 +304,7 @@ export default function McpServers() {
                 </p>
                 <div class="flex flex-wrap gap-1">
                   <Button
-                    size="sm"
+                    size="xs"
                     variant="secondary"
                     loading={busy() === `confirm:${server.name}`}
                     disabled={!!busy() && busy() !== `confirm:${server.name}`}
@@ -326,7 +326,7 @@ export default function McpServers() {
                       : 'Remove server'}
                   </Button>
                   <Button
-                    size="sm"
+                    size="xs"
                     variant="secondary"
                     disabled={!!busy()}
                     onClick={() => setConfirm(null)}
@@ -388,7 +388,7 @@ export default function McpServers() {
           </p>
           <div class="flex flex-wrap gap-1">
             <Button
-              size="sm"
+              size="xs"
               type="submit"
               variant="soft"
               loading={busy() === 'save'}
@@ -397,7 +397,7 @@ export default function McpServers() {
               Save
             </Button>
             <Button
-              size="sm"
+              size="xs"
               variant="secondary"
               disabled={!!busy()}
               onClick={() => {

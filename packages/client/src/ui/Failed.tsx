@@ -1,4 +1,4 @@
-import { Button } from './Button';
+import { Button } from '@bica/ui/button/Button';
 import Empty from './Empty';
 import { errorText } from './errors';
 import { AlertIcon, RefreshIcon } from '@bica/ui/icons/icons';
@@ -11,7 +11,11 @@ export default function Failed(props: { error: unknown }) {
       icon={<AlertIcon />}
       title="Something went wrong"
       action={
-        <Button size="md" variant="secondary" onClick={() => location.reload()}>
+        <Button
+          size="compact"
+          variant="secondary"
+          onClick={() => location.reload()}
+        >
           <RefreshIcon /> Reload
         </Button>
       }

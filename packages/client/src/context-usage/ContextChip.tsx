@@ -26,7 +26,7 @@ import ContextDetails, { spendOf } from './ContextDetails';
 import { percent } from './ContextField';
 import { RollingNumber } from '../ui/RollingNumber';
 import { openContextMenu } from '../ui/ContextMenu';
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import {
   PruneIcon,
   ColdIcon,
@@ -88,7 +88,7 @@ export default function ContextChip(props: {
       <button
         type="button"
         class={[
-          buttonClass({ size: 'md' }),
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
           'tabular-nums',
           // Important: the ghost button's own text-muted sorts after
           // text-danger and would win.

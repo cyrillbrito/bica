@@ -1,7 +1,7 @@
 import { Show, createSignal, onCleanup } from 'solid-js';
 
 import { copyText } from './clipboard';
-import { IconButton, type Size } from './Button';
+import { Button, type ButtonSize as Size } from '@bica/ui/button/Button';
 import { CopyIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 
 /**
@@ -29,8 +29,10 @@ export function CopyButton(props: {
   };
   const title = () => (copied() ? 'Copied' : (props.title ?? 'Copy'));
   return (
-    <IconButton
-      size={props.size ?? 'sm'}
+    <Button
+      square
+      variant="ghost"
+      size={props.size ?? 'xs'}
       title={title()}
       aria-label={title()}
       class={[props.class, copied() && 'text-running!']}
@@ -48,6 +50,6 @@ export function CopyButton(props: {
           <DrawnCheckIcon />
         </span>
       </Show>
-    </IconButton>
+    </Button>
   );
 }

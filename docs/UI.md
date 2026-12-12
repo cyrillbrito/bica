@@ -31,7 +31,7 @@ By job. Parts named `@bica/ui/...` come from the component library in `packages/
 
 | Job | Parts |
 | --- | --- |
-| Actions | `Button` (variants `primary`, `secondary`, `soft`, `ghost`, `danger`; sizes `sm`, `md`, `lg`; `loading`), `IconButton` (`title` is its label; `loading` too), `CopyButton` (the icon turns into a drawn check, no toast), `Kbd` (`@bica/ui/kbd/Kbd`, BoardUI's grey pill, `subtle` on a white surface; hidden on touch) |
+| Actions | `Button` (`@bica/ui/button/Button`: variants `primary`, `secondary`, `soft`, `ghost`, `danger`; sizes `xs`, `compact`, `small`, `medium`; `loading`; `round`), an icon-only one is `<Button square>`, named by its `title`, and `buttonClass()` dresses links and triggers, `CopyButton` (the icon turns into a drawn check, no toast), `Kbd` (`@bica/ui/kbd/Kbd`, BoardUI's grey pill, `subtle` on a white surface; hidden on touch) |
 | Fields | `Input` and `fieldFrame` (`@bica/ui/input/Input`, BoardUI's filled grey field; `size` `small` is 32px, `medium` 36px), `Textarea` (`@bica/ui/textarea/Textarea`, the same field over several lines; `autoResize` grows it as you type), `TextField` (`@bica/ui/text-field/TextField`, a labelled field whose check draws in when the value looks right and that turns red with the reason when it doesn't; `checkKey` in `models/keys.ts` checks an API key), `InlineInput` (rename in place), `Select` (`@bica/ui/select/Select`, BoardUI's white trigger and menu, from `items`), `Switch` (`@bica/ui/switch/Switch`, BoardUI's blue gradient pill; `size` `sm` or `md`), `CheckMark` (the box or dot of a checkbox or radio row), `Segmented` with `SegmentCount` |
 | Lists and menus | `optionClass`, `OptionList` (its hover fill glides from row to row), `OptionGroup`, `NoMatches`, `ContextMenu` with `MenuButton`, `Summary` and `summaryClass` (the row of a `<details>`), `Chevron` |
 | Surfaces | `Dialog` and `dialogBody`, `confirmAction` (a yes or no question in a `Dialog`), `Drawer` (a panel that slides in from an edge and swipes away: the sidebar and side panel on the phone; the app's one use of UI SDK, `@ui-sdk/solid`), `Popover` with `PopoverSearch`, `SettingsCard` with `SettingsRow`, `SettingsToggle`, `addRowClass` and `addTileClass`, and `valueClass` (`@bica/ui/settings-card/SettingsCard`: a group of settings as BoardUI groups them, a grey tray with its title and note holding a white card of rows, ending in a + Add row on a dashed tile when it holds a list; `valueClass` is a read-only value in a grey field), `listClass`, `rowClass`, and `noteClass` (`@bica/ui/list/List`, a list of rows on a page: a white card with a hairline edge and a contact shadow, its rows, and a muted line under it), `Strip` (one line on a tray: an icon, a label, an action), `Empty` (a quiet message, or with `icon`, `title`, and `action` a small empty state), `Failed` |
@@ -130,7 +130,7 @@ A shadow goes on what floats over content (menus, popovers, dialogs, sheets, dra
 
 ### Heights
 
-Controls and rows step 24 · 28 · 32px (`Button` sizes `sm` · `md` · `lg`; the transcript's rows are 28px), and bars (top bar, panel and dialog headers) are 48px. On touch, anything tappable grows to 44px (`touch:h-11`). Padding inside follows the height: `px-1.5` in 24–28px rows, `px-2.5` in 32px+ controls and strips.
+Controls and rows step 24 · 28 · 32px (`Button` sizes `xs` · `compact` · `small`, with BoardUI's 36px `medium` above; the transcript's rows are 28px), and bars (top bar, panel and dialog headers) are 48px. On touch, anything tappable grows to 44px (`touch:h-11`). Padding inside follows the height: `px-1.5` in 24–28px rows, `px-2.5` in 32px+ controls and strips.
 
 ### Type
 
@@ -157,7 +157,7 @@ Hover and press take about 150ms, and panels and sheets at most 200ms. `ease-out
 
 ### Patterns
 
-- Buttons sink to 97% while pressed and spring back in 150ms (`ui/Button`), but not while `loading`.
+- Buttons sink to 97% while pressed and spring back in 150ms (`@bica/ui/button/Button`), but not while `loading`.
 - The hover fill of menus and option lists glides to the row under the pointer (`createHighlight`, built into `OptionList`), while keyboard moves land at once.
 - Sidebar rows glide to their new place when the order changes, as with a new session, one archived, or a filter picked (`createFlip`, also the ranked rows of a `Breakdown`), but not when switching sessions.
 - Toasts slide in from the top edge, stack with the older ones peeking out below, fan into a list on hover, focus, or a tap, and swipe away sideways or up.
@@ -177,7 +177,7 @@ In `App.css`:
 - `roll-in` / `roll-out`: a character or label rolling in where another was, from below when a value grows and from above when it shrinks (set `--roll-from` negative). `RollingNumber` and `ThinkingLoader` use them.
 - `morph`: a box whose width JS sets to its content glides to the new size.
 - `glide`: the segmented thumb sliding between options. Its leading edge runs ahead, so it stretches a little and settles.
-- `shine`: busy content, text and icons alike, dims under a sweeping band of light (a loading `Button`). It is a mask, so the control's fill stays. It stays under reduced motion.
+- `shine` (in the kit's theme): busy content, text and icons alike, dims under a sweeping band of light (a busy `Button` with no icon). It is a mask, so the control's fill stays. It stays under reduced motion.
 - `draw`: an SVG stroke drawing itself in (give the path `pathLength="1"`), like the check of a finished toast. `DrawnCheckIcon` is Lucide's check with it.
 - `stream-in`: a block of a streaming reply fading (and unblurring) in, laid out like `contents`.
 - `cell`: a cell of a field or meter. A new fill sweeps through cell by cell (`--i` is its index), and `data-busy` makes it breathe in a wave while work runs (a fade under reduced motion, since it's progress).

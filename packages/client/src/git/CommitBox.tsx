@@ -3,7 +3,7 @@ import { Show, createSignal, onCleanup } from 'solid-js';
 
 import { arrive } from '../ui/arrive';
 import Alert from '../ui/Alert';
-import { Button, IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
 import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
@@ -195,7 +195,8 @@ export default function CommitBox(props: {
         <div class="flex h-10 items-center gap-1 px-1.5 touch:h-13">
           <Show when={!noModel()}>
             <Button
-              size="md"
+              variant="ghost"
+              size="compact"
               class={drafted() && 'text-accent!'}
               title={
                 drafted()
@@ -211,7 +212,8 @@ export default function CommitBox(props: {
             </Button>
             <Show when={drafted() && before() !== null && !drafting()}>
               <Button
-                size="md"
+                variant="ghost"
+                size="compact"
                 class="appear"
                 title="Put back what was in the box"
                 onClick={undoDraft}
@@ -236,7 +238,7 @@ export default function CommitBox(props: {
           <div class="flex shrink-0">
             <Button
               variant="soft"
-              size="md"
+              size="compact"
               class={[
                 'min-w-0 rounded-r-none pl-2',
                 done() && !busy() && 'text-running',
@@ -272,9 +274,10 @@ export default function CommitBox(props: {
               </Show>
               <span class="truncate">{label()}</span>
             </Button>
-            <IconButton
+            <Button
+              square
               variant="soft"
-              size="md"
+              size="compact"
               class="rounded-l-none border-l border-surface"
               title="More commit actions"
               aria-haspopup="menu"
@@ -286,7 +289,7 @@ export default function CommitBox(props: {
               }}
             >
               <Chevron open />
-            </IconButton>
+            </Button>
           </div>
         </div>
       </div>

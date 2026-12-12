@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
-import { IconButton } from './Button';
+import { Button, type ButtonSize } from '@bica/ui/button/Button';
 import { createHighlight } from './Highlight';
 import { moveFocus } from './listKeys';
 import { MoreIcon } from '@bica/ui/icons/icons';
@@ -65,11 +65,13 @@ export function MenuButton(props: {
   items: () => MenuEntry[];
   class?: string;
   title?: string;
-  size?: 'sm' | 'md' | 'lg';
+  size?: ButtonSize;
 }) {
   return (
-    <IconButton
-      size={props.size ?? 'sm'}
+    <Button
+      square
+      variant="ghost"
+      size={props.size ?? 'xs'}
       class={props.class}
       title={props.title ?? 'More actions'}
       aria-haspopup="menu"
@@ -83,7 +85,7 @@ export function MenuButton(props: {
       }}
     >
       <MoreIcon />
-    </IconButton>
+    </Button>
   );
 }
 

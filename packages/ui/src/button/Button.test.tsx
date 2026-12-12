@@ -69,3 +69,35 @@ test('stays busy while its action runs, shows the spinner, and ignores presses',
   await expect.element(save).not.toHaveAttribute('aria-busy');
   expect(getComputedStyle(spinner).display).toBe('none');
 });
+
+test('a loading button keeps focus, reads as busy, and ignores presses', async () => {
+  mount(() => {
+    const [count, setCount] = createSignal(0);
+    return (
+      <div class="flex gap-2">
+        <Button loading onClick={() => setCount((n) => n + 1)}>
+          Commit
+        </Button>
+        <output>{count()}</output>
+      </div>
+    );
+  });
+  const commit = page.getByRole('button', { name: 'Commit' });
+  await expect.element(commit).toHaveAttribute('aria-busy', 'true');
+  await userEvent.tab();
+  await expect.element(commit).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  await commit.click();
+  await expect.element(page.getByText('0')).toBeInTheDocument();
+});
+
+test('a square button with any icon inside is named by its title', async () => {
+  mount(() => (
+    <Button square variant="ghost" size="compact" title="Close">
+      <span aria-hidden="true">×</span>
+    </Button>
+  ));
+  await expect
+    .element(page.getByRole('button', { name: 'Close' }))
+    .toBeInTheDocument();
+});

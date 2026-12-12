@@ -1,13 +1,12 @@
 import { For, Show, createSignal } from 'solid-js';
 
-import { buttonClass } from '../ui/Button';
+import { Button, buttonClass } from '@bica/ui/button/Button';
 import type { Schedule } from '@bica/shared/protocol';
 import { momentWords, timeWords } from '@bica/shared/schedules';
 import { useBots } from '../bots/bots';
 import { useProjects } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { paths } from '../router';
-import { IconButton } from '../ui/Button';
 import { confirmAction } from '../ui/Confirm';
 import Empty from '../ui/Empty';
 import { ClockIcon, DeleteIcon, SessionIcon } from '@bica/ui/icons/icons';
@@ -31,7 +30,14 @@ export default function ScheduleList() {
           icon={<ClockIcon />}
           title="No schedules yet"
           action={
-            <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
+            <a
+              href={paths()}
+              class={buttonClass({
+                plain: true,
+                variant: 'secondary',
+                size: 'small',
+              })}
+            >
               <SessionIcon />
               <span class="px-0.5">New session</span>
             </a>
@@ -96,15 +102,17 @@ function Row(props: { s: Schedule }) {
         </span>
         <Where s={props.s} />
       </span>
-      <IconButton
+      <Button
+        square
+        variant="ghost"
         title="Delete schedule"
-        size="md"
+        size="compact"
         class="-my-1 -mr-1.5"
         loading={deleting()}
         onClick={() => void remove()}
       >
         <DeleteIcon />
-      </IconButton>
+      </Button>
     </li>
   );
 }

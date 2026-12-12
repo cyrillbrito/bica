@@ -1,6 +1,6 @@
 import { For, Show } from 'solid-js';
 
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
 import { ArtifactIcon, SessionIcon } from '@bica/ui/icons/icons';
@@ -20,7 +20,14 @@ export default function ArtifactList() {
           icon={<ArtifactIcon />}
           title="No artifacts yet"
           action={
-            <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
+            <a
+              href={paths()}
+              class={buttonClass({
+                plain: true,
+                variant: 'secondary',
+                size: 'small',
+              })}
+            >
               <SessionIcon />
               <span class="px-0.5">New session</span>
             </a>

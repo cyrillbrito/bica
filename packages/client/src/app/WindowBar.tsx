@@ -1,4 +1,4 @@
-import { IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { ChevronLeftIcon, ChevronIcon } from '@bica/ui/icons/icons';
 import { canGoBack, canGoForward } from '../ui/layout';
 
@@ -10,20 +10,26 @@ import { canGoBack, canGoForward } from '../ui/layout';
 export function HistoryButtons() {
   return (
     <>
-      <IconButton
+      <Button
+        square
+        variant="ghost"
+        size="small"
         title="Back"
         disabled={!canGoBack()}
         onClick={() => history.back()}
       >
         <ChevronLeftIcon class="size-4.5" />
-      </IconButton>
-      <IconButton
+      </Button>
+      <Button
+        square
+        variant="ghost"
+        size="small"
         title="Forward"
         disabled={!canGoForward()}
         onClick={() => history.forward()}
       >
         <ChevronIcon class="size-4.5" />
-      </IconButton>
+      </Button>
     </>
   );
 }

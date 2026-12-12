@@ -2,7 +2,7 @@ import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteProps } from '@solidjs/router';
 import { Show, createMemo } from 'solid-js';
 
-import { buttonClass } from '../../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import PatchView from '../../dreams/PatchView';
 import ProposalActions from '../../dreams/ProposalActions';
 import ProposalMeta from '../../dreams/ProposalMeta';
@@ -34,7 +34,11 @@ export default function ProposalPage(props: RouteProps<'/dreams/:id'>) {
             action={
               <a
                 href={String(paths.dreams())}
-                class={buttonClass({ variant: 'secondary' })}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
               >
                 <span class="px-0.5">Back to Dreams</span>
               </a>

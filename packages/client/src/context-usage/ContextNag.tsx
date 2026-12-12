@@ -29,7 +29,7 @@ import { cheer } from '../ui/sound';
 import { formatTokens } from '../ui/format';
 import { tick } from '../ui/time';
 import type { Message } from '@bica/shared/transcript';
-import { Button, IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { toast } from '../ui/Toast';
 import {
   PruneIcon,
@@ -155,7 +155,7 @@ export default function ContextNag(props: {
 
   const CompactButton = () => (
     <Button
-      size="sm"
+      size="xs"
       variant="secondary"
       loading={compacting()}
       disabled={!!compactUnavailable(props.id, props.usage)}
@@ -190,7 +190,7 @@ export default function ContextNag(props: {
                 </Show>
                 <Show when={h().clean}>
                   <Button
-                    size="sm"
+                    size="xs"
                     variant="secondary"
                     disabled={!!pruneUnavailable(props.id, props.usage)}
                     title={
@@ -208,9 +208,15 @@ export default function ContextNag(props: {
               <Show when={h().kind !== 'cold'}>
                 <CompactButton />
               </Show>
-              <IconButton size="sm" title="Not now" onClick={dismiss}>
+              <Button
+                square
+                variant="ghost"
+                size="xs"
+                title="Not now"
+                onClick={dismiss}
+              >
                 <CloseIcon />
-              </IconButton>
+              </Button>
             </span>
           </div>
         )}

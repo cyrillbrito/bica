@@ -18,7 +18,7 @@ import { openHref, type View } from '../files/files';
 import ChangeList from '../files/ChangeList';
 import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
-import { Button, IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { RollingNumber } from '../ui/RollingNumber';
 import { toast } from '../ui/Toast';
 import Chevron from '../ui/Chevron';
@@ -228,7 +228,7 @@ function Repo(props: {
         <Show when={s().behind > 0}>
           <Button
             variant="secondary"
-            size="sm"
+            size="xs"
             title={`Pull ${plural(s().behind, 'commit')} (fast-forward)`}
             loading={busy() === 'pull'}
             disabled={!!busy() && busy() !== 'pull'}
@@ -247,7 +247,7 @@ function Repo(props: {
         <Show when={canPush()}>
           <Button
             variant="secondary"
-            size="sm"
+            size="xs"
             title={
               s().upstream
                 ? `Push ${plural(s().ahead, 'commit')} to ${s().upstream}`
@@ -437,15 +437,17 @@ function Repo(props: {
                 ]),
           ]}
         >
-          <IconButton
-            size="sm"
+          <Button
+            square
+            variant="ghost"
+            size="xs"
             class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
             title={isStaged() ? 'Unstage all' : 'Stage all'}
             disabled={!!busy()}
             onClick={() => void toggle(p.view)}
           >
             {isStaged() ? <MinusIcon /> : <PlusIcon />}
-          </IconButton>
+          </Button>
         </SectionHeader>
         <Show when={!closed()[p.view]}>
           <div class="pb-3">

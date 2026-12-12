@@ -10,7 +10,7 @@ import { formatDuration, tick } from '../ui/time';
 import ContextField, { percent } from './ContextField';
 import { Breakdown } from '../ui/Breakdown';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import { Dialog, dialogBody } from '../ui/Dialog';
 import { Input } from '@bica/ui/input/Input';
@@ -284,6 +284,7 @@ function Compact(props: { id: string; usage: ContextUsage }) {
           placeholder="What to keep (optional)"
         />
         <Button
+          size="small"
           type="submit"
           variant="secondary"
           loading={isCompacting(props.id, props.usage)}

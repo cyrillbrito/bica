@@ -14,7 +14,7 @@ import {
   useBots,
 } from './bots';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { Dialog } from '../ui/Dialog';
 import { TextField } from '@bica/ui/text-field/TextField';
 import { Textarea } from '@bica/ui/textarea/Textarea';
@@ -174,19 +174,36 @@ export default function BotDialog() {
           when={!confirming()}
           fallback={
             <>
-              <Button onClick={() => setConfirming(false)}>Cancel</Button>
-              <Button variant="danger" loading={busy()} onClick={remove}>
+              <Button
+                variant="ghost"
+                size="small"
+                onClick={() => setConfirming(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                size="small"
+                variant="danger"
+                loading={busy()}
+                onClick={remove}
+              >
                 Delete
               </Button>
             </>
           }
         >
           <Show when={bot()}>
-            <Button class="mr-auto" onClick={() => setConfirming(true)}>
+            <Button
+              variant="ghost"
+              size="small"
+              class="mr-auto"
+              onClick={() => setConfirming(true)}
+            >
               Delete bot
             </Button>
           </Show>
           <Button
+            size="small"
             variant="primary"
             type="submit"
             form="bot-dialog"

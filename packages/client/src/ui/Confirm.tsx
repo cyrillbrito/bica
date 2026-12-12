@@ -1,6 +1,6 @@
 import { createSignal } from 'solid-js';
 
-import { Button } from './Button';
+import { Button } from '@bica/ui/button/Button';
 import { Dialog } from './Dialog';
 
 type Question = {
@@ -44,10 +44,15 @@ export default function Confirm() {
       onClose={() => answer(false)}
       footer={
         <>
-          <Button variant="ghost" onClick={() => answer(false)}>
+          <Button size="small" variant="ghost" onClick={() => answer(false)}>
             Cancel
           </Button>
-          <Button variant="danger" autofocus onClick={() => answer(true)}>
+          <Button
+            size="small"
+            variant="danger"
+            autofocus
+            onClick={() => answer(true)}
+          >
             {question()?.action}
           </Button>
         </>

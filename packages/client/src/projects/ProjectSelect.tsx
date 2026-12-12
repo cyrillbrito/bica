@@ -6,7 +6,7 @@ import { CHATS_ID, projectName, useProjects, type Target } from './projects';
 import type { Project } from '@bica/shared/protocol';
 import { useSessions } from '../sessions/sessions';
 import { age } from '../ui/time';
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import {
   BotIcon,
@@ -115,7 +115,10 @@ export default function ProjectSelect(props: {
       <button
         type="button"
         popovertarget={id}
-        class={[buttonClass({ size: 'md' }), 'max-w-1/2 min-w-0']}
+        class={[
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
+          'max-w-1/2 min-w-0',
+        ]}
         style={{ 'anchor-name': `--${id}` }}
         aria-label="Project"
         title={props.project.path}

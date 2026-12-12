@@ -3,7 +3,7 @@ import { For, Show, createSignal } from 'solid-js';
 import { addProject, listDirs, setCurrentTarget } from './projects';
 import type { DirListing } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
-import { Button, IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { Dialog } from '../ui/Dialog';
 import { ArrowUpIcon, FolderIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionList, optionClass } from '../ui/Option';
@@ -47,19 +47,27 @@ export default function ProjectPicker() {
       title="Add project"
       class="md:h-[min(36rem,85dvh)]"
       footer={
-        <Button variant="primary" disabled={!listing()} onClick={add}>
+        <Button
+          size="small"
+          variant="primary"
+          disabled={!listing()}
+          onClick={add}
+        >
           Add this folder
         </Button>
       }
     >
       <div class="flex h-11 shrink-0 items-center gap-1 border-b border-line px-2">
-        <IconButton
+        <Button
+          square
+          variant="ghost"
+          size="small"
           title="Parent folder"
           disabled={!listing()?.parent}
           onClick={() => go(listing()?.parent ?? undefined)}
         >
           <ArrowUpIcon />
-        </IconButton>
+        </Button>
         {/* rtl so a long path is cut at the start; bdi keeps its slashes in order. */}
         <span class="min-w-0 flex-1 truncate text-left font-mono text-meta text-muted [direction:rtl]">
           <bdi>{listing()?.path}</bdi>

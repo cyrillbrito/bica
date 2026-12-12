@@ -12,7 +12,7 @@ import {
 } from './models';
 import type { Account, SignIn } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
-import { Button, buttonClass } from '../ui/Button';
+import { Button, buttonClass } from '@bica/ui/button/Button';
 import {
   SettingsCard,
   addRowClass,
@@ -222,7 +222,7 @@ function AccountRow(props: {
               when={a().status}
               fallback={
                 <Button
-                  size="sm"
+                  size="xs"
                   variant="secondary"
                   onClick={() =>
                     props.attempt(signIn(a().id, a().methods[0]!.type))
@@ -234,7 +234,7 @@ function AccountRow(props: {
             >
               <Show when={(a().place ?? 0) > 0}>
                 <Button
-                  size="sm"
+                  size="xs"
                   variant="secondary"
                   onClick={() => props.attempt(useFirst(a().id))}
                 >
@@ -242,7 +242,7 @@ function AccountRow(props: {
                 </Button>
               </Show>
               <Button
-                size="sm"
+                size="xs"
                 variant="secondary"
                 onClick={() => props.attempt(signOut(a().id))}
               >
@@ -498,7 +498,11 @@ function Panel(props: {
         {(url) => (
           <div class="flex flex-col items-start gap-1.5">
             <a
-              class={buttonClass({ variant: 'primary', size: 'lg' })}
+              class={buttonClass({
+                plain: true,
+                variant: 'primary',
+                size: 'small',
+              })}
               href={url()}
               target="_blank"
               rel="noreferrer"
@@ -544,7 +548,7 @@ function Panel(props: {
                     {(option) => (
                       <Button
                         variant="secondary"
-                        size="md"
+                        size="compact"
                         title={option.description}
                         onClick={() => props.onAnswer(prompt().id, option.id)}
                       >
@@ -590,7 +594,12 @@ function Panel(props: {
                 }
               />
               <div class="flex justify-end">
-                <Button type="submit" variant="soft" disabled={!value().trim()}>
+                <Button
+                  size="small"
+                  type="submit"
+                  variant="soft"
+                  disabled={!value().trim()}
+                >
                   {prompt().type === 'secret' ? 'Save' : 'Continue'}
                 </Button>
               </div>
@@ -608,7 +617,7 @@ function Panel(props: {
         {(error) => <Alert>{error()}</Alert>}
       </Show>
       <div class="-ml-1.5">
-        <Button size="sm" variant="secondary" onClick={props.onCancel}>
+        <Button size="xs" variant="secondary" onClick={props.onCancel}>
           {props.signIn.error ? 'Close' : 'Cancel'}
         </Button>
       </div>

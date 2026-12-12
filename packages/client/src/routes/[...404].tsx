@@ -1,6 +1,6 @@
 import { Title } from '@solidjs/meta';
 
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import TopBar from '../app/TopBar';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
@@ -15,7 +15,14 @@ export default function NotFound() {
         icon={<SearchIcon />}
         title="Page not found"
         action={
-          <a href={paths()} class={buttonClass({ variant: 'secondary' })}>
+          <a
+            href={paths()}
+            class={buttonClass({
+              plain: true,
+              variant: 'secondary',
+              size: 'small',
+            })}
+          >
             <span class="px-0.5">Go home</span>
           </a>
         }

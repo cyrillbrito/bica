@@ -2,7 +2,7 @@ import { Title } from '@solidjs/meta';
 import { type RouteProps } from '@solidjs/router';
 import { For, Show, createMemo } from 'solid-js';
 
-import { buttonClass } from '../../ui/Button';
+import { Button, buttonClass } from '@bica/ui/button/Button';
 
 import ArtifactViewer from '../../artifacts/ArtifactViewer';
 import {
@@ -16,7 +16,6 @@ import {
 } from '../../artifacts/artifacts';
 import TopBar from '../../app/TopBar';
 import { paths } from '../../router';
-import { IconButton } from '../../ui/Button';
 import { MenuButton } from '../../ui/ContextMenu';
 import Empty from '../../ui/Empty';
 import { Select } from '@bica/ui/select/Select';
@@ -61,7 +60,11 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
             action={
               <a
                 href={paths.artifacts()}
-                class={buttonClass({ variant: 'secondary' })}
+                class={buttonClass({
+                  plain: true,
+                  variant: 'secondary',
+                  size: 'small',
+                })}
               >
                 <span class="px-0.5">Back to Artifacts</span>
               </a>
@@ -110,7 +113,10 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
                     </For>
                   </Segmented>
                 </div>
-                <IconButton
+                <Button
+                  square
+                  variant="ghost"
+                  size="small"
                   title="Open in a new tab"
                   class="max-md:hidden"
                   onClick={() =>
@@ -118,8 +124,11 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
                   }
                 >
                   <ExternalIcon />
-                </IconButton>
-                <IconButton
+                </Button>
+                <Button
+                  square
+                  variant="ghost"
+                  size="small"
                   title="Export as one HTML file"
                   onClick={() => {
                     const link = document.createElement('a');
@@ -129,9 +138,9 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
                   }}
                 >
                   <DownloadIcon />
-                </IconButton>
+                </Button>
                 <MenuButton
-                  size="lg"
+                  size="small"
                   class="md:hidden"
                   title="Theme"
                   items={() => [

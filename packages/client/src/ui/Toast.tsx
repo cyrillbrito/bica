@@ -9,7 +9,7 @@ import {
   onSettled,
 } from 'solid-js';
 
-import { Button } from './Button';
+import { Button } from '@bica/ui/button/Button';
 import { CloseIcon } from '@bica/ui/icons/icons';
 import { errorText } from './errors';
 
@@ -483,7 +483,7 @@ function Card(props: {
             <Show when={props.item.action}>
               {(a) => (
                 <Button
-                  size="sm"
+                  size="xs"
                   variant="soft"
                   class="-my-0.5 self-center"
                   onClick={() => {

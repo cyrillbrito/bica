@@ -540,24 +540,6 @@
   }
 }
 
-/* Busy content, text and icons alike: dimmed, with a band of light sweeping
-   across it (a loading Button). A mask, so the control's own fill stays.
-   Kept under reduced motion: it is a progress signal. */
-@utility shine {
-  mask-image: linear-gradient(90deg, #0000008c 38%, #000 50%, #0000008c 62%);
-  mask-size: 300% 100%;
-  animation: shine 1.6s linear infinite;
-}
-
-@keyframes shine {
-  from {
-    mask-position: 100% 0;
-  }
-  to {
-    mask-position: 0 0;
-  }
-}
-
 /* An SVG stroke drawing itself in (the check of a finished toast or
    thinking pill). Give the path pathLength="1". Drawn at once when reduced. */
 @utility draw {

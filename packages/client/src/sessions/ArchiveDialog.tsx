@@ -4,7 +4,7 @@ import type { SessionSummary, TerminalInfo } from '@bica/shared/protocol';
 import { isBusy } from '@bica/shared/status';
 import { setArchived } from './sessions';
 import { detachTerminal, useTerminals } from '../terminals/terminals';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { CheckMark } from '../ui/CheckMark';
 import { Dialog } from '../ui/Dialog';
 import { OptionGroup, OptionList, optionClass } from '../ui/Option';
@@ -149,10 +149,10 @@ export default function ArchiveDialog() {
       onClose={() => finish(null)}
       footer={
         <>
-          <Button variant="ghost" onClick={() => finish(null)}>
+          <Button size="small" variant="ghost" onClick={() => finish(null)}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={confirm}>
+          <Button size="small" variant="primary" onClick={confirm}>
             {count() > 1 ? `Archive ${count()} sessions` : 'Archive'}
           </Button>
         </>

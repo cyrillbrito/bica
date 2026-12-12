@@ -54,7 +54,7 @@ import {
   ArchiveIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
-import { IconButton } from '../../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import { age } from '../../ui/time';
 import { SECTIONS } from '../settings/sections';
@@ -145,13 +145,16 @@ export function ToolButton(props: {
   class?: string;
 }) {
   return (
-    <IconButton
+    <Button
+      square
+      variant="ghost"
+      size="small"
       title={props.label}
       class={props.class}
       onClick={(e) => props.onClick?.(e)}
     >
       {props.icon({ class: 'size-4.5' })}
-    </IconButton>
+    </Button>
   );
 }
 

@@ -5,7 +5,7 @@ import type { ModelChoice, Schedule } from '@bica/shared/protocol';
 import { cronWords, momentWords } from '@bica/shared/schedules';
 import { paths } from '../router';
 import Alert from '../ui/Alert';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { Dialog } from '../ui/Dialog';
 import { Input } from '@bica/ui/input/Input';
 import { Segmented, segmentClass } from '../ui/Segmented';
@@ -160,6 +160,7 @@ export default function ScheduleDialog(props: {
       }}
       footer={
         <Button
+          size="small"
           variant="primary"
           type="submit"
           form="schedule-form"

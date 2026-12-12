@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { addPhotos, call, endCall, level, toggleMute } from './voice';
-import { IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import {
   HangUpIcon,
   ImageIcon,
@@ -166,14 +166,16 @@ export default function CallBar(props: {
               {/* Where the composer has it. Shown while connecting too, so the
                   model picker doesn't move once the call is live. On a phone,
                   the picker offers the camera. */}
-              <IconButton
-                size="md"
+              <Button
+                square
+                variant="ghost"
+                size="compact"
                 title="Add a photo"
                 disabled={c().phase !== 'live'}
                 onClick={() => picker.click()}
               >
                 <ImageIcon />
-              </IconButton>
+              </Button>
               <input
                 ref={(el) => (picker = el)}
                 type="file"
@@ -190,8 +192,10 @@ export default function CallBar(props: {
               {props.controls}
               <div class="ml-auto" />
               <Show when={c().phase === 'live'}>
-                <IconButton
-                  size="md"
+                <Button
+                  square
+                  variant="ghost"
+                  size="compact"
                   round
                   title={c().muted ? 'Unmute' : 'Mute'}
                   aria-pressed={c().muted ? 'true' : 'false'}
@@ -201,18 +205,19 @@ export default function CallBar(props: {
                   <Show when={c().muted} fallback={<MicIcon />}>
                     <MicOffIcon />
                   </Show>
-                </IconButton>
+                </Button>
               </Show>
-              <IconButton
+              <Button
+                square
                 class="ml-1 [&_svg]:size-3.5 [&_svg]:stroke-[2.25]"
                 variant="danger"
-                size="md"
+                size="compact"
                 round
                 title={c().phase === 'error' ? 'Close' : 'End call'}
                 onClick={endCall}
               >
                 <HangUpIcon />
-              </IconButton>
+              </Button>
             </div>
           </div>
         );

@@ -1,6 +1,6 @@
 import { Show, createSignal } from 'solid-js';
 
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import type { DreamProposal } from '@bica/shared/protocol';
 import { CheckIcon, CloseIcon } from '@bica/ui/icons/icons';
 import { toast } from '../ui/Toast';
@@ -43,6 +43,7 @@ export default function ProposalActions(props: {
   return (
     <div class="flex shrink-0 items-center gap-1">
       <Button
+        size="small"
         variant="ghost"
         class="px-2"
         loading={busy() === 'dismiss'}
@@ -53,6 +54,7 @@ export default function ProposalActions(props: {
       </Button>
       <Show when={props.p.status === 'pending'}>
         <Button
+          size="small"
           variant="secondary"
           class="px-2"
           loading={busy() === 'apply'}

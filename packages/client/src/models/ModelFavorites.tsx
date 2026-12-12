@@ -2,7 +2,7 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 
 import { updateSettings, useSettings } from '../settings';
 import { modelKey, useModels } from './models';
-import { IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import {
   SettingsCard,
   addRowClass,
@@ -77,14 +77,16 @@ export default function ModelFavorites() {
                     {m().gone ? 'Provider not connected' : m().provider}
                   </span>
                 </span>
-                <IconButton
-                  size="sm"
+                <Button
+                  square
+                  variant="ghost"
+                  size="xs"
                   title={`Remove ${m().name}`}
                   class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 touch:opacity-100"
                   onClick={() => set(enabled().filter((k) => k !== m().key))}
                 >
                   <CloseIcon />
-                </IconButton>
+                </Button>
               </li>
             )}
           </For>

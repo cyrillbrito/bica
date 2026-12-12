@@ -6,7 +6,7 @@ import { answerRequest } from '../requests/requests';
 import { SessionId } from './step-detail';
 import ErrorReply from './ErrorReply';
 import Markdown from '../markdown/Markdown';
-import { IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { CopyButton } from '../ui/CopyButton';
 import {
   PruneIcon,
@@ -280,13 +280,15 @@ export default function MessageRow(props: {
               </Show>
               <Show when={props.onFork}>
                 {(fork) => (
-                  <IconButton
-                    size="sm"
+                  <Button
+                    square
+                    variant="ghost"
+                    size="xs"
                     title="Fork from here"
                     onClick={() => fork()(end().at)}
                   >
                     <ForkIcon />
-                  </IconButton>
+                  </Button>
                 )}
               </Show>
             </div>
@@ -459,14 +461,16 @@ function RuleFork(props: {
   return (
     <Show when={props.onFork}>
       {(fork) => (
-        <IconButton
-          size="sm"
+        <Button
+          square
+          variant="ghost"
+          size="xs"
           class="shrink-0 text-muted opacity-0 transition-opacity duration-200 ease-out group-data-show/row:opacity-100 focus-visible:opacity-100 touch:opacity-100"
           title={props.title}
           onClick={() => fork()(props.at)}
         >
           <ForkIcon />
-        </IconButton>
+        </Button>
       )}
     </Show>
   );

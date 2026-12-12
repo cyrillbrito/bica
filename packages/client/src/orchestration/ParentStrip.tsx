@@ -3,7 +3,7 @@ import { Show } from 'solid-js';
 import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import BotMark from '../bots/BotMark';
 import { paths } from '../router';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { DetachIcon, ParentIcon } from '@bica/ui/icons/icons';
 import { Strip } from '../ui/Strip';
 
@@ -27,7 +27,7 @@ export default function ParentStrip(props: {
       label="Parent in charge"
       action={
         <Button
-          size="sm"
+          size="xs"
           variant="secondary"
           title={
             props.detachTitle ??

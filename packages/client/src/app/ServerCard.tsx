@@ -102,7 +102,7 @@ export default function ServerCard() {
                 <span class={valueClass} title={commit().subject}>
                   <span>{commit().hash.slice(0, 7)}</span>
                   <CopyButton
-                    size="sm"
+                    size="xs"
                     class="-mr-1.5"
                     title="Copy commit"
                     text={() => commit().hash}
@@ -116,7 +116,7 @@ export default function ServerCard() {
             hint="Where sessions, settings, and sign-ins are saved."
           >
             <CopyButton
-              size="sm"
+              size="xs"
               title="Copy path"
               text={() => info().dataDir}
             />

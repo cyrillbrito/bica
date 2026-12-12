@@ -7,7 +7,7 @@ import { openProjectPicker } from '../projects/ProjectPicker';
 import ProjectSelect from '../projects/ProjectSelect';
 import WorkspaceSelect from '../projects/WorkspaceSelect';
 import StartComposer from './StartComposer';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { Strip } from '../ui/Strip';
 import { ProviderIcon } from '@bica/ui/icons/icons';
 import { useTopicWhenReady } from '../socket/socket';
@@ -59,7 +59,12 @@ export default function NewSessionForm(props: { at?: WorkspaceRef }) {
     <Show
       when={target()}
       fallback={
-        <Button class="mx-auto" variant="primary" onClick={openProjectPicker}>
+        <Button
+          size="small"
+          class="mx-auto"
+          variant="primary"
+          onClick={openProjectPicker}
+        >
           Add a project to start
         </Button>
       }

@@ -82,7 +82,7 @@ export default function TerminalPage(props: RouteProps<'/t/:id'>) {
           <TopBar
             actions={
               <MenuButton
-                size="md"
+                size="compact"
                 title="Terminal actions"
                 items={() => [
                   {

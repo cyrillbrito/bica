@@ -16,7 +16,7 @@ import type { PromptImage } from '@bica/shared/protocol';
 import { imageMarker, imageMarkers } from '@bica/shared/images';
 import Alert from '../ui/Alert';
 import { createDropZone } from '../ui/DropZone';
-import { IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import {
   ArrowUpIcon,
   CheckIcon,
@@ -587,13 +587,15 @@ export default function Composer(props: {
         </Show>
         <div class="-ml-1.5 flex items-center gap-0.5">
           <div class={dictating() ? 'hidden' : 'contents'}>
-            <IconButton
-              size="md"
+            <Button
+              square
+              variant="ghost"
+              size="compact"
               title="Attach images"
               onClick={() => picker.click()}
             >
               <ImageIcon />
-            </IconButton>
+            </Button>
             <input
               ref={(el) => (picker = el)}
               type="file"
@@ -615,14 +617,16 @@ export default function Composer(props: {
                 when={dictation.phase() === 'recording'}
                 fallback={<span class="shimmer text-ui">Writing it out…</span>}
               >
-                <IconButton
-                  size="md"
+                <Button
+                  square
+                  variant="ghost"
+                  size="compact"
                   round
                   title="Discard the recording"
                   onClick={dictation.cancel}
                 >
                   <CloseIcon />
-                </IconButton>
+                </Button>
                 <Meter
                   who="you"
                   still={false}
@@ -634,8 +638,9 @@ export default function Composer(props: {
             </div>
           </Show>
           <div class="ml-auto" />
-          <IconButton
-            size="md"
+          <Button
+            square
+            size="compact"
             round
             hidden={!touch || !voiceReady()}
             class={micTaken() && !dictating() ? 'opacity-40' : undefined}
@@ -656,9 +661,11 @@ export default function Composer(props: {
             >
               <CheckIcon />
             </Show>
-          </IconButton>
-          <IconButton
-            size="md"
+          </Button>
+          <Button
+            square
+            variant="ghost"
+            size="compact"
             title="Voice call"
             hidden={!callAside() || dictating()}
             class={micTaken() ? 'opacity-40' : undefined}
@@ -666,7 +673,7 @@ export default function Composer(props: {
             onClick={call}
           >
             <VoiceIcon />
-          </IconButton>
+          </Button>
           {/* One control in the send spot, after ChatGPT's. Nothing typed:
             a voice call, or stop while working. Something typed: send, or
             a split button when there's another way to send it, with Queue,
@@ -693,10 +700,11 @@ export default function Composer(props: {
           >
             {/* Blue only with something to send: the call and stop that
               hold the spot while it's empty are plain actions. */}
-            <IconButton
+            <Button
+              square
               class="rounded-none!"
               variant={empty() ? 'ghost' : 'primary'}
-              size="md"
+              size="compact"
               type={stopHere() || callHere() ? 'button' : 'submit'}
               title={
                 stopHere()
@@ -751,15 +759,16 @@ export default function Composer(props: {
                   <ArrowUpIcon />
                 </span>
               </span>
-            </IconButton>
-            <IconButton
+            </Button>
+            <Button
+              square
               class={[
                 'relative overflow-hidden rounded-none! transition-[width] duration-200 ease-out',
                 'before:absolute before:inset-y-1.5 before:left-0 before:w-px before:bg-bg/25',
                 split() ? 'w-6! touch:w-8!' : 'w-0!',
               ]}
               variant={empty() ? 'ghost' : 'primary'}
-              size="md"
+              size="compact"
               title="More ways to send"
               aria-haspopup="menu"
               aria-hidden={split() ? undefined : 'true'}
@@ -772,7 +781,7 @@ export default function Composer(props: {
                   split() ? 'opacity-100' : 'opacity-0',
                 ]}
               />
-            </IconButton>
+            </Button>
           </div>
           <Popover
             ref={(el) => (sendMenu = el)}

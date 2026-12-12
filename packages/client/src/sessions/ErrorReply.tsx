@@ -5,7 +5,7 @@ import { CopyButton } from '../ui/CopyButton';
 import Summary from '../ui/Summary';
 import { AlertIcon } from '@bica/ui/icons/icons';
 import Chevron from '../ui/Chevron';
-import { Button, buttonClass } from '../ui/Button';
+import { Button, buttonClass } from '@bica/ui/button/Button';
 import { paths } from '../router';
 
 /**
@@ -57,7 +57,7 @@ export default function ErrorReply(props: {
                 {(run) => (
                   <Button
                     variant="secondary"
-                    size="sm"
+                    size="xs"
                     loading={retrying()}
                     onClick={() => retry(run())}
                   >
@@ -68,7 +68,11 @@ export default function ErrorReply(props: {
               <Show when={error().signIn}>
                 <a
                   href={`${paths.settings()}#providers`}
-                  class={buttonClass({ variant: 'secondary', size: 'sm' })}
+                  class={buttonClass({
+                    plain: true,
+                    variant: 'secondary',
+                    size: 'xs',
+                  })}
                 >
                   Open Providers
                 </a>

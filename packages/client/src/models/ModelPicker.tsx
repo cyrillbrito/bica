@@ -7,7 +7,7 @@ import type {
   ModelChoice,
   ThinkingLevel,
 } from '@bica/shared/protocol';
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
@@ -131,7 +131,10 @@ export default function ModelPicker(props: {
         popovertarget={id}
         // Shrinks, so a long model name truncates instead of pushing the
         // composer's send button out of view.
-        class={[buttonClass({ size: 'md' }), 'min-w-0 shrink!']}
+        class={[
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
+          'min-w-0 shrink!',
+        ]}
         style={{ 'anchor-name': `--${id}` }}
         title={
           props.value &&

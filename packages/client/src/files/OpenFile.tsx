@@ -5,7 +5,7 @@ import type { GitStatus, Workspace, WorkspaceRef } from '@bica/shared/protocol';
 import { downloadFile, type Open } from './files';
 import { repos, useGitStatus, useLiveGitStatus } from '../git/git';
 import CodeView from './CodeView';
-import { IconButton } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { previewKind } from './FilePreview';
 import { DownloadIcon, PreviewIcon, WrapIcon } from '@bica/ui/icons/icons';
 import { Segmented, segmentClass } from '../ui/Segmented';
@@ -99,26 +99,30 @@ export default function OpenFile(props: {
           <SplitSwitch />
         </Show>
         <Show when={canPreview()}>
-          <IconButton
-            size="md"
+          <Button
+            square
+            variant="ghost"
+            size="compact"
             class="aria-pressed:bg-active aria-pressed:text-fg"
             title={preview() ? 'Show the source' : 'Show it rendered'}
             aria-pressed={preview() ? 'true' : 'false'}
             onClick={() => setPreview(!preview())}
           >
             <PreviewIcon />
-          </IconButton>
+          </Button>
         </Show>
         <Show when={!previewing()}>
           <WrapButton />
         </Show>
-        <IconButton
-          size="md"
+        <Button
+          square
+          variant="ghost"
+          size="compact"
           title="Download"
           onClick={() => void downloadFile(ref(), o().path)}
         >
           <DownloadIcon />
-        </IconButton>
+        </Button>
         {props.actions}
       </header>
       <CodeView
@@ -163,14 +167,16 @@ export function SplitSwitch() {
 
 export function WrapButton() {
   return (
-    <IconButton
-      size="md"
+    <Button
+      square
+      variant="ghost"
+      size="compact"
       class="aria-pressed:bg-active aria-pressed:text-fg"
       title={wrap() ? 'Scroll long lines' : 'Wrap long lines'}
       aria-pressed={wrap() ? 'true' : 'false'}
       onClick={toggleWrap}
     >
       <WrapIcon />
-    </IconButton>
+    </Button>
   );
 }

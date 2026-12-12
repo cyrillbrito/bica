@@ -1,7 +1,7 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { Project, Workspace } from '@bica/shared/protocol';
 
-import { buttonClass } from '../ui/Button';
+import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '../ui/Chevron';
 import {
   BranchIcon,
@@ -89,7 +89,10 @@ export default function WorkspaceSelect(props: {
       <button
         type="button"
         popovertarget={id}
-        class={[buttonClass({ size: 'md' }), 'max-w-1/2 min-w-0']}
+        class={[
+          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
+          'max-w-1/2 min-w-0',
+        ]}
         style={{ 'anchor-name': `--${id}` }}
         aria-label="Workspace"
         title={

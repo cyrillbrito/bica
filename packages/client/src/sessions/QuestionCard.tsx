@@ -8,7 +8,7 @@ import {
   RequestTray,
   ResolvedRow,
 } from '../requests/RequestCard';
-import { Button } from '../ui/Button';
+import { Button } from '@bica/ui/button/Button';
 import { CheckMark } from '../ui/CheckMark';
 import { Input } from '@bica/ui/input/Input';
 import { Kbd } from '@bica/ui/kbd/Kbd';
@@ -213,6 +213,7 @@ export default function QuestionCard(props: {
               : 'Skip any you don’t want to answer.'}
           </span>
           <Button
+            size="small"
             variant="soft"
             disabled={!ready() && !sending()}
             loading={sending()}
