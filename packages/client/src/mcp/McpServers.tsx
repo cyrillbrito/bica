@@ -199,7 +199,7 @@ export default function McpServers() {
                     void run(`signin:${server.name}`, async () => {
                       const result = await request('mcp.signIn', {
                         name: server.name,
-                        redirectUrl: `${location.origin}/settings`,
+                        redirectUrl: `${location.origin}/settings/tools`,
                       });
                       if (result.kind === 'redirect') {
                         setSignIn({
