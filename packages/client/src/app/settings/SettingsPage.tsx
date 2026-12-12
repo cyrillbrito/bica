@@ -1,11 +1,16 @@
 import { Title } from '@solidjs/meta';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { For, Show, onSettled } from 'solid-js';
+import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { ArrowLeftSIcon, ArrowRightSIcon } from '@bica/ui/icons/icons';
 import { paths } from '../../router';
 import TopBar from '../TopBar';
-import { SECTIONS, sectionById, sectionFromAnchor } from './sections';
+import {
+  SECTIONS,
+  movedSection,
+  sectionById,
+  sectionFromAnchor,
+} from './sections';
 
 // The phone's first settings screen: a list of sections, each opening its
 // own page, as iOS Settings does. Desktop goes straight to General, since
@@ -20,14 +25,11 @@ function SectionList() {
         {(s) => (
           <a
             href={paths.settings(s.id)()}
-            class="flex min-h-14 items-center gap-3 border-t border-line px-4 py-2 first:border-t-0 hover:bg-panel-hover [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted"
+            class="flex min-h-12 items-center gap-3 border-t border-line px-4 py-2 first:border-t-0 hover:bg-hover [&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted"
           >
             {s.icon({})}
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="text-body-medium">{s.label}</span>
-              <span class="truncate text-caption-1-regular text-muted">
-                {s.hint}
-              </span>
+            <span class="min-w-0 flex-1 truncate text-body-medium">
+              {s.label}
             </span>
             <ArrowRightSIcon class="text-faint" />
           </a>
@@ -41,6 +43,14 @@ export default function SettingsPage(props: { section?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const section = () => sectionById(props.section);
+
+  createEffect(
+    () => props.section && movedSection(props.section),
+    (moved) => {
+      if (moved) navigate(paths.settings(moved)(), { replace: true });
+    },
+    { name: 'redirectMovedSection' },
+  );
 
   onSettled(() => {
     if (props.section) return;
@@ -63,12 +73,30 @@ export default function SettingsPage(props: { section?: string }) {
             <ArrowLeftSIcon class="size-5" />
           </a>
         </Show>
-        <h1 class="truncate font-semibold">{section()?.label ?? 'Settings'}</h1>
+        {/* From md the page's own header carries the title. */}
+        <h1 class={['truncate', section() && 'md:hidden']}>
+          {section()?.label ?? 'Settings'}
+        </h1>
       </TopBar>
       <div class="flex-1 overflow-y-auto overscroll-contain">
-        <div class="chat-column flex flex-col gap-6 py-8">
+        <div class="chat-column flex flex-col gap-6 pt-4 pb-8 md:pt-10">
           <Show when={section()} fallback={<SectionList />}>
-            {(s) => <>{s().content()}</>}
+            {(s) => (
+              <>
+                {/* PageHeader's markup; on the phone the top bar has the title. */}
+                <header class="flex items-start gap-3">
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <h1 class="text-title-2-medium text-balance [overflow-wrap:anywhere] max-md:hidden">
+                      {s().label}
+                    </h1>
+                    <p class="text-body-regular text-pretty text-muted">
+                      {s().hint}
+                    </p>
+                  </div>
+                </header>
+                {s().content()}
+              </>
+            )}
           </Show>
         </div>
       </div>

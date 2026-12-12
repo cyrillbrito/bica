@@ -98,6 +98,8 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Connected app**: One of your apps, such as Gmail, that the agent reaches through Composio, which keeps its sign-in. Composio calls it a connected account of a toolkit, and code keeps those words where it talks to Composio. An app connected twice, such as two Gmail addresses, is two connected apps, each with its own account. _Avoid_: connector (alone, for the app), integration, toolkit in the UI
 
+**Tools section**: The part of Settings with web access, connected apps, and MCP servers: what the agent can reach beyond its own tools. _Avoid_: Connections, integrations
+
 **Approval**: The yes a call to a connected app waits for before it creates, updates, or deletes something, given on its approval card, one kind of request. _Avoid_: permission, confirmation, elicitation (Composio's word for the request)
 
 ## Context

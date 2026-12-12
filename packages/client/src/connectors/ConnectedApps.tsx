@@ -3,7 +3,7 @@ import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 import type { AppChoice, ConnectedApp } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, IconButton } from '../ui/Button';
-import { Card } from '../ui/Card';
+import { Card, addRowClass } from '../ui/Card';
 import { Field, checkKey } from '../ui/Field';
 import { errorText } from '../ui/errors';
 import { CloseIcon, ExternalIcon, PlusIcon } from '../ui/icons';
@@ -168,11 +168,12 @@ export default function ConnectedApps() {
     <Card
       title="Connected apps"
       description="Apps the agent can read and act in, such as Gmail, Slack, or GitHub. It asks before it creates, changes, or deletes anything."
-      footer="Through Composio. Apps you connect in Composio's own apps don't show here."
+      footer="Connected through Composio. Apps connected on Composio's own site don't show here."
     >
       <Show when={data().keyHint} fallback={<KeyForm />}>
         {(hint) => (
           <div class="flex items-center gap-3 border-b border-line px-3.5 py-3">
+            <AppLogo tile name="Composio" logo={null} />
             <span class="flex min-w-0 flex-1 flex-col">
               <span class="font-medium">Composio</span>
               <span class="truncate text-meta text-muted">
@@ -344,7 +345,7 @@ function ConnectApp(props: { onChoose: (choice: AppChoice) => void }) {
         type="button"
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
-        class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        class={addRowClass}
       >
         <span class="grid size-8 place-items-center" aria-hidden="true">
           <PlusIcon />

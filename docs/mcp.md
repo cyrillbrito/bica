@@ -1,6 +1,6 @@
 # MCP servers
 
-MCP servers give the agent tools from local programs or remote services, configured under Settings → MCP servers. They are separate from [connected apps](./connectors.md), which use Composio. Bica is an MCP client only, built on `@earendil-works/pi-mcp`, and follows the Pi coding agent's MCP extension wherever Bica has no reason to differ.
+MCP servers give the agent tools from local programs or remote services, configured under Settings → Tools → MCP servers. They are separate from [connected apps](./connectors.md), which use Composio. Bica is an MCP client only, built on `@earendil-works/pi-mcp`, and follows the Pi coding agent's MCP extension wherever Bica has no reason to differ.
 
 ## Configure and enable
 
@@ -23,7 +23,7 @@ Add server takes a name and one entry of the `mcpServers` shape other MCP client
 
 `$NAME` and `${NAME}` in `env`, `headers`, and `oauth.clientSecret` read Bica's environment when the server connects, as in Pi, so secrets can stay out of the file; `$$` is a literal `$`. A missing variable fails the connection and names it. `~` in `command`, `args`, and `cwd` is the home folder.
 
-Saving leaves a server disabled. Enable shows a trust warning first: local programs get the host access of Bica's process, servers receive the credentials you configure, and their tools run without approval cards, writes and deletes included. Composio's approvals don't apply. Names that would collide in tool names, or replace a built-in object key such as `constructor`, are refused.
+Saving leaves a server off. Turn on shows a trust warning first: local programs get the host access of Bica's process, servers receive the credentials you configure, and their tools run without approval cards, writes and deletes included. Composio's approvals don't apply. Names that would collide in tool names, or replace a built-in object key such as `constructor`, are refused.
 
 Settings shows literal `env` values, header values, OAuth client secrets, and URLs with credentials or a query as `<redacted>`. `${NAME}` references show as written. Saving a `<redacted>` marker keeps the stored value.
 
@@ -33,7 +33,7 @@ Coding and Bot sessions reach enabled servers through code mode, including sessi
 
 Each server connects once per calling workspace, since one Bica serves many workspaces. A local server starts in that workspace, or in its `cwd` resolved against it. MCP roots name the calling workspace. Connections open in the background when a session's prompt is prepared, so an ordinary prompt never waits on a server; a script waits at most a second for them, and a server that is still starting has no tools until a later call. Settings shows Connecting, Connected (with any number of tools, zero included), or Failed with the error and the end of a local program's stderr.
 
-A dropped or failed connection opens again on the next tool call, as in Pi; prompt preparation doesn't retry it, so a broken server isn't restarted on every prompt. A call whose HTTP session expired runs once more on a new session, since the server never ran it. Disable, Remove, a saved edit, and shutdown close the server's connections and processes, and a tool remembered from earlier can't run once its server is off.
+A dropped or failed connection opens again on the next tool call, as in Pi; prompt preparation doesn't retry it, so a broken server isn't restarted on every prompt. A call whose HTTP session expired runs once more on a new session, since the server never ran it. Turn off, Remove, a saved edit, and shutdown close the server's connections and processes, and a tool remembered from earlier can't run once its server is off.
 
 Scripts receive the server's result as `{ content, structuredContent?, isError? }` and must check `isError`. The model sees text and images, with long text cut in the middle and the full text saved to a temporary file. Protocol and connection errors fail the call. Interrupted MCP calls are never replayed, because their effects are unknown, and annotation hints such as read-only don't change that.
 

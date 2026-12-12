@@ -39,13 +39,13 @@ Accounts don't share a prompt cache, so a switch resends the conversation once. 
 
 ## Exa turns on web search
 
-Exa isn't a model provider, so it has its own card, Settings → Web access, right below Providers. Press Add key there and paste your key, and the agent's web search and fetch [tools](/docs/features/tools/) start working. Exa's free plan is enough.
+Exa isn't a model provider, so its card, Web access, is in Settings → Tools. Press Add key there and paste your key, and the agent's web search and fetch [tools](/docs/features/tools/) start working. Exa's free plan is enough.
 
 ## The default and fast models
 
 Settings → Models picks two models:
 
-- New sessions is the model and effort every new session starts with. You can switch one session in its [model picker](/docs/basics/composer/).
+- Default model is the model and effort every new session starts with. You can switch one session in its [model picker](/docs/basics/composer/).
 - Fast model is a small, cheap model that titles sessions and writes [commit messages](/docs/basics/git/). Without one, a title is the prompt's first words and you write commit messages yourself.
 
 If you run `bica` yourself with `PI_MODEL` or `PI_FAST_MODEL` set, they fill in until you pick in Settings. See [The server](/docs/reference/server/#environment-variables).

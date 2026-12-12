@@ -10,7 +10,15 @@ The page is the one part in front: on a tablet or wider, the sidebar and the sid
 
 ## Settings
 
-Settings takes over the sidebar: in place of your sessions it lists its sections, General, Models, Providers, Connections, Dreams, and Server, with Back to app on top. Each section has its own address, such as `/settings/models`. On the phone, `/settings` lists the sections and each opens on its own page.
+Settings takes over the sidebar: in place of your sessions it lists its sections, with Back to app on top. They come in the order a new install needs them:
+
+- General: appearance, voice calls, dreams, and telemetry.
+- Providers: plans and API keys.
+- Models: the default and fast models, and the model picker's list.
+- Tools: web access, connected apps, and MCP servers.
+- Server: which server the page talks to.
+
+Each section has its own address, such as `/settings/models`, and opens with its title and one line about it. Old addresses still work: `/settings/connections` opens Tools, `/settings/dreams` opens General, and `/settings#providers` opens Providers. On the phone, `/settings` lists the sections and each opens on its own page. Cards sit flat on the page, with their title above them, and a list ends in one + Add row.
 
 ## On each screen
 

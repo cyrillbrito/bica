@@ -13,7 +13,7 @@ import {
 import type { Account, SignIn } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, buttonClass } from '../ui/Button';
-import { Card } from '../ui/Card';
+import { Card, addRowClass } from '../ui/Card';
 import { Field, checkKey } from '../ui/Field';
 import { ExternalIcon, PlusIcon } from '../ui/icons';
 import { Spinner } from '../ui/Spinner';
@@ -113,20 +113,12 @@ export default function Accounts() {
   );
 
   return (
-    <Card
-      title="Providers"
-      description="Plans you sign in to, and API keys. A plan with more than one account uses the first until it passes 98% of a limit, then the next."
-      footer={
-        <>
-          Kept in <code>.data/auth.json</code>.
-        </>
-      }
-    >
+    <Card footer="With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
       <Show
         when={!empty()}
         fallback={
           <p class="px-3.5 py-3 text-meta text-muted">
-            Nothing is connected yet. Add a provider to start a session.
+            Nothing connected yet. Add a provider to start a session.
           </p>
         }
       >
@@ -157,10 +149,10 @@ export function WebAccess() {
   return (
     <Card
       title="Web access"
-      description="The agents search the web and read pages through Exa. Without its key, both are off. Exa's free plan is enough."
+      description="Web search and page reading go through Exa. Without a key, both are off. Exa's free plan is enough."
       footer={
         <>
-          Kept in <code>.data/auth.json</code>. Usage and credits are on{' '}
+          Usage and credits are on{' '}
           <a
             class="underline underline-offset-2 hover:text-fg"
             href="https://dashboard.exa.ai/billing"
@@ -222,7 +214,6 @@ function AccountRow(props: {
               fallback={
                 <Button
                   size="sm"
-                  variant="primary"
                   onClick={() =>
                     props.attempt(signIn(a().id, a().methods[0]!.type))
                   }
@@ -376,7 +367,7 @@ function AddProvider(props: {
         type="button"
         popovertarget={id}
         style={{ 'anchor-name': `--${id}` }}
-        class="flex h-11 items-center gap-3 rounded-b-sheet px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg"
+        class={addRowClass}
       >
         <span class="grid size-8 place-items-center" aria-hidden="true">
           <PlusIcon />

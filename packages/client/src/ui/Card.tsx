@@ -4,45 +4,56 @@ import { Show } from 'solid-js';
 import { Switch } from './Switch';
 
 /**
- * A settings section, after affectUI's Integration Settings: a grey tray
- * with the title, holding a white card of rows, and an optional line or
- * save bar under it. Without `children` the tray holds only `bare` content
- * (cards of their own, like usage meters).
+ * A settings section: a title and a line on the page, both optional, a white
+ * card of rows with a hairline edge, and an optional line under it. Flat,
+ * so the page and the card are the only two steps. Without `children` it
+ * holds only `bare` content.
  */
 export function Card(props: {
-  title: JSX.Element;
+  /** Left out when it would repeat the page's own title. */
+  title?: JSX.Element;
   description?: JSX.Element;
   /** Right of the title: a switch, a count, a button. */
   aside?: JSX.Element;
   children?: JSX.Element;
-  /** Content laid straight on the tray instead of in the white card. */
+  /** Content laid straight on the page instead of in the white card. */
   bare?: JSX.Element;
   footer?: JSX.Element;
   class?: string;
 }) {
   return (
-    <section class={['flex flex-col rounded-tray bg-well p-1', props.class]}>
-      <header class="flex min-h-11 items-center gap-3 px-3 py-2">
-        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 class="font-semibold">{props.title}</h2>
-          <Show when={props.description}>
-            <p class="text-meta text-muted">{props.description}</p>
-          </Show>
-        </div>
-        {props.aside}
-      </header>
+    <section class={['flex flex-col gap-2', props.class]}>
+      <Show when={props.title || props.description || props.aside}>
+        <header class="flex min-h-7 items-end gap-3">
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <Show when={props.title}>
+              <h2 class="text-body-medium">{props.title}</h2>
+            </Show>
+            <Show when={props.description}>
+              <p class="text-meta text-pretty text-muted">
+                {props.description}
+              </p>
+            </Show>
+          </div>
+          {props.aside}
+        </header>
+      </Show>
       <Show when={props.children}>
-        <div class="flex flex-col divide-y divide-line rounded-sheet border border-line bg-surface">
+        <div class="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
           {props.children}
         </div>
       </Show>
       {props.bare}
       <Show when={props.footer}>
-        <div class="px-3 pt-2 pb-1.5 text-meta text-muted">{props.footer}</div>
+        <div class="text-meta text-muted">{props.footer}</div>
       </Show>
     </section>
   );
 }
+
+/** The last row of a Card that adds to its list: a plus and "Add …". */
+export const addRowClass =
+  'flex h-11 items-center gap-3 rounded-b-card px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg disabled:pointer-events-none';
 
 /** One setting in a Card: its name and hint, and the control on the right. */
 export function Setting(props: {
@@ -76,7 +87,7 @@ export function Toggle(props: {
   return (
     <label
       class={[
-        'flex items-start gap-3 px-3.5 py-3 transition-colors first:rounded-t-sheet last:rounded-b-sheet',
+        'flex items-start gap-3 px-3.5 py-3 transition-colors first:rounded-t-card last:rounded-b-card',
         { 'hover:bg-hover': !props.disabled },
       ]}
     >
