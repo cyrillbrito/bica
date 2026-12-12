@@ -19,7 +19,7 @@ Edit project, in a project's menu in the sidebar or on its name, renames it. The
 
 ## Where a session starts
 
-Under the home page's composer, the project menu lists projects, the ones used last first, then a new chat and adding a project. Beside it, the workspace picker searches Main folder, existing worktrees, and New worktree. Each visit starts on Main folder. To continue in an existing worktree, you can also use its + in the sidebar or ⌘K's New session in…. Pages that show a workspace offer a new session there too.
+Under the home page's composer, the project menu lists projects, the ones used last first, then a new chat and adding a project. Beside it, the workspace picker searches Main folder, existing worktrees, and New worktree. Each visit starts on Main folder. To continue in an existing worktree, click its line in the sidebar, which opens the same page with it picked, or use ⌘K's New session in….
 
 ## Worktrees
 
@@ -43,7 +43,7 @@ Each branch shows its pull request's number and state, and a click opens it on G
 
 The sidebar starts with your [bots](./bots.md), each with the sessions in its workspace under it, then groups sessions by project and workspace, with each workspace's terminals and kept files above its sessions. How it shows on each screen is in [layout.md](./layout.md).
 
-- A workspace's header opens its workspace page: the workspace card, files, and Git ([files.md](./files.md)).
+- A workspace's header opens its workspace page: a new session there, with its files and Git in the side panel ([files.md](./files.md)).
 - Every header is one line. A project whose only workspace is its main folder on `main` shares that line; otherwise each branch gets its own line under the project's name, at the same indent, with its sessions on a guide line below it.
 - Drag a project's header to reorder projects.
 - Branch names drop their prefix, and a leading ticket key becomes a small tag that opens the ticket when the project has a tickets link.

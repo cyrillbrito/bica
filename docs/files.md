@@ -4,9 +4,9 @@ Every workspace ([projects.md](./projects.md)) has a workspace page for reviewin
 
 The files stay on the dev machine. The browser asks the server for them and never reads the disk.
 
-## The workspace card
+## With nothing open
 
-With nothing open, the workspace page shows a composer for a new session here, then the workspace's sessions, then the workspace as a card: a ring with a segment per changed file, filled once staged, the pull request, the branch, and what to push or pull. Below it are the changed files with their lines added and removed, a filter, and the latest commits. A click opens a file's diff.
+With nothing open, the workspace page is the new session page ([sessions.md](./sessions.md)) with this workspace picked. Picking another workspace or project moves to that workspace's page; New worktree and a new chat move to home, since they have no folder yet. What changed and the latest commits are in the side panel's Git tab.
 
 ## Opening a file
 

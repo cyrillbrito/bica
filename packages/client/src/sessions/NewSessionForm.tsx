@@ -1,31 +1,53 @@
+import { useNavigate } from '@solidjs/router';
 import { Show, createMemo, onCleanup } from 'solid-js';
 
+import type { WorkspaceRef } from '@bica/shared/protocol';
+import { workspaceHref } from '../files/files';
 import { openProjectPicker } from '../projects/ProjectPicker';
 import ProjectSelect from '../projects/ProjectSelect';
 import WorkspaceSelect from '../projects/WorkspaceSelect';
 import StartComposer from './StartComposer';
 import { Button } from '../ui/Button';
+import { paths } from '../router';
 import {
   CHATS_ID,
   currentTarget,
   resolveTarget,
   setCurrentTarget,
   useProjects,
+  type Target,
 } from '../projects/projects';
 
-/** The composer for a new session, with its project and folder pickers. */
-export default function NewSessionForm() {
+/**
+ * The composer for a new session, with its project and folder pickers.
+ * `at` is the workspace page's folder: it is picked, and picking another
+ * moves to that one's page, or home for a new worktree.
+ */
+export default function NewSessionForm(props: { at?: WorkspaceRef }) {
+  const navigate = useNavigate();
   const projects = useProjects();
-  const target = createMemo(() => resolveTarget(projects(), currentTarget()), {
-    name: 'homeTarget',
-  });
+  const target = createMemo(
+    () => resolveTarget(projects(), props.at ?? currentTarget()),
+    { name: 'newSessionTarget' },
+  );
   // Each visit starts in the main folder: a new worktree or an existing one
   // is picked for one session, not kept for the next.
   onCleanup(() => {
+    if (props.at) return;
     const t = currentTarget();
     if (t && (t.worktree || t.cwd))
       setCurrentTarget({ projectId: t.projectId });
   });
+
+  const pick = (next: Target) => {
+    const r = props.at && resolveTarget(projects(), next);
+    if (r && !r.worktree)
+      return navigate(
+        workspaceHref({ projectId: r.project.id, cwd: r.workspace.path }),
+      );
+    setCurrentTarget(next);
+    if (props.at) navigate(paths());
+  };
 
   return (
     <Show
@@ -46,12 +68,12 @@ export default function NewSessionForm() {
                 cwd: t().workspace.path,
                 worktree: chat() || t().worktree,
               }}
-              draft="new"
+              draft={props.at ? `new:${props.at.cwd}` : 'new'}
             />
             <div class="flex min-w-0 flex-wrap items-center gap-2 px-1">
               <ProjectSelect
                 project={t().project}
-                onChange={setCurrentTarget}
+                onChange={pick}
                 onAdd={openProjectPicker}
               />
               {/* A bot's workspace holds many repos: no worktrees. */}
@@ -60,7 +82,7 @@ export default function NewSessionForm() {
                   project={t().project}
                   workspace={t().workspace}
                   worktree={t().worktree}
-                  onChange={setCurrentTarget}
+                  onChange={pick}
                 />
               </Show>
             </div>
