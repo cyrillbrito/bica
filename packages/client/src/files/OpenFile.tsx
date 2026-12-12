@@ -7,7 +7,7 @@ import { repos, useGitStatus, useLiveGitStatus } from '../git/git';
 import CodeView from './CodeView';
 import { IconButton } from '../ui/Button';
 import { previewKind } from './FilePreview';
-import { DownloadIcon, PreviewIcon, WrapIcon } from '../ui/icons';
+import { DownloadIcon, PreviewIcon, WrapIcon } from '@bica/ui/icons/icons';
 import { Segmented, segmentClass } from '../ui/Segmented';
 import { stored } from '../ui/stored';
 

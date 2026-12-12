@@ -1,7 +1,7 @@
 import { Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import Chevron from './Chevron';
-import { AlertIcon } from './icons';
+import { AlertIcon } from '@bica/ui/icons/icons';
 import { CopyButton } from './CopyButton';
 import { readError } from './errors';
 import Summary from './Summary';

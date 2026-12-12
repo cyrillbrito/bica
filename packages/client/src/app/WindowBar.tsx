@@ -1,5 +1,5 @@
 import { IconButton } from '../ui/Button';
-import { ChevronLeftIcon, ChevronIcon } from '../ui/icons';
+import { ChevronLeftIcon, ChevronIcon } from '@bica/ui/icons/icons';
 import { canGoBack, canGoForward } from '../ui/layout';
 
 /**

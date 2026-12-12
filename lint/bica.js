@@ -91,13 +91,13 @@ const COLOR = new RegExp(
   'g',
 );
 
-// In the app, a color name must also be one App.css's @theme defines, since
-// the palette is reset there and any other name draws nothing. The names are
-// read from the theme, so a new token needs no change here.
-const THEME = readFileSync(
-  new URL('../packages/client/src/App.css', import.meta.url),
-  'utf8',
-);
+// In the app, a color name must also be one the themes define: the kit's
+// (packages/ui/src/theme.css), which resets the palette, and App.css, which
+// layers Bica's tokens on it. Any other name draws nothing. The names are
+// read from both, so a new token needs no change here.
+const THEME = ['../packages/ui/src/theme.css', '../packages/client/src/App.css']
+  .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8'))
+  .join('\n');
 function themeNames(prefix) {
   const names = new Set();
   for (const m of THEME.matchAll(

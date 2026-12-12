@@ -33,7 +33,7 @@ import {
   PlusIcon,
   DeleteIcon,
   DiscardIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 import { confirmAction } from '../ui/Confirm';
 import { errorText } from '../ui/errors';
 

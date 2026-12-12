@@ -2,11 +2,11 @@ import { For } from 'solid-js';
 
 import { Force } from '../../playground/Force';
 import {
-  FileCopyIcon,
+  CopyIcon,
   DownloadIcon,
   MoreIcon,
-  AddIcon,
-  Settings3Icon,
+  PlusIcon,
+  SettingsIcon,
 } from '@bica/ui/icons/icons';
 import { Button, IconButton, type ButtonVariant } from '@bica/ui/button/Button';
 
@@ -24,27 +24,27 @@ export function States() {
       <For each={variants}>
         {(variant) => (
           <>
-            <Button variant={variant} icon={AddIcon}>
+            <Button variant={variant} icon={PlusIcon}>
               Rest
             </Button>
             <Force state="hover">
-              <Button variant={variant} icon={AddIcon}>
+              <Button variant={variant} icon={PlusIcon}>
                 Hover
               </Button>
             </Force>
             <Force state="hover active">
-              <Button variant={variant} icon={AddIcon}>
+              <Button variant={variant} icon={PlusIcon}>
                 Pressed
               </Button>
             </Force>
-            <Button variant={variant} icon={AddIcon} disabled>
+            <Button variant={variant} icon={PlusIcon} disabled>
               Disabled
             </Button>
           </>
         )}
       </For>
       <Force state="focus">
-        <Button icon={AddIcon}>Focus</Button>
+        <Button icon={PlusIcon}>Focus</Button>
       </Force>
     </div>
   );
@@ -69,7 +69,7 @@ export function Sizes() {
               size={size}
               variant="secondary"
               square
-              icon={Settings3Icon}
+              icon={SettingsIcon}
               aria-label="Settings"
             />
           </div>
@@ -85,16 +85,16 @@ export function IconButtons() {
       <For each={['medium', 'small'] as const}>
         {(size) => (
           <>
-            <IconButton size={size} icon={FileCopyIcon} aria-label="Copy" />
+            <IconButton size={size} icon={CopyIcon} aria-label="Copy" />
             <Force state="hover">
-              <IconButton size={size} icon={FileCopyIcon} aria-label="Copy" />
+              <IconButton size={size} icon={CopyIcon} aria-label="Copy" />
             </Force>
             <Force state="hover active">
-              <IconButton size={size} icon={FileCopyIcon} aria-label="Copy" />
+              <IconButton size={size} icon={CopyIcon} aria-label="Copy" />
             </Force>
             <IconButton
               size={size}
-              icon={FileCopyIcon}
+              icon={CopyIcon}
               aria-label="Copy"
               disabled
             />
@@ -109,20 +109,20 @@ export function IconButtons() {
 export function Ghost() {
   return (
     <div class="flex items-center gap-3">
-      <Button variant="ghost" icon={AddIcon}>
+      <Button variant="ghost" icon={PlusIcon}>
         Rest
       </Button>
       <Force state="hover">
-        <Button variant="ghost" icon={AddIcon}>
+        <Button variant="ghost" icon={PlusIcon}>
           Hover
         </Button>
       </Force>
       <Force state="hover active">
-        <Button variant="ghost" icon={AddIcon}>
+        <Button variant="ghost" icon={PlusIcon}>
           Pressed
         </Button>
       </Force>
-      <Button variant="ghost" icon={AddIcon} disabled>
+      <Button variant="ghost" icon={PlusIcon} disabled>
         Disabled
       </Button>
     </div>
@@ -149,7 +149,7 @@ export function Pending() {
         Save changes
       </Button>
       <IconButton
-        icon={FileCopyIcon}
+        icon={CopyIcon}
         aria-label="Copy"
         onClick={forever}
         ref={(el) => queueMicrotask(() => el.click())}

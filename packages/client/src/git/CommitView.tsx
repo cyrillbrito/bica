@@ -10,7 +10,12 @@ import { IconButton } from '../ui/Button';
 import { CopyButton } from '../ui/CopyButton';
 import { copyText } from '../ui/clipboard';
 import { errorText } from '../ui/errors';
-import { BackIcon, CommitIcon, CopyIcon, ExternalIcon } from '../ui/icons';
+import {
+  BackIcon,
+  CommitIcon,
+  CopyIcon,
+  ExternalIcon,
+} from '@bica/ui/icons/icons';
 import { Tag } from '../ui/Tag';
 import { commitHref, showCommit, type OpenCommit } from './git';
 

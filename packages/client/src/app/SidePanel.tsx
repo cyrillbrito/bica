@@ -11,7 +11,7 @@ import Empty from '../ui/Empty';
 import Failed from '../ui/Failed';
 import { stored } from '../ui/stored';
 import { ToolButton } from './sidebar/Sidebar';
-import { CloseIcon, FilesIcon, CommitIcon } from '../ui/icons';
+import { CloseIcon, FilesIcon, CommitIcon } from '@bica/ui/icons/icons';
 import { reportError } from '../telemetry/telemetry';
 
 export type PanelTab = 'files' | 'git';

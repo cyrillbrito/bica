@@ -10,7 +10,7 @@ import { useProposals } from '../../dreams/dreams';
 import TopBar from '../../app/TopBar';
 import { paths } from '../../router';
 import Empty from '../../ui/Empty';
-import { MoonIcon } from '../../ui/icons';
+import { MoonIcon } from '@bica/ui/icons/icons';
 
 /** One proposal: its message and why over its whole diff, full size. */
 export default function ProposalPage(props: RouteProps<'/dreams/:id'>) {

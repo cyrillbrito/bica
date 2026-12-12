@@ -33,7 +33,7 @@ import {
   SessionIcon,
   TerminalIcon,
   ToolIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 import { summaryClass } from '../ui/Summary';
 import Chevron from '../ui/Chevron';
 import { Spinner } from '../ui/Spinner';

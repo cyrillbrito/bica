@@ -6,7 +6,7 @@ import { SentEntry, type Sent } from '@bica/shared/transcript';
 import { pushQueued, withdrawQueued } from './sessions';
 import type { ComposerApi } from './Composer';
 import { IconButton } from '../ui/Button';
-import { ArrowDownIcon, PushIcon, QueueIcon } from '../ui/icons';
+import { ArrowDownIcon, PushIcon, QueueIcon } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
 import { errorText } from '../ui/errors';
 import { queuedLeft } from './queue-glide';

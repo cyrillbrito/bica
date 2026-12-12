@@ -10,7 +10,7 @@ import {
 } from 'solid-js';
 
 import { Button } from '../../ui/Button';
-import { ChevronIcon, SearchIcon } from '../../ui/icons';
+import { ChevronIcon, SearchIcon } from '@bica/ui/icons/icons';
 import { useCommands } from './pages';
 import { keyLabel, matches, search, type Command, type Page } from './commands';
 import { createActiveOption } from '../../ui/listKeys';

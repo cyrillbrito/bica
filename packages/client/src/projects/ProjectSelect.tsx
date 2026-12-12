@@ -14,7 +14,7 @@ import {
   FolderIcon,
   PlusIcon,
   SparkleIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 import { NoMatches, optionClass } from '../ui/Option';
 import { createActiveOption } from '../ui/listKeys';
 import { Popover, PopoverSearch } from '../ui/Popover';

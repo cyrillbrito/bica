@@ -43,7 +43,7 @@ import {
   SidebarIcon,
   TerminalIcon,
   ThemeIcon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { toast } from '../../ui/Toast';
 import type { Command, Page } from './commands';
 

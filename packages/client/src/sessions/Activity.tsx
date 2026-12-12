@@ -12,7 +12,7 @@ import {
 import { useStepDetail } from './step-detail';
 import { createStopwatch, formatDuration } from '../ui/time';
 import type { Activity as ActivityData, Step } from '@bica/shared/transcript';
-import { StepsIcon, ThoughtIcon } from '../ui/icons';
+import { StepsIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import Chevron from '../ui/Chevron';
 import { ThinkingLoader } from '../ui/ThinkingLoader';
 import ToolCalls, { LABEL, ROW, RowChevron } from './ToolCalls';

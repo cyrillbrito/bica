@@ -5,7 +5,7 @@ import { useProjects } from '../projects/projects';
 import { buttonClass } from '../ui/Button';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
-import { MoonIcon } from '../ui/icons';
+import { MoonIcon } from '@bica/ui/icons/icons';
 import { listClass, rowClass } from '../ui/Card';
 import { useSettings } from '../settings';
 import ProposalActions from './ProposalActions';

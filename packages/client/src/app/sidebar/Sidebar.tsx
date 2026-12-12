@@ -48,7 +48,7 @@ import {
   ChevronIcon,
   MoonIcon,
   type Icon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { IconButton } from '../../ui/Button';
 import Kbd from '../../ui/Kbd';
 import { SECTIONS } from '../settings/sections';

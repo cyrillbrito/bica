@@ -6,7 +6,7 @@ import { Button, IconButton } from '../ui/Button';
 import { Card, addRowClass } from '../ui/Card';
 import { Field, checkKey } from '../ui/Field';
 import { errorText } from '../ui/errors';
-import { CloseIcon, ExternalIcon, PlusIcon } from '../ui/icons';
+import { CloseIcon, ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { isTouch } from '../ui/layout';
 import { NoMatches, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';

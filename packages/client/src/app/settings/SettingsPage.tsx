@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from '@solidjs/router';
 import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { paths } from '../../router';
-import { ChevronIcon, ChevronLeftIcon } from '../../ui/icons';
+import { ChevronIcon, ChevronLeftIcon } from '@bica/ui/icons/icons';
 import PageBody from '../../ui/PageBody';
 import { listClass, rowClass } from '../../ui/Card';
 import PageHeader from '../../ui/PageHeader';

@@ -20,7 +20,7 @@ import {
   ServerIcon,
   SettingsIcon,
   type Icon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { timeUntil } from '../../ui/time';
 
 function percent(w: PlanWindow) {

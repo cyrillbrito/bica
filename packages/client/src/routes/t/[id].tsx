@@ -8,7 +8,7 @@ import TopBar from '../../app/TopBar';
 import { MenuButton } from '../../ui/ContextMenu';
 import Empty from '../../ui/Empty';
 import { Tag } from '../../ui/Tag';
-import { RestoreIcon, CloseIcon, TerminalIcon } from '../../ui/icons';
+import { RestoreIcon, CloseIcon, TerminalIcon } from '@bica/ui/icons/icons';
 import { toast } from '../../ui/Toast';
 import { useProjects, workspaceName } from '../../projects/projects';
 import { useSessions } from '../../sessions/sessions';

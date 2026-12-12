@@ -9,7 +9,7 @@ import type {
 } from '@bica/shared/protocol';
 import { buttonClass } from '../ui/Button';
 import Chevron from '../ui/Chevron';
-import { CheckIcon, ThoughtIcon } from '../ui/icons';
+import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';
 import { Segmented, segmentClass } from '../ui/Segmented';

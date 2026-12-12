@@ -15,7 +15,7 @@ import Alert from '../ui/Alert';
 import { Button, buttonClass } from '../ui/Button';
 import { Card, addRowClass } from '../ui/Card';
 import { Field, checkKey } from '../ui/Field';
-import { ExternalIcon, PlusIcon } from '../ui/icons';
+import { ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';

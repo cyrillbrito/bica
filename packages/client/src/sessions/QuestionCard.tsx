@@ -12,7 +12,7 @@ import { Button } from '../ui/Button';
 import { CheckMark } from '../ui/CheckMark';
 import Input from '../ui/Input';
 import Kbd from '../ui/Kbd';
-import { QuestionIcon } from '../ui/icons';
+import { QuestionIcon } from '@bica/ui/icons/icons';
 
 const MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 

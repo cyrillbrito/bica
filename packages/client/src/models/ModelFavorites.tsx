@@ -5,7 +5,7 @@ import { modelKey, useModels } from './models';
 import { IconButton } from '../ui/Button';
 import { Card, addRowClass } from '../ui/Card';
 import { CheckMark } from '../ui/CheckMark';
-import { CloseIcon, PlusIcon } from '../ui/icons';
+import { CloseIcon, PlusIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionGroup, OptionList, optionClass } from '../ui/Option';
 import { Popover, PopoverSearch } from '../ui/Popover';
 import { matches } from '../ui/search';

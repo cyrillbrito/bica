@@ -5,7 +5,7 @@ import type { Open } from '../files/files';
 import { asList, toggleAsList } from '../files/ChangeList';
 import { IconButton } from '../ui/Button';
 import Empty from '../ui/Empty';
-import { DiffIcon, ListIcon, TreeIcon } from '../ui/icons';
+import { DiffIcon, ListIcon, TreeIcon } from '@bica/ui/icons/icons';
 import { useGitStatus } from './git';
 import GitPanel from './GitPanel';
 

@@ -17,7 +17,7 @@ import {
   PlusIcon,
   SettingsIcon,
   TerminalIcon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { closeDrawer } from '../../ui/layout';
 import { confirmAction } from '../../ui/Confirm';
 import { nameOf, type Group } from './groups';

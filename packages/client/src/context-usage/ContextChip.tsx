@@ -33,7 +33,7 @@ import {
   CompactIcon,
   ExpiringIcon,
   InfoIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 
 /** The context chip in the session's top bar: compact, prune, or the details. */
 export default function ContextChip(props: {

@@ -10,7 +10,7 @@ import TopBar from '../../app/TopBar';
 import NewSession from '../../sessions/NewSession';
 import { buttonClass } from '../../ui/Button';
 import Empty from '../../ui/Empty';
-import { FolderIcon } from '../../ui/icons';
+import { FolderIcon } from '@bica/ui/icons/icons';
 import { paths } from '../../router';
 import { workspaceName } from '../../projects/projects';
 import { openFromSearch, sameOpen, workspaceHref } from '../../files/files';

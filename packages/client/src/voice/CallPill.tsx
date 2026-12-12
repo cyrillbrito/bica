@@ -6,7 +6,12 @@ import { paths, pageOf } from '../router';
 import { Meter } from './CallBar';
 import { call, endCall, toggleMute } from './voice';
 import { IconButton } from '../ui/Button';
-import { CloseIcon, HangUpIcon, MicIcon, MicOffIcon } from '../ui/icons';
+import {
+  CloseIcon,
+  HangUpIcon,
+  MicIcon,
+  MicOffIcon,
+} from '@bica/ui/icons/icons';
 import { isBusy } from '@bica/shared/status';
 
 /**

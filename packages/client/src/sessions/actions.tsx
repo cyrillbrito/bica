@@ -21,7 +21,7 @@ import {
   RestoreIcon,
   StopIcon,
   UnreadIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 import { closeDrawer, isTouch } from '../ui/layout';
 import { toast } from '../ui/Toast';
 import { archiveWithChildren } from './ArchiveDialog';

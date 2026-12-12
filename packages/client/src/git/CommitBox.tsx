@@ -7,7 +7,7 @@ import { Button, IconButton } from '../ui/Button';
 import TextArea from '../ui/TextArea';
 import Chevron from '../ui/Chevron';
 import { openContextMenu, type MenuEntry } from '../ui/ContextMenu';
-import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '../ui/icons';
+import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 
 // The summary line git tools truncate at.

@@ -2,7 +2,7 @@ import { Show, createSignal, onCleanup } from 'solid-js';
 
 import { copyText } from './clipboard';
 import { IconButton, type Size } from './Button';
-import { CopyIcon, DrawnCheckIcon } from './icons';
+import { CopyIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 
 /**
  * Copy, where the icon itself confirms: it blurs into a check that draws in,

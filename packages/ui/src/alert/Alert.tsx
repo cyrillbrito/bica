@@ -15,11 +15,11 @@ import { createSignal, For, Show } from 'solid-js';
 import { Button, type ButtonVariant } from '../button/Button';
 import { CloseButton } from '../close-button/CloseButton';
 import {
-  Notification3FillIcon,
-  ErrorWarningFillIcon,
-  CheckboxCircleFillIcon,
-  InformationFillIcon,
-  AlertFillIcon,
+  BellIcon,
+  AlertIcon,
+  SuccessIcon,
+  InfoIcon,
+  WarningIcon,
   type Icon,
 } from '../icons/icons';
 
@@ -33,18 +33,18 @@ export type NotificationStatus =
 /** The icon and its tinted circle for each status, shared with the toast. */
 export const STATUS: Record<NotificationStatus, { icon: Icon; class: string }> =
   {
-    neutral: { icon: Notification3FillIcon, class: 'bg-field text-muted' },
+    neutral: { icon: BellIcon, class: 'bg-field text-muted' },
     information: {
-      icon: InformationFillIcon,
+      icon: InfoIcon,
       class: 'bg-notice-info text-notice-info-ink',
     },
     success: {
-      icon: CheckboxCircleFillIcon,
+      icon: SuccessIcon,
       class: 'bg-notice-success text-notice-success-ink',
     },
-    warning: { icon: AlertFillIcon, class: 'bg-warn/15 text-warn-ink' },
+    warning: { icon: WarningIcon, class: 'bg-warn/15 text-warn-ink' },
     error: {
-      icon: ErrorWarningFillIcon,
+      icon: AlertIcon,
       class: 'bg-notice-error text-notice-error-ink',
     },
   };

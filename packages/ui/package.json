@@ -15,7 +15,7 @@
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",
-    "remixicon": "4.9.1",
+    "lucide": "^1.88.0",
     "solid-js": "catalog:"
   },
   "devDependencies": {

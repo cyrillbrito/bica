@@ -10,7 +10,7 @@ import {
 } from 'solid-js';
 
 import { Button } from './Button';
-import { CloseIcon } from './icons';
+import { CloseIcon } from '@bica/ui/icons/icons';
 import { errorText } from './errors';
 
 // Short messages for actions with nothing else to show for them (a copy from

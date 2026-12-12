@@ -16,7 +16,7 @@ import type {
 } from '@bica/shared/protocol';
 import { copyText } from '../ui/clipboard';
 import { contextMenu, type MenuEntry } from '../ui/ContextMenu';
-import { ArrowUpIcon, CopyIcon, ExternalIcon } from '../ui/icons';
+import { ArrowUpIcon, CopyIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../ui/layout';
 import { timeAgo } from '../ui/time';
 import { openRemote, remotePage } from './CommitView';

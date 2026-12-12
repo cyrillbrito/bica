@@ -26,7 +26,7 @@ import {
   QueueIcon,
   StopIcon,
   VoiceIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
 import Chevron from '../ui/Chevron';
 import Kbd from '../ui/Kbd';

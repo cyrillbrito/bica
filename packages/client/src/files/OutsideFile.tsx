@@ -4,7 +4,7 @@ import { Errored, Loading, Show, createMemo } from 'solid-js';
 import { request } from '../socket/socket';
 import Failed from '../ui/Failed';
 import { IconButton } from '../ui/Button';
-import { DownloadIcon, ExternalIcon } from '../ui/icons';
+import { DownloadIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import FilePreview, { previewKind } from './FilePreview';
 
 /**

@@ -3,7 +3,12 @@ import { For, Show, createEffect, onSettled } from 'solid-js';
 
 import { addPhotos, call, endCall, level, toggleMute } from './voice';
 import { IconButton } from '../ui/Button';
-import { HangUpIcon, ImageIcon, MicIcon, MicOffIcon } from '../ui/icons';
+import {
+  HangUpIcon,
+  ImageIcon,
+  MicIcon,
+  MicOffIcon,
+} from '@bica/ui/icons/icons';
 
 // Each bar's share of the level, so the meter has a shape at rest and moving.
 const BARS = [0.5, 0.85, 1, 0.75, 0.45];

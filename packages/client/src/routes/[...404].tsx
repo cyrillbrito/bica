@@ -4,7 +4,7 @@ import { buttonClass } from '../ui/Button';
 import TopBar from '../app/TopBar';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
-import { SearchIcon } from '../ui/icons';
+import { SearchIcon } from '@bica/ui/icons/icons';
 
 export default function NotFound() {
   return (

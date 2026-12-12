@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from 'solid-js';
 
-import { UploadIcon } from './icons';
+import { UploadIcon } from '@bica/ui/icons/icons';
 
 function isFiles(e: DragEvent) {
   return [...(e.dataTransfer?.types ?? [])].includes('Files');

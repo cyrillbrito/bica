@@ -18,7 +18,7 @@ import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 import { Field } from '../ui/Field';
 import TextArea from '../ui/TextArea';
-import { DrawnCheckIcon } from '../ui/icons';
+import { DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
 import { paths } from '../router';

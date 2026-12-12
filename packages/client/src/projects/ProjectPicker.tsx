@@ -5,7 +5,7 @@ import type { DirListing } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, IconButton } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
-import { ArrowUpIcon, FolderIcon } from '../ui/icons';
+import { ArrowUpIcon, FolderIcon } from '@bica/ui/icons/icons';
 import { NoMatches, OptionList, optionClass } from '../ui/Option';
 import { Tag } from '../ui/Tag';
 import { errorText } from '../ui/errors';

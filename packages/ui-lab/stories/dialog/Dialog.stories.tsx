@@ -1,7 +1,7 @@
 import { For } from 'solid-js';
 
 import { buttonClass, buttonLabelClass } from '@bica/ui/button/Button';
-import { ErrorWarningFillIcon } from '@bica/ui/icons/icons';
+import { AlertIcon } from '@bica/ui/icons/icons';
 import {
   Dialog,
   DialogBody,
@@ -59,7 +59,7 @@ export function Confirm() {
         <DialogHeader
           title="Delete this worktree?"
           description="Its branch and any changes not pushed are gone for good."
-          icon={ErrorWarningFillIcon}
+          icon={AlertIcon}
           tone="danger"
           showCloseButton={false}
         />

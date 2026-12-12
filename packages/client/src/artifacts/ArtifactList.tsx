@@ -3,7 +3,7 @@ import { For, Show } from 'solid-js';
 import { buttonClass } from '../ui/Button';
 import { paths } from '../router';
 import Empty from '../ui/Empty';
-import { ArtifactIcon, SessionIcon } from '../ui/icons';
+import { ArtifactIcon, SessionIcon } from '@bica/ui/icons/icons';
 import { listClass, rowClass } from '../ui/Card';
 import { age, clockTime } from '../ui/time';
 import { artifactHref, useArtifacts } from './artifacts';

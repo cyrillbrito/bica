@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { Show, createSignal, createUniqueId } from 'solid-js';
 
-import { DrawnCheckIcon } from './icons';
+import { DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { fieldFrame } from './Input';
 
 /** What a field says about its value: an error blocks, a note only hints. */

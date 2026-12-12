@@ -3,7 +3,7 @@ import { errorText, readError } from '../ui/errors';
 import { toast } from '../ui/Toast';
 import { CopyButton } from '../ui/CopyButton';
 import Summary from '../ui/Summary';
-import { AlertIcon } from '../ui/icons';
+import { AlertIcon } from '@bica/ui/icons/icons';
 import Chevron from '../ui/Chevron';
 import { Button, buttonClass } from '../ui/Button';
 import { paths } from '../router';

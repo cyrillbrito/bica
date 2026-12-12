@@ -9,7 +9,7 @@ import {
   PullRequestClosedIcon,
   PullRequestDraftIcon,
   PullRequestIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 
 const STATES: Record<
   PullRequest['state'],

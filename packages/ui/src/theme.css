@@ -323,25 +323,28 @@
   }
 }
 
-:root {
-  color-scheme: light dark;
-}
-:root[data-theme='light'] {
-  color-scheme: light;
-}
-:root[data-theme='dark'] {
-  color-scheme: dark;
-}
-body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  -webkit-font-smoothing: antialiased;
-  font-variant-ligatures: contextual;
-  font-kerning: normal;
-}
-button,
-[role='option'] {
-  cursor: pointer;
+/* In the base layer, so a utility such as cursor-not-allowed still wins. */
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    font-variant-ligatures: contextual;
+    font-kerning: normal;
+  }
+  button,
+  [role='option'] {
+    cursor: pointer;
+  }
 }
 
 /* BoardUI's button-press-motion: colors change fast, and a pressed button

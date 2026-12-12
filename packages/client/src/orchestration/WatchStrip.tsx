@@ -4,7 +4,7 @@ import type { Bot } from '@bica/shared/protocol';
 import BotMark from '../bots/BotMark';
 import { paths } from '../router';
 import { Button } from '../ui/Button';
-import { CloseIcon, WatchIcon } from '../ui/icons';
+import { CloseIcon, WatchIcon } from '@bica/ui/icons/icons';
 import { Strip } from '../ui/Strip';
 
 /** A session that watches this one; a bot's session shows as the bot. */

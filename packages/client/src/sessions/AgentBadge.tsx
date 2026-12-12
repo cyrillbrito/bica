@@ -4,7 +4,7 @@ import { Show } from 'solid-js';
 import { AGENTS, isLongLived, type AgentId } from '@bica/shared/agents';
 import { BLOATED, LONG_LIVED_COMPACT_AT } from '@bica/shared/context-usage';
 import { formatTokens } from '../ui/format';
-import { BotIcon, CodeIcon, MoonIcon } from '../ui/icons';
+import { BotIcon, CodeIcon, MoonIcon } from '@bica/ui/icons/icons';
 
 const LONG_LIVED_HINT = `While it sits idle, Bica clears old tool output once the cache is cold, and past ${formatTokens(LONG_LIVED_COMPACT_AT)} it has the agent save to its memory files, then compacts. Past ${formatTokens(BLOATED)} it does that at the first pause.`;
 

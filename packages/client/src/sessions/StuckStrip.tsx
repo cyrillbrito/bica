@@ -1,4 +1,4 @@
-import { AlertIcon } from '../ui/icons';
+import { AlertIcon } from '@bica/ui/icons/icons';
 import { Strip } from '../ui/Strip';
 
 /**

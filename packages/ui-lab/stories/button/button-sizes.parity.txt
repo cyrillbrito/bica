@@ -1,3 +1,9 @@
 # button-sizes: what differs from BoardUI, apart from what parts.ts accepts.
-# 0 accepted. Sheets: light-desktop 0.0%, dark-desktop 0.0%, in screenshots/parity/button-sizes/.
+# 0 accepted. Sheets: light-desktop 1.6%, dark-desktop 2.2%, in screenshots/parity/button-sizes/.
 
+light-desktop [3] item.w: ref 36  ours 38
+light-desktop [3] item.padding: ref 0px  ours 8px
+light-desktop [3] icon.x: ref 8  ours 9
+dark-desktop [3] item.w: ref 36  ours 38
+dark-desktop [3] item.padding: ref 0px  ours 8px
+dark-desktop [3] icon.x: ref 8  ours 9

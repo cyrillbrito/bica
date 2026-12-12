@@ -1,7 +1,7 @@
 import { Button } from './Button';
 import Empty from './Empty';
 import { errorText } from './errors';
-import { AlertIcon, RefreshIcon } from './icons';
+import { AlertIcon, RefreshIcon } from '@bica/ui/icons/icons';
 
 /** What an error boundary shows: the reason, quietly, in place of the area. */
 export default function Failed(props: { error: unknown }) {

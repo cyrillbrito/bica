@@ -9,7 +9,7 @@ import WorkspaceSelect from '../projects/WorkspaceSelect';
 import StartComposer from './StartComposer';
 import { Button } from '../ui/Button';
 import { Strip } from '../ui/Strip';
-import { ProviderIcon } from '../ui/icons';
+import { ProviderIcon } from '@bica/ui/icons/icons';
 import { useTopicWhenReady } from '../socket/socket';
 import { paths } from '../router';
 import {

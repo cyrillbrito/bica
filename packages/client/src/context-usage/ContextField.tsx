@@ -27,7 +27,7 @@ import {
 import { toast } from '../ui/Toast';
 import { buttonClass } from '../ui/Button';
 import Chevron from '../ui/Chevron';
-import { PruneIcon, CompactIcon, DrawnCheckIcon } from '../ui/icons';
+import { PruneIcon, CompactIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { Spinner } from '../ui/Spinner';
 import { RollingNumber } from '../ui/RollingNumber';
 

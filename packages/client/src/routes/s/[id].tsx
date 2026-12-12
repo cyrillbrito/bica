@@ -51,7 +51,7 @@ import {
   DeleteIcon,
   PencilIcon,
   SessionIcon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { buttonClass } from '../../ui/Button';
 import { drawer, setNoPanels } from '../../ui/layout';
 import {

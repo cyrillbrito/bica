@@ -18,7 +18,7 @@ import {
   SessionIcon,
   DetachIcon,
   VoiceIcon,
-} from '../ui/icons';
+} from '@bica/ui/icons/icons';
 import Chevron from '../ui/Chevron';
 import { Spinner } from '../ui/Spinner';
 import { copyText } from '../ui/clipboard';

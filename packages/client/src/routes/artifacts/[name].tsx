@@ -29,7 +29,7 @@ import {
   MoonIcon,
   SunIcon,
   SystemThemeIcon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { theme as appTheme } from '../../ui/theme';
 
 const MODES: { id: ArtifactMode; label: string; icon: typeof SunIcon }[] = [

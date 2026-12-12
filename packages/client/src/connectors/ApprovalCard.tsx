@@ -10,7 +10,7 @@ import {
 } from '../requests/RequestCard';
 import { Button, type Variant } from '../ui/Button';
 import Chevron from '../ui/Chevron';
-import { ApprovalIcon, WarningIcon } from '../ui/icons';
+import { ApprovalIcon, WarningIcon } from '@bica/ui/icons/icons';
 import Summary from '../ui/Summary';
 import { toast } from '../ui/Toast';
 import AppLogo from './AppLogo';

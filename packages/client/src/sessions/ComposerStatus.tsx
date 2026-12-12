@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
-import { BranchIcon, FolderIcon } from '../ui/icons';
+import { BranchIcon, FolderIcon } from '@bica/ui/icons/icons';
 import { useCurrentWorkspace } from '../projects/projects';
 
 /**

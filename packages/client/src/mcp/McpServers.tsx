@@ -7,7 +7,7 @@ import { Card, addRowClass } from '../ui/Card';
 import { errorText } from '../ui/errors';
 import Input from '../ui/Input';
 import TextArea from '../ui/TextArea';
-import { PlusIcon } from '../ui/icons';
+import { PlusIcon } from '@bica/ui/icons/icons';
 
 type Server = {
   name: string;

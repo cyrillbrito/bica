@@ -16,7 +16,7 @@ import {
 import CallPill from '../voice/CallPill';
 import { useInWorkspace } from './Shell';
 import { Button } from '../ui/Button';
-import { SidebarIcon, SidePanelIcon } from '../ui/icons';
+import { SidebarIcon, SidePanelIcon } from '@bica/ui/icons/icons';
 import { ToolButton } from './sidebar/Sidebar';
 
 // The sessions that need you, which the sidebar shows when it's in sight.

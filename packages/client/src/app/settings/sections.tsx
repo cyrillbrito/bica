@@ -36,7 +36,7 @@ import {
   ProviderIcon,
   ServerIcon,
   type Icon,
-} from '../../ui/icons';
+} from '@bica/ui/icons/icons';
 import { useVoiceReady } from '../../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [

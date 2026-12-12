@@ -4,7 +4,7 @@ import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import BotMark from '../bots/BotMark';
 import { paths } from '../router';
 import { Button } from '../ui/Button';
-import { DetachIcon, ParentIcon } from '../ui/icons';
+import { DetachIcon, ParentIcon } from '@bica/ui/icons/icons';
 import { Strip } from '../ui/Strip';
 
 /**

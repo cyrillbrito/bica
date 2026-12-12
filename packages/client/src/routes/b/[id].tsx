@@ -7,7 +7,7 @@ import { openBotDialog } from '../../bots/BotDialog';
 import { openBot, useBot, useBotSession } from '../../bots/bots';
 import TopBar from '../../app/TopBar';
 import Empty from '../../ui/Empty';
-import { BotIcon } from '../../ui/icons';
+import { BotIcon } from '@bica/ui/icons/icons';
 import { toast } from '../../ui/Toast';
 import { paths } from '../../router';
 

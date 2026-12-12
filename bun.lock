@@ -16,6 +16,7 @@
       "name": "@bica/client",
       "dependencies": {
         "@bica/shared": "workspace:*",
+        "@bica/ui": "workspace:*",
         "@dnd-kit/dom": "^0.5.3",
         "@earendil-works/chord": "catalog:",
         "@earendil-works/pi-ai": "catalog:",
@@ -29,7 +30,6 @@
         "@tanstack/markdown": "^1.2.1",
         "@ui-sdk/solid": "catalog:",
         "ghostty-web": "^0.4.0",
-        "lucide": "^1.88.0",
         "pele": "^1.13.0",
         "posthog-js": "catalog:",
         "solid-js": "catalog:",
@@ -108,7 +108,7 @@
         "@solidjs/web": "catalog:",
         "@ui-sdk/core": "catalog:",
         "@ui-sdk/solid": "catalog:",
-        "remixicon": "4.9.1",
+        "lucide": "^1.88.0",
         "solid-js": "catalog:",
       },
       "devDependencies": {
@@ -1598,8 +1598,6 @@
     "rehype-expressive-code": ["rehype-expressive-code@0.44.4", "", { "dependencies": { "expressive-code": "^0.44.4" } }, "sha512-TciCyvRGs1bAXsTr7ZtUksNBxj6gqvgD9yqJDOW/c/V3mkYglgwcjnY281nbYblGDUn+IhBT+HwQP6rT/OFwsw=="],
 
     "remark-directive": ["remark-directive@4.0.0", "", { "dependencies": { "@types/mdast": "^4.0.0", "mdast-util-directive": "^3.0.0", "micromark-extension-directive": "^4.0.0", "unified": "^11.0.0" } }, "sha512-7sxn4RfF1o3izevPV1DheyGDD6X4c9hrGpfdUpm7uC++dqrnJxIZVkk7CoKqcLm0VUMAuOol7Mno3m6g8cfMuA=="],
-
-    "remixicon": ["remixicon@4.9.1", "", {}, "sha512-36gLSoujkabnCFZFDyP17VNh9piuBA/rsXUb4auSJWLGsHVXtmxLj/EM5FjaEAGnk8oIAj1Azob/DZ2N+90lAQ=="],
 
     "resolve-pkg-maps": ["resolve-pkg-maps@1.0.0", "", {}, "sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw=="],
 

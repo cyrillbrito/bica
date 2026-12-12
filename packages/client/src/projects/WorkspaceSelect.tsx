@@ -3,7 +3,12 @@ import type { Project, Workspace } from '@bica/shared/protocol';
 
 import { buttonClass } from '../ui/Button';
 import Chevron from '../ui/Chevron';
-import { BranchIcon, CheckIcon, FolderIcon, PlusIcon } from '../ui/icons';
+import {
+  BranchIcon,
+  CheckIcon,
+  FolderIcon,
+  PlusIcon,
+} from '@bica/ui/icons/icons';
 import { isTouch } from '../ui/layout';
 import { createActiveOption } from '../ui/listKeys';
 import { NoMatches, optionClass } from '../ui/Option';

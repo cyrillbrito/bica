@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import { mount } from '../../test/mount';
-import { FileCopyIcon, AddIcon } from '../icons/icons';
+import { CopyIcon, PlusIcon } from '../icons/icons';
 import { Button, IconButton } from './Button';
 
 test('presses with Enter and Space, names an icon button, skips a disabled one', async () => {
@@ -11,11 +11,11 @@ test('presses with Enter and Space, names an icon button, skips a disabled one',
     const [count, setCount] = createSignal(0);
     return (
       <div class="flex gap-2">
-        <Button icon={AddIcon} onClick={() => setCount((n) => n + 1)}>
+        <Button icon={PlusIcon} onClick={() => setCount((n) => n + 1)}>
           Add
         </Button>
         <Button disabled>Archive</Button>
-        <IconButton icon={FileCopyIcon} aria-label="Copy" />
+        <IconButton icon={CopyIcon} aria-label="Copy" />
         <output>{count()}</output>
       </div>
     );
@@ -43,7 +43,7 @@ test('stays busy while its action runs, shows the spinner, and ignores presses',
   let presses = 0;
   mount(() => (
     <Button
-      icon={AddIcon}
+      icon={PlusIcon}
       onClick={() => {
         presses++;
         return new Promise<void>((resolve) => (finish = resolve));

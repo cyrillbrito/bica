@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 
 import { moveFocus } from '../ui/listKeys';
-import { type Icon } from '../ui/icons';
+import { type Icon } from '@bica/ui/icons/icons';
 
 /**
  * Tabs as pills, each an icon and a label. The picked one gets the sidebar's

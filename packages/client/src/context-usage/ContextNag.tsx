@@ -31,7 +31,12 @@ import { tick } from '../ui/time';
 import type { Message } from '@bica/shared/transcript';
 import { Button, IconButton } from '../ui/Button';
 import { toast } from '../ui/Toast';
-import { PruneIcon, CloseIcon, ColdIcon, CompactIcon } from '../ui/icons';
+import {
+  PruneIcon,
+  CloseIcon,
+  ColdIcon,
+  CompactIcon,
+} from '@bica/ui/icons/icons';
 
 type Compaction = Extract<Message, { kind: 'compaction' }>;
 type Prune = Extract<Message, { kind: 'prune' }>;

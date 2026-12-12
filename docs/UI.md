@@ -20,8 +20,8 @@ Bica is a professional tool with a little warmth, never a cartoon. The warmth co
 
 ## Stack
 
-- Tailwind v4 is configured in `packages/client/src/App.css` (`@theme`), with no config file. Design tokens live there, and reusable class groups as `@utility`.
-- There is no component library in the app. Platform features come first: `<dialog>`, `popover`, CSS anchor positioning, `<details>`, `field-sizing: content`, view transitions.
+- Tailwind v4 is configured in CSS, with no config file. `packages/client/src/App.css` imports the kit's `packages/ui/src/theme.css` (BoardUI's tokens, exactly), scans `packages/ui/src` with `@source`, and adds Bica's own tokens and overrides in its `@theme`. Reusable class groups are `@utility`.
+- Shared components come from `@bica/ui` (`packages/ui`), BoardUI's look on UI SDK's behavior. Read its [AGENTS.md](../packages/ui/AGENTS.md) before adding one. Platform features still come first inside it: `<dialog>`, `popover`, CSS anchor positioning, `<details>`, `field-sizing: content`, view transitions.
 - Components live in their feature's folder, such as `packages/client/src/sessions/`, and building blocks with no app knowledge (buttons, inputs, menus, toasts, icons) in `packages/client/src/ui/`.
 - Third-party views (`@pierre/diffs`, `@pierre/trees`) are themed through their CSS variables, not Tailwind classes. Files and diffs take their options from `packages/client/src/files/pierre.ts`, so a diff splits, numbers its lines, and themes the same everywhere, Markdown's code blocks included.
 
@@ -48,7 +48,7 @@ Everything in `packages/client/src/ui/`, by job. Reach for these before styling 
 - A view has at most one `primary` button: the composer's send button wherever there is a composer. Another main action near it is `soft`.
 - Overrides go through `class` and must not fight the base (no second `h-*`, `px-*`, `gap-*`). Add a variant or size instead. Longhands like `rounded-r-none` or `pl-*` are fine, since Tailwind orders them after the shorthand.
 - Buttons, selects, summaries, tabs, menu items and checkbox labels get `cursor: pointer` from a base rule in `App.css`, since Tailwind v4 dropped it. Don't add `cursor-pointer` by hand.
-- Icons are [Lucide](https://lucide.dev/icons), 16px unless `class` sizes them, stroke 1.75, from `ui/icons.tsx`. Lucide is the one icon set. Never hand-draw an SVG icon: import the shape from `lucide` and add one line there. `lucide-solid` is built for Solid 1, so a small wrapper draws the shapes. The animated coffee cups are Lucide's cup with moving parts, built the same way.
+- Icons are [Lucide](https://lucide.dev/icons), 16px unless `class` sizes them, stroke 1.75, from `@bica/ui/icons/icons`. Lucide is the one icon set, the kit's too. Never hand-draw an SVG icon: import the shape from `lucide` and add one line there. `lucide-solid` is built for Solid 1, so a small wrapper draws the shapes. The animated coffee cups are Lucide's cup with moving parts, built the same way.
 
 ### Shells
 
@@ -284,7 +284,7 @@ Use [mobbin.com](https://mobbin.com) for real app screens and flows; its [MCP se
 
 React kits whose look is close to Bica's: calm, exact motion that explains a change. Look here first when designing a new agent surface.
 
-- [BoardUI](https://www.boardui.com): the components' look: neutral greys, the blue primary gradient, white secondary buttons on a hairline, Inter, and its type sizes behind the roles. `packages/ui` ports it onto UI SDK as a separate trial with its own tests (`packages/ui/AGENTS.md`); the app keeps its own building blocks in `packages/client/src/ui/`.
+- [BoardUI](https://www.boardui.com): the components' look: neutral greys, the blue primary gradient, white secondary buttons on a hairline, Inter, and its type sizes behind the roles. `packages/ui` ports it onto UI SDK with its own tests (`packages/ui/AGENTS.md`), and the app draws its components from there.
 
 - [affectUI](https://www.affectui.com): components for AI products, the closest match to what Bica shows: tool calls, approvals, agent inboxes, context windows, model pickers, usage meters, toasts. Much of Bica's finish comes from it: `RollingNumber`, the gliding `Segmented` thumb, `Button loading`, the toast stack, `ThinkingLoader`, the Activity header, question cards, the context field, ⌘K, the sidebar tabs and clocks, and the workspace card. Docs for every item are in `https://www.affectui.com/llms-full.txt`, and the source of the free ones in `https://www.affectui.com/r/<name>.json`.
 - [Arc](https://uiarc.dev): a wider kit, from inputs and charts to whole blocks, in the same spirit. Docs for every item are linked from `https://uiarc.dev/llms.txt`. Its [model picker](https://uiarc.dev/components/blocks/model-picker) morphs one pill to the new model's width.

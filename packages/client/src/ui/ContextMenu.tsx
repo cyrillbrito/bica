@@ -3,7 +3,7 @@ import { For, Show, createEffect, createSignal, onSettled } from 'solid-js';
 import { IconButton } from './Button';
 import { createHighlight } from './Highlight';
 import { moveFocus } from './listKeys';
-import { MoreIcon } from './icons';
+import { MoreIcon } from '@bica/ui/icons/icons';
 import Kbd from './Kbd';
 
 export interface MenuItem {

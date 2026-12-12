@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { Show, createUniqueId } from 'solid-js';
 
 import { IconButton } from './Button';
-import { CloseIcon } from './icons';
+import { CloseIcon } from '@bica/ui/icons/icons';
 
 /**
  * A modal on the native `<dialog>`: a bottom sheet on the phone, a centred
