@@ -40,7 +40,7 @@ export default function VoiceSettings() {
           </For>
         </Segmented>
       </Setting>
-      <label class="flex flex-col gap-2 px-3.5 py-3">
+      <label class="flex flex-col gap-2 px-4 py-3">
         <span class="flex flex-col gap-0.5">
           <span>Instructions</span>
           <span class="text-meta text-muted">

@@ -3,8 +3,18 @@ import { Show } from 'solid-js';
 
 import { Switch } from './Switch';
 
+/** A list of rows: a white card with a hairline edge, split by hairlines. */
+export const listClass =
+  'flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line bg-surface';
+
+/** A row of a `listClass` list, with its own `items-*`; links add `hover:bg-hover`. */
+export const rowClass = 'flex min-w-0 gap-3 px-4 py-3';
+
+/** A small muted line under a list: when times fire, where files live. */
+export const noteClass = 'px-1 text-meta text-muted';
+
 /**
- * A settings section: a title and a line on the page, both optional, a white
+ * A section of a page: a title and a line on the page, both optional, a white
  * card of rows with a hairline edge, and an optional line under it. Flat,
  * so the page and the card are the only two steps. Without `children` it
  * holds only `bare` content.
@@ -39,13 +49,11 @@ export function Card(props: {
         </header>
       </Show>
       <Show when={props.children}>
-        <div class="flex flex-col divide-y divide-line rounded-card border border-line bg-surface">
-          {props.children}
-        </div>
+        <div class={listClass}>{props.children}</div>
       </Show>
       {props.bare}
       <Show when={props.footer}>
-        <div class="text-meta text-muted">{props.footer}</div>
+        <div class={noteClass}>{props.footer}</div>
       </Show>
     </section>
   );
@@ -53,7 +61,7 @@ export function Card(props: {
 
 /** The last row of a Card that adds to its list: a plus and "Add …". */
 export const addRowClass =
-  'flex h-11 items-center gap-3 rounded-b-card px-3.5 text-muted transition-colors hover:bg-hover hover:text-fg disabled:pointer-events-none';
+  'flex h-11 items-center gap-3 px-4 text-muted transition-colors hover:bg-hover hover:text-fg disabled:pointer-events-none';
 
 /** One setting in a Card: its name and hint, and the control on the right. */
 export function Setting(props: {
@@ -62,7 +70,7 @@ export function Setting(props: {
   children: JSX.Element;
 }) {
   return (
-    <div class="flex items-start gap-3 px-3.5 py-3 max-sm:flex-col max-sm:items-stretch">
+    <div class={[rowClass, 'items-start max-sm:flex-col max-sm:items-stretch']}>
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <span>{props.label}</span>
         <Show when={props.hint}>
@@ -87,7 +95,8 @@ export function Toggle(props: {
   return (
     <label
       class={[
-        'flex items-start gap-3 px-3.5 py-3 transition-colors first:rounded-t-card last:rounded-b-card',
+        rowClass,
+        'items-start transition-colors',
         { 'hover:bg-hover': !props.disabled },
       ]}
     >

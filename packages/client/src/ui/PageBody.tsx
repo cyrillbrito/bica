@@ -13,13 +13,3 @@ export default function PageBody(props: { children: JSX.Element }) {
     </div>
   );
 }
-
-/** A list on a page: rows in a hairline card, split by hairlines. */
-export const listClass =
-  'flex flex-col divide-y divide-line overflow-hidden rounded-card border border-line';
-
-/** A row of a `listClass` list, with its own `items-*`; links add `hover:bg-hover`. */
-export const rowClass = 'flex min-w-0 gap-3 px-4 py-3';
-
-/** A small muted line under a list: when times fire, where files live. */
-export const noteClass = 'px-1 text-meta text-muted';
