@@ -120,8 +120,10 @@ export default function StatusDot(props: { status: SessionStatus }) {
 
 /**
  * The right end of a session row, after affectUI's Agent Inbox: a live clock
- * while it runs, a tinted tag when it waits on you or failed, else how long
- * ago it last moved. A change crossfades in place.
+ * while it runs, the state's word when it waits or retries, a tag when it
+ * failed, else how long ago it last moved. All but the tag are one muted
+ * line, since the ring before it carries the color. A change crossfades in
+ * place.
  */
 export function StatusTag(props: {
   status: SessionStatus;
@@ -135,6 +137,12 @@ export function StatusTag(props: {
       : STATUS[props.status].tone
         ? props.status
         : 'age';
+  const text = (k: SessionStatus | 'clock' | 'age') =>
+    k === 'clock'
+      ? formatShort(elapsed(props.since!))
+      : k === 'age'
+        ? age(props.updatedAt)
+        : STATUS[k].word;
   let seen = false;
   return (
     <span class="grid shrink-0 justify-items-end">
@@ -145,12 +153,11 @@ export function StatusTag(props: {
           const tag = k === 'clock' || k === 'age' ? undefined : STATUS[k];
           return (
             <Show
-              when={tag?.tone && tag}
+              when={k === 'error' && tag}
               fallback={
                 <span
                   class={[
-                    'text-meta tabular-nums',
-                    k === 'clock' ? 'text-running-ink' : 'text-muted',
+                    'text-meta text-muted tabular-nums',
                     fade && 'appear',
                   ]}
                   title={
@@ -159,9 +166,7 @@ export function StatusTag(props: {
                       : undefined
                   }
                 >
-                  {k === 'clock'
-                    ? formatShort(elapsed(props.since!))
-                    : age(props.updatedAt)}
+                  {text(k)}
                 </span>
               }
             >

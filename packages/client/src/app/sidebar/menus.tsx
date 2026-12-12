@@ -1,10 +1,8 @@
 import { useLocation, useNavigate } from '@solidjs/router';
 
 import type { SessionSummary } from '@bica/shared/protocol';
-import { openBotDialog } from '../../bots/BotDialog';
 import { openInEditor, workspaceHref } from '../../files/files';
 import { openEditProject } from '../../projects/EditProject';
-import { openProjectPicker } from '../../projects/ProjectPicker';
 import { CHATS_ID, pinProject, type Target } from '../../projects/projects';
 import { removeWorktreeAsking } from '../../projects/remove';
 import { menuItem, useSessionActions } from '../../sessions/actions';
@@ -12,35 +10,22 @@ import { isWorkspacePage, paths } from '../../router';
 import { copyText } from '../../ui/clipboard';
 import type { MenuEntry } from '../../ui/ContextMenu';
 import {
-  BotIcon,
   CodeIcon,
   CopyIcon,
   DeleteIcon,
   DiffIcon,
-  FolderIcon,
-  MoonIcon,
   PinIcon,
   PlusIcon,
-  SessionIcon,
   SettingsIcon,
-  SunIcon,
-  SystemThemeIcon,
   TerminalIcon,
 } from '../../ui/icons';
 import { closeDrawer } from '../../ui/layout';
-import { setTheme, theme } from '../../ui/theme';
 import { confirmAction } from '../../ui/Confirm';
 import { toast } from '../../ui/Toast';
 import { nameOf, type Group } from './groups';
 import { useRex } from '../../terminals/terminals';
 
-const THEMES = {
-  system: ['Light theme', 'light', SunIcon],
-  light: ['Dark theme', 'dark', MoonIcon],
-  dark: ['System theme', 'system', SystemThemeIcon],
-} as const;
-
-/** The sidebar's menus: a session's, a workspace's, and the Bica button's. */
+/** The sidebar's menus: a session's, and a workspace's. */
 export function createSidebarMenus(options: { rename: (id: string) => void }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -160,46 +145,5 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
       : []),
   ];
 
-  // In the place of App Shell's workspace switcher.
-  const appMenu = (): MenuEntry[] => {
-    const [label, next, Icon] = THEMES[theme()];
-    return [
-      {
-        label: 'New session',
-        icon: <SessionIcon />,
-        onSelect: () => {
-          closeDrawer();
-          navigate(paths());
-        },
-      },
-      {
-        label: 'Add project',
-        icon: <FolderIcon />,
-        onSelect: () => {
-          closeDrawer();
-          openProjectPicker();
-        },
-      },
-      {
-        label: 'New bot',
-        icon: <BotIcon />,
-        onSelect: () => {
-          closeDrawer();
-          openBotDialog();
-        },
-      },
-      'separator',
-      {
-        label: 'Settings',
-        icon: <SettingsIcon />,
-        onSelect: () => {
-          closeDrawer();
-          navigate(paths.settings());
-        },
-      },
-      { label, icon: <Icon />, onSelect: () => setTheme(next) },
-    ];
-  };
-
-  return { sessionMenu, workspaceMenu, appMenu, newSession, removeWorkspace };
+  return { sessionMenu, workspaceMenu, newSession, removeWorkspace };
 }

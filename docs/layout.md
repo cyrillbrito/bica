@@ -2,9 +2,11 @@
 
 Every page has three parts: the sidebar on the left, the page itself in the centre, and the side panel on the right.
 
-- The sidebar starts with search, New session, Schedules, and Artifacts, then your [bots](./bots.md), then your projects with their workspaces and each workspace's sessions ([projects.md](./projects.md)). Settings and your plan's usage sit at its foot.
+- The sidebar starts with the Bica menu, search, and New session, then your [bots](./bots.md), then your projects with their workspaces and each workspace's sessions ([projects.md](./projects.md)). Settings sits at its foot.
+- Schedules and Artifacts join New session once you have a schedule or an artifact, so a new install starts with less to read. Until then, ⌘K reaches both ([command-palette.md](./command-palette.md)).
+- The Bica menu names the server the page talks to and shows how much of your plan is used, the tightest limit of the account in use. It opens to every limit of every plan account, with when each resets, and links to Accounts and Server in Settings.
 - The centre shows what you opened: a new session, a session, a workspace page with a file or diff ([files.md](./files.md)), an artifact ([artifacts.md](./artifacts.md)), a terminal, a dream's proposal, or Settings. Home is a new session.
-- The side panel shows the open workspace in two tabs, Changes ([git.md](./git.md)) and Files. A bot's session, artifacts, schedules, and dreams belong to no workspace, so their pages have no side panel.
+- The side panel shows the open workspace in two tabs, Changes ([git.md](./git.md)) and Files. A bot's session, a dream's session, artifacts, schedules, and Settings belong to no workspace, so their pages have no side panel and no toggle for it.
 
 The page is the one part in front: on a tablet or wider, the sidebar and the side panel sit flat on a grey ground, and the page is a white card with a thin edge. [UI.md](./UI.md#layout) has the details.
 
@@ -20,7 +22,9 @@ Settings takes over the sidebar: in place of your sessions it lists its sections
 | Tablet | A column | Slides up from the bottom |
 | Wide screen | A column | A column |
 
-⌘B shows or hides the sidebar and ⌥⌘B the side panel. When the sidebar is hidden, its toggle moves to the page's header, with a count of the sessions that need you.
+⌘B shows or hides the sidebar and ⌥⌘B the side panel. When the sidebar is hidden, its toggle moves to the page's header, with a count of the sessions that need you beside the icon.
+
+Drag the sidebar's inner edge to resize it, or use the arrow keys once the edge has focus. Double-click resets it. Its width stays on the device, and the centre always keeps 400px.
 
 ## Side panel tabs
 

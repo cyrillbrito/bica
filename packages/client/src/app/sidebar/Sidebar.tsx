@@ -18,23 +18,16 @@ import {
   ArrowLeftSIcon,
   LayoutLeftIcon,
   ChatNewIcon,
-  ExpandUpDownIcon,
   Folder3Icon,
   FolderOpenIcon,
   GitBranchIcon,
-  MoonIcon,
   PagesIcon,
   SearchIcon,
   Settings3Icon,
-  SunIcon,
   TerminalBoxIcon,
   TimeIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
-import { Progress } from '@bica/ui/progress/Progress';
-import { useTopic } from '../../socket/socket';
-import { setTheme, theme } from '../../ui/theme';
-import { age } from '../../ui/time';
 import BotMark from '../../bots/BotMark';
 import { useBots } from '../../bots/bots';
 import { kept } from '../../files/files';
@@ -44,14 +37,16 @@ import { paths } from '../../router';
 import { useChimes } from '../../sessions/alerts';
 import { useSessions } from '../../sessions/sessions';
 import StatusDot, { StatusTag } from '../../sessions/StatusDot';
+import { useSchedules } from '../../schedules/schedules';
+import { useArtifacts } from '../../artifacts/artifacts';
 import { useTerminals } from '../../terminals/terminals';
 import { contextMenu } from '../../ui/ContextMenu';
 import { closeDrawer, toggleSidebar } from '../../ui/layout';
-import { Logo } from '../../ui/Logo';
 import { stored } from '../../ui/stored';
 import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from './groups';
 import { createSidebarMenus } from './menus';
+import ServerMenu from './ServerMenu';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -68,7 +63,9 @@ function createSidebarData() {
   const statusOf = (s: SessionSummary) =>
     s.status === 'done' && isOpen(s) ? 'idle' : s.status;
   const live = createMemo(
-    () => sessions().filter((s) => !s.archivedAt && !s.bot),
+    // A dream's session is read from the Dreams page, not worked in.
+    () =>
+      sessions().filter((s) => !s.archivedAt && !s.bot && s.agent !== 'dream'),
     { name: 'sidebarLive' },
   );
   const attention = createMemo(
@@ -129,38 +126,16 @@ export function ToolButton(props: {
       icon={props.icon}
       aria-label={props.label}
       title={props.label}
-      class={[ICON_BUTTON, props.class].filter(Boolean).join(' ')}
+      class={props.class ? `${ICON_BUTTON} ${props.class}` : ICON_BUTTON}
       onClick={props.onClick}
     />
-  );
-}
-
-/** The Mac's window buttons, drawn only to judge the top row in a browser. */
-// BoardUI's account switcher, as the server you're on: the Mac app has one
-// server, a browser or the phone may have more (a switcher is on the list).
-function ServerRow() {
-  return (
-    <a
-      href={paths()}
-      class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 hover:bg-hover"
-      onClick={closeDrawer}
-    >
-      <span class="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-surface">
-        <Logo size={16} />
-      </span>
-      <span class="truncate text-body-medium">Bica</span>
-      <span class="truncate text-caption-1-regular text-muted">
-        {location.hostname}
-      </span>
-      <ExpandUpDownIcon class="size-4 shrink-0 text-muted" />
-    </a>
   );
 }
 
 function TopRow() {
   return (
     <div class="box-content flex h-12 shrink-0 items-center gap-0.5 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))]">
-      <ServerRow />
+      <ServerMenu />
       <ToolButton
         icon={LayoutLeftIcon}
         label="Hide the sidebar (⌘B)"
@@ -181,7 +156,7 @@ function SearchButton() {
       }}
     >
       <SearchIcon class="size-5" />
-      <span class="flex-1 truncate">Quick search</span>
+      <span class="flex-1 truncate">Search</span>
       <Kbd subtle>⌘K</Kbd>
     </button>
   );
@@ -223,8 +198,13 @@ function NavItem(props: {
   );
 }
 
-function MainNav(props: { data: Data }) {
+// Schedules and Artifacts join the nav once there's one of them, so a new
+// install starts with less to read; ⌘K reaches both before that.
+function MainNav() {
   const location = useLocation();
+  const schedules = useSchedules();
+  const artifacts = useArtifacts();
+  const on = (path: string) => location.pathname.startsWith(path);
   return (
     <div class="flex flex-col gap-0.5">
       <NavItem
@@ -233,18 +213,26 @@ function MainNav(props: { data: Data }) {
         label="New session"
         current={location.pathname === '/'}
       />
-      <NavItem
-        href={paths.schedules()}
-        icon={TimeIcon}
-        label="Schedules"
-        current={location.pathname.startsWith('/schedules')}
-      />
-      <NavItem
-        href={paths.artifacts()}
-        icon={PagesIcon}
-        label="Artifacts"
-        current={location.pathname.startsWith('/artifacts')}
-      />
+      <Loading>
+        <Show when={schedules().length || on('/schedules')}>
+          <NavItem
+            href={paths.schedules()}
+            icon={TimeIcon}
+            label="Schedules"
+            current={on('/schedules')}
+          />
+        </Show>
+      </Loading>
+      <Loading>
+        <Show when={artifacts().list.length || on('/artifacts')}>
+          <NavItem
+            href={paths.artifacts()}
+            icon={PagesIcon}
+            label="Artifacts"
+            current={on('/artifacts')}
+          />
+        </Show>
+      </Loading>
     </div>
   );
 }
@@ -281,21 +269,15 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
       >
         {s().title || 'New session'}
       </span>
-      <Show
-        when={status() !== 'idle'}
-        fallback={
-          <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums">
-            {age(s().updatedAt)}
-          </span>
-        }
-      >
+      {/* Failed's tag says it, so it needs no ring too. */}
+      <Show when={status() !== 'idle' && status() !== 'error'}>
         <StatusDot status={status()} />
-        <StatusTag
-          status={status()}
-          since={s().runningSince}
-          updatedAt={s().updatedAt}
-        />
       </Show>
+      <StatusTag
+        status={status()}
+        since={s().runningSince}
+        updatedAt={s().updatedAt}
+      />
     </a>
   );
 }
@@ -353,7 +335,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
         {...contextMenu(() => menus.workspaceMenu(g()))}
       >
         <GitBranchIcon class="size-4 shrink-0" />
-        <span class="flex-1 truncate font-mono text-body-2-regular">
+        <span class="flex-1 truncate">
           {g().branch ?? g().folder ?? 'main'}
         </span>
         <Show when={g().pr}>{(pr) => <PullRequestBadge pr={pr()} />}</Show>
@@ -422,7 +404,7 @@ function ProjectTree(props: {
             class="size-6! opacity-0 group-hover:opacity-100 touch:opacity-100"
             onClick={() => {
               closeDrawer();
-              void menus.newSession(main()!.target!);
+              menus.newSession(main()!.target!);
             }}
           />
         </Show>
@@ -478,100 +460,21 @@ function BotList(props: { data: Data }) {
   );
 }
 
-function ThemeSwitch() {
-  const dark = () =>
-    theme() === 'dark' ||
-    (theme() === 'system' &&
-      matchMedia('(prefers-color-scheme: dark)').matches);
-  const choice = (value: 'light' | 'dark', icon: Icon) => (
-    <button
-      role="radio"
-      aria-checked={(value === 'dark') === dark() ? 'true' : 'false'}
-      aria-label={value === 'dark' ? 'Dark' : 'Light'}
-      class="grid size-7 place-items-center rounded-full text-muted transition-colors hover:text-fg aria-checked:bg-surface aria-checked:text-fg aria-checked:shadow-control [&>svg]:size-4"
-      onClick={() => setTheme(value)}
-    >
-      {icon({})}
-    </button>
-  );
-  // BoardUI's theme pill: two round buttons in a grey track.
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Theme"
-      class="flex w-fit gap-0.5 rounded-full bg-field p-1"
-    >
-      {choice('light', SunIcon)}
-      {choice('dark', MoonIcon)}
-    </div>
-  );
-}
-
-// BoardUI's plan card at the foot of the sidebar, as the plan you're on:
-// the tightest limit of the account in use.
-function PlanCard() {
-  const usage = useTopic('plan.usage', () => ({}));
-  const tightest = createMemo(
-    () => {
-      const list = usage() ?? [];
-      const p =
-        list.find((u) => u.inUse && u.windows.length) ??
-        list.find((u) => u.windows.length);
-      if (!p) return undefined;
-      const w = p.windows.toSorted((a, b) => b.utilization - a.utilization)[0]!;
-      return { name: p.name, window: w };
-    },
-    { name: 'planTightest' },
-  );
-  return (
-    <Show when={tightest()}>
-      {(t) => (
-        // BoardUI's account card, holding the plan you're on.
-        <div class="flex flex-col gap-2 rounded-sheet bg-field p-2.5">
-          <div class="flex min-w-0 items-center gap-2">
-            <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-surface">
-              <Logo size={16} />
-            </span>
-            <span class="flex min-w-0 flex-1 flex-col">
-              <span class="truncate text-body-medium">{t().name}</span>
-              <span class="truncate text-caption-1-regular text-muted">
-                {t().window.label} · {Math.round(t().window.utilization * 100)}%
-                used
-              </span>
-            </span>
-          </div>
-          <Progress
-            size="sm"
-            aria-label={`${t().window.label} limit`}
-            value={Math.round(t().window.utilization * 100)}
-          />
-        </div>
-      )}
-    </Show>
-  );
-}
-
 function Footer() {
   const location = useLocation();
   return (
-    <div class="flex shrink-0 flex-col gap-2 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
-      <div class="flex items-center gap-2">
-        <a
-          href={paths.settings()}
-          class={[NAV, 'flex-1']}
-          aria-current={
-            location.pathname.startsWith('/settings') ? 'page' : undefined
-          }
-          onClick={closeDrawer}
-        >
-          <Settings3Icon />
-          <span class="flex-1">Settings</span>
-        </a>
-        <ThemeSwitch />
-      </div>
-      <Loading>
-        <PlanCard />
-      </Loading>
+    <div class="shrink-0 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
+      <a
+        href={paths.settings()}
+        class={NAV}
+        aria-current={
+          location.pathname.startsWith('/settings') ? 'page' : undefined
+        }
+        onClick={closeDrawer}
+      >
+        <Settings3Icon />
+        <span class="flex-1">Settings</span>
+      </a>
     </div>
   );
 }
@@ -612,7 +515,7 @@ function SettingsNav(props: { data: Data }) {
   );
 }
 
-export default function Sidebar(props: { drawer?: boolean }) {
+export default function Sidebar() {
   const data = createSidebarData();
   const location = useLocation();
   const inSettings = () => location.pathname.startsWith('/settings');
@@ -636,7 +539,7 @@ export default function Sidebar(props: { drawer?: boolean }) {
           <SearchButton />
         </div>
         <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
-          <MainNav data={data} />
+          <MainNav />
           <BotList data={data} />
           <div class="flex flex-col gap-px">
             <Heading label="Projects" />
