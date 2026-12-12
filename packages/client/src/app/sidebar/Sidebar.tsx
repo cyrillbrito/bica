@@ -20,6 +20,7 @@ import { paths } from '../../router';
 import { useChimes } from '../../sessions/alerts';
 import { useSessions } from '../../sessions/sessions';
 import StatusDot, { StatusTag } from '../../sessions/StatusDot';
+import TitleInput from '../../sessions/TitleInput';
 import { useSchedules } from '../../schedules/schedules';
 import { useArtifacts } from '../../artifacts/artifacts';
 import { useProposals } from '../../dreams/dreams';
@@ -333,42 +334,66 @@ function Slot(props: { children: JSX.Element }) {
   );
 }
 
+// The session whose title is being edited in place, by the menu's Rename
+// or a double-click. One at a time, across both sidebars.
+const [renaming, setRenaming] = createSignal<string | null>(null, {
+  name: 'sidebarRenaming',
+});
+
 function TreeSession(props: {
   data: Data;
   session: SessionSummary;
   depth: Depth;
 }) {
   const s = () => props.session;
-  const menus = createSidebarMenus({ rename: () => {} });
+  const menus = createSidebarMenus({ rename: setRenaming });
   const status = () => props.data.statusOf(s());
   return (
-    <a
-      href={paths.s(s().id)()}
-      aria-current={props.data.isOpen(s()) ? 'page' : undefined}
-      class={[LEAF_ROW, INDENT[props.depth], 'context-target']}
-      onClick={closeDrawer}
-      {...contextMenu(() => menus.sessionMenu(s()))}
+    <Show
+      when={renaming() !== s().id}
+      fallback={
+        <div class={[LEAF_ROW, INDENT[props.depth], 'bg-active']}>
+          <Slot>
+            <StatusDot status={status()} />
+          </Slot>
+          <TitleInput
+            id={s().id}
+            value={s().title}
+            onClose={() => setRenaming(null)}
+            class="h-7 py-0.5"
+          />
+        </div>
+      }
     >
-      <Slot>
-        <StatusDot status={status()} />
-      </Slot>
-      <span
-        dir="auto"
-        class={['flex-1 truncate', needsYou(status()) && 'font-medium']}
+      <a
+        href={paths.s(s().id)()}
+        aria-current={props.data.isOpen(s()) ? 'page' : undefined}
+        class={[LEAF_ROW, INDENT[props.depth], 'context-target']}
+        onClick={closeDrawer}
+        onDblClick={() => setRenaming(s().id)}
+        {...contextMenu(() => menus.sessionMenu(s()))}
       >
-        {s().title || 'New session'}
-      </span>
-      <StatusTag
-        status={status()}
-        since={s().runningSince}
-        updatedAt={s().updatedAt}
-      />
-    </a>
+        <Slot>
+          <StatusDot status={status()} />
+        </Slot>
+        <span
+          dir="auto"
+          class={['flex-1 truncate', needsYou(status()) && 'font-medium']}
+        >
+          {s().title || 'New session'}
+        </span>
+        <StatusTag
+          status={status()}
+          since={s().runningSince}
+          updatedAt={s().updatedAt}
+        />
+      </a>
+    </Show>
   );
 }
 
 function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
-  const menus = createSidebarMenus({ rename: () => {} });
+  const menus = createSidebarMenus({ rename: setRenaming });
   const location = useLocation();
   const g = () => props.group;
   const href = () =>
@@ -441,7 +466,7 @@ function ProjectTree(props: {
   data: Data;
   section: { key: string; name: string; groups: Group[] };
 }) {
-  const menus = createSidebarMenus({ rename: () => {} });
+  const menus = createSidebarMenus({ rename: setRenaming });
   const location = useLocation();
   const statuses = () =>
     props.section.groups.flatMap((g) => g.sessions.map(props.data.statusOf));
