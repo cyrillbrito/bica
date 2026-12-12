@@ -134,7 +134,7 @@ export default function History(props: {
 
   return (
     <>
-      <ul class="px-2 pb-2">
+      <ul class="p-1">
         <For each={commits()} keyed={(c) => c.hash}>
           {(c) => (
             <li>

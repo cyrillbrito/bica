@@ -57,8 +57,10 @@
   --color-frame: light-dark(#0a0a0a14, #ffffff12);
   /* The page, where you read. */
   --color-bg: light-dark(#ffffff, #1c1c20);
-  /* Solid, for what must hide what's behind it: toolbars, and the tray of a
-     floating menu or dialog. */
+  /* Solid, for what must hide what's behind it: toolbars, and the grey tray
+     that holds a white card (a settings section, a side panel section, a
+     menu). In dark, the page, the tray, and the card each step up about
+     the same, so a tray reads on the page and its card reads in the tray. */
   --color-panel: light-dark(#f7f7f7, #25252a);
   /* Raised things: cards, menus, the composer. */
   --color-surface: light-dark(#ffffff, #2f2f34);

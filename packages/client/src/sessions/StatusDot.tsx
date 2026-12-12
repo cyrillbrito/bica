@@ -2,6 +2,7 @@ import { For, Show } from 'solid-js';
 
 import type { SessionStatus } from '@bica/shared/protocol';
 import { age, elapsed, formatDuration, formatShort } from '@bica/ui/time/time';
+import { counterClass } from '@bica/ui/counter/Counter';
 import { Badge, type BadgeColor } from '@bica/ui/badge/Badge';
 
 /**
@@ -156,10 +157,7 @@ export function StatusTag(props: {
               when={k === 'error' && tag}
               fallback={
                 <span
-                  class={[
-                    'text-meta text-muted tabular-nums',
-                    fade && 'appear',
-                  ]}
+                  class={[counterClass(), 'tabular-nums', fade && 'appear']}
                   title={
                     k === 'clock'
                       ? `Running for ${formatDuration(elapsed(props.since!))}`

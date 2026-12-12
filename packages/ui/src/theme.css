@@ -144,6 +144,13 @@
   --color-kbd-ink: light-dark(#737373, #a1a1a1);
   /* segmented-control-background: the tray behind a segmented control. */
   --color-segmented: light-dark(#f7f7f7, #121212);
+  /* pill-tab-blue-selected-background and -hover-background: the blue pill
+     tabs' thumb (accent-50 | accent-950 at 60%) and an idle tab under the
+     pointer (neutral-100 | 800). */
+  --color-tab-tint: light-dark(#eff6ff, #16245699);
+  --color-tab-hover: light-dark(#f7f7f7, #262626);
+  /* The primary counter's fill, BoardUI's accent 400, on a picked sidebar row. */
+  --color-counter: #3392ff;
   /* control-indicator-background-subtle: the foot of a switch thumb's gradient. */
   --color-thumb-subtle: #f7f7f7;
   /* switch-off-chip-start and -end, and switch-on-chip-start and -end. */

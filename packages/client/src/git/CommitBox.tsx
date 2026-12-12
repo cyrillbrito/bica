@@ -164,7 +164,8 @@ export default function CommitBox(props: {
     >
       <div
         class={[
-          'flex flex-col rounded-card border bg-surface transition-colors focus-within:border-line-strong',
+          // The white card in the Changes tab's commit tray.
+          'flex flex-col rounded-sheet border bg-surface shadow-raised transition-colors focus-within:border-line-strong',
           drafting() ? 'border-line-strong' : 'border-line',
         ]}
       >

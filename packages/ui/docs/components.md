@@ -18,6 +18,7 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `RadioGroup`, `Radio` | RadioGroup, Radio | radio |
 | `Switch` | Switch | switch |
 | `SegmentedControl` | SegmentedControl | segmented-control |
+| `Tabs`, `TabsList`, `TabsTab`, `TabsPanel` | Tabs | tabs (PillTabList, PillTab) |
 | `Select` | Select | select |
 | `Tooltip` | Tooltip | tooltip |
 | `Popover` | Popover | popover |
@@ -31,6 +32,7 @@ Each folder in `src/` holds one component and its test, and its stories live in 
 | `Divider` | Separator | divider |
 | `Card` | none | the card recipe in the `boardui` skill |
 | `Badge` | none | chip |
+| `Counter`, `counterClass` | none | badge (Counter) |
 | `Kbd` | none | kbd |
 | `Alert` | none | notification, set flat in the page |
 | `TextField` | Field, Input | the input's label and hint, with affectUI's check |

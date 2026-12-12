@@ -9,7 +9,9 @@ import {
   onSettled,
 } from 'solid-js';
 
+import { badgeClass } from '@bica/ui/badge/Badge';
 import { Button } from '@bica/ui/button/Button';
+import { Kbd } from '@bica/ui/kbd/Kbd';
 import { ChevronIcon, SearchIcon } from '@bica/ui/icons/icons';
 import { useCommands } from './pages';
 import { keyLabel, matches, search, type Command, type Page } from './commands';
@@ -56,7 +58,9 @@ function closePalette() {
 
 /**
  * ⌘K: one search over sessions, workspaces, and actions, whose rows can open
- * a second page for a pick that needs one. A full screen on the phone.
+ * a second page for a pick that needs one. BoardUI's command palette: a white
+ * card on a hairline with a deep shadow, the search on top, and the keys
+ * that drive it in a footer. A full screen on the phone.
  */
 export default function CommandPalette() {
   const { root, actions, shortcutsPage } = useCommands();
@@ -140,7 +144,7 @@ export default function CommandPalette() {
     <dialog
       ref={(el) => (dialog = el)}
       class={[
-        'm-auto mt-[12dvh] flex max-h-[min(34rem,76dvh)] w-[min(40rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-card border border-line bg-panel text-fg shadow-sheet backdrop:bg-backdrop not-open:hidden',
+        'm-auto mt-[12dvh] flex max-h-[min(34rem,76dvh)] w-[min(40rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-sheet border border-line bg-surface text-fg shadow-sheet backdrop:bg-backdrop not-open:hidden',
         // Phone: the whole screen, so the list gets all the room the keyboard leaves.
         'max-md:m-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none max-md:border-0 max-md:pt-[env(safe-area-inset-top)]',
       ]}
@@ -160,7 +164,10 @@ export default function CommandPalette() {
           </span>
           <Show when={page().title}>
             <button
-              class="shrink-0 rounded-sm bg-surface px-1.5 text-meta text-muted transition-colors hover:text-fg"
+              class={[
+                badgeClass({ variant: 'caption', color: 'neutral' }),
+                'shrink-0 transition-colors hover:text-fg',
+              ].join(' ')}
               title="Back"
               onClick={() => {
                 back();
@@ -268,9 +275,9 @@ export default function CommandPalette() {
                     }
                   >
                     {(keys) => (
-                      <kbd class="shrink-0 font-ui text-meta tracking-wider text-muted">
+                      <Kbd subtle class="shrink-0 tracking-wider">
                         {keyLabel(keys())}
-                      </kbd>
+                      </Kbd>
                     )}
                   </Show>
                 </li>
@@ -278,6 +285,24 @@ export default function CommandPalette() {
             )}
           </For>
         </ul>
+        {/* The keys that drive it; touch screens have none. */}
+        <div class="flex h-9 shrink-0 items-center gap-4 border-t border-line px-3.5 text-meta text-muted touch:hidden">
+          <span class="flex items-center gap-1.5">
+            <span class="flex gap-0.5">
+              <Kbd subtle>↑</Kbd>
+              <Kbd subtle>↓</Kbd>
+            </span>
+            Move
+          </span>
+          <span class="flex items-center gap-1.5">
+            <Kbd subtle>↵</Kbd>
+            Open
+          </span>
+          <span class="flex items-center gap-1.5">
+            <Kbd subtle>esc</Kbd>
+            {stack().length ? 'Back' : 'Close'}
+          </span>
+        </div>
       </Loading>
     </dialog>
   );

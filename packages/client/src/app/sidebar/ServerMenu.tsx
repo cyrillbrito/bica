@@ -146,8 +146,10 @@ function UsageRing(props: { window: PlanWindow }) {
 /**
  * The sidebar's foot, the one place for who and where you are: the server
  * this page talks to and the plan account in use, with a ring for the
- * tightest limit beside it. Both open one menu, upward: every limit of every
- * account with when it resets, then Settings, Providers, and Server.
+ * tightest limit beside it, on one filled card, as BoardUI's sidebar ends in
+ * its team card. Both open one menu, upward: every limit of every account
+ * with when it resets on its card, then Settings, Providers, and Server on
+ * the tray under it.
  */
 export default function ServerMenu() {
   const id = createUniqueId();
@@ -170,18 +172,24 @@ export default function ServerMenu() {
     closeDrawer();
   };
   return (
-    <div class="flex items-center gap-0.5" style={{ 'anchor-name': `--${id}` }}>
+    <div
+      class={[
+        'flex items-center gap-0.5 rounded-card border-2 bg-field pr-1 transition-colors hover:border-line-strong',
+        open() ? 'border-line-strong' : 'border-transparent',
+      ]}
+      style={{ 'anchor-name': `--${id}` }}
+    >
       <button
         type="button"
         popovertarget={id}
         aria-expanded={open() ? 'true' : 'false'}
-        class="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-card px-1.5 text-left transition-colors hover:bg-hover aria-expanded:bg-hover"
+        class="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-lg pl-1.5 text-left touch:h-13"
       >
-        <span class="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-surface">
+        <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-surface shadow-raised">
           <Logo size={16} />
         </span>
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="truncate text-ui font-medium">Bica</span>
+          <span class="truncate text-ui font-medium text-fg">Bica</span>
           <span class="truncate text-meta text-muted">
             {location.hostname}
             <Loading>
@@ -189,7 +197,7 @@ export default function ServerMenu() {
             </Loading>
           </span>
         </span>
-        <ChevronsUpDownIcon class="size-4 shrink-0 text-muted" />
+        <ChevronsUpDownIcon class="mr-1 size-4 shrink-0 text-muted" />
       </button>
       <Loading>
         <Show when={limit()}>
@@ -199,7 +207,7 @@ export default function ServerMenu() {
               popovertarget={id}
               title={`Plan usage ${percent(w())}%`}
               aria-label={`Plan usage ${percent(w())}%`}
-              class="grid size-8 shrink-0 place-items-center rounded-lg transition-colors hover:bg-hover touch:size-11"
+              class="grid size-8 shrink-0 place-items-center rounded-md transition-colors hover:bg-hover touch:size-11"
             >
               <UsageRing window={w()} />
             </button>
@@ -214,31 +222,33 @@ export default function ServerMenu() {
         width="sm"
         card="gap-3 p-3"
         onToggle={setOpen}
+        tray={
+          <nav class="flex flex-col pt-1" aria-label="Settings">
+            <MenuLink
+              href={paths.settings()}
+              icon={SettingsIcon}
+              label="Settings"
+              onClick={go}
+            />
+            <MenuLink
+              href={paths.settings('providers')()}
+              icon={ProviderIcon}
+              label="Providers"
+              onClick={go}
+            />
+            <MenuLink
+              href={paths.settings('server')()}
+              icon={ServerIcon}
+              label="Server"
+              onClick={go}
+            />
+          </nav>
+        }
       >
         <h2 class="text-ui font-medium text-fg">Bica on {location.hostname}</h2>
         <Loading>
           <Usage list={usage() ?? []} />
         </Loading>
-        <div class="-mx-1.5 -mb-1.5 flex flex-col border-t border-line pt-1">
-          <MenuLink
-            href={paths.settings()}
-            icon={SettingsIcon}
-            label="Settings"
-            onClick={go}
-          />
-          <MenuLink
-            href={paths.settings('providers')()}
-            icon={ProviderIcon}
-            label="Providers"
-            onClick={go}
-          />
-          <MenuLink
-            href={paths.settings('server')()}
-            icon={ServerIcon}
-            label="Server"
-            onClick={go}
-          />
-        </div>
       </MenuPopover>
     </div>
   );

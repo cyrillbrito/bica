@@ -28,6 +28,8 @@ const ITEMS = [
   'divider',
   'chip',
   'kbd',
+  'tabs',
+  'counter',
 ];
 
 const root = `${import.meta.dir}/boardui`;
