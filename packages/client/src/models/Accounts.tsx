@@ -34,7 +34,7 @@ import {
 } from '@bica/ui/menu-popover/MenuPopover';
 import { Badge } from '@bica/ui/badge/Badge';
 import { providerLogo } from './provider-logos';
-import { matches } from '../ui/search';
+import { matches } from '@bica/ui/text/search';
 import { isTouch } from '../ui/layout';
 
 type Method = Account['methods'][number]['type'];

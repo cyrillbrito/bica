@@ -24,7 +24,7 @@ import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 import { copyText } from '@bica/ui/clipboard/clipboard';
 import { paths } from '../router';
 import { imageUrl, openImage } from './images';
-import { clockTime } from '../ui/time';
+import { clockTime } from '@bica/ui/time/time';
 import { formatTokens } from '../ui/format';
 import { contextMenu } from '@bica/ui/context-menu/ContextMenu';
 import type { ApprovalRequest } from '@bica/shared/requests';

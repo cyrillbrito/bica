@@ -6,7 +6,7 @@ import type { ContextBreakdown, Item } from '@bica/shared/context-breakdown';
 import { cacheLeft, type ContextUsage } from '@bica/shared/context-usage';
 import { compactHint, compactSession, isCompacting } from './context-usage';
 import { formatCost, formatTokens } from '../ui/format';
-import { formatDuration, tick } from '../ui/time';
+import { formatDuration, tick } from '@bica/ui/time/time';
 import ContextField, { percent } from './ContextField';
 import { Breakdown } from '@bica/ui/breakdown/Breakdown';
 import Alert from '../ui/Alert';

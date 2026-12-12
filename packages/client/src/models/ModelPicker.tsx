@@ -25,7 +25,7 @@ import {
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
 import { Switch } from '@bica/ui/switch/Switch';
-import { matches } from '../ui/search';
+import { matches } from '@bica/ui/text/search';
 import { formatTokens } from '../ui/format';
 
 type Model = ModelCatalog['models'][number];

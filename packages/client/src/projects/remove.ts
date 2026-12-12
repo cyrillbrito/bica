@@ -2,7 +2,7 @@ import { createSignal } from 'solid-js';
 
 import type { WorkspaceRef } from '@bica/shared/protocol';
 import { request } from '../socket/socket';
-import { confirmAction } from '../ui/Confirm';
+import { confirmAction } from '@bica/ui/confirm/Confirm';
 import { toast } from '@bica/ui/toast/Toast';
 
 const [removing, setRemoving] = createSignal<ReadonlySet<string>>(new Set(), {

@@ -28,6 +28,12 @@ An agent builds a component and proves it works without a person checking each s
 
 Commands run from `packages/ui`, or from the root with `--cwd packages/ui`.
 
+## Bica's own pieces
+
+Some components have no BoardUI twin, such as `SettingsCard`, `MenuPopover`, `OptionList`, the toast stack, and `ContextMenu` ([docs/components.md](docs/components.md#bicas-own-pieces) lists them). They follow BoardUI's tokens and surfaces and have behavior tests and stories, but no parity suite. Tokens they need that BoardUI lacks go in the marked "Bica's additions" block at the end of `src/theme.css`, never as a change to a BoardUI value. Bica's own decisions that do override BoardUI, such as AA muted text and the dimmed dark mode, live in the app's `App.css`, not here.
+
+Nothing here may import from the app. Code that runs in Node (Vite's config, the server) can't load this package's `.tsx`, so app code that Node loads mustn't import it either.
+
 ## Porting a BoardUI component
 
 The aim is to keep as much of BoardUI's intent as possible, its markup, classes, type, props, and motion, and to take every behavior and all accessibility from UI SDK. Only the React Aria parts change. These patterns came out of porting the first 22:

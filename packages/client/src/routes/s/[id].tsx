@@ -71,7 +71,7 @@ import {
   useConversation,
   useSessions,
 } from '../../sessions/sessions';
-import { pageFocused } from '../../ui/focus';
+import { pageFocused } from '@bica/ui/focus/focus';
 import Working from '../../sessions/Working';
 import { hasPanels } from '@bica/shared/agents';
 import { isBusy } from '@bica/shared/status';

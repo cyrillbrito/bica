@@ -18,7 +18,7 @@ import { copyText } from '@bica/ui/clipboard/clipboard';
 import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { ArrowUpIcon, CopyIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../ui/layout';
-import { timeAgo } from '../ui/time';
+import { timeAgo } from '@bica/ui/time/time';
 import { openRemote, remotePage } from './CommitView';
 import { commitFromSearch, commitHref, readLog } from './git';
 

@@ -10,7 +10,7 @@ import {
 } from 'solid-js';
 
 import { useStepDetail } from './step-detail';
-import { createStopwatch, formatDuration } from '../ui/time';
+import { createStopwatch, formatDuration } from '@bica/ui/time/time';
 import type { Activity as ActivityData, Step } from '@bica/shared/transcript';
 import { StepsIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import Chevron from '@bica/ui/chevron/Chevron';

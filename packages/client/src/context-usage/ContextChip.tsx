@@ -10,7 +10,7 @@ import {
   type ContextUsage,
 } from '@bica/shared/context-usage';
 import { formatCost, formatTokens } from '../ui/format';
-import { formatDuration, tick } from '../ui/time';
+import { formatDuration, tick } from '@bica/ui/time/time';
 import { PRUNE_HINT } from '@bica/shared/prune';
 import { toast } from '@bica/ui/toast/Toast';
 import {

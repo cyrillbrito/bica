@@ -20,7 +20,7 @@ import {
   MenuPopover,
   MenuPopoverSearch,
 } from '@bica/ui/menu-popover/MenuPopover';
-import { matches } from '../ui/search';
+import { matches } from '@bica/ui/text/search';
 import { isTouch } from '../ui/layout';
 
 // OpenRouter alone has hundreds: past this, a provider waits for a search.

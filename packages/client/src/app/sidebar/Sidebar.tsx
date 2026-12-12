@@ -56,7 +56,7 @@ import {
 } from '@bica/ui/icons/icons';
 import { Button } from '@bica/ui/button/Button';
 import { Kbd } from '@bica/ui/kbd/Kbd';
-import { age } from '../../ui/time';
+import { age } from '@bica/ui/time/time';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,

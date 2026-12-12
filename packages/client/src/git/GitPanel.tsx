@@ -34,7 +34,7 @@ import {
   DeleteIcon,
   DiscardIcon,
 } from '@bica/ui/icons/icons';
-import { confirmAction } from '../ui/Confirm';
+import { confirmAction } from '@bica/ui/confirm/Confirm';
 import { errorText } from '../ui/errors';
 
 function plural(n: number, word: string) {

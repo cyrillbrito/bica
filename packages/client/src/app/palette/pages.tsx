@@ -18,7 +18,7 @@ import { useSessionActions } from '../../sessions/actions';
 import { renameSession, useSessions } from '../../sessions/sessions';
 import { useRex, useTerminals } from '../../terminals/terminals';
 import { setTheme, theme, type Theme } from '../../ui/theme';
-import { age } from '../../ui/time';
+import { age } from '@bica/ui/time/time';
 import { useCurrentWorkspace } from '../../projects/projects';
 import { workspaceHref } from '../../files/files';
 import { pageOf, paths } from '../../router';

@@ -5,7 +5,7 @@ import { isOwnProject } from '@bica/shared/projects';
 import { CHATS_ID, projectName, useProjects, type Target } from './projects';
 import type { Project } from '@bica/shared/protocol';
 import { useSessions } from '../sessions/sessions';
-import { age } from '../ui/time';
+import { age } from '@bica/ui/time/time';
 import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '@bica/ui/chevron/Chevron';
 import {
@@ -21,7 +21,7 @@ import {
   MenuPopover,
   MenuPopoverSearch,
 } from '@bica/ui/menu-popover/MenuPopover';
-import { matches } from '../ui/search';
+import { matches } from '@bica/ui/text/search';
 import { isTouch } from '../ui/layout';
 
 interface Item {

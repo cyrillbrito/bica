@@ -5,7 +5,7 @@ import { paths } from '../router';
 import Empty from '@bica/ui/empty/Empty';
 import { ArtifactIcon, SessionIcon } from '@bica/ui/icons/icons';
 import { listClass, rowClass } from '@bica/ui/list/List';
-import { age, clockTime } from '../ui/time';
+import { age, clockTime } from '@bica/ui/time/time';
 import { artifactHref, useArtifacts } from './artifacts';
 
 /** Every artifact, newest first: its title and when it last changed. */

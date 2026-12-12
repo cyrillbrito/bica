@@ -16,7 +16,7 @@ import {
   MenuPopover,
   MenuPopoverSearch,
 } from '@bica/ui/menu-popover/MenuPopover';
-import { matches } from '../ui/search';
+import { matches } from '@bica/ui/text/search';
 import { folderName, type Target } from './projects';
 
 interface Item {

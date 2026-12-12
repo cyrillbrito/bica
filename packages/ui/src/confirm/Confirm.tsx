@@ -1,12 +1,12 @@
 import { createSignal } from 'solid-js';
 
-import { Button } from '@bica/ui/button/Button';
+import { Button } from '../button/Button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
-} from '@bica/ui/dialog/Dialog';
+} from '../dialog/Dialog';
 
 type Question = {
   title: string;

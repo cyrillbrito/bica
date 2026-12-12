@@ -7,11 +7,11 @@ import { useBots } from '../bots/bots';
 import { useProjects } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { paths } from '../router';
-import { confirmAction } from '../ui/Confirm';
+import { confirmAction } from '@bica/ui/confirm/Confirm';
 import Empty from '@bica/ui/empty/Empty';
 import { ClockIcon, DeleteIcon, SessionIcon } from '@bica/ui/icons/icons';
 import { listClass, noteClass, rowClass } from '@bica/ui/list/List';
-import { timeUntil } from '../ui/time';
+import { timeUntil } from '@bica/ui/time/time';
 import { toast } from '@bica/ui/toast/Toast';
 import { deleteSchedule, useSchedules } from './schedules';
 

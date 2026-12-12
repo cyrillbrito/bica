@@ -21,7 +21,7 @@ import {
   SettingsIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
-import { timeUntil } from '../../ui/time';
+import { timeUntil } from '@bica/ui/time/time';
 
 function percent(w: PlanWindow) {
   return Math.round(w.utilization * 100);

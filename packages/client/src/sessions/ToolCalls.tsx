@@ -17,7 +17,11 @@ import { looksLikeArtifact } from '../artifacts/artifacts';
 import { showPath } from '../files/files';
 import { Button } from '@bica/ui/button/Button';
 import { useStepDetail } from './step-detail';
-import { createStopwatch, formatDuration, formatLive } from '../ui/time';
+import {
+  createStopwatch,
+  formatDuration,
+  formatLive,
+} from '@bica/ui/time/time';
 import { paths } from '../router';
 import type { ToolCall, ToolStatus } from '@bica/shared/transcript';
 import DiffBlock, { type DiffSource } from '../files/DiffBlock';

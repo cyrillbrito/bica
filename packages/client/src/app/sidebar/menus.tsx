@@ -19,7 +19,7 @@ import {
   TerminalIcon,
 } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../../ui/layout';
-import { confirmAction } from '../../ui/Confirm';
+import { confirmAction } from '@bica/ui/confirm/Confirm';
 import { nameOf, type Group } from './groups';
 import { useRex } from '../../terminals/terminals';
 

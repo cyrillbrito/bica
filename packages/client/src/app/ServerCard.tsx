@@ -10,7 +10,7 @@ import {
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 import Failed from '@bica/ui/failed/Failed';
 import { Badge } from '@bica/ui/badge/Badge';
-import { age, timeAgo } from '../ui/time';
+import { age, timeAgo } from '@bica/ui/time/time';
 
 const RUNS: Record<ServerInfo['runs'], string> = {
   dev: 'bun run dev',

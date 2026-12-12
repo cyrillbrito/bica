@@ -2,7 +2,7 @@ import { Show } from 'solid-js';
 
 import { SpinnerGlyph } from '@bica/ui/spinner/Spinner';
 import { BrewingIcon, PouringIcon } from '@bica/ui/icons/icons';
-import { createStopwatch, formatLive } from '../ui/time';
+import { createStopwatch, formatLive } from '@bica/ui/time/time';
 import { readError } from '../ui/errors';
 
 const CUPS = [BrewingIcon, PouringIcon];

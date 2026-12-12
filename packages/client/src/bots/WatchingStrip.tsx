@@ -5,7 +5,7 @@ import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import { useProjects, workspaceName } from '../projects/projects';
 import { useSessions } from '../sessions/sessions';
 import { formatCost } from '../ui/format';
-import { timeAgo } from '../ui/time';
+import { timeAgo } from '@bica/ui/time/time';
 import { paths } from '../router';
 import StatusDot, { STATUS } from '../sessions/StatusDot';
 import { stored } from '../ui/stored';

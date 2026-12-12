@@ -1,7 +1,7 @@
 import { For, Show } from 'solid-js';
 
 import type { SessionStatus } from '@bica/shared/protocol';
-import { age, elapsed, formatDuration, formatShort } from '../ui/time';
+import { age, elapsed, formatDuration, formatShort } from '@bica/ui/time/time';
 import { Badge, type BadgeColor } from '@bica/ui/badge/Badge';
 
 /**

@@ -27,7 +27,7 @@ import {
 } from './context-usage';
 import { cheer } from '../ui/sound';
 import { formatTokens } from '../ui/format';
-import { tick } from '../ui/time';
+import { tick } from '@bica/ui/time/time';
 import type { Message } from '@bica/shared/transcript';
 import { Button } from '@bica/ui/button/Button';
 import { toast } from '@bica/ui/toast/Toast';
