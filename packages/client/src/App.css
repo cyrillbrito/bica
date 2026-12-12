@@ -71,6 +71,9 @@
      background-tertiary). Dark is a wash of white rather than the kit's
      neutral-800, which matches Bica's dimmed card and would vanish on it. */
   --color-field: light-dark(#ebebeb, #ffffff14);
+  /* The kit's faint placeholder all but vanishes on a field, dark most of
+     all: muted's grey, as the composer's own placeholder. */
+  --color-field-placeholder: light-dark(#696969, #a1a1a1);
   /* A white control under the pointer (BoardUI's background-primary-hover):
      solid, so a raised button stays opaque on a tray. */
   --color-surface-hover: light-dark(#f7f7f7, #37373c);

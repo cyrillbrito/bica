@@ -846,6 +846,9 @@
    BoardUI's, so no BoardUI value is overridden. */
 @theme {
   --color-danger-ink: light-dark(#a92321, #ffa2a2);
+  /* A field's placeholder: BoardUI's text-tertiary, named apart so the app
+     can raise it to AA without raising every faint icon. */
+  --color-field-placeholder: light-dark(#a1a1a1, #525252);
   /* A page's title, in its header. */
   --text-title: 20px;
   --text-title--line-height: 26px;
