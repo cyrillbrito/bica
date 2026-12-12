@@ -6,6 +6,7 @@ import { Show } from 'solid-js';
  * With `icon` and `title` it becomes a small empty state: the icon on a
  * raised tile, a title, a line or two
  * saying what goes here and how to get one, and an optional action.
+ * `tray` sets it on BoardUI's grey tray, in place of a list that's empty.
  */
 export default function Empty(props: {
   children: JSX.Element;
@@ -14,12 +15,14 @@ export default function Empty(props: {
   action?: JSX.Element;
   // Red icon tile: something failed.
   danger?: boolean;
+  tray?: boolean;
   class?: string;
 }) {
   return (
     <div
       class={[
         'grid flex-1 place-items-center p-6 text-center text-ui text-muted',
+        props.tray && 'rounded-tray bg-panel',
         props.class,
       ]}
     >
