@@ -2,6 +2,44 @@ import { createSignal } from 'solid-js';
 
 import { stored } from './stored';
 
+/**
+ * The Mac app's server windows, known by the `BicaMac/<version>` token its
+ * web view adds to the user agent, so the page needs no native access to
+ * know (docs/native.md). Their title bar is hidden, so the page draws room
+ * for the window buttons. In dev, `?shell=mac` shows that look in a browser
+ * for the tab's life.
+ */
+function macShell() {
+  if (navigator.userAgent.includes('BicaMac/')) return true;
+  if (!import.meta.env.DEV) return false;
+  const asked = new URLSearchParams(location.search).get('shell');
+  if (asked) sessionStorage.setItem('shell', asked);
+  return sessionStorage.getItem('shell') === 'mac';
+}
+export const inMacApp = macShell();
+if (inMacApp) document.documentElement.dataset.shell = 'mac';
+
+// Whether Back and Forward have somewhere to go. Browsers without the
+// Navigation API leave both on.
+type Nav = EventTarget & { canGoBack: boolean; canGoForward: boolean };
+const nav = (globalThis as { navigation?: Nav }).navigation;
+const [steps, setSteps] = createSignal(
+  { back: nav?.canGoBack ?? true, forward: nav?.canGoForward ?? true },
+  { name: 'historySteps' },
+);
+// The router navigates inside its own scope, where a write isn't allowed.
+nav?.addEventListener('currententrychange', () =>
+  queueMicrotask(() =>
+    setSteps({ back: nav.canGoBack, forward: nav.canGoForward }),
+  ),
+);
+export function canGoBack() {
+  return steps().back;
+}
+export function canGoForward() {
+  return steps().forward;
+}
+
 // Wide screens: panels are columns the user can hide.
 export const [sidebarHidden, setSidebarHidden] = createSignal(false);
 export const [sidePanelHidden, setSidePanelHidden] = createSignal(false);

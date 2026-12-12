@@ -30,6 +30,26 @@
             "allow-start-local",
             "allow-stop-local"
           ]
+        },
+        {
+          "identifier": "window-drag",
+          "description": "The one exception to server pages having no native access: on the Mac, where the title bar is hidden, a server window's top row may start a window drag and zoom the window on double-click, as a title bar does. Nothing else, and only from the servers the picker accepts",
+          "windows": ["bica", "bica-*"],
+          "platforms": ["macOS"],
+          "local": false,
+          "remote": {
+            "urls": [
+              "http://localhost:*/*",
+              "http://127.0.0.1:*/*",
+              "https://localhost:*/*",
+              "https://127.0.0.1:*/*",
+              "https://*.ts.net/*"
+            ]
+          },
+          "permissions": [
+            "core:window:allow-start-dragging",
+            "core:window:allow-internal-toggle-maximize"
+          ]
         }
       ]
     }

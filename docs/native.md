@@ -29,6 +29,8 @@ Picking This Mac when nothing runs there offers two ways to run the bundled `bic
 
 Either way it uses the same data folder as every other way to run Bica ([running.md](running.md)).
 
+A Bica window has no title bar: the page runs up under the window buttons, which sit in the sidebar's top row with the sidebar toggle and Back and Forward after them, as in Claude's Mac app. Dragging that row moves the window, and a double-click zooms it. The web view adds `BicaMac/<version>` to its user agent, which is how the page knows to draw that row; a browser and the phone get the usual layout. The picker keeps a standard title bar.
+
 The File menu has New Window (⌘N), which opens another picker so each window can show a different server, and Switch Server… (⇧⌘S), which brings the picker back for the window in front.
 
 A released Mac app updates itself. It offers an update at launch and from Bica → Check for Updates…, and installing one restarts the app and the launchd server, since both run what's inside the app ([releasing.md](releasing.md#updates)).
@@ -39,7 +41,9 @@ The phone runs no server, since iOS can't run Bun. Its picker is the same list w
 
 ## Security
 
-Server pages get no native access, because anything the Bica window could call, every server, artifact, and agent-made page could call too. Only the bundled picker has native commands. Links to other sites open in the default browser. The picker accepts only Tailscale HTTPS and loopback addresses, the ones the server already trusts.
+Server pages get no native access, because anything the Bica window could call, every server, artifact, and agent-made page could call too. Only the bundled picker has native commands.
+
+The one exception is the Mac title bar. With it hidden, the page's top row has to move the window, so Mac server windows may start a window drag and zoom the window (`core:window:allow-start-dragging` and `core:window:allow-internal-toggle-maximize`), and only from loopback and `*.ts.net` addresses. Any page there could do the same, which moves or zooms the window and nothing else. The `window-drag` capability in `tauri.conf.json` grants it. Links to other sites open in the default browser. The picker accepts only Tailscale HTTPS and loopback addresses, the ones the server already trusts.
 
 ## Building
 
@@ -54,5 +58,5 @@ Server pages get no native access, because anything the Bica window could call, 
 - `packages/native/src-tauri/src/lib.rs`: windows, the menu, link rules, and the picker's commands.
 - `packages/native/src-tauri/src/local.rs`: running the server on the Mac.
 - `packages/native/src-tauri/src/update.rs`: updates.
-- `packages/native/src-tauri/tauri.conf.json`: app identity and which window gets native commands.
+- `packages/native/src-tauri/tauri.conf.json`: app identity, which window gets native commands, and the window-drag exception.
 - `Info.plist` and `Info.ios.plist`: the microphone permission text, without which WebKit blocks calls and dictation.

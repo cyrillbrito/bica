@@ -5,7 +5,9 @@ import { Loading, Show } from 'solid-js';
 import { needsYou } from '@bica/shared/status';
 import { paths } from '../router';
 import { useSessions } from '../sessions/sessions';
+import { HistoryButtons, dragRegion } from './WindowBar';
 import {
+  inMacApp,
   noPanels,
   sidebarHidden,
   toggleSidePanel,
@@ -78,14 +80,20 @@ export default function TopBar(props: {
   bare?: boolean;
 }) {
   const inWorkspace = useInWorkspace();
+  // In the Mac app, the row lines up with the sidebar's window row, and
+  // takes the window buttons' room while the sidebar is out of sight.
   return (
     <header
+      {...(inMacApp ? dragRegion : {})}
       class={[
-        'flex h-12 shrink-0 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] box-content',
+        'flex h-12 shrink-0 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] box-content mac:h-11 mac:max-md:pt-[9px] mac:md:-mt-1',
         props.bare && !sidebarHidden() && 'md:hidden',
+        sidebarHidden()
+          ? 'mac:pl-[86px] mac:md:pl-[77px]'
+          : 'mac:max-md:pl-[86px]',
       ]}
     >
-      <span class={['flex', !sidebarHidden() && 'md:hidden']}>
+      <span class={['flex gap-0.5', !sidebarHidden() && 'md:hidden']}>
         <Loading
           fallback={
             <ToolButton
@@ -97,6 +105,9 @@ export default function TopBar(props: {
         >
           <SidebarButton />
         </Loading>
+        <Show when={inMacApp}>
+          <HistoryButtons />
+        </Show>
       </span>
       <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-ui [&_h1]:truncate [&_h1]:text-ui [&_h1]:font-medium">
         {props.children}

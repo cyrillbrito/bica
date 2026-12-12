@@ -25,7 +25,8 @@ import { useArtifacts } from '../../artifacts/artifacts';
 import { useProposals } from '../../dreams/dreams';
 import { useTerminals } from '../../terminals/terminals';
 import { contextMenu } from '../../ui/ContextMenu';
-import { closeDrawer, toggleSidebar } from '../../ui/layout';
+import { closeDrawer, inMacApp, toggleSidebar } from '../../ui/layout';
+import { HistoryButtons, dragRegion } from '../WindowBar';
 import { stored } from '../../ui/stored';
 import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from './groups';
@@ -128,17 +129,34 @@ export function ToolButton(props: {
   );
 }
 
+// In the Mac app the window buttons get a row of their own, with the toggle
+// and Back and Forward after them, and the row drags the window. In a browser
+// the sidebar starts with Search, the toggle beside it.
 function TopRow() {
+  const toggle = (props: { class?: string }) => (
+    <ToolButton
+      icon={SidebarIcon}
+      label="Hide the sidebar (⌘B)"
+      class={props.class}
+      onClick={toggleSidebar}
+    />
+  );
   return (
-    <div class="box-content flex h-12 shrink-0 items-center gap-0.5 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))]">
-      <ServerMenu />
-      <ToolButton
-        icon={SidebarIcon}
-        label="Hide the sidebar (⌘B)"
-        class="max-md:hidden"
-        onClick={toggleSidebar}
-      />
-    </div>
+    <>
+      <Show when={inMacApp}>
+        <div
+          {...dragRegion}
+          class="box-content flex h-11 shrink-0 items-center gap-0.5 pt-[9px] pr-3 pl-[86px]"
+        >
+          {toggle({})}
+          <HistoryButtons />
+        </div>
+      </Show>
+      <div class="box-content flex h-12 shrink-0 items-center gap-1 px-3 pt-[max(--spacing(1.5),env(safe-area-inset-top))] mac:h-9 mac:pt-1 mac:pb-3">
+        <SearchButton />
+        <Show when={!inMacApp}>{toggle({ class: 'max-md:hidden' })}</Show>
+      </div>
+    </>
   );
 }
 
@@ -578,20 +596,9 @@ function BotList(props: { data: Data }) {
 }
 
 function Footer() {
-  const location = useLocation();
   return (
     <div class="shrink-0 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
-      <a
-        href={paths.settings()}
-        class={NAV}
-        aria-current={
-          location.pathname.startsWith('/settings') ? 'page' : undefined
-        }
-        onClick={closeDrawer}
-      >
-        <SettingsIcon />
-        <span class="flex-1">Settings</span>
-      </a>
+      <ServerMenu />
     </div>
   );
 }
@@ -653,9 +660,6 @@ export default function Sidebar() {
     >
       <TopRow />
       <Show when={!inSettings()} fallback={<SettingsNav data={data} />}>
-        <div class="px-3 pb-3">
-          <SearchButton />
-        </div>
         <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
           <MainNav />
           <BotList data={data} />
@@ -666,8 +670,8 @@ export default function Sidebar() {
             </For>
           </div>
         </div>
-        <Footer />
       </Show>
+      <Footer />
     </nav>
   );
 }
