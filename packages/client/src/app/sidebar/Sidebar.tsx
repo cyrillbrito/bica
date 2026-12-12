@@ -583,7 +583,7 @@ function ProjectTree(props: {
           <ToolButton
             icon={PlusIcon}
             label={`New session in ${props.section.name}`}
-            class="size-6! opacity-0 group-hover:opacity-100 touch:opacity-100"
+            class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
             onClick={() => {
               closeDrawer();
               menus.newSession(main()!.target!);

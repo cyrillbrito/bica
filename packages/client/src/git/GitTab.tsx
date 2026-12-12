@@ -5,15 +5,15 @@ import type { Open } from '../files/files';
 import { asList, toggleAsList } from '../files/ChangeList';
 import { IconButton } from '../ui/Button';
 import Empty from '../ui/Empty';
-import { DiffIcon, ListIcon, TreeIcon } from '../ui/icons';
+import { CommitIcon, ListIcon, TreeIcon } from '../ui/icons';
 import { useGitStatus } from './git';
 import GitPanel from './GitPanel';
 
-/** The side panel's Git tab. */
+/** The side panel's Changes tab; its id keeps the older name, as stored. */
 export const gitTab = {
   id: 'git',
-  label: 'Git',
-  icon: DiffIcon,
+  label: 'Changes',
+  icon: CommitIcon,
   actions: GitTabActions,
   content: GitTab,
 };
