@@ -50,9 +50,11 @@ export default function ChangeList(props: {
         // Called by the tree per row; it redraws when `paths` or `status` change.
         const c = untrack(byPath).get(path);
         if (!c?.added && !c?.removed) return null;
+        // Grey per row, like the sidebar's times: the section's totals and
+        // the diff carry the color.
         const parts = [
-          c.added && { text: `+${c.added}`, color: 'var(--color-running)' },
-          c.removed && { text: `−${c.removed}`, color: 'var(--color-danger)' },
+          c.added && { text: `+${c.added}`, color: 'var(--color-muted)' },
+          c.removed && { text: `−${c.removed}`, color: 'var(--color-muted)' },
         ].filter((p) => !!p);
         return {
           text: parts.map((p) => p.text).join('\u00a0'),

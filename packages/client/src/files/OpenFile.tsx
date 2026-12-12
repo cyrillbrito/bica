@@ -79,15 +79,15 @@ export default function OpenFile(props: {
           <Show when={change()?.oldPath}>
             {(old) => <span class="text-muted">{old()} → </span>}
           </Show>
-          {o().path}
+          <span class="text-muted">
+            {o().path.slice(0, o().path.lastIndexOf('/') + 1)}
+          </span>
+          {o().path.slice(o().path.lastIndexOf('/') + 1)}
         </span>
-        <span class="shrink-0 text-meta text-muted">
-          {o().view === 'staged'
-            ? 'Staged'
-            : o().view === 'changes'
-              ? 'Changes'
-              : ''}
-        </span>
+        {/* Changes is the usual diff; only the staged one says so. */}
+        <Show when={o().view === 'staged'}>
+          <span class="shrink-0 text-meta text-muted">Staged</span>
+        </Show>
         <Segmented>
           <a
             class={segmentClass}
@@ -113,7 +113,7 @@ export default function OpenFile(props: {
         <Show when={canPreview()}>
           <IconButton
             size="md"
-            class="aria-pressed:bg-active aria-pressed:text-accent"
+            class="aria-pressed:bg-field aria-pressed:text-fg"
             title={preview() ? 'Show the source' : 'Show it rendered'}
             aria-pressed={preview() ? 'true' : 'false'}
             onClick={() => setPreview(!preview())}
@@ -126,7 +126,7 @@ export default function OpenFile(props: {
         </Show>
         <IconButton
           size="md"
-          class="aria-pressed:bg-active aria-pressed:text-accent"
+          class="aria-pressed:bg-field aria-pressed:text-fg"
           title={
             kept()
               ? 'Unpin: remove it from the sidebar'
@@ -194,7 +194,7 @@ export function WrapButton() {
   return (
     <IconButton
       size="md"
-      class="aria-pressed:bg-active aria-pressed:text-accent"
+      class="aria-pressed:bg-field aria-pressed:text-fg"
       title={wrap() ? 'Scroll long lines' : 'Wrap long lines'}
       aria-pressed={wrap() ? 'true' : 'false'}
       onClick={toggleWrap}
