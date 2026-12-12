@@ -152,7 +152,7 @@ export default function Accounts() {
 }
 
 /**
- * Settings → Web access: Exa, which the agents' web search and fetch go
+ * Settings → Tools → Web access: Exa, which the agents' web search and fetch go
  * through. Always shown, since without its key both tools are off.
  */
 export function WebAccess() {

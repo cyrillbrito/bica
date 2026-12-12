@@ -23,7 +23,7 @@ The transcript shows your prompts with their images, the agent's replies, its th
 - Hover a reply to copy or fork it, and a prompt to copy it or see when you sent it. Code blocks get their own copy button.
 - A ` ```mermaid ` block renders as a diagram once its fence closes, with the same renderer as `.mmd` files (`markdown/Mermaid.tsx`). [Pele](https://pele.run), Obsidian's Mermaid renderer, draws it in the theme's colors through CSS variables, so a theme change needs no redraw. It loads on the first diagram, and each diagram type's code only when one needs it. A diagram wider than the page fits and zooms with a pinch, and a wide flowchart turns vertical on the phone. One that fails to parse shows as code, with the reason under it, so you can ask the agent to fix it. Every agent is told replies render Mermaid, links, and images, so a reply about a shop or a product can link it and show a picture.
 - Notes from Bica and messages from other sessions show as a quiet row with the sender.
-- Hide thinking, in Settings → Appearance, leaves thinking out on that device.
+- Hide thinking, in Settings → General, leaves thinking out on that device.
 
 `bun packages/server/scripts/demo-session.ts` seeds a session with every kind of row.
 

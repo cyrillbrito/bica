@@ -34,7 +34,7 @@ import {
 type Pending = AppChoice & { url?: string; activeBefore: number };
 
 /**
- * Settings → Connected apps: the apps the agent reaches through Composio,
+ * Settings → Tools → Connected apps: the apps the agent reaches through Composio,
  * one row each, and Connect app for more. It starts with the Composio key,
  * since Composio isn't a model provider.
  */

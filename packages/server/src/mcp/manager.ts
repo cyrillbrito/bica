@@ -85,7 +85,7 @@ function key(name: string, workspace: string) {
 /** As Pi reports it: the error, and the end of what a local server printed to stderr. */
 function failure(error: unknown, slot?: Connection) {
   if (error instanceof McpOAuthAuthorizationRequiredError)
-    return `MCP server "${slot?.name}" requires sign-in. Sign in under Settings → MCP servers.`;
+    return `MCP server "${slot?.name}" requires sign-in. Sign in under Settings → Tools → MCP servers.`;
   const message = error instanceof Error ? error.message : String(error);
   const stderr = slot?.stderr?.().trim().split('\n').slice(-5).join('\n');
   return stderr ? `${message}\n${stderr}` : message;

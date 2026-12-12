@@ -53,7 +53,7 @@ export default function SettingsPage(props: { section?: string }) {
   createEffect(
     () => props.section && movedSection(props.section),
     (moved) => {
-      if (moved) navigate(paths.settings(moved)(), { replace: true });
+      if (moved) navigate(moved, { replace: true });
     },
     { name: 'redirectMovedSection' },
   );
@@ -68,7 +68,7 @@ export default function SettingsPage(props: { section?: string }) {
         replace: true,
       });
     const fromAnchor = sectionFromAnchor(location.hash);
-    if (fromAnchor) navigate(paths.settings(fromAnchor)(), { replace: true });
+    if (fromAnchor) navigate(fromAnchor, { replace: true });
     else if (matchMedia('(min-width: 768px)').matches)
       navigate(paths.settings('general')(), { replace: true });
   });

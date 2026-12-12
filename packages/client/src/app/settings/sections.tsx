@@ -1,5 +1,6 @@
 import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
+import { useLocation } from '@solidjs/router';
+import { For, Show, onSettled } from 'solid-js';
 
 import Accounts, { WebAccess } from '../../models/Accounts';
 import ConnectedApps from '../../connectors/ConnectedApps';
@@ -66,9 +67,6 @@ const MOTIONS: { value: Motion; label: string }[] = [
 ];
 
 function General() {
-  const settings = useSettings();
-  const telemetry = useTelemetry();
-  const forcedOff = () => FORCED_OFF[telemetry()?.off ?? 'setting'];
   const voiceReady = useVoiceReady();
   return (
     <>
@@ -120,9 +118,26 @@ function General() {
         />
       </SettingsCard>
       <Show when={voiceReady()}>
-        <VoiceSettings />
+        <Anchor id="voice">
+          <VoiceSettings />
+        </Anchor>
       </Show>
-      <Dreams />
+      <Anchor id="dreams">
+        <Dreams />
+      </Anchor>
+      <Anchor id="telemetry">
+        <Telemetry />
+      </Anchor>
+    </>
+  );
+}
+
+function Telemetry() {
+  const settings = useSettings();
+  const telemetry = useTelemetry();
+  const forcedOff = () => FORCED_OFF[telemetry()?.off ?? 'setting'];
+  return (
+    <>
       <SettingsCard
         title="Telemetry"
         footer={
@@ -351,9 +366,15 @@ export const SECTIONS: SettingsSection[] = [
     icon: ConnectionIcon,
     content: () => (
       <>
-        <WebAccess />
-        <ConnectedApps />
-        <McpServers />
+        <Anchor id="web">
+          <WebAccess />
+        </Anchor>
+        <Anchor id="connectors">
+          <ConnectedApps />
+        </Anchor>
+        <Anchor id="mcp">
+          <McpServers />
+        </Anchor>
       </>
     ),
   },
@@ -366,29 +387,54 @@ export const SECTIONS: SettingsSection[] = [
   },
 ];
 
-// Links into the old single page used anchors such as #providers.
-const OLD_ANCHORS: Record<string, string> = {
-  connectors: 'tools',
-  web: 'tools',
-  telemetry: 'general',
-  voice: 'general',
-  mcp: 'tools',
-  server: 'server',
-};
-
-// Sections that were renamed or folded into another keep their old address.
-const MOVED: Record<string, string> = {
-  connections: 'tools',
-  dreams: 'general',
-};
-
-export function movedSection(id: string) {
-  return MOVED[id];
+/**
+ * A card with its own address, such as /settings/general#dreams, which the
+ * page scrolls to. Its id is the old single page's anchor.
+ */
+function Anchor(props: { id: string; children: JSX.Element }) {
+  const location = useLocation();
+  let el: HTMLDivElement | undefined;
+  onSettled(() => {
+    if (location.hash === `#${props.id}`) el?.scrollIntoView();
+  });
+  return (
+    <div id={props.id} class="scroll-mt-6" ref={(e) => (el = e)}>
+      {props.children}
+    </div>
+  );
 }
 
+// The section each anchored card sits in. Links into the old single page
+// used these anchors, and Dreams was a section of its own for a while.
+const CARDS: Record<string, string> = {
+  voice: 'general',
+  dreams: 'general',
+  telemetry: 'general',
+  web: 'tools',
+  connectors: 'tools',
+  mcp: 'tools',
+};
+
+// Sections that were renamed keep their old address.
+const MOVED: Record<string, string> = {
+  connections: 'tools',
+};
+
+function cardHref(card: string) {
+  const section = CARDS[card];
+  return section && `${paths.settings(section)()}#${card}`;
+}
+
+/** Where an old section's address goes now, if it moved. */
+export function movedSection(id: string) {
+  return MOVED[id] ? paths.settings(MOVED[id])() : cardHref(id);
+}
+
+/** Where an anchor into the old single page goes now. */
 export function sectionFromAnchor(hash: string) {
   const anchor = hash.slice(1);
-  return OLD_ANCHORS[anchor] ?? sectionById(anchor)?.id;
+  const section = sectionById(anchor);
+  return cardHref(anchor) ?? (section && paths.settings(section.id)());
 }
 
 export function sectionById(id: string | undefined) {

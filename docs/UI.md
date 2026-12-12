@@ -78,7 +78,7 @@ One look per kind of wait, so a wait reads the same everywhere.
 
 ## Tokens
 
-Tokens are defined once with `light-dark()`. Light and dark follow the system unless Settings → Appearance forces one (per device, `packages/client/src/ui/theme.ts`). Forcing sets `data-theme` on `<html>`, which pins `color-scheme`, and an inline script in `Document.tsx` applies it before first paint. Anything themed must follow `color-scheme` (`light-dark()`), never `prefers-color-scheme` directly.
+Tokens are defined once with `light-dark()`. Light and dark follow the system unless Settings → General → Appearance forces one (per device, `packages/client/src/ui/theme.ts`). Forcing sets `data-theme` on `<html>`, which pins `color-scheme`, and an inline script in `Document.tsx` applies it before first paint. Anything themed must follow `color-scheme` (`light-dark()`), never `prefers-color-scheme` directly.
 
 ### Color
 
@@ -191,7 +191,7 @@ In `App.css`:
 
 ## Sound
 
-Sounds are short and synthesized with Web Audio, with no audio files: a chime when a session stops running, and a cheer for a compaction. One plays per change across open tabs. Settings → Appearance turns them off per device.
+Sounds are short and synthesized with Web Audio, with no audio files: a chime when a session stops running, and a cheer for a compaction. One plays per change across open tabs. Settings → General → Appearance turns them off per device.
 
 ## Layout
 
@@ -237,7 +237,7 @@ Right click (or the menu key / Shift+F10, or a long press on touch) opens a menu
 - Visible `:focus-visible` everywhere; full keyboard operation. Text fields show focus as a darker frame with a soft accent ring (`fieldFrame`), and option rows fill with `active`; everything else gets the accent outline.
 - Tabs follow the ARIA tabs pattern: arrow keys move between them, and only the picked one is in the Tab order. A search field that drives a list is a combobox naming the row it's on.
 - Dialogs and sheets trap focus, close on Escape, and hand focus back (UI SDK's Dialog and Drawer do this).
-- Respect reduced motion for decorative motion. Settings → Appearance → Motion (System, Full, Reduced; per device, `packages/client/src/ui/motion.ts`, which sets `data-motion` on `<html>`) can override the system setting, which the kit's `motion-safe`, `motion-reduce`, and `reducedMotion()` follow, like the theme: it sets `data-motion` on `<html>`. So gate CSS with Tailwind's `motion-safe:` / `motion-reduce:` (redefined in `App.css` to follow it) and JS with `reducedMotion()`, never `prefers-reduced-motion` directly. Progress signals (spinner, `shimmer` on running work) stay on: they carry state, and the author runs macOS with reduced motion on.
+- Respect reduced motion for decorative motion. Settings → General → Appearance → Motion (System, Full, Reduced; per device, `packages/client/src/ui/motion.ts`, which sets `data-motion` on `<html>`) can override the system setting, which the kit's `motion-safe`, `motion-reduce`, and `reducedMotion()` follow, like the theme: it sets `data-motion` on `<html>`. So gate CSS with Tailwind's `motion-safe:` / `motion-reduce:` (redefined in `App.css` to follow it) and JS with `reducedMotion()`, never `prefers-reduced-motion` directly. Progress signals (spinner, `shimmer` on running work) stay on: they carry state, and the author runs macOS with reduced motion on.
 - Text contrast WCAG AA in both themes; status is never color-only (pair with label or shape).
 
 ## Checking the UI

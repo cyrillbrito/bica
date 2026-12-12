@@ -11,7 +11,7 @@ Telemetry needs a PostHog project key. The key is public by design, but it stays
 - The names keep the `BICA_` prefix because a plain `POSTHOG_KEY` in the server's environment could belong to the user's own app.
 - The test server runs with it off, unless a test turns it on against a fake PostHog.
 
-`DO_NOT_TRACK=1` ([the cross-tool convention](https://consoledonottrack.com)) or `BICA_TELEMETRY=0` on the server turns everything off, whatever Settings says, and Settings shows why. Settings → Telemetry has two switches: Usage data and errors starts on, and Screen recordings starts off and needs the first. While telemetry is on, the app shows a notice once per data folder, as a toast that opens Settings → Telemetry, and the server then marks it seen in `telemetry.json`. Until then, `bica` also prints it in its terminal on each start; the Mac app's server has no terminal, so the app's notice is the one that counts.
+`DO_NOT_TRACK=1` ([the cross-tool convention](https://consoledonottrack.com)) or `BICA_TELEMETRY=0` on the server turns everything off, whatever Settings says, and Settings shows why. Settings → General → Telemetry has two switches: Usage data and errors starts on, and Screen recordings starts off and needs the first. While telemetry is on, the app shows a notice once per data folder, as a toast that opens Settings → General → Telemetry, and the server then marks it seen in `telemetry.json`. Until then, `bica` also prints it in its terminal on each start; the Mac app's server has no terminal, so the app's notice is the one that counts.
 
 ## Identity
 
