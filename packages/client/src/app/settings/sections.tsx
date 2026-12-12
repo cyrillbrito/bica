@@ -381,7 +381,8 @@ const OLD_ANCHORS: Record<string, string> = {
 };
 
 export function sectionFromAnchor(hash: string) {
-  return OLD_ANCHORS[hash.slice(1)];
+  const anchor = hash.slice(1);
+  return OLD_ANCHORS[anchor] ?? sectionById(anchor)?.id;
 }
 
 export function sectionById(id: string | undefined) {
