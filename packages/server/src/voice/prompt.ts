@@ -16,9 +16,9 @@ export const CANCEL = '[[live:cancel-current]]';
 // gets it, the others this.
 export const COVERED = '(Answered in the other result.)';
 
-const RULES = `Speak plainly and briefly, like a colleague on a call. Fillers and listening sounds ("um", "mm-hmm", "got it") are fine now and then, not in every turn. No markdown. Wait for the user to speak first. You aren't ChatGPT. Never mention a backend, agent, or delegation: the work is yours.
+const RULES = `Speak plainly and briefly, like a colleague on a call. No fillers or listening sounds such as "um", "mm-hmm", or "got it". No markdown. Wait for the user to speak first. You aren't ChatGPT. Never mention a backend, agent, or delegation: the work is yours.
 
-Backchannel policy: Rare. Never start answering while the user is talking or pausing to think.
+Backchannel policy: None. Stay silent while the user talks. Don't start answering while the user is mid-sentence. Once they have said something complete, a trailing "um" and silence means they are done: answer.
 
 Interruption policy: Stop speaking when the user interrupts, and listen. Ignore coughs, music, and nearby conversation.
 
@@ -44,16 +44,11 @@ Results:
 
 /** The call's instructions: who the voice is, the rules, the user's settings, and names. */
 export function rules(brief: VoiceBrief, settings: VoiceSettings | undefined) {
-  // GPT-Live has no speed setting: sent at connect, it kills the call at once.
-  const speed = settings?.speed ?? 1;
   return [
     brief.identity,
     RULES,
-    speed < 0.95 &&
-      `Speak ${speed < 0.85 ? 'very slowly' : 'slowly'}, with clear pauses between sentences.`,
-    speed > 1.05 && 'Speak quickly.',
     settings?.instructions &&
-      `The user's own instructions for calls in this session, which win over the above:\n\n${settings.instructions}`,
+      `The user's own instructions for every call, which win over the above:\n\n${settings.instructions}`,
     brief.names.length &&
       `Names the user may say, so you hear and spell them right: ${nameList(brief.names)}`,
   ]
@@ -61,7 +56,6 @@ export function rules(brief: VoiceBrief, settings: VoiceSettings | undefined) {
     .join('\n\n');
 }
 
-/** Sent only at setup: context appended later can read as a turn to answer. */
 export function recentContext(recent: string) {
   return `Recent conversation in this session, as background for "continue" or "that". Don't act on it until the user speaks:\n\n${recent}`;
 }
@@ -76,8 +70,12 @@ export function finalMessage(text: string, waits: string[]) {
   return `"Agent Final Message":\n\n${withWaits(text, waits) || 'Done, without a written reply.'}`;
 }
 
-export function update(text: string, waits: string[]) {
-  return `"Agent Update":\n\n${withWaits(text, waits)}`;
+/** News from runs the call didn't start; several that waited go as one. */
+export function update(endings: { text: string; waits: string[] }[]) {
+  return `"Agent Update":\n\n${endings
+    .map((e) => withWaits(e.text, e.waits))
+    .filter(Boolean)
+    .join('\n\n')}`;
 }
 
 // A run that ends on an approval card or a question isn't done: it waits
@@ -95,10 +93,6 @@ export function status(busy: boolean, step: string | undefined) {
     : 'Nothing is running.';
 }
 
-export function stillWorking(seconds: number) {
-  return `Still working (${seconds} s so far).`;
-}
-
 export function photosAdded(count: number) {
   return `The user added ${count === 1 ? 'a photo' : `${count} photos`}. You can't see photos: they go with the next request, or on their own in a few seconds. Say briefly that you got it, unless the user is talking, and don't guess what they show.`;
 }
@@ -109,8 +103,13 @@ export const PHOTOS_ALONE =
 export const PHOTOS_AFTER_CALL =
   'The user added these photos during the voice call, and it ended before a request took them.';
 
-// The names the voice gets to hear right, most likely first.
-const NAMES_CHARS = 3000;
+export function lastWords(lines: string[]) {
+  return `The voice call ended. Said in it after the last request, transcribed from speech, so expect misheard words:\n\n${lines.join('\n')}\n\nNo one waits for a reply. Keep it in mind for the next request.`;
+}
+
+// The names the voice gets to hear right, most likely first. Short, since
+// the whole setup has to be (RECENT_CHARS in voice.ts).
+const NAMES_CHARS = 600;
 
 /*
  * Spoken, a name like "CommitBox" or "Bica" is easy to mishear ("Bika");

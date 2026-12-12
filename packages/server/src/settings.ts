@@ -1,8 +1,9 @@
-import type {
-  ModelChoice,
-  ModelRef,
-  Settings,
-  SettingsChange,
+import {
+  VOICES,
+  type ModelChoice,
+  type ModelRef,
+  type Settings,
+  type SettingsChange,
 } from '@bica/shared/protocol';
 import { env } from './env';
 import { live } from './live';
@@ -48,7 +49,11 @@ export function settings(): Settings {
     telemetry: saved.telemetry ?? true,
     // Opt-in: a recording shows more than counts do, even with every text hidden.
     replays: saved.replays ?? false,
-    voice: saved.voice ?? { speed: 1, instructions: '' },
+    voice: {
+      enabled: saved.voice?.enabled ?? true,
+      voice: saved.voice?.voice,
+      instructions: saved.voice?.instructions ?? '',
+    },
     fromEnv: {
       model: !saved.model,
       fastModel: saved.fastModel === undefined && !!env.PI_FAST_MODEL,
@@ -87,7 +92,8 @@ export async function updateSettings(change: SettingsChange) {
     }
     if (change.voice)
       next.voice = {
-        speed: Math.min(1.5, Math.max(0.25, change.voice.speed)),
+        enabled: !!change.voice.enabled,
+        voice: VOICES.find((v) => v === change.voice?.voice),
         instructions: change.voice.instructions.trim().slice(0, 4000),
       };
   });

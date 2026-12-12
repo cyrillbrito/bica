@@ -66,11 +66,29 @@ export interface SessionSummary {
  */
 export type InCharge = { at: number; to: 'you' | 'parent' };
 
-/** How voice calls sound, in every session (docs/voice.md). */
+/**
+ * The voices GPT-Live speaks with on the ChatGPT sign-in. There is no call
+ * to list them: this is Codex's list (openai/codex, `RealtimeVoicesList`).
+ */
+export const VOICES = [
+  'arbor',
+  'breeze',
+  'cove',
+  'ember',
+  'juniper',
+  'maple',
+  'sol',
+  'spruce',
+  'vale',
+] as const;
+export type Voice = (typeof VOICES)[number];
+
+/** Calls and dictation, in every session (docs/voice.md). */
 export type VoiceSettings = {
-  // How fast the voice talks, 0.25 to 1.5; 1 is normal. Asked for in its
-  // instructions: GPT-Live has no speed setting.
-  speed: number;
+  // Off hides every call and dictate button.
+  enabled: boolean;
+  // Unset: the voice picked in ChatGPT's settings.
+  voice?: Voice;
   // Added to the voice's own instructions: language, pace, role.
   instructions: string;
 };
@@ -793,6 +811,8 @@ export interface Calls {
     result: { sdp: string; callId: string };
   };
   'voice.stop': { args: { callId: string }; result: null };
+  // The mic hears the user talking, a second ahead of their transcript.
+  'voice.talking': { args: { callId: string }; result: null };
   // Photos added during a call; they go with its next handoff, or alone after
   // a few quiet seconds. Answers once they have gone to the agent.
   'voice.photos': {

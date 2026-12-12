@@ -8,6 +8,7 @@ import {
 
 import type { PromptImage } from '@bica/shared/protocol';
 import {
+  LastWordsEntry,
   VoiceEntry,
   withoutCallWords,
   type VoiceLine,
@@ -63,12 +64,15 @@ export async function voiceSession(sessionId: string) {
     busy: async () => !!(await harness.snapshot(LiveDoc, id, context))?.run,
     abort: () => conversation.abort(context),
 
-    /** The last prompts and replies, at most about `chars` long. */
+    /**
+     * The last prompts and replies, at most about `chars` long. Each is cut
+     * short, so a long reply doesn't crowd out the ones before it.
+     */
     async recent(chars: number) {
       const lines: string[] = [];
       let length = 0;
       for (const m of (await recentMessages(sessionId, 12)).toReversed()) {
-        const text = withoutCallWords(m.text).slice(0, 1500);
+        const text = withoutCallWords(m.text).slice(0, 400);
         if ((length += text.length) > chars) break;
         lines.unshift(`${m.from === 'prompt' ? 'User' : 'Agent'}: ${text}`);
       }
@@ -160,6 +164,26 @@ export async function voiceSession(sessionId: string) {
           context,
         )
         .catch((error) => console.error('[voice] transcript', error));
+    },
+
+    /**
+     * The call's last words, for the agent to read with the next prompt.
+     * Saving them starts no run, as Codex keeps a call's tail
+     * (openai/codex#50531): a run per hang-up mostly answers "thanks, bye".
+     */
+    saveLastWords(text: string) {
+      conversation
+        .submit(
+          {
+            type: 'write',
+            entry: {
+              kind: LastWordsEntry.kind,
+              model: [{ role: 'user', content: text, timestamp: Date.now() }],
+            },
+          },
+          context,
+        )
+        .catch((error) => console.error('[voice] last words', error));
     },
   };
 }

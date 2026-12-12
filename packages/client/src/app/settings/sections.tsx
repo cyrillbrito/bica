@@ -45,7 +45,6 @@ import {
   ServerIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
-import { useVoiceReady } from '../../voice/voice';
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'system', label: 'System' },
@@ -67,7 +66,6 @@ const MOTIONS: { value: Motion; label: string }[] = [
 ];
 
 function General() {
-  const voiceReady = useVoiceReady();
   return (
     <>
       <SettingsCard title="Appearance" footer="Saved on this device.">
@@ -117,11 +115,9 @@ function General() {
           onChange={setSoundOn}
         />
       </SettingsCard>
-      <Show when={voiceReady()}>
-        <Anchor id="voice">
-          <VoiceSettings />
-        </Anchor>
-      </Show>
+      <Anchor id="voice">
+        <VoiceSettings />
+      </Anchor>
       <Anchor id="dreams">
         <Dreams />
       </Anchor>

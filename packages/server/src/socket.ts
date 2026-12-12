@@ -75,7 +75,13 @@ import {
   watchConnectors,
 } from './connectors/apps';
 import { answerRequest } from './sessions/requests';
-import { addPhotos, startCall, stopCall, transcribe } from './voice/voice';
+import {
+  addPhotos,
+  heardMic,
+  startCall,
+  stopCall,
+  transcribe,
+} from './voice/voice';
 import { watchPlanUsage } from './models/usage';
 import {
   addProject,
@@ -203,6 +209,7 @@ const calls: Handlers = {
   'voice.transcribe': async ({ audio, mimeType }) =>
     transcribe(audio, mimeType),
   'voice.stop': async ({ callId }) => stopCall(callId),
+  'voice.talking': async ({ callId }) => heardMic(callId),
   'voice.photos': async ({ callId, images }) => addPhotos(callId, images),
   'account.signIn': async ({ id, type }) => signIn(id, type),
   'account.answer': async ({ prompt, value }) => answer(prompt, value),
