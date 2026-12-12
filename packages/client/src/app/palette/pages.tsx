@@ -16,7 +16,7 @@ import type { SessionSummary } from '@bica/shared/protocol';
 import { needsYou as needsYouNow, urgency } from '@bica/shared/status';
 import { useSessionActions } from '../../sessions/actions';
 import { renameSession, useSessions } from '../../sessions/sessions';
-import { useTerminals } from '../../terminals/terminals';
+import { useRex, useTerminals } from '../../terminals/terminals';
 import { setTheme, theme, type Theme } from '../../ui/theme';
 import { age } from '../../ui/time';
 import { useCurrentWorkspace } from '../../projects/projects';
@@ -54,6 +54,7 @@ export function useCommands() {
   const sessions = useSessions();
   const projects = useProjects();
   const terminals = useTerminals();
+  const rex = useRex();
   const workspace = useCurrentWorkspace();
   const bots = useBots();
 
@@ -88,7 +89,9 @@ export function useCommands() {
   // The open one is skipped, so pressing again moves on.
   const needsYou = () =>
     sessions()
-      .filter((s) => !s.archivedAt && needsYouNow(s.status))
+      .filter(
+        (s) => !s.archivedAt && s.agent !== 'dream' && needsYouNow(s.status),
+      )
       .sort(
         (a, b) =>
           urgency(a.status) - urgency(b.status) || b.updatedAt - a.updatedAt,
@@ -299,7 +302,7 @@ export function useCommands() {
         group,
         run: nextNeedsYou,
       },
-      ...(w
+      ...(w && rex()
         ? [
             {
               id: 'a:terminal',
@@ -378,7 +381,9 @@ export function useCommands() {
   const root: Page = {
     placeholder: 'Search sessions, projects, and actions…',
     items: (q) => {
-      const open = sessions().filter((s) => s.id !== sessionId());
+      const open = sessions().filter(
+        (s) => s.id !== sessionId() && s.agent !== 'dream',
+      );
       if (q)
         return [
           // Live sessions before archived ones, newest first in each.

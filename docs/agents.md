@@ -4,7 +4,7 @@ An agent is what goes into a session: its system prompt, its model and effort, i
 
 - Coding: one task in one workspace, with every tool. The default.
 - Bot: a bot's session, which talks with you about all your work and gets it done through sessions, with memory in its home ([bots.md](./bots.md)). It has Coding's extensions, [connected apps](./connectors.md) included, and its prompt says what only a bot should do with them.
-- Dream: a nightly [dream](./dreams.md), which goes over recent sessions and improves a project's instructions, a bot's memory, or your own files. It has only files and bash, no `ask`, session, or terminal tools, and runs at high effort, since nobody watches it. What it may change comes in its first prompt, which differs by what it dreams about.
+- Dream: a nightly [dream](./dreams.md), which goes over recent sessions and proposes changes to a project's instructions or your own files, or tidies a bot's memory. It has only files and bash, no `ask`, session, or terminal tools, and runs at high effort, since nobody watches it. What it may change comes in its first prompt, which differs by what it dreams about.
 
 An agent holds nothing else. What Bica does around a session is a feature of its own that looks at which agent the session runs as:
 

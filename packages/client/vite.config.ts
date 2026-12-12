@@ -51,6 +51,8 @@ export default defineConfig({
     allowedHosts: ['.ts.net'],
     proxy: {
       '/ws': { target: `ws://127.0.0.1:${port + 1}`, ws: true },
+      // The native apps' server picker (packages/server/src/server-info.ts).
+      '/health': `http://127.0.0.1:${port + 1}`,
       // Files over HTTP (packages/server/src/files/download.ts).
       '/download/': `http://127.0.0.1:${port + 1}`,
       '/blob/': `http://127.0.0.1:${port + 1}`,

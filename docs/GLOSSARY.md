@@ -156,9 +156,9 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Dream log**: The short file each dream writes: its changes with the signal each targets, verdicts on earlier changes, what it held back, and for bots what it forgot. _Avoid_: diary, journal, report (that is its reply)
 
-**Dream worktree**: A project's standing `dream` worktree and branch, where its dreams commit proposals for you to merge or drop. _Avoid_: dream branch (for the folder)
+**Proposal**: One change a project's dream or your dream suggests, a patch with a short message that you apply or dismiss on the Dreams page. _Avoid_: suggestion, dream commit, dream branch
 
-**Verdict**: What a dream log says became of an earlier change: worked, failed, too far, or unknown. A project's dream commits are also accepted, rejected, or pending by what git shows. _Avoid_: score, grade
+**Verdict**: What a dream log says became of an earlier change: worked, failed, too far, or unknown. A proposal is also accepted, rejected, or pending by what you did with it. _Avoid_: score, grade
 
 ## Schedules
 
@@ -218,7 +218,11 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 [terminals.md](./terminals.md)
 
-**Terminal**: A shell in a workspace that you and the agents share. _Avoid_: console, pty
+**Terminal**: A shell in a workspace that you and the agents share, run by Rex. In Rex it is a block. _Avoid_: console, pty, block (outside Rex's own API)
+
+**Rex**: The terminal multiplexer whose server runs every terminal, so they outlive Bica. _Avoid_: the multiplexer, the terminal server
+
+**Rex session**: The Rex session that holds one workspace's terminals, labelled with the workspace's path. Not a Bica session. _Avoid_: session alone
 
 **First command**: The command a terminal types when it opens, and again on restart. _Avoid_: startup command, script
 
@@ -250,6 +254,6 @@ The words Bica uses for its concepts, one name per concept. Docs, code names, co
 
 **Native app**: The Mac or iPhone app, a Tauri shell whose window loads Bica from a server. _Avoid_: desktop client, wrapper; "app" alone means a connected app
 
-**Background server**: The server the Mac app keeps running through launchd, which outlives the app. _Avoid_: daemon, service (in the UI)
+**Background server**: The server the Mac app keeps running through launchd, which outlives the app. The picker calls it Keep running when I quit; the other choice, Only while the app is open, is the app's own server. _Avoid_: daemon, service (in the UI)
 
-**Server picker**: The app's own small page that starts or chooses the server; the only page with native commands. _Avoid_: launcher (in the UI), connect screen
+**Server picker**: The app's own small page that each window opens on, to choose a saved server or run one on this Mac; the only page with native commands. _Avoid_: launcher (in the UI), connect screen

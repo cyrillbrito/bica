@@ -64,7 +64,7 @@ Users of all six complain most about cost, then about bots claiming work they di
 ## What it could look like in Bica
 
 1. Schedules: Composio triggers as a second way to fire, a script gate, quiet hours by default, a daily cap on unasked messages, backoff on failure, and a pause after days unopened.
-2. Phone notifications: push to the iPhone app for what a bot decides you should hear, opening its session. Native code acts on its own and server pages never call it ([native.md](../native.md#native-boundary)), so the app would get them from the server, not from the page.
+2. Phone notifications: push to the iPhone app for what a bot decides you should hear, opening its session. Native code acts on its own and server pages never call it ([native.md](../native.md#security)), so the app would get them from the server, not from the page.
 3. Connected apps: a deny list per app, masked secrets, and a throwaway reader for inbound mail, plus a small "about me" file every bot reads.
 4. Memory, as [agent-memory.md](./agent-memory.md) describes.
 5. A first run that asks for the bot's name and job in its chat.

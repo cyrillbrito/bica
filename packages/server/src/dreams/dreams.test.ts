@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { $ } from 'bun';
 import type { Context } from '@earendil-works/pi-ai';
 import { fauxAssistantMessage } from '@earendil-works/pi-ai/providers/faux';
@@ -37,19 +37,15 @@ async function route(context: Context) {
     (prompt.startsWith('Dream about the user') ? 'user' : undefined);
   if (!name) return fauxAssistantMessage('On it');
   (prompts[name] ??= []).push(prompt);
-  const cwd = /this folder is the `[^`]+` worktree/.test(prompt)
-    ? dreamFolder(name)
-    : '';
+  // A project's or the user's dream works in a copy next to its log.
+  const log = /Write the dream log to `([^`]+)`/.exec(prompt)![1]!;
+  const cwd = join(dirname(log), 'checkout');
   return fauxAssistantMessage(
     (await dreams[name]?.(prompt, cwd)) ?? 'Nothing new',
   );
 }
 
-function dreamFolder(name: string) {
-  return join(bica.root, `${name}-dream`);
-}
-
-/** A project with one commit, so it can have worktrees. */
+/** A project with one commit. */
 async function project(tab: Tab, name: string) {
   const ref = await bica.project(tab, name);
   await writeFile(join(ref.cwd, 'AGENTS.md'), '# Rules\n\nUse npm.\n');
@@ -73,87 +69,158 @@ async function dreamsOf(tab: Tab, projectId: string) {
   return list.filter((s) => s.projectId === projectId && s.agent === 'dream');
 }
 
-test('a project with sessions since its last dream gets a dream in its dream worktree, reading a digest of those sessions; a quiet project gets none', async () => {
+/** The proposals waiting for `target`, read afresh. */
+async function proposals(tab: Tab, target: string) {
+  const list = await tab.watch('dreams', {}).until(() => true);
+  return list.filter((p) => p.target === target);
+}
+
+async function commit(
+  cwd: string,
+  file: string,
+  text: string,
+  message: string,
+) {
+  await mkdir(dirname(join(cwd, file)), { recursive: true });
+  await writeFile(join(cwd, file), text);
+  await $`git add -A && git commit -q -m ${message}`.cwd(cwd);
+}
+
+test('a project with sessions since its last dream gets a dream in a private copy of its default branch, which leaves no worktree or branch behind; a quiet project gets none', async () => {
   const tab = await bica.connect();
   const shop = await project(tab, 'shop');
   const idle = await project(tab, 'idle');
   await work(tab, shop.projectId, 'No, use bun instead of npm here');
-  dreams.shop = () => 'Proposed one change to AGENTS.md';
+  let copy = '';
+  let rules = '';
+  dreams.shop = async (_prompt, cwd) => {
+    copy = cwd;
+    rules = await readFile(join(cwd, 'AGENTS.md'), 'utf8');
+    return 'Nothing new';
+  };
 
   await runNight();
 
+  expect(rules).toContain('Use npm.');
+  expect(existsSync(copy)).toBe(false);
   const [dream] = await dreamsOf(tab, shop.projectId);
-  expect(dream?.cwd).toBe(dreamFolder('shop'));
-  expect(dream?.archivedAt).toBeNull();
+  expect(dream?.archivedAt).toBeNumber();
   const digest = /`([^`]+\.digest\.md)`/.exec(prompts.shop![0]!)![1]!;
   expect(await readFile(digest, 'utf8')).toContain(
     'No, use bun instead of npm here',
   );
+  expect(
+    (await $`git worktree list`.cwd(shop.cwd).text()).trim().split('\n'),
+  ).toHaveLength(1);
+  expect(
+    (await $`git branch --format=${'%(refname:short)'}`.cwd(shop.cwd).text())
+      .trim()
+      .split('\n'),
+  ).toHaveLength(1);
   expect(await dreamsOf(tab, idle.projectId)).toEqual([]);
-  expect(existsSync(dreamFolder('idle'))).toBe(false);
 }, 20_000);
 
-test('a dream that finds nothing goes to the archive with its empty worktree', async () => {
-  const tab = await bica.connect();
-  const cafe = await project(tab, 'cafe');
-  await work(tab, cafe.projectId, 'Add a menu page');
-  dreams.cafe = () => 'Nothing new';
-
-  await runNight();
-
-  const [dream] = await dreamsOf(tab, cafe.projectId);
-  expect(dream?.archivedAt).toBeNumber();
-  expect(existsSync(dreamFolder('cafe'))).toBe(false);
-}, 20_000);
-
-test("a dream's commits are proposals on its branch: later nights build on it while it waits, with one open report at a time, and start fresh from the default branch once it is all merged", async () => {
+test("each commit of a project's dream is a proposal: Apply commits it alone in the main folder once its files are clean, and Dismiss tells the next dream it was rejected", async () => {
   const tab = await bica.connect();
   const bakery = await project(tab, 'bakery');
+  const target = `project:${bakery.projectId}`;
   await work(tab, bakery.projectId, 'Run the tests with bun test, not npm');
   dreams.bakery = async (_prompt, cwd) => {
-    await writeFile(join(cwd, 'AGENTS.md'), '# Rules\n\nUse bun.\n');
-    await $`git commit -qam "docs: say bun, not npm"`.cwd(cwd);
-    return 'One commit: AGENTS.md says bun';
+    await commit(
+      cwd,
+      'AGENTS.md',
+      '# Rules\n\nUse bun.\n',
+      'docs: say bun, not npm\n\nCorrected in session 12.',
+    );
+    // Builds on the commit before, so it joins that proposal.
+    await commit(
+      cwd,
+      'AGENTS.md',
+      '# Rules\n\nUse bun, never npm.\n',
+      'docs: never npm',
+    );
+    await commit(
+      cwd,
+      'docs/tests.md',
+      'Run bun test.\n',
+      'docs: how to run the tests',
+    );
+    return '- docs: say bun, not npm\n- docs: how to run the tests';
   };
   await runNight();
 
-  await work(tab, bakery.projectId, 'Still on it');
-  let seen = '';
-  dreams.bakery = async (_prompt, cwd) => {
-    seen = await readFile(join(cwd, 'AGENTS.md'), 'utf8');
-    return 'Nothing new';
-  };
-  await runNight();
-  expect(seen).toContain('Use bun.');
-  // Even a quiet night keeps its report while a commit waits for review.
-  const open = (await dreamsOf(tab, bakery.projectId)).filter(
-    (s) => !s.archivedAt,
-  );
-  expect(open).toHaveLength(1);
-  expect(open[0]!.createdAt).toBe(
-    Math.max(
-      ...(await dreamsOf(tab, bakery.projectId)).map((s) => s.createdAt),
-    ),
-  );
-  expect(prompts.bakery![1]!).toMatch(
-    /"docs: say bun, not npm" \([\d-]+\): pending/,
-  );
+  const waiting = await proposals(tab, target);
+  expect(waiting).toHaveLength(2);
+  const [bun, tests] = waiting;
+  expect(bun).toMatchObject({
+    message: 'docs: say bun, not npm',
+    why: 'Corrected in session 12.',
+    status: 'pending',
+  });
+  expect(bun!.patch).toContain('+Use bun, never npm.');
+  expect(tests!.message).toBe('docs: how to run the tests');
 
-  await $`git merge -q dream`.cwd(bakery.cwd);
-  await writeFile(join(bakery.cwd, 'later.txt'), 'after the merge\n');
-  await $`git add later.txt && git commit -qm "Later work"`.cwd(bakery.cwd);
+  await writeFile(join(bakery.cwd, 'AGENTS.md'), '# Rules\n\nMine.\n');
+  await writeFile(join(bakery.cwd, 'notes.txt'), 'unrelated\n');
+  const refused = await tab.request('dream.apply', { id: bun!.id }).then(
+    () => '',
+    (e: Error) => e.message,
+  );
+  expect(refused).toBe('Uncommitted changes in AGENTS.md');
+  await $`git checkout -- AGENTS.md`.cwd(bakery.cwd);
+  await tab.request('dream.apply', { id: bun!.id });
+  expect(await readFile(join(bakery.cwd, 'AGENTS.md'), 'utf8')).toBe(
+    '# Rules\n\nUse bun, never npm.\n',
+  );
+  expect((await $`git log -1 --format=%B`.cwd(bakery.cwd).text()).trim()).toBe(
+    'docs: say bun, not npm\n\nCorrected in session 12.',
+  );
+  expect(
+    (
+      await $`git show --name-only --format= HEAD`.cwd(bakery.cwd).text()
+    ).trim(),
+  ).toBe('AGENTS.md');
+  await tab.request('dream.dismiss', { id: tests!.id });
+  expect(await proposals(tab, target)).toEqual([]);
+
   await work(tab, bakery.projectId, 'Thanks, bun works');
-  let fresh = false;
-  dreams.bakery = (_prompt, cwd) => {
-    fresh = existsSync(join(cwd, 'later.txt'));
-    return 'Nothing new';
-  };
+  dreams.bakery = () => 'Nothing new';
   await runNight();
-
-  expect(prompts.bakery![2]!).toMatch(
+  expect(prompts.bakery![1]!).toMatch(
     /"docs: say bun, not npm" \([\d-]+\): accepted/,
   );
-  expect(fresh).toBe(true);
+  expect(prompts.bakery![1]!).toMatch(
+    /"docs: how to run the tests" \([\d-]+\): rejected/,
+  );
+}, 20_000);
+
+test('a proposal the default branch moved past is conflicting, and the next dream may propose it afresh', async () => {
+  const tab = await bica.connect();
+  const cafe = await project(tab, 'cafe');
+  const target = `project:${cafe.projectId}`;
+  await work(tab, cafe.projectId, 'Use bun');
+  dreams.cafe = async (_prompt, cwd) => {
+    await commit(cwd, 'AGENTS.md', '# Rules\n\nUse bun.\n', 'docs: say bun');
+    return '- docs: say bun';
+  };
+  await runNight();
+  const [p] = await proposals(tab, target);
+  expect(p?.status).toBe('pending');
+
+  await commit(cafe.cwd, 'AGENTS.md', '# Rules\n\nUse pnpm.\n', 'Use pnpm');
+  expect((await proposals(tab, target))[0]?.status).toBe('conflicting');
+  const conflicting = await tab.request('dream.apply', { id: p!.id }).then(
+    () => '',
+    (e: Error) => e.message,
+  );
+  expect(conflicting).toContain('conflicting');
+
+  await work(tab, cafe.projectId, 'Still bun, please');
+  dreams.cafe = () => 'Nothing new';
+  await runNight();
+  expect(prompts.cafe![1]!).toMatch(
+    /"docs: say bun" \([\d-]+\): no longer applies/,
+  );
 }, 20_000);
 
 /** A dream log, as a dream of `target` would leave it on `night`. */
@@ -168,9 +235,20 @@ function daysAgo(days: number) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-test('the user dream waits for findings from at least two places and two nights, reads only the dream logs, and stays open for approval', async () => {
+test("the user dream waits for findings from at least two places and two nights, reads only the dream logs, proposes changes to ~/.bica, and doesn't run again on the same logs", async () => {
   const tab = await bica.connect();
-  dreams.user = () => '1. Shorter replies everywhere';
+  const home = join(bica.root, 'home/.bica');
+  await mkdir(home, { recursive: true });
+  await writeFile(join(home, 'AGENTS.md'), '# Me\n\nReply in detail.\n');
+  dreams.user = async (_prompt, cwd) => {
+    await commit(
+      cwd,
+      'AGENTS.md',
+      '# Me\n\nKeep replies short.\n',
+      'docs: shorter replies\n\nToo long in 3 places.',
+    );
+    return '- docs: shorter replies';
+  };
   await log('project:aaa', daysAgo(1), 'Replies too long in aaa');
   await log('project:aaa', daysAgo(2), 'Replies too long again in aaa');
   await log('project:aaa', daysAgo(3), 'Replies too long in aaa, third time');
@@ -184,14 +262,23 @@ test('the user dream waits for findings from at least two places and two nights,
   await runNight();
   expect(prompts.user).toBeUndefined();
 
+  // The night started before tonight's logs were written, as it does.
   await log('bot:bbb', daysAgo(1), 'Replies too long in bbb');
-  await runNight();
+  await runNight(Date.now() - 60_000);
   expect(prompts.user).toHaveLength(1);
   expect(prompts.user![0]).toContain('Replies too long in bbb');
+  expect(prompts.user![0]).toContain('Reply in detail.');
   expect(prompts.user![0]).not.toContain('No, use bun instead of npm here');
-  const list = await tab.watch('sessions', {}).until(() => true);
-  const dream = list.find((s) => s.title === 'Dream: you');
-  expect(dream?.archivedAt).toBeNull();
+  const [p] = await proposals(tab, 'user');
+  expect(p?.message).toBe('docs: shorter replies');
+  expect(await readFile(join(home, 'AGENTS.md'), 'utf8')).toBe(
+    '# Me\n\nReply in detail.\n',
+  );
+
+  await tab.request('dream.apply', { id: p!.id });
+  expect(await readFile(join(home, 'AGENTS.md'), 'utf8')).toBe(
+    '# Me\n\nKeep replies short.\n',
+  );
 
   // Nothing new since: no second dream.
   await runNight();

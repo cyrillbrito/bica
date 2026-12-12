@@ -15,7 +15,9 @@ import {
 import { paths } from '../../router';
 import BotRows, { groupsByBot } from '../../bots/BotRows';
 import { useBots } from '../../bots/bots';
+import { useProposals } from '../../dreams/dreams';
 import { useSessions } from '../../sessions/sessions';
+import { useSettings } from '../../settings';
 import { useTerminals } from '../../terminals/terminals';
 import { useChimes } from '../../sessions/alerts';
 import { IconButton } from '../../ui/Button';
@@ -30,6 +32,7 @@ import {
   ArtifactIcon,
   ClockIcon,
   InboxIcon,
+  MoonIcon,
   PlusIcon,
   RestoreIcon,
 } from '../../ui/icons';
@@ -68,7 +71,16 @@ const RECENT = 10 * 60_000;
 const [parkedOpen, setParkedOpen] = stored('parkedOpen', true);
 
 export default function Sidebar() {
-  const sessions = useSessions();
+  const every = useSessions();
+  // Dreams are read from the Dreams page, not listed with your sessions.
+  const sessions = createMemo(
+    () => every().filter((s) => s.agent !== 'dream'),
+    { name: 'sidebarSessions' },
+  );
+  const proposals = useProposals();
+  const settings = useSettings();
+  const pending = () =>
+    proposals().filter((p) => p.status === 'pending').length;
   useChimes(sessions);
   const projects = useProjects();
   const terminals = useTerminals();
@@ -419,6 +431,30 @@ export default function Sidebar() {
             </span>
             <span class="flex-1 truncate font-semibold">Schedules</span>
           </a>
+          <Show when={settings().dreams || proposals().length}>
+            <a
+              class="flex items-center gap-2 rounded-md px-2 py-[3px] transition-colors hover:bg-hover aria-[current=page]:bg-active touch:py-3"
+              href={paths.dreams()}
+              aria-current={
+                location.pathname.startsWith('/dreams') ? 'page' : undefined
+              }
+              title="Changes the nightly dreams propose"
+              onClick={closeDrawer}
+            >
+              <span class="text-muted">
+                <MoonIcon />
+              </span>
+              <span class="flex-1 truncate font-semibold">Dreams</span>
+              <Show when={pending()}>
+                <span
+                  class="text-meta text-muted tabular-nums"
+                  title={`${pending()} to review`}
+                >
+                  {pending()}
+                </span>
+              </Show>
+            </a>
+          </Show>
           <BotRows
             groups={botGroups().flatMap((b) => b.groups)}
             filtered={filter() !== 'all'}

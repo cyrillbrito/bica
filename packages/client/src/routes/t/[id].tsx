@@ -1,21 +1,22 @@
 import { Title } from '@solidjs/meta';
 import { useNavigate, type RouteProps } from '@solidjs/router';
-import { Show, createMemo } from 'solid-js';
+import { For, Show, createMemo } from 'solid-js';
 
 import ParentStrip from '../../orchestration/ParentStrip';
 import TerminalView from '../../terminals/TerminalView';
 import TopBar from '../../app/TopBar';
 import { Button } from '../../ui/Button';
 import Empty from '../../ui/Empty';
-import { Tag } from '../../ui/Tag';
-import { RestoreIcon, StopIcon, CloseIcon, TerminalIcon } from '../../ui/icons';
+import { Tag, tagClass } from '../../ui/Tag';
+import { RestoreIcon, CloseIcon, TerminalIcon } from '../../ui/icons';
+import { toast } from '../../ui/Toast';
 import { useProjects, workspaceName } from '../../projects/projects';
 import { useSessions } from '../../sessions/sessions';
 import {
   detachTerminal,
   removeTerminal,
   restartTerminal,
-  stopTerminal,
+  useRex,
   useTerminals,
 } from '../../terminals/terminals';
 import { paths } from '../../router';
@@ -23,6 +24,7 @@ import { paths } from '../../router';
 export default function TerminalPage(props: RouteProps<'/t/:id'>) {
   const navigate = useNavigate();
   const terminals = useTerminals();
+  const rex = useRex();
   const projects = useProjects();
   const sessions = useSessions();
   const info = createMemo(
@@ -42,16 +44,34 @@ export default function TerminalPage(props: RouteProps<'/t/:id'>) {
     navigate(paths());
   };
 
+  const restart = async (id: string) => {
+    try {
+      navigate(paths.t(await restartTerminal(id))(), { replace: true });
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+
   return (
     <Show
       when={info()}
       fallback={
         <>
           <TopBar />
-          <Empty icon={<TerminalIcon />} title="Terminal closed">
-            It's no longer running or listed. Open another from a workspace's
-            menu in the sidebar.
-          </Empty>
+          <Show
+            when={rex()}
+            fallback={
+              <Empty icon={<TerminalIcon />} title="Rex isn't running">
+                Terminals run in Rex. Open the Rex app, and this one comes back
+                as it was.
+              </Empty>
+            }
+          >
+            <Empty icon={<TerminalIcon />} title="Terminal closed">
+              It's no longer running or listed. Open another from a workspace's
+              menu in the sidebar.
+            </Empty>
+          </Show>
         </>
       }
     >
@@ -61,29 +81,16 @@ export default function TerminalPage(props: RouteProps<'/t/:id'>) {
           <TopBar
             actions={
               <>
-                <Show
-                  when={t().status === 'running'}
-                  fallback={
-                    <Button
-                      size="md"
-                      title="Run it again"
-                      onClick={() => void restartTerminal(t().id)}
-                    >
-                      <RestoreIcon /> Restart
-                    </Button>
-                  }
-                >
-                  <Button
-                    size="md"
-                    title="Stop the process"
-                    onClick={() => void stopTerminal(t().id)}
-                  >
-                    <StopIcon /> Stop
-                  </Button>
-                </Show>
                 <Button
                   size="md"
-                  title="Stop it and remove it from the list"
+                  title="A fresh shell in its place, which runs its first command again"
+                  onClick={() => void restart(t().id)}
+                >
+                  <RestoreIcon /> Restart
+                </Button>
+                <Button
+                  size="md"
+                  title="End it and what runs in it, and remove it from the list"
                   onClick={() => void close(t().id)}
                 >
                   <CloseIcon /> Close
@@ -106,6 +113,20 @@ export default function TerminalPage(props: RouteProps<'/t/:id'>) {
                 ? 'Running'
                 : `Exited ${t().exitCode ?? ''}`.trim()}
             </Tag>
+            {/* Its listening ports, on the host this page came from. */}
+            <For each={t().ports}>
+              {(port) => (
+                <a
+                  class={[tagClass('neutral'), 'hover:text-fg']}
+                  href={`${location.protocol}//${location.hostname}:${port}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={`Open port ${port} in a new tab`}
+                >
+                  :{port}
+                </a>
+              )}
+            </For>
             <Show when={where()}>
               <span class="truncate text-meta text-muted max-md:hidden">
                 {where()}

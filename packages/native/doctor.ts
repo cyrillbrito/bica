@@ -1,5 +1,5 @@
 // Checks what building the apps needs, and says how to fix each gap.
-// Each line comes from a problem met while setting the apps up (docs/native.md).
+// Each check comes from a problem met while setting the apps up.
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

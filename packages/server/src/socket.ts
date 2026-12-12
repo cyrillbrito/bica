@@ -43,6 +43,11 @@ import {
   deleteSchedule,
   watchSchedules,
 } from './schedules/schedules';
+import {
+  applyProposal,
+  dismissProposal,
+  watchProposals,
+} from './dreams/proposals';
 import { watchModels } from './models/models';
 import { updateSettings, watchSettings } from './settings';
 import { wsLogger } from './ws-log';
@@ -84,7 +89,6 @@ import {
   removeTerminal,
   resizeTerminal,
   restartTerminal,
-  stopTerminal,
   watchTerminal,
   watchTerminals,
   writeTerminal,
@@ -144,6 +148,8 @@ const calls: Handlers = {
     createSession({ ...args, prompt: args.prompt.trim() }),
   'schedule.create': async (args) => createFromComposer(args),
   'schedule.delete': async ({ id }) => deleteSchedule(id),
+  'dream.apply': async ({ id }) => applyProposal(id),
+  'dream.dismiss': async ({ id }) => dismissProposal(id),
   'session.configure': async ({ id, ...choice }) => configure(id, choice),
   'settings.update': async (change) => updateSettings(change),
   'project.add': async ({ path }) => addProject(path),
@@ -237,7 +243,6 @@ const calls: Handlers = {
   'terminal.input': async ({ id, data }) => writeTerminal(id, data),
   'terminal.resize': async ({ id, cols, rows }) =>
     resizeTerminal(id, cols, rows),
-  'terminal.stop': async ({ id }) => stopTerminal(id),
   'terminal.restart': async ({ id }) => restartTerminal(id),
   'terminal.detach': async ({ id }) => detachTerminal(id),
   'terminal.remove': async ({ id }) => removeTerminal(id),
@@ -301,6 +306,7 @@ const topics: {
   terminal: ({ id }, sink) => watchTerminal(id, sink),
   artifacts: (_params, sink) => watchArtifacts(sink.snapshot),
   schedules: (_params, sink) => watchSchedules(sink.snapshot),
+  dreams: (_params, sink) => watchProposals(sink.snapshot),
 };
 
 // Just the workspace: a call's other args stay out of caches keyed on it.

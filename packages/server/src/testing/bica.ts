@@ -30,9 +30,14 @@ export type Tab = Awaited<ReturnType<typeof connect>>;
 
 /**
  * Starts Bica on a free port. `root` holds its data and home folders; pass
- * the same one again to restart it on the same data.
+ * the same one again to restart it on the same data. With `rex`, it uses
+ * the Rex app's server for terminals; without, it finds no Rex, so agents'
+ * bash leaves no Rex sessions behind.
  */
-export async function startBica({ root }: { root?: string } = {}) {
+export async function startBica({
+  root,
+  rex = false,
+}: { root?: string; rex?: boolean } = {}) {
   const owned = !root;
   root ??= await realpath(await mkdtemp(join(tmpdir(), 'bica-test-')));
   // Before any server module loads: they read these once, on import.
@@ -47,6 +52,7 @@ export async function startBica({ root }: { root?: string } = {}) {
     GIT_COMMITTER_EMAIL: 'test@bica.invalid',
     GIT_CONFIG_NOSYSTEM: '1',
   });
+  if (!rex) process.env.REX_SERVER = `unix://${join(root, 'no-rex.sock')}`;
   // Unset, sessions are named from the prompt without a model call.
   delete process.env.PI_FAST_MODEL;
 
@@ -249,4 +255,40 @@ export function shows(value: unknown, text: string) {
   return JSON.stringify(value ?? null).includes(
     JSON.stringify(text).slice(1, -1),
   );
+}
+
+/**
+ * Bica in its own process, on `root`'s data, for tests that crash or
+ * restart it; `mode` picks its answers (see `serve.ts`).
+ */
+export async function launch(root: string, ...mode: string[]) {
+  const child = Bun.spawn(
+    ['bun', join(import.meta.dir, 'serve.ts'), root, ...mode],
+    { stdout: 'pipe', stderr: 'inherit' },
+  );
+  const reader = child.stdout.getReader();
+  let out = '';
+  const printed = async (pattern: RegExp) => {
+    while (!pattern.test(out)) {
+      const { value, done } = await reader.read();
+      if (done)
+        throw new Error(`Bica exited before printing ${pattern}:\n${out}`);
+      out += new TextDecoder().decode(value);
+    }
+  };
+  await printed(/port \d+/);
+  return {
+    child,
+    port: Number(out.match(/port (\d+)/)![1]),
+    printed,
+    working: () => printed(/working/),
+    async crash() {
+      child.kill('SIGKILL');
+      await child.exited;
+    },
+    async stop() {
+      child.kill();
+      await child.exited;
+    },
+  };
 }

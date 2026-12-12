@@ -1,18 +1,51 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   fauxAssistantMessage,
   fauxToolCall,
 } from '@earendil-works/pi-ai/providers/faux';
 
-import { startBica, type Bica } from '../testing/bica';
+import { connect, launch, startBica, type Bica } from '../testing/bica';
+import { probeRex, rexCall } from './rex';
+
+// Terminals run in Rex, so these tests need the Rex app running, and skip
+// without it. They make Rex sessions labelled with scratch folders only,
+// and destroy them at the end.
+const rex = await probeRex();
 
 let bica: Bica;
+const roots: string[] = [];
 beforeAll(async () => {
-  bica = await startBica();
-});
-afterAll(() => bica?.stop());
+  bica = await startBica({ rex });
+  roots.push(bica.root);
+  if (rex)
+    await (
+      await bica.connect()
+    )
+      .watch('terminals', {})
+      .until((l) => l.rex, 10_000);
+}, 15_000);
+afterAll(async () => {
+  if (rex) {
+    const { sessions } = await rexCall<{
+      sessions: { session_id: string; label: string }[];
+    }>('session.list');
+    const destroyed = sessions
+      .filter((s) => roots.some((r) => s.label.startsWith(`${r}/`)))
+      .map((s) => rexCall('session.destroy', { session_id: s.session_id }));
+    // Rex can take a while to destroy a session that a crashed Bica was
+    // attached to; it still does once asked.
+    await Promise.race([Promise.allSettled(destroyed), Bun.sleep(3000)]);
+  }
+  await bica?.stop();
+  await Promise.all(
+    roots.slice(1).map((r) => rm(r, { recursive: true, force: true })),
+  );
+}, 15_000);
 
-test('a terminal streams its output and takes input', async () => {
+test.skipIf(!rex)('a terminal streams its output and takes input', async () => {
   const tab = await bica.connect();
   const ref = await bica.project(tab);
   const id = await tab.request('terminal.create', {
@@ -31,214 +64,293 @@ test('a terminal streams its output and takes input', async () => {
   const after = await screen.until((t) => t?.output.includes('end'));
   expect(after!.output.split('ping 🌈').length - 1).toBe(1);
   await tab.request('terminal.remove', { id });
-});
-
-test('archiving a session closes the terminals it leads, and leaves the ones detached from it', async () => {
-  const tab = await bica.connect();
-  const { projectId } = await bica.project(tab, 'archive-terminals');
-  const start = (name: string) =>
-    fauxAssistantMessage(
-      fauxToolCall('terminal_start', {
-        name,
-        command: 'cat',
-        wait: 0,
-        summary: 'Start a server',
-      }),
-      { stopReason: 'toolUse' },
-    );
-  bica.reply(
-    start('keep me'),
-    start('close me'),
-    fauxAssistantMessage('Both running'),
-  );
-  const { id } = await tab.request('session.create', {
-    projectId,
-    prompt: 'Start two servers',
-    requestId: crypto.randomUUID(),
-  });
-  const terminals = tab.watch('terminals', {});
-  const list = await terminals.until(
-    (l) => l.filter((t) => t.parent === id).length === 2,
-  );
   await tab
-    .watch('sessions', {})
-    .until((l) => l.some((s) => s.id === id && s.status === 'done'));
-
-  await tab.request('terminal.detach', {
-    id: list.find((t) => t.title === 'keep me')!.id,
-  });
-  await tab.request('session.archive', { id, archived: true });
-  const left = await terminals.until(
-    (l) => !l.some((t) => t.title === 'close me'),
-  );
-  expect(left.find((t) => t.title === 'keep me')?.status).toBe('running');
-  for (const t of left) await tab.request('terminal.remove', { id: t.id });
+    .watch('terminals', {})
+    .until((l) => !l.terminals.some((t) => t.id === id));
 });
 
-test('a long terminal_read wait ends at its text, when a message arrives, or when another session interrupts the command', async () => {
-  const tab = await bica.connect();
-  const ref = await bica.project(tab, 'long-wait');
-  const read = (id: string, until?: string) =>
-    fauxAssistantMessage(
-      fauxToolCall('terminal_read', {
-        id,
-        wait: 600,
-        ...(until && { until }),
-        summary: 'Wait for the job',
-      }),
-      { stopReason: 'toolUse' },
+test.skipIf(!rex)(
+  'archiving a session closes the terminals it leads, and leaves the ones detached from it',
+  async () => {
+    const tab = await bica.connect();
+    const { projectId } = await bica.project(tab, 'archive-terminals');
+    const start = (name: string) =>
+      fauxAssistantMessage(
+        fauxToolCall('terminal_start', {
+          name,
+          command: 'cat',
+          wait: 0,
+          summary: 'Start a server',
+        }),
+        { stopReason: 'toolUse' },
+      );
+    bica.reply(
+      start('keep me'),
+      start('close me'),
+      fauxAssistantMessage('Both running'),
     );
-  const sessions = tab.watch('sessions', {});
-  const done = (id: string) =>
-    sessions.until((l) => l.some((s) => s.id === id && s.status === 'done'));
-  // The transcript shows the read as running once it waits.
-  const reading = (id: string) =>
-    tab
-      .watch('conversation', { id })
-      .until((c) =>
+    const { id } = await tab.request('session.create', {
+      projectId,
+      prompt: 'Start two servers',
+      requestId: crypto.randomUUID(),
+    });
+    const terminals = tab.watch('terminals', {});
+    const list = await terminals.until(
+      (l) => l.terminals.filter((t) => t.parent === id).length === 2,
+      10_000,
+    );
+    await tab
+      .watch('sessions', {})
+      .until((l) => l.some((s) => s.id === id && s.status === 'done'));
+
+    await tab.request('terminal.detach', {
+      id: list.terminals.find((t) => t.title === 'keep me')!.id,
+    });
+    await tab.request('session.archive', { id, archived: true });
+    const left = await terminals.until(
+      (l) => !l.terminals.some((t) => t.title === 'close me'),
+    );
+    expect(left.terminals.find((t) => t.title === 'keep me')?.status).toBe(
+      'running',
+    );
+    for (const t of left.terminals)
+      await tab.request('terminal.remove', { id: t.id });
+  },
+  20_000,
+);
+
+test.skipIf(!rex)(
+  'a long terminal_read wait ends at its text, when a message arrives, or when another session interrupts the command',
+  async () => {
+    const tab = await bica.connect();
+    const ref = await bica.project(tab, 'long-wait');
+    const read = (id: string, until?: string) =>
+      fauxAssistantMessage(
+        fauxToolCall('terminal_read', {
+          id,
+          wait: 600,
+          ...(until && { until }),
+          summary: 'Wait for the job',
+        }),
+        { stopReason: 'toolUse' },
+      );
+    const sessions = tab.watch('sessions', {});
+    const done = (id: string) =>
+      sessions.until(
+        (l) => l.some((s) => s.id === id && s.status === 'done'),
+        10_000,
+      );
+    // The transcript shows the read as running once it waits.
+    const reading = (id: string) =>
+      tab.watch('conversation', { id }).until((c) =>
         (
-          c?.docs['pi.live'] as { tools?: { name: string; status: string }[] }
+          c?.docs['pi.live'] as {
+            tools?: { name: string; status: string }[];
+          }
         )?.tools?.some(
           (t) => t.name === 'terminal_read' && t.status === 'running',
         ),
       );
+    const terminals = tab.watch('terminals', {});
+    // Rex sees a command run about once a second.
+    const busy = (id: string) =>
+      terminals.until(
+        (l) => l.terminals.find((t) => t.id === id)?.busy === true,
+      );
 
-  const ready = await tab.request('terminal.create', {
-    ...ref,
-    command: 'sleep 1; echo READY; sleep 600',
-  });
-  bica.reply(read(ready, 'READY'), fauxAssistantMessage('It is ready'));
-  const { id: first } = await tab.request('session.create', {
-    projectId: ref.projectId,
-    prompt: 'Wait until ready',
-    requestId: crypto.randomUUID(),
-  });
-  await done(first);
+    const ready = await tab.request('terminal.create', {
+      ...ref,
+      command: 'sleep 2; echo READY; sleep 600',
+    });
+    bica.reply(read(ready, 'READY'), fauxAssistantMessage('It is ready'));
+    const { id: first } = await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Wait until ready',
+      requestId: crypto.randomUUID(),
+    });
+    await done(first);
 
-  const stuck = await tab.request('terminal.create', {
-    ...ref,
-    command: 'sleep 600',
-  });
-  bica.reply(read(stuck), fauxAssistantMessage('Stopped waiting'));
-  const { id: second } = await tab.request('session.create', {
-    projectId: ref.projectId,
-    prompt: 'Wait for the job',
-    requestId: crypto.randomUUID(),
-  });
-  await reading(second);
-  await tab.request('session.submit', {
-    id: second,
-    prompt: 'Never mind',
-    requestId: crypto.randomUUID(),
-    whenBusy: 'steer',
-  });
-  await done(second);
+    const stuck = await tab.request('terminal.create', {
+      ...ref,
+      command: 'sleep 600',
+    });
+    await busy(stuck);
+    bica.reply(read(stuck), fauxAssistantMessage('Stopped waiting'));
+    const { id: second } = await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Wait for the job',
+      requestId: crypto.randomUUID(),
+    });
+    await reading(second);
+    await tab.request('session.submit', {
+      id: second,
+      prompt: 'Never mind',
+      requestId: crypto.randomUUID(),
+      whenBusy: 'steer',
+    });
+    await done(second);
 
-  // Send now on a queued prompt steers too.
-  bica.reply(read(stuck), fauxAssistantMessage('Stopped waiting'));
-  const { id: queuer } = await tab.request('session.create', {
-    projectId: ref.projectId,
-    prompt: 'Wait for the job',
-    requestId: crypto.randomUUID(),
-  });
-  await reading(queuer);
-  await tab.request('session.submit', {
-    id: queuer,
-    prompt: 'Never mind',
-    requestId: crypto.randomUUID(),
-    whenBusy: 'followUp',
-  });
-  const view = await tab
-    .watch('conversation', { id: queuer })
-    .until(
-      (c) =>
-        (c?.docs['pi.inbox'] as { items?: unknown[] } | undefined)?.items
-          ?.length,
+    // Send now on a queued prompt steers too.
+    bica.reply(read(stuck), fauxAssistantMessage('Stopped waiting'));
+    const { id: queuer } = await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Wait for the job',
+      requestId: crypto.randomUUID(),
+    });
+    await reading(queuer);
+    await tab.request('session.submit', {
+      id: queuer,
+      prompt: 'Never mind',
+      requestId: crypto.randomUUID(),
+      whenBusy: 'followUp',
+    });
+    const view = await tab
+      .watch('conversation', { id: queuer })
+      .until(
+        (c) =>
+          (c?.docs['pi.inbox'] as { items?: unknown[] } | undefined)?.items
+            ?.length,
+      );
+    const [item] = (view!.docs['pi.inbox'] as { items: { id: unknown }[] })
+      .items;
+    await tab.request('session.push', {
+      id: queuer,
+      submission: Number(item!.id),
+    });
+    await done(queuer);
+
+    // So does a voice call's handoff.
+    bica.reply(read(stuck), fauxAssistantMessage('Stopped waiting'));
+    const { id: caller } = await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Wait for the job',
+      requestId: crypto.randomUUID(),
+    });
+    await reading(caller);
+    const { voiceSession } = await import('../voice/session');
+    const call = await voiceSession(caller);
+    expect((await call.ask('Never mind')).text).toBe('Stopped waiting');
+
+    const stopped = await tab.request('terminal.create', {
+      ...ref,
+      command: 'sleep 600',
+    });
+    await busy(stopped);
+    bica.reply(read(stopped));
+    const { id: waiting } = await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Wait for the job',
+      requestId: crypto.randomUUID(),
+    });
+    await reading(waiting);
+    bica.reply(
+      fauxAssistantMessage(
+        fauxToolCall('terminal_send', {
+          id: stopped,
+          input: '',
+          interrupt: true,
+          wait: 0,
+          summary: 'Stop the job',
+        }),
+        { stopReason: 'toolUse' },
+      ),
+      // One answer each, whichever session asks first.
+      fauxAssistantMessage('Done'),
+      fauxAssistantMessage('Done'),
     );
-  const [item] = (view!.docs['pi.inbox'] as { items: { id: unknown }[] }).items;
-  await tab.request('session.push', {
-    id: queuer,
-    submission: Number(item!.id),
-  });
-  await done(queuer);
+    const { id: stopper } = await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Stop the job',
+      requestId: crypto.randomUUID(),
+    });
+    await done(stopper);
+    await done(waiting);
+    for (const id of [ready, stuck, stopped])
+      await tab.request('terminal.remove', { id });
+  },
+  30_000,
+);
 
-  // So does a voice call's handoff.
-  bica.reply(read(stuck), fauxAssistantMessage('Stopped waiting'));
-  const { id: caller } = await tab.request('session.create', {
-    projectId: ref.projectId,
-    prompt: 'Wait for the job',
-    requestId: crypto.randomUUID(),
-  });
-  await reading(caller);
-  const { voiceSession } = await import('../voice/session');
-  const call = await voiceSession(caller);
-  expect((await call.ask('Never mind')).text).toBe('Stopped waiting');
+test.skipIf(!rex)(
+  'a terminal an agent opens with the rex CLI in bash shows under its workspace, with no parent',
+  async () => {
+    const tab = await bica.connect();
+    const ref = await bica.project(tab, 'rex-cli');
+    bica.reply(
+      fauxAssistantMessage(
+        fauxToolCall('bash', {
+          command: 'rex run --focus=false --label from-bash -- sleep 600',
+          summary: 'Open a terminal with rex',
+        }),
+        { stopReason: 'toolUse' },
+      ),
+      fauxAssistantMessage('Opened'),
+    );
+    await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Open a terminal with rex',
+      requestId: crypto.randomUUID(),
+    });
+    const list = await tab
+      .watch('terminals', {})
+      .until((l) => l.terminals.some((t) => t.title === 'from-bash'), 10_000);
+    const t = list.terminals.find((t) => t.title === 'from-bash')!;
+    expect(t.cwd).toBe(ref.cwd);
+    expect(t.parent).toBeNull();
+    await tab.request('terminal.remove', { id: t.id });
+  },
+  20_000,
+);
 
-  const stopped = await tab.request('terminal.create', {
-    ...ref,
-    command: 'sleep 600',
-  });
-  bica.reply(read(stopped));
-  const { id: waiting } = await tab.request('session.create', {
-    projectId: ref.projectId,
-    prompt: 'Wait for the job',
-    requestId: crypto.randomUUID(),
-  });
-  await reading(waiting);
-  bica.reply(
-    fauxAssistantMessage(
-      fauxToolCall('terminal_send', {
-        id: stopped,
-        input: '',
-        interrupt: true,
-        wait: 0,
-        summary: 'Stop the job',
-      }),
-      { stopReason: 'toolUse' },
-    ),
-    // One answer each, whichever session asks first.
-    fauxAssistantMessage('Done'),
-    fauxAssistantMessage('Done'),
-  );
-  const { id: stopper } = await tab.request('session.create', {
-    projectId: ref.projectId,
-    prompt: 'Stop the job',
-    requestId: crypto.randomUUID(),
-  });
-  await done(stopper);
-  await done(waiting);
-  for (const id of [ready, stuck, stopped])
-    await tab.request('terminal.remove', { id });
-});
+test.skipIf(!rex)(
+  'a terminal keeps running, with its output and parent, across a Bica restart',
+  async () => {
+    const root = await realpath(
+      await mkdtemp(join(tmpdir(), 'bica-terminal-restart-')),
+    );
+    roots.push(root);
+    const first = await launch(root, 'start-terminal');
+    const cwd = join(root, 'project');
+    await mkdir(cwd);
+    let id: string;
+    let terminal: string;
+    try {
+      const tab = await connect(first.port);
+      const projectId = await tab.request('project.add', { path: cwd });
+      ({ id } = await tab.request('session.create', {
+        projectId,
+        prompt: 'Start the server',
+        requestId: crypto.randomUUID(),
+      }));
+      const list = await tab
+        .watch('terminals', {})
+        .until((l) => l.terminals.some((t) => t.parent === id), 10_000);
+      terminal = list.terminals.find((t) => t.parent === id)!.id;
+      await tab
+        .watch('terminal', { id: terminal })
+        .until((o) => o?.output.includes('BEFORE'));
+    } finally {
+      await first.crash();
+    }
 
-test('stopping a terminal lets its command clean up, then ends every process it started', async () => {
-  const tab = await bica.connect();
-  const ref = await bica.project(tab);
-  const cleaned = `${ref.cwd}/cleaned`;
-  for (const command of [
-    'sleep 60 & echo CHILD:$!; wait',
-    // Ignores the hangup a closed terminal sends.
-    "( trap '' HUP; exec sleep 60 ) & echo CHILD:$!; wait",
-    // Cleans up on SIGTERM, as servers do.
-    `sh -c 'trap "echo bye > ${cleaned}; exit" TERM; echo CHILD:$$; while :; do sleep 0.1; done'`,
-  ]) {
-    const id = await tab.request('terminal.create', { ...ref, command });
-    const screen = await tab
-      .watch('terminal', { id })
-      .until((t) => /CHILD:\d+/.test(t?.output ?? ''));
-    const pid = Number(screen!.output.match(/CHILD:(\d+)/)![1]);
-    await tab.request('terminal.stop', { id });
-    const alive = () => {
-      try {
-        process.kill(pid, 0);
-        return true;
-      } catch {
-        return false;
-      }
-    };
-    for (let i = 0; i < 40 && alive(); i++) await Bun.sleep(25);
-    expect(alive(), command).toBe(false);
-    await tab.request('terminal.remove', { id });
-  }
-  expect(await Bun.file(cleaned).text()).toBe('bye\n');
-});
+    const second = await launch(root, 'start-terminal');
+    try {
+      const again = await connect(second.port);
+      const back = await again
+        .watch('terminals', {})
+        .until((l) => l.terminals.some((t) => t.id === terminal), 10_000);
+      expect(back.terminals.find((t) => t.id === terminal)?.parent).toBe(id);
+      const screen = again.watch('terminal', { id: terminal });
+      await screen.until((o) => o?.output.includes('BEFORE'));
+      await again.request('terminal.input', {
+        id: terminal,
+        data: 'AFTER\n',
+      });
+      await screen.until((o) => o?.output.includes('AFTER'));
+      await again.request('terminal.remove', { id: terminal });
+    } finally {
+      await second.stop();
+    }
+  },
+  30_000,
+);

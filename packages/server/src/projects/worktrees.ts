@@ -6,8 +6,9 @@ import * as git from '../git/commands';
 import { archive, retireSessions } from '../sessions/meta';
 import { named } from '../sessions/read';
 import { listSessions } from '../sessions/store';
-import { removeTerminal, terminalsIn } from '../terminals/terminals';
+import { closeRexSessions } from '../terminals/terminals';
 import { copyIgnored } from './copy-ignored';
+import { moveToTrash } from './trash';
 import { getProject, refreshProjects, slugify } from './projects';
 
 /**
@@ -103,8 +104,11 @@ export async function removeWorktree(
     if (risk) return risk;
   }
   await retireSessions(cwd, w.branch, w.pr);
-  await Promise.all(terminalsIn(cwd).map((t) => removeTerminal(t.id)));
-  await git.removeWorktree(project.path, cwd);
+  // Its Rex session goes too, with every terminal in it.
+  await closeRexSessions(cwd);
+  await git.unlockWorktree(project.path, cwd).catch(() => {});
+  if (await moveToTrash(cwd)) await git.pruneWorktrees(project.path);
+  else await git.removeWorktree(project.path, cwd);
   if (w.branch) await git.deleteBranch(project.path, w.branch).catch(() => {});
   await refreshProjects();
   return null;

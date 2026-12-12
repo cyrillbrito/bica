@@ -14,20 +14,11 @@ export interface DreamInput {
 }
 
 export interface ProjectInput extends DreamInput {
-  branch: string;
-  // The default branch the dream branch is compared with.
+  // The default branch this folder starts from, which proposals apply to.
   base: string;
-  // The project's main folder, where the default branch is checked out.
-  main: string;
-  // Each earlier dream commit with what became of it, a line each.
-  outcomes: string[];
+  // Earlier proposals with what became of them, a line each.
+  proposals: string[];
 }
-
-// The morning report: short, since the log holds the rest.
-const REPORT_SHAPE = `The report is the user's morning message, and earlier nights' reports are archived, so it covers every commit still on the branch, tonight's and pending ones alike. Short, under 15 lines, as a plain list without headings or bold labels:
-- Each change, a line: what it changes, the signal in a few words, its sha, such as "The native scripts set \`CI=true\`: Tauri rejected \`CI=1\` in 7156 and 3275 (d5c0359)."
-- The verdicts on earlier changes, only those you could check.
-- Held-back items only when the user has to choose or answer, each a line ending in the question. Everything else held back, such as what only needs its own session, stays in the log; end with its path.`;
 
 // `where`: how a change is located, which differs by kind; `extra`: more
 // sections, such as a bot's Forgotten list.
@@ -45,25 +36,37 @@ function logFormat(log: string, night: string, where: string, extra = '') {
 - <id>: worked (the signal is gone), failed (still there), too far (the opposite correction appeared), or unknown.
 
 ## Not done
-- Suggestions held back and why, and rejected changes, so they aren't proposed again.
+- Only what is new or changed since your last log: a suggestion held back and why. Leave out what earlier logs already hold back.
 ${extra}\`\`\``;
 }
 
+// How findings become proposals, for the project's and the user's dreams.
+function commitRules(base: string) {
+  return `- One commit per finding: each becomes a proposal the user applies or dismisses alone. Its subject is a title of a few words in commit style, such as "docs: say bun, not npm". Its body is one or two sentences of why, citing session ids. Nothing more: the evidence and quotes go in the log.
+- Each commit must apply alone on ${base}. Put edits that depend on each other in one commit.`;
+}
+
+const PROPOSAL_STATES = `Earlier proposals and what became of them: accepted (applied), rejected (dismissed), pending (not reviewed yet: don't propose it again), or set aside (it no longer applied: propose it afresh only if it still holds). Don't propose a rejected change again unless new evidence says otherwise, and then say so in its why.`;
+
+const REPLY = `## Reply
+
+One line per commit, its subject, as a plain list. If you made no commit, reply exactly "Nothing new".`;
+
 /**
- * A project's dream: proposals to its instructions, as commits on the
- * standing dream branch the user merges from.
+ * A project's dream: proposals to its instructions, as commits in a private
+ * copy of the default branch, which Bica turns into proposals.
  */
 export function projectPrompt(p: ProjectInput) {
   return `Dream for ${p.name}, night of ${p.night}.
 
-Agents in this project start each session from its instructions: \`AGENTS.md\`, the docs and skills it points to. Every always-loaded line costs attention in every session, and long files are followed less well. Tonight, use what happened in recent sessions to make those instructions more accurate, and shorter where you can. Your changes are proposals: this folder is the \`${p.branch}\` worktree, and the user merges what they want. Commit on this branch as below; the user asked for that.
+Agents in this project start each session from its instructions: \`AGENTS.md\`, the docs and skills it points to. Every always-loaded line costs attention in every session, and long files are followed less well. Tonight, use what happened in recent sessions to make those instructions more accurate, and shorter where you can. This folder is a private copy of \`${p.base}\` with HEAD detached; commit in it as below, the user asked for that. Bica turns each commit into a proposal for the user and removes this folder afterwards.
 
 ## Evidence
 
 - The digest of recent sessions: \`${p.digest}\`. Start from its index, then read the sessions that look like they hold signals.
 - The project's \`AGENTS.md\`, its docs index, and its skills, as they are in this folder.
-- Earlier dream commits and what became of them: accepted (merged), rejected (dropped without a merge), or pending (still on this branch, not reviewed yet):
-${p.outcomes.length ? p.outcomes.map((o) => `  - ${o}`).join('\n') : '  - None yet.'}
+- ${PROPOSAL_STATES}
+${p.proposals.length ? p.proposals.map((o) => `  - ${o}`).join('\n') : '  - None yet.'}
 - Earlier dream logs:
 ${p.logs || 'None yet.'}
 
@@ -78,27 +81,15 @@ Look for signals, not a summary of the day:
 
 - Lean against adding text. Prefer deleting a stale line, rewording one that isn't followed, or moving detail into a doc or skill and leaving a link. Add a line to \`AGENTS.md\` only for a correction seen at least twice.
 - Every sentence you add needs its own evidence. When you reword or merge lines, keep each rule they held unless the evidence says it's wrong.
-- Write the rule an agent should follow, not the story of how it was found: the story and its quotes go in the commit message.
-- One commit per finding. The message says what changed and why, then the evidence: session ids and the exact lines quoted from the digest.
-- A fix to the project's code only when the evidence is clear and the change small; anything bigger is a suggestion in your reply.
+- Write the rule an agent should follow, not the story of how it was found.
+${commitRules(p.base)}
+- A fix to the project's code only when the evidence is clear and the change small; leave anything bigger out, with a line in the log.
 - Run the project's checks if they're quick.
-- Pending commits are still waiting for review: build on them, or revert one tonight's evidence shows was wrong. Don't propose a rejected change again unless new evidence says otherwise, and then say so.
 - No change is a fine outcome when nothing qualifies.
 
-${logFormat(p.log, p.night, "the commit's short sha")}
+${logFormat(p.log, p.night, 'its commit subject')}
 
-## Reply
-
-${REPORT_SHAPE}
-- The net line change of always-loaded files, from \`git diff --stat ${p.base}...HEAD\`.
-
-End with one question: "Merge \`${p.branch}\` into ${p.base.replace(/^origin\//, '')}? Or name the changes to drop."
-
-If there are no commits on the branch and nothing the user must decide, reply exactly "Nothing new".
-
-## When the user answers
-
-This session stays open for their answer. To drop a change, revert it on this branch. To merge, merge \`${p.branch}\` into the default branch in the project's main folder, \`${p.main}\`, only if that folder has the default branch checked out and no uncommitted changes; otherwise say what's in the way and stop. Never push, and do nothing they didn't ask for.`;
+${REPLY}`;
 }
 
 export interface BotInput extends DreamInput {
@@ -160,20 +151,21 @@ export interface UserInput {
   logs: string;
   // The user's own dream logs from earlier nights.
   earlier: string;
-  // ~/.bica/AGENTS.md, '' when there is none.
+  // AGENTS.md as it is, '' when there is none.
   instructions: string;
-  instructionsPath: string;
   skills: string[];
+  // Earlier proposals with what became of them, a line each.
+  proposals: string[];
 }
 
 /**
  * The user's dream: proposals for what every agent loads, from the week's
- * dream logs, applied only once the user approves them in the session.
+ * dream logs, as commits in a copy of ~/.bica's AGENTS.md and skills.
  */
 export function userPrompt(p: UserInput) {
   return `Dream about the user, night of ${p.night}.
 
-Every session of every agent loads the user's own files: \`${p.instructionsPath}\` in every prompt, and the skills in \`~/.bica/skills\` listed in every prompt. A line there costs attention everywhere, and a wrong one misleads everywhere. Tonight, look for a pattern across projects and bots that belongs there, and propose changes.
+Every session of every agent loads the user's own files from \`~/.bica\`: \`AGENTS.md\` in every prompt, and the skills in \`skills/\` listed in every prompt. A line there costs attention everywhere, and a wrong one misleads everywhere. Tonight, look for a pattern across projects and bots that belongs there. This folder is a private git copy of those files; commit in it as below, the user asked for that. Bica turns each commit into a proposal for \`~/.bica\` and removes this folder afterwards. Never edit \`~/.bica\` itself.
 
 ## Evidence
 
@@ -181,23 +173,23 @@ Only the dream logs below: each records what one project's or bot's dream found.
 
 ${p.logs}
 
-\`${p.instructionsPath}\`:
+\`AGENTS.md\`:
 ${p.instructions ? `\`\`\`\n${p.instructions}\n\`\`\`` : "It doesn't exist yet."}
 
-Skills in \`~/.bica/skills\`: ${p.skills.length ? p.skills.join(', ') : 'none'}.
+Skills: ${p.skills.length ? p.skills.join(', ') : 'none'}.
+
+${PROPOSAL_STATES}
+${p.proposals.length ? p.proposals.map((o) => `- ${o}`).join('\n') : '- None yet.'}
 
 Earlier dreams about the user:
 ${p.earlier || 'None yet.'}
 
-What counts is the same problem in more than one project or bot: replies too long, the wrong language, asking too much or too little, the same tool mistake everywhere. A finding from one target belongs to that target's own dream. Prefer rewording or deleting a line over adding one, and a procedure that repeats becomes a skill. Don't propose again what an earlier log records as rejected.
+What counts is the same problem in more than one project or bot: replies too long, the wrong language, asking too much or too little, the same tool mistake everywhere. A finding from one target belongs to that target's own dream. Prefer rewording or deleting a line over adding one, and a procedure that repeats becomes a skill.
 
-## Propose now, apply later
+${commitRules('the files as they are')}
+- Cite the logs' dates and targets in the why, instead of session ids.
 
-Don't edit any file now. Your reply lists each change, numbered, as a small diff in a fenced \`diff\` block, with its evidence: the logs' dates and targets, and the quoted lines. This session stays open: the user answers here, such as "apply 1 and 3". Only then apply exactly what they approved, and nothing else, and mark those changes applied in the log.
+${logFormat(p.log, p.night, 'its commit subject')}
 
-${logFormat(p.log, p.night, 'proposed')}
-
-## Reply
-
-The numbered proposals, each its diff and evidence, without headings or bold labels; then a line on what you held back, if anything. If there is nothing to propose, reply exactly "Nothing new".`;
+${REPLY}`;
 }

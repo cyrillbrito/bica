@@ -4,12 +4,12 @@ Bica's tests check the promises the app makes, from the outside, so they keep pa
 
 ## What gets a test
 
-A test guards a behavior that would hurt if it quietly broke: a prompt gets its reply, a queued prompt waits for the run, Stop hands the queue back, a resent request acts once, a crash loses no run, another website can't open the socket, stopping a terminal ends what it started. Each test is named for that behavior in plain words.
+A test guards a behavior that would hurt if it quietly broke: a prompt gets its reply, a queued prompt waits for the run, Stop hands the queue back, a resent request acts once, a crash loses no run, another website can't open the socket, a terminal outlives a Bica restart. Each test is named for that behavior in plain words.
 
 Everything else goes without one. Helpers, components, and code that is easy to see working in the app don't get tests, and neither do the shapes of data or the steps a feature takes. Fewer tests that each guard something real beat many that restate the code.
 
 - Test through the socket, the way the browser uses Bica. Assert on what a user would see, such as text in the transcript or a file in the Git tab, not on where it sits in the data.
-- Fake only the model. The server, SQLite, git, the disk, and the shells are real, in a scratch folder.
+- Fake only the model. The server, SQLite, git, the disk, and the shells are real, in a scratch folder. Terminal tests are the exception to scratch-only: they use the running Rex app, in Rex sessions labelled with their scratch folders, which they destroy at the end. They skip when Rex isn't running. Other tests start Bica with no Rex, and `startBica({ rex: true })` opts in.
 - One test per behavior. A new case of the same behavior is a new input to that test, not a copy of it.
 - Expected values come from the behavior, never computed the way the code computes them.
 - Wait for a state, never for a fixed time. Each `until` names the condition it waits for.

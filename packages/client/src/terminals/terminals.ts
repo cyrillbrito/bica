@@ -1,8 +1,18 @@
-import type { WorkspaceRef } from '@bica/shared/protocol';
+import type { TerminalInfo, WorkspaceRef } from '@bica/shared/protocol';
 import { request, useTopic } from '../socket/socket';
 
+const NONE: TerminalInfo[] = [];
+
 export function useTerminals() {
-  return useTopic('terminals', () => ({}));
+  const list = useTopic('terminals', () => ({}));
+  // `?.`: a copy cached before the list said whether Rex runs was an array.
+  return () => list()?.terminals ?? NONE;
+}
+
+/** False once the server says Rex, which runs terminals, isn't reachable. */
+export function useRex() {
+  const list = useTopic('terminals', () => ({}));
+  return () => list()?.rex !== false;
 }
 
 export function useTerminalOutput(id: () => string) {
@@ -21,10 +31,7 @@ export function resizeTerminal(id: string, cols: number, rows: number) {
   return request('terminal.resize', { id, cols, rows });
 }
 
-export function stopTerminal(id: string) {
-  return request('terminal.stop', { id });
-}
-
+/** A fresh shell in a new terminal in its place: the new one's id. */
 export function restartTerminal(id: string) {
   return request('terminal.restart', { id });
 }

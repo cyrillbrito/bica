@@ -2,7 +2,7 @@
 
 Bica is a fast web UI for Pi agents, built on Pi Durable. It runs on the dev machine as a Mac app, and works from the iPhone app or any browser.
 
-The name is Bica, a Lisbon espresso, everywhere: the UI, docs, code, the binary, env vars, the data folder, the GitHub repo, and the package name. The domain is `bica.sh`. There is no second name ([naming record](docs/records/naming.md)).
+The name is Bica, a Lisbon espresso, everywhere: the UI, docs, code, the binary, env vars, the data folder, the GitHub repo, and the package name. The domain is `bica.sh`. There is no second name.
 
 ## Mindset
 
@@ -20,7 +20,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 
 ## Goals
 
-- Remote first. The server runs on the dev machine, the Mac app starts it, and the iPhone app or any browser reaches it from elsewhere.
+- Remote first. The server runs on the dev machine, the Mac app can run it, and the iPhone app or any browser reaches it from elsewhere.
 - Fast and polished. Interactions feel instant, output streams, and nothing jumps. Design quality counts as a feature.
 - Many sessions at once. You can watch them stream, steer or queue prompts while the agent works, and reconnect or join late without losing anything.
 - Reviewing the agent's work in full-size files and diffs.
@@ -30,7 +30,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 - The Pi coding agent itself. Bica runs its own agent on Pi Durable. The coding agent's code and extensions are a good source of ideas, since the APIs are close, but Bica never runs them.
 - A full IDE. Heavy editing opens your editor.
 - A native UI. The Mac and iPhone apps are thin shells that load the web app from a server ([native.md](docs/native.md)); features are built in the web app.
-- A plugin system. Features are plain code in their own folders, and agent behavior uses Pi Durable's extensions where that's simple ([extensibility record](docs/records/extensibility.md)).
+- A plugin system. Features are plain code in their own folders, and agent behavior uses Pi Durable's extensions where that's simple.
 
 ## Stack
 
@@ -45,6 +45,7 @@ There is no time to prove every idea here, so borrow from people who already bui
 - Pi Durable, with `pi-ai` for models, runs the agent and stores it in SQLite.
 - Tailwind v4 with no component library, see [docs/UI.md](docs/UI.md).
 - Pierre for diffs, file views, and the file tree, through their plain JavaScript entries, not the React ones.
+- [Rex](https://www.superlogical.com/rex), a terminal multiplexer, runs every terminal. Bica connects to its server and never starts it. Its API is at `GET /llms.txt` on Rex's socket.
 - Oxlint and Oxfmt for linting and formatting.
 
 [docs/architecture.md](docs/architecture.md) explains how the parts fit together.
@@ -57,7 +58,7 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 - `bun run typecheck` type-checks with `bun check`, Bun's built-in checker, so `typescript` is not a dependency. `bun run lint` lints, and `bun run fmt` formats.
 - `bun run test` runs the behavior tests with `bun test`, each file in its own process. `bun test <path>` runs one file. See [docs/testing.md](docs/testing.md) before writing a test.
 - `bun run test:ui` runs the component kit's browser tests: `packages/ui`'s behavior tests and `packages/ui-lab`'s suites. `checks` leaves them out; run them before committing a change to either package.
-- `bun run dev` is the dev server: Vite on port 3142, forwarding the socket to the server on 3143. It usually runs already, see Verifying UI below.
+- `bun run dev` is the dev server: Vite on port 3142, forwarding the socket to the server on 3143. See Verifying UI below.
 - `bun run dev:site`, `bun run build:site`, and `bun run deploy:site` run, build, and deploy the website.
 - `bun run dev:native` and `bun run build:native` run and build the Mac app. In `packages/native/`, `bun run doctor` (`-- --ios` for the phone) checks the toolchain, `bun run ios` builds and installs the iPhone app, and `bun run test` runs the Rust tests, which `checks` leaves out. See [native.md](docs/native.md#building).
 - `bun run build` and `bun run start` run a built copy, see [docs/running.md](docs/running.md).
@@ -69,9 +70,9 @@ Each package owns its scripts (`dev`, `build`, `test`, `typecheck`), and the roo
 
 - Quick edits in Pierre's edit mode.
 - Opening pull requests, and comparing a worktree against its branch base.
-- Push notifications and a server switcher in the native apps.
+- Push notifications in the native apps.
 - A file watcher instead of polling.
-- A Dreams page, and a per-project switch for dreaming.
+- A per-project switch for dreaming.
 - Live data in artifacts, and clicks inside one that send a prompt.
 - A file mode in the command palette: `/` searches the workspace's files, and ⌘P opens straight into it.
 - A new look after BoardUI's design, built up in `packages/ui`. Its basics exist and are measured against BoardUI's real components by `packages/ui-lab`'s parity suite; next come the complex components (combobox, command palette, date pickers, tables, trees), the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter), and moving the app onto it. Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` ports its free components to Solid 2 (`prototypes/boardui-solid/README.md` there), and `monorepo-react-client` mocks every screen in React with them.
@@ -102,7 +103,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [agents.md](docs/agents.md): the Coding, Bot, and Dream agents, what an agent holds, and what Bica does around it. Read before changing what a kind of session gets.
 - [schedules.md](docs/schedules.md): reminders and routines, prompts that fire later, once or on a repeat, back into a session or as a new one; the Schedules page. Read before changing them.
 - [bots.md](docs/bots.md): the long-lived agents you make, each with a home, a workspace, and one session that gets work done through others; their Watching strip, memory files, and housekeeping. Read before changing bots or long-lived sessions.
-- [dreams.md](docs/dreams.md): the nightly dreams over recent sessions, the Dream agent, project proposals on a `dream` branch, bot memory edits committed in the home, your own dream, the digest, and dream logs. Read before changing dreams or what they read.
+- [dreams.md](docs/dreams.md): the nightly dreams over recent sessions, the Dream agent, proposals and the Dreams page, bot memory edits committed in the home, your own dream, the digest, and dream logs. Read before changing dreams or what they read.
 - [voice.md](docs/voice.md): voice calls, handoffs, hold music, and dictation.
 - [projects.md](docs/projects.md): projects, worktrees, chats, pull requests, the sidebar.
 - [layout.md](docs/layout.md): the sidebar, the centre, and the side panel on each screen size, and the side panel's tabs. Read before adding a side panel tab.
@@ -110,14 +111,14 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [artifacts.md](docs/artifacts.md): the HTML report pages agents build, the kit with its themes and charts, the viewer, and export. Read before changing artifacts, the kit, or the artifacts skill.
 - [git.md](docs/git.md): the Git tab and commit messages.
 - [command-palette.md](docs/command-palette.md): ⌘K and every keyboard shortcut. Read before adding a shortcut.
-- [terminals.md](docs/terminals.md): shared shells and the agent's terminal tools.
+- [terminals.md](docs/terminals.md): shared shells run by Rex, how Bica maps workspaces to Rex sessions, and the agent's terminal tools. Read before changing terminals.
 - [requests.md](docs/requests.md): requests, the cards a session waits on you with: questions and approvals, how they wait without running, and how an answer comes back. Read before adding a kind or changing how one is answered.
 - [mcp.md](docs/mcp.md): native MCP servers, trust, configuration, and HTTP OAuth. Read before changing MCP settings or tools.
 - [connectors.md](docs/connectors.md): connected apps through Composio, their tools in code mode, the apps line in the prompt, and approval cards. Read before changing them.
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
 - [realtime-communication.md](docs/realtime-communication.md): the WebSocket protocol, projection, and caching. Read before adding a topic or request.
 - [running.md](docs/running.md): the ways to run Bica (the Mac app, the server alone, dev), the `bica` binary, ports, data folders, and Tailscale.
-- [native.md](docs/native.md): the Mac and iPhone apps: how they load Bica, the Mac's background server, building and installing them, and what native code may do. Read before changing `packages/native/`.
+- [native.md](docs/native.md): the Mac and iPhone apps: the server picker, running a server on the Mac, what native code may do, and building them. Read before changing `packages/native/`.
 - [UI.md](docs/UI.md): design rules, tokens, components, test data. Read before any UI work.
 - [website.md](docs/website.md): the home page, the user docs at bica.sh, how to write them, and the Cloudflare deploy. Read before changing the site, and update its pages when a feature changes.
 - [testing.md](docs/testing.md): what gets a test, how to write one, and the test server. Read before adding or changing a test.
@@ -137,12 +138,6 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [voice-and-bots.md](docs/explorations/voice-and-bots.md): what's left from OpenAI's GPT-Live and Codex voice for calls and bots.
 - [work-lifecycle.md](docs/explorations/work-lifecycle.md): from a first question to a merged pull request.
 
-`docs/records/` holds big decisions the user asked to record: what was tried, what was found, and what was decided. Read the matching one before reopening its question. Write one only when the user asks for it; how the code is laid out today goes in `architecture.md`.
-
-- [extensibility.md](docs/records/extensibility.md): why features aren't extensions.
-- [naming.md](docs/records/naming.md): why the name is Bica and the domain is bica.sh.
-- [native-apps.md](docs/records/native-apps.md): why the Mac and iPhone apps are Tauri shells that load the web app from a server, and what they may never do.
-
 `docs/inspiration/` holds screenshots of other agent UIs, as ideas, not specs.
 
 ## Rules
@@ -152,7 +147,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - Before adding something the repo already has more of, such as a skill, a package, or a config file, look at how the existing ones were added and match them. A tool's defaults are not the repo's conventions: check the diff it leaves for files and changes the others don't have.
 - Use the terms in [docs/GLOSSARY.md](docs/GLOSSARY.md) for names, comments, docs, and UI labels. Stored fields, socket names, and Durable extension names keep older words so stored data still reads; their comments say so. Add a term there when a new concept appears.
 - Read [docs/UI.md](docs/UI.md) before any UI work.
-- Keep this file and `docs/` up to date with every change. Add a doc when a new area appears.
+- Update this file and `docs/` with the `documentation` skill when a change alters what a feature does, what the user sees, or how the parts fit, and add a doc when a new area appears. A speedup, a fix, or a refactor usually changes no doc: the code and, where it would mislead, a comment hold it. Facts already in a doc that go stale still get fixed.
 - The repo is public. Keep one machine's setup out of code, docs, comments, prompts, and test data: no personal paths, machine or tailnet names, accounts, or tools only the author uses. Use placeholders such as `<machine>`, and made-up names in fixtures. Prompts call the user "they".
 - Simplicity first. If a change adds complexity, look for a smaller one.
 - Keep each feature's code in its own folder, not spread across the app. Give a pattern a shared shape once three features repeat it, not before.
@@ -162,7 +157,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 
 After UI changes, check them in a real browser with [`agent-browser`](https://github.com/vercel-labs/agent-browser), a browser CLI for agents. Its skill explains how to use it. These are the facts for this repo:
 
-- The dev server (`bun run dev`: Vite on 3142, the server on 3143) may host the Bica session you are running in. Don't restart or stop it. It has no live updates (`server.ws: false`), so reload the page to see page edits, but server code (`packages/server/src`) runs as it started until Bica restarts: test server changes on your own dev server on another port, such as `BICA_PORT=3199 BICA_DATA_DIR=/tmp/bica-test bun run dev`, which puts its server on 3200. Always give it its own `BICA_DATA_DIR`: the server refuses to start on a data folder another one uses. Another dev server may run on a different port; inspect running terminals before starting one.
+- The dev server (`bun run dev`: Vite on 3142, the server on 3143) is often not running; check with `lsof -iTCP:3142 -sTCP:LISTEN`. When it runs, it may host the Bica session you are running in: don't restart or stop it. It has no live updates (`server.ws: false`), so reload the page to see page edits, but server code (`packages/server/src`) runs as it started until Bica restarts: test server changes on your own dev server on another port, such as `BICA_PORT=3199 BICA_DATA_DIR=/tmp/bica-test bun run dev`, which puts its server on 3200. Always give it its own `BICA_DATA_DIR`: the server refuses to start on a data folder another one uses. Another dev server may run on a different port; inspect running terminals before starting one.
 - Open `http://localhost:3142`, then check `errors` and `console` for Solid warnings and socket errors.
 - For a change to a building block in `packages/client/src/ui/`, open `http://localhost:3142/ui`: the playground shows every one in light and dark side by side.
 - For the phone layout, run `set viewport 390 844` and check again.

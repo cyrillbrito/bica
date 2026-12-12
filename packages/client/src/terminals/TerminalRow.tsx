@@ -10,12 +10,11 @@ import {
   CopyIcon,
   ExternalIcon,
   RestoreIcon,
-  StopIcon,
   TerminalIcon,
 } from '../ui/icons';
 import { closeDrawer } from '../ui/layout';
 import { toast } from '../ui/Toast';
-import { removeTerminal, restartTerminal, stopTerminal } from './terminals';
+import { removeTerminal, restartTerminal } from './terminals';
 
 // A terminal's row in the sidebar, under its workspace.
 export default function TerminalRow(p: { terminal: TerminalInfo }) {
@@ -32,18 +31,22 @@ export default function TerminalRow(p: { terminal: TerminalInfo }) {
     }
   };
 
+  const restart = async (t: TerminalInfo) => {
+    const here = location.pathname === paths.t(t.id)();
+    try {
+      const id = await restartTerminal(t.id);
+      if (here) navigate(paths.t(id)(), { replace: true });
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+
   const terminalMenu = (t: TerminalInfo): MenuEntry[] => [
-    t.status === 'running'
-      ? {
-          label: 'Stop',
-          icon: <StopIcon />,
-          onSelect: () => void stopTerminal(t.id),
-        }
-      : {
-          label: 'Restart',
-          icon: <RestoreIcon />,
-          onSelect: () => void restartTerminal(t.id),
-        },
+    {
+      label: 'Restart',
+      icon: <RestoreIcon />,
+      onSelect: () => void restart(t),
+    },
     {
       label: 'Close',
       icon: <CloseIcon />,

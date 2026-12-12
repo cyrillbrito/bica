@@ -10,7 +10,7 @@ import {
   ServerIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
-import Accounts from '../../models/Accounts';
+import Accounts, { WebAccess } from '../../models/Accounts';
 import ConnectedApps from '../../connectors/ConnectedApps';
 import McpServers from '../../mcp/McpServers';
 import { Card, Setting, Toggle } from '../../ui/Card';
@@ -217,9 +217,9 @@ function Dreams() {
         label="Dream every night"
         hint={
           <>
-            An agent goes back over the day's sessions. It proposes changes for
-            each project on a <code>dream</code> branch, updates bots' memory
-            files, and proposes changes to your own instructions.
+            An agent goes back over the day's sessions. It proposes small
+            changes to each project's instructions and to your own, to review on
+            the Dreams page, and updates bots' memory files.
           </>
         }
         checked={settings().dreams}
@@ -307,9 +307,14 @@ export const SECTIONS: SettingsSection[] = [
   {
     id: 'providers',
     label: 'Providers',
-    hint: 'Plans you sign in to, and API keys.',
+    hint: 'Plans you sign in to, API keys, and web access.',
     icon: Key2Icon,
-    content: Accounts,
+    content: () => (
+      <>
+        <Accounts />
+        <WebAccess />
+      </>
+    ),
   },
   {
     id: 'connections',
@@ -342,6 +347,7 @@ export const SECTIONS: SettingsSection[] = [
 // Links into the old single page used anchors such as #providers.
 const OLD_ANCHORS: Record<string, string> = {
   connectors: 'connections',
+  web: 'providers',
   mcp: 'connections',
   server: 'server',
 };

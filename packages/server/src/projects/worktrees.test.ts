@@ -81,6 +81,16 @@ test('a worktree unused for a week goes on its own once all its commits are in m
   await cleanUpWorktrees(Date.now() + 8 * DAY);
   expect(existsSync(idle.cwd!)).toBe(false);
   expect(existsSync(busy.cwd!)).toBe(true);
+  const listed = await $`git worktree list --porcelain`.cwd(ref.cwd).text();
+  expect(listed).not.toContain(idle.cwd!);
+  expect(listed).toContain(busy.cwd!);
+  const branches = await $`git branch ${'--format=%(refname:short)'}`
+    .cwd(ref.cwd)
+    .text();
+  // Its folder is the project's, a dash, and its branch.
+  expect(branches.split('\n')).not.toContain(
+    idle.cwd!.slice(ref.cwd.length + 1),
+  );
   await tab
     .watch('sessions', {})
     .until((l) => !!l.find((s) => s.id === idle.id)?.archivedAt);

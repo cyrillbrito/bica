@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run prepare.ts && tauri dev",
-    "build": "bun run prepare.ts && tauri build",
+    "dev": "bun run prepare.ts && CI=true tauri dev",
+    "build": "bun run prepare.ts && CI=true tauri build",
     "ios": "bun ios.ts",
     "doctor": "bun doctor.ts",
     "test": "cargo test --manifest-path src-tauri/Cargo.toml --lib",

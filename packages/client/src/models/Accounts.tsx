@@ -27,12 +27,7 @@ import { isTouch } from '../ui/layout';
 type Method = Account['methods'][number]['type'];
 type Choice = { account: Account; type: Method };
 
-/**
- * Settings → Providers: what Bica can reach, one row each, and Add provider
- * for the rest. Only what's saved here counts, not keys in the environment.
- */
-export default function Accounts() {
-  const data = useAccounts();
+function useAttempt() {
   const [failed, setFailed] = createSignal<string | null>(null, {
     name: 'accountError',
   });
@@ -40,10 +35,24 @@ export default function Accounts() {
     setFailed(null);
     action.catch((error: Error) => setFailed(error.message));
   };
+  return { failed, attempt };
+}
+
+/**
+ * Settings → Providers: what Bica can reach, one row each, and Add provider
+ * for the rest. Only what's saved here counts, not keys in the environment.
+ * Tool keys such as Exa's have their own card, WebAccess.
+ */
+export default function Accounts() {
+  const data = useAccounts();
+  const { failed, attempt } = useAttempt();
   const signingIn = () => data().signIn?.account;
   // Connected ones, and the one a sign-in is running for.
   const listed = createMemo(
-    () => data().accounts.filter((a) => a.status || a.id === signingIn()),
+    () =>
+      data().accounts.filter(
+        (a) => !a.tool && (a.status || a.id === signingIn()),
+      ),
     { name: 'listedAccounts' },
   );
   const empty = () => !listed().length;
@@ -95,46 +104,12 @@ export default function Accounts() {
   );
 
   const Row = (a: Account) => (
-    <li class="flex flex-col gap-2.5 px-3.5 py-3">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Tile id={a.id} name={a.name} on={!!a.status} />
-        <span class="flex min-w-0 flex-1 flex-col">
-          <span class="flex min-w-0 items-center gap-2">
-            <span class="truncate font-medium">{a.name}</span>
-            <Show when={a.place === 0}>
-              <Tag tone="neutral" title="Requests try this account first">
-                First
-              </Tag>
-            </Show>
-          </span>
-          <Status account={a} />
-        </span>
-        <Show when={a.status && signingIn() !== a.id}>
-          {/* On a phone the actions get their own line, so the name keeps its room. */}
-          <span class="flex shrink-0 justify-end max-sm:w-full max-sm:justify-start max-sm:pl-9.5">
-            <Show when={(a.place ?? 0) > 0}>
-              <Button size="sm" onClick={() => attempt(useFirst(a.id))}>
-                Use first
-              </Button>
-            </Show>
-            <Button size="sm" onClick={() => attempt(signOut(a.id))}>
-              {a.status?.type === 'oauth' ? 'Sign out' : 'Remove'}
-            </Button>
-          </span>
-        </Show>
-      </div>
-      <Show when={signingIn() === a.id}>
-        <Panel
-          signIn={data().signIn!}
-          account={a}
-          onAnswer={(id, value) => {
-            clicked = Date.now();
-            attempt(answer(id, value));
-          }}
-          onCancel={() => attempt(cancelSignIn())}
-        />
-      </Show>
-    </li>
+    <AccountRow
+      account={a}
+      signIn={data().signIn}
+      attempt={attempt}
+      onAnswer={() => (clicked = Date.now())}
+    />
   );
 
   return (
@@ -168,6 +143,123 @@ export default function Accounts() {
       </Show>
       <AddProvider accounts={data().accounts} onChoose={choose} />
     </Card>
+  );
+}
+
+/**
+ * Settings → Web access: Exa, which the agents' web search and fetch go
+ * through. Always shown, since without its key both tools are off.
+ */
+export function WebAccess() {
+  const data = useAccounts();
+  const { failed, attempt } = useAttempt();
+  const tools = () => data().accounts.filter((a) => a.tool);
+  return (
+    <Card
+      title="Web access"
+      description="The agents search the web and read pages through Exa. Without its key, both are off. Exa's free plan is enough."
+      footer={
+        <>
+          Kept in <code>.data/auth.json</code>. Usage and credits are on{' '}
+          <a
+            class="underline underline-offset-2 hover:text-fg"
+            href="https://dashboard.exa.ai/billing"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Exa's dashboard
+          </a>
+          .
+        </>
+      }
+    >
+      <ul class="flex flex-col divide-y divide-line">
+        <For each={tools()}>
+          {(a) => (
+            <AccountRow account={a} signIn={data().signIn} attempt={attempt} />
+          )}
+        </For>
+      </ul>
+      <Show when={failed()}>
+        {(message) => (
+          <div class="p-2">
+            <Alert>{message()}</Alert>
+          </div>
+        )}
+      </Show>
+    </Card>
+  );
+}
+
+function AccountRow(props: {
+  account: Account;
+  signIn: SignIn | null | undefined;
+  attempt: (action: Promise<unknown>) => void;
+  onAnswer?: () => void;
+}) {
+  const a = () => props.account;
+  const signingIn = () => props.signIn?.account === a().id;
+  return (
+    <li class="flex flex-col gap-2.5 px-3.5 py-3">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <Tile id={a().id} name={a().name} on={!!a().status} />
+        <span class="flex min-w-0 flex-1 flex-col">
+          <span class="flex min-w-0 items-center gap-2">
+            <span class="truncate font-medium">{a().name}</span>
+            <Show when={a().place === 0}>
+              <Tag tone="neutral" title="Requests try this account first">
+                First
+              </Tag>
+            </Show>
+          </span>
+          <Status account={a()} signingIn={signingIn()} />
+        </span>
+        <Show when={!signingIn()}>
+          {/* On a phone the actions get their own line, so the name keeps its room. */}
+          <span class="flex shrink-0 justify-end max-sm:w-full max-sm:justify-start max-sm:pl-9.5">
+            <Show
+              when={a().status}
+              fallback={
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() =>
+                    props.attempt(signIn(a().id, a().methods[0]!.type))
+                  }
+                >
+                  {a().methods[0]?.label}
+                </Button>
+              }
+            >
+              <Show when={(a().place ?? 0) > 0}>
+                <Button
+                  size="sm"
+                  onClick={() => props.attempt(useFirst(a().id))}
+                >
+                  Use first
+                </Button>
+              </Show>
+              <Button size="sm" onClick={() => props.attempt(signOut(a().id))}>
+                {a().status?.type === 'oauth' ? 'Sign out' : 'Remove'}
+              </Button>
+            </Show>
+          </span>
+        </Show>
+      </div>
+      <Show when={signingIn() && props.signIn}>
+        {(current) => (
+          <Panel
+            signIn={current()}
+            account={a()}
+            onAnswer={(id, value) => {
+              props.onAnswer?.();
+              props.attempt(answer(id, value));
+            }}
+            onCancel={() => props.attempt(cancelSignIn())}
+          />
+        )}
+      </Show>
+    </li>
   );
 }
 
@@ -212,10 +304,11 @@ function ProviderLogo(props: {
  * Which account or key a row is. Every row listed is connected, so it never
  * says so; the plan goes before the email, so a long email cuts only itself.
  */
-function Status(props: { account: Account }) {
+function Status(props: { account: Account; signingIn: boolean }) {
   const line = () => {
     const status = props.account.status;
-    if (!status) return 'Signing in…';
+    if (props.signingIn && !status) return 'Signing in…';
+    if (!status) return 'Not set up';
     if (status.type === 'api_key')
       return status.hint ? `Key ending in ${status.hint}` : 'API key';
     return (
@@ -269,21 +362,9 @@ function AddProvider(props: {
             note: '',
           })),
       );
-      const tools = props.accounts.filter(
-        (a) => a.tool && !a.status && found(a.name, a.about ?? '', 'key'),
-      );
       return [
         { label: 'Sign in with a plan', items: plans },
         { label: 'Add an API key', items: keys },
-        {
-          label: 'More',
-          items: tools.map((a) => ({
-            account: a,
-            type: 'api_key' as const,
-            title: a.name,
-            note: 'For the agents',
-          })),
-        },
       ].filter((g) => g.items.length);
     },
     { name: 'addProviderGroups' },

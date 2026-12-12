@@ -11,7 +11,6 @@ import {
   removeTerminal,
   restartTerminal,
   settle,
-  STOP_GRACE_MS,
   tail,
   terminalInfo,
   terminalsIn,
@@ -20,8 +19,10 @@ import {
 } from './terminals';
 
 // Like Codex's exec_command / write_stdin and Claude Code's background bash,
-// but each terminal is a shell the user sees in the sidebar, can type into,
-// restart, and stop. Output comes back as plain text, the tail only.
+// but each terminal is a shell in Rex that the user sees in the sidebar and
+// the Rex app, can type into, restart, and close. Output comes back as plain
+// text, the tail only. Only these tools can wake an idle agent, end a wait
+// when a message arrives, and tie a terminal to its session.
 // Starting a name again reruns it in the same terminal, as Zed's tasks do,
 // so restarting a dev server never leaves a dead one behind.
 
@@ -36,10 +37,7 @@ function seconds(value: number | undefined, fallback: number, max = MAX_WAIT) {
 export function terminalState(t: TerminalInfo) {
   if (t.status === 'exited') return `shell exited with code ${t.exitCode}`;
   if (t.busy) return 'running a command';
-  if (t.busy === false)
-    return t.lastExit === null
-      ? 'at the prompt'
-      : `at the prompt, last exit ${t.lastExit}`;
+  if (t.busy === false) return 'at the prompt';
   return 'running';
 }
 
@@ -74,7 +72,7 @@ function checkInCharge(t: TerminalInfo, me: string, userAsked?: boolean) {
 
 /** The session hears when the terminal's command finishes. */
 async function notifyWhenDone(id: string, session: string) {
-  const code = await commandDone(id);
+  const end = await commandDone(id);
   // Read now: a terminal being closed is gone a moment later, and closing
   // one needs no note.
   let note: string;
@@ -83,9 +81,9 @@ async function notifyWhenDone(id: string, session: string) {
     // Detached since: the user's now, so its starter hears nothing more.
     if (t.startedBy === session && t.parent !== session) return;
     note = `${
-      code === null
-        ? `The shell in terminal ${id} "${t.title}" ended.`
-        : `In terminal ${id} "${t.title}", the command finished with exit code ${code}.`
+      end.shell
+        ? `The shell in terminal ${id} "${t.title}" ended${end.code === null ? '' : ` with exit code ${end.code}`}.`
+        : `In terminal ${id} "${t.title}", the command finished. Its exit code isn't known: read the output.`
     }\n\n${tail(id, 20)}`;
   } catch {
     return;
@@ -101,7 +99,7 @@ async function notifyWhenDone(id: string, session: string) {
 function notify(fallback: string) {
   return opt(
     bool({
-      description: `true: when the command finishes (or someone stops it), you get a note with its exit code and last lines, even if you are idle by then. ${fallback}`,
+      description: `true: when the command finishes (or someone stops it), you get a note with its last lines, even if you are idle by then. ${fallback}`,
     }),
   );
 }
@@ -109,7 +107,7 @@ function notify(fallback: string) {
 const terminalStart = defineTool({
   name: 'terminal_start',
   description:
-    'Open a shell in a terminal in your folder, optionally running a command first: a dev server, watcher, game server, REPL. The user sees it in the sidebar and can type into it. Use this instead of `&`, nohup, or a long bash call for anything that keeps running. Starting a name again reuses that terminal: whatever it runs stops, and the new command starts in its place. So to restart a dev server, start it again with the same name. Check `list` first: one may already run. Returns once output settles (or after `wait` seconds) with the latest output.',
+    'Open a shell in a terminal in your folder, optionally running a command first: a dev server, watcher, game server, REPL. The user sees it in the sidebar and the Rex app, and can type into it. Use this instead of `&`, nohup, or a long bash call for anything that keeps running. Starting a name again replaces that terminal: whatever it runs stops, and a fresh one, with a new id, runs the new command. So to restart a dev server, start it again with the same name. Check `list` first: one may already run. Returns once output settles (or after `wait` seconds) with the latest output.',
   parameters: obj(
     {
       command: opt(str({ description: 'A shell command to run first' })),
@@ -139,14 +137,13 @@ const terminalStart = defineTool({
       throw new Error(
         `Terminal ${same.id} "${title}" is already open here and isn't yours. Read it with terminal_read, or pick another name.`,
       );
-    const id =
-      same?.id ??
-      (await createTerminal(workspace, {
-        command,
-        title: name,
-        startedBy: session,
-      }));
-    if (same) await restartTerminal(id, { command, startedBy: session });
+    const id = same
+      ? await restartTerminal(same.id, { command, startedBy: session })
+      : await createTerminal(workspace, {
+          command,
+          title: name,
+          startedBy: session,
+        });
     if (command?.trim() && notify !== false) void notifyWhenDone(id, session);
     await settle(id, seconds(wait, 10));
     return report(id);
@@ -229,7 +226,7 @@ const terminalSend = defineTool({
       );
     if (interrupt) await interruptTerminal(id);
     if (notify) void notifyWhenDone(id, String(api.conversationId));
-    if (input) writeTerminal(id, input);
+    if (input) await writeTerminal(id, input);
     await settle(id, seconds(wait, 3), 500);
     return report(id, 50);
   },
@@ -237,7 +234,7 @@ const terminalSend = defineTool({
 
 const terminalStop = defineTool({
   name: 'terminal_stop',
-  description: `Close a terminal when you are done with it, and it leaves the sidebar. Everything it started gets SIGTERM to shut down cleanly, the shell gets SIGHUP once they are gone, and whatever still runs after ${STOP_GRACE_MS / 1000} seconds gets SIGKILL. Returns its last lines. To restart what runs in it, use terminal_start with its name instead; to stop only the command, terminal_send with \`interrupt\`.`,
+  description: `Close a terminal when you are done with it, and it leaves the sidebar. Rex ends its shell and what runs in it, as closing a terminal window does. Returns its last lines. To restart what runs in it, use terminal_start with its name instead; to stop only the command, terminal_send with \`interrupt\`.`,
   parameters: obj(
     {
       id: str({ description: 'The terminal id' }),

@@ -5,8 +5,8 @@ import { credentials } from './credentials';
 
 /*
  * Exa isn't a model provider, so pi-ai doesn't know it: its key turns on the
- * agents' web search and fetch (docs/tools.md). It's listed with the
- * providers, and its key is saved with theirs, under `exa`.
+ * agents' web search and fetch (docs/tools.md). Settings shows it in its own
+ * Web access card, and its key is saved with the providers', under `exa`.
  */
 export const EXA = 'exa';
 
