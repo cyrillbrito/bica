@@ -1,10 +1,15 @@
-/* The next layout's look: packages/ui's theme (BoardUI's values under
-   Bica's token names), scoped to :root[data-layout='next'] so the current
-   layout keeps its own. Generated from packages/ui/src/theme.css for the
-   layout spike; tokens only the kit has join the theme, and the ones both
-   share are overridden under the attribute. */
+/* packages/ui's theme (BoardUI's values under Bica's token names), from
+   packages/ui/src/theme.css: tokens only the kit has join the theme, and
+   the ones both share override App.css's. The override block is outside
+   any layer, so it wins over App.css's own :root. */
 
 @theme {
+  /* The window behind the page, after Linear: the sidebar and side panel sit
+     flat on it, a step back, and the page is the one raised surface. Darker
+     than the page in both themes, so the page always reads as in front. */
+  --color-ground: light-dark(#f4f4f4, #0a0a0a);
+  /* The page's hairline edge against the ground. */
+  --color-frame: light-dark(#0a0a0a14, #ffffff12);
   --color-backdrop-modal: #000000b3;
   --color-backdrop-drawer: #00000066;
   --color-separator: light-dark(#ebebeb, #262626);
@@ -171,7 +176,7 @@
   }
 }
 
-:root[data-layout='next'] {
+:root {
   --color-bg: light-dark(#ffffff, #121212);
   --color-panel: light-dark(#f7f7f7, #171717);
   --color-surface: light-dark(#ffffff, #262626);
@@ -360,7 +365,3 @@
     }
   }
 }
-
-/* Restyles the app's own components for the spike only, such as
-   `next:bg-button-primary` on the client's primary button. */
-@custom-variant next (:root[data-layout='next'] &);

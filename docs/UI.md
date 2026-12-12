@@ -189,6 +189,8 @@ Sounds are short and synthesized with Web Audio, with no audio files: a chime wh
 
 What each screen size shows is in [layout.md](./layout.md): phone is below `md`, tablet `md` to `xl`, and wide screen from `xl`, Tailwind's default breakpoints. State lives in `packages/client/src/ui/layout.ts`.
 
+- From `md`, the page is the one raised surface, after Linear: the sidebar and the side panel sit flat on the grey ground (`bg-ground`), with no card or border of their own, and the page is a white card in front of them with a hairline edge (`border-frame`), a 10px radius, and an 8px inset. The ground is darker than the page in both themes, so the page always reads as in front. On phone the page fills the screen with no edge.
+- The sidebar stays quiet so it doesn't compete with the page: the row you're on gets a grey fill, not the accent.
 - Toggles sit in the page's top bar.
 - Hiding or showing a column slides it (200ms, motion-safe): a hidden column is zero wide, not removed, and its content keeps its width so it moves instead of squeezing. Only the toggle animates; dragging an edge or resizing the window stays instant (`sliding` in `layout.ts`).
 - Columns resize by dragging their inner edge (arrow keys when focused, double-click resets). Widths are bounded per column and by the window: the centre column always keeps 400px, and the rendered width is re-clamped when the window shrinks (`layout.ts`). Column wrappers are `shrink-0 min-w-0` and their contents `overflow-hidden`, so inner content can't push a column wider.
@@ -268,7 +270,7 @@ Use [mobbin.com](https://mobbin.com) for real app screens and flows; its [MCP se
 | Area | Look at | Take |
 | --- | --- | --- |
 | Chat | ChatGPT, Claude, Codex, Cursor | Prose replies without bubbles, user message as a pill, composer as the hero |
-| Navigation & density | Linear | Quiet sidebar, keyboard-first, subtle active states |
+| Layout, navigation & density | Linear | The page in front and the sidebar a step back, quiet active states, few soft borders, keyboard-first |
 | Panels & diffs | Zed, Conductor, GitHub | Collapsible panes, compact file tree, readable mobile diffs |
 | Polish | Raycast, v0 | Motion restraint, typography, empty states |
 
@@ -292,5 +294,13 @@ How to read them:
 - [Anthropic's palette](https://brand-atoms.com/palettes/anthropic/): an ivory canvas (`#faf9f5`), a darker ivory surface, and near-black text, all on hue 95.
 - [A calmer interface for a product in motion](https://linear.app/now/behind-the-latest-design-refresh): Linear moved from cool greys to warmer ones, and warns that too warm turns muddy.
 - [How we redesigned the Linear UI](https://karrisaarinen.com/posts/how-we-redesigned-the-linear-ui/): themes generated in LCH from a base, an accent, and a contrast.
+
+### Linear
+
+Linear has no public kit, but its taste is the second half of Bica's look: BoardUI gives the components, Linear the restraint around them. Its posts on its two redesigns say what it chose and why:
+
+- [A calmer interface for a product in motion](https://linear.app/now/behind-the-latest-design-refresh): what helps orient you recedes so the page where you work comes first, the sidebar a few notches dimmer, fewer and smaller icons, and structure "felt, not seen", with fewer, softer borders.
+- [How we redesigned the Linear UI](https://linear.app/now/how-we-redesigned-the-linear-ui): the inverted L of sidebar and header around the content, alignment across the sidebar, and layers built from opacities of black and white.
+- [A design reset](https://linear.app/now/a-design-reset): why a product that grows needs its surfaces redone now and then.
 
 Add links here as we find good references.

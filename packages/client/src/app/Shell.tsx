@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show } from 'solid-js';
 
 import { Drawer, DrawerContent } from '@bica/ui/drawer/Drawer';
-import Failed from '../../ui/Failed';
+import Failed from '../ui/Failed';
 import {
   closeDrawer,
   drawer,
@@ -12,23 +12,22 @@ import {
   sidePanelW,
   sidebarHidden,
   sliding,
-} from '../../ui/layout';
-import { reportError } from '../../telemetry/telemetry';
-import NextPanel from './NextPanel';
-import NextSidebar from './NextSidebar';
+} from '../ui/layout';
+import { reportError } from '../telemetry/telemetry';
+import SidePanel from './SidePanel';
+import Sidebar from './sidebar/Sidebar';
 
-// The layout spike's frame, after BoardUI's finance and AI chat templates:
-// the page sits right on the white, with no box of its own, and the tools
-// around it (the sidebar on the left, files and changes on the right) are
-// two matching grey cards inset from the window's edges. On the phone the
-// page fills the screen, and both panels come in as BoardUI's drawers.
-export default function NextShell(props: { children: JSX.Element }) {
+// The app's frame, after Linear: the sidebar on the left and files and
+// changes on the right sit flat on the grey ground, and the page is the one
+// card in front, with a hairline edge and as little inset as reads. On the
+// phone the page fills the screen, and both panels come in as drawers.
+export default function Shell(props: { children: JSX.Element }) {
   const sidebarWidth = () => 272;
   const location = useLocation();
   // Only pages in a workspace have files and changes to show.
   const inWorkspace = () => /^\/[pst]\//.test(location.pathname);
   return (
-    <div class="flex h-dvh overflow-hidden bg-bg">
+    <div class="flex h-dvh overflow-hidden bg-bg md:bg-ground">
       <div
         class={[
           'hidden shrink-0 justify-end overflow-hidden md:flex',
@@ -37,15 +36,12 @@ export default function NextShell(props: { children: JSX.Element }) {
         ]}
         style={{ width: sidebarHidden() ? '0px' : `${sidebarWidth()}px` }}
       >
-        <div
-          class="flex shrink-0 py-3 pl-3"
-          style={{ width: `${sidebarWidth()}px` }}
-        >
+        <div class="flex shrink-0" style={{ width: `${sidebarWidth()}px` }}>
           <Errored
             fallback={(error) => <Failed error={reportError(error())} />}
           >
             <Loading fallback={<nav class="flex-1" />}>
-              <NextSidebar />
+              <Sidebar />
             </Loading>
           </Errored>
         </div>
@@ -53,7 +49,9 @@ export default function NextShell(props: { children: JSX.Element }) {
 
       <main
         class={[
-          'relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg md:pt-1.5',
+          'relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg',
+          'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-[0_1px_2px_#0000000a]',
+          sidebarHidden() && 'md:ml-2',
         ]}
         style={{ '--sidebar-w': '0px', '--panel-w': '0px' }}
       >
@@ -72,12 +70,9 @@ export default function NextShell(props: { children: JSX.Element }) {
           ]}
           style={{ width: sidePanelHidden() ? '0px' : `${sidePanelW()}px` }}
         >
-          <div
-            class="flex shrink-0 py-3 pr-3"
-            style={{ width: `${sidePanelW()}px` }}
-          >
+          <div class="flex shrink-0" style={{ width: `${sidePanelW()}px` }}>
             <Loading fallback={<aside class="flex-1" />}>
-              <NextPanel card />
+              <SidePanel column />
             </Loading>
           </div>
         </div>
@@ -90,7 +85,7 @@ export default function NextShell(props: { children: JSX.Element }) {
       >
         <DrawerContent size="sm" aria-label="Sessions" class="flex! p-0!">
           <Loading fallback={<nav class="flex-1" />}>
-            <NextSidebar drawer />
+            <Sidebar drawer />
           </Loading>
         </DrawerContent>
       </Drawer>
@@ -101,7 +96,7 @@ export default function NextShell(props: { children: JSX.Element }) {
       >
         <DrawerContent aria-label="Workspace" class="flex! h-[80dvh] p-0!">
           <Loading fallback={<aside class="flex-1" />}>
-            <NextPanel onClose={closeDrawer} />
+            <SidePanel onClose={closeDrawer} />
           </Loading>
         </DrawerContent>
       </Drawer>

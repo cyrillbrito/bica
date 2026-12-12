@@ -1,5 +1,5 @@
-import NewSessionForm from '../../sessions/NewSessionForm';
-import NextTopBar from './NextTopBar';
+import NewSessionForm from './NewSessionForm';
+import TopBar from '../app/TopBar';
 
 const HEADINGS = [
   'What are we building?',
@@ -16,7 +16,7 @@ export default function NewSession() {
   const heading = HEADINGS[Math.floor(Math.random() * HEADINGS.length)];
   return (
     <>
-      <NextTopBar bare />
+      <TopBar bare />
       <div class="chat-column flex flex-1 flex-col justify-center gap-6 pb-[15vh]">
         <h1 class="text-center text-title-1-medium">{heading}</h1>
         <NewSessionForm />

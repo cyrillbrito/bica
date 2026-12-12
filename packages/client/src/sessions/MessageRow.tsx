@@ -150,7 +150,7 @@ export default function MessageRow(props: {
                       onSelect: () => void copyText(user().text),
                     },
                   ])}
-                  class="context-target rounded-sheet border border-line bg-surface max-w-full px-3.5 py-2.5 text-read whitespace-pre-wrap wrap-anywhere next:border-transparent next:bg-panel next:px-3 next:py-[11px]"
+                  class="context-target rounded-sheet border border-transparent bg-panel max-w-full px-3 py-[11px] text-read whitespace-pre-wrap wrap-anywhere"
                 >
                   {user().text}
                 </div>

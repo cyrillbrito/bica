@@ -394,7 +394,7 @@ export default function Composer(props: {
       <form
         ref={() => props.ref?.(api)}
         {...drop.handlers}
-        class="@container/composer relative flex flex-col gap-1 rounded-sheet border border-line bg-surface py-2.5 pr-2.5 pl-4 shadow-raised transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12 next:rounded-tray next:border-rim next:pl-3 next:shadow-sidebar"
+        class="@container/composer relative flex flex-col gap-1 rounded-tray border border-rim bg-surface py-2.5 pr-2.5 pl-3 shadow-sidebar transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
         onSubmit={(e) => {
           e.preventDefault();
           void send(!!props.busy);

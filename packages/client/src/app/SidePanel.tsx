@@ -8,31 +8,31 @@ import {
   GitCommitIcon,
   LayoutRightIcon,
 } from '@bica/ui/icons/icons';
-import { toggleSidePanel } from '../../ui/layout';
-import { PANEL_CARD, PanelHeader, PillTabs } from './chrome';
-import { openFromSearch } from '../../files/files';
-import { filesTab } from '../../files/FilesTab';
-import { gitTab } from '../../git/GitTab';
-import { useCurrentWorkspace } from '../../projects/projects';
-import Empty from '../../ui/Empty';
-import Failed from '../../ui/Failed';
-import { stored } from '../../ui/stored';
-import { ToolButton } from './NextSidebar';
-import { reportError } from '../../telemetry/telemetry';
+import { toggleSidePanel } from '../ui/layout';
+import { PanelHeader, PillTabs } from './chrome';
+import { openFromSearch } from '../files/files';
+import { filesTab } from '../files/FilesTab';
+import { gitTab } from '../git/GitTab';
+import { useCurrentWorkspace } from '../projects/projects';
+import Empty from '../ui/Empty';
+import Failed from '../ui/Failed';
+import { stored } from '../ui/stored';
+import { ToolButton } from './sidebar/Sidebar';
+import { reportError } from '../telemetry/telemetry';
 
 export type PanelTab = 'files' | 'git';
 const TABS = { files: filesTab, git: gitTab } as const;
 
-const [picked, setPicked] = stored<PanelTab>('next.panelTab', 'git', [
+const [picked, setPicked] = stored<PanelTab>('sidePanel.tab', 'git', [
   'files',
   'git',
 ]);
 
 // The workspace's files and changes, for the side column and the phone's
 // sheet.
-export default function NextPanel(props: {
-  // In the side column: the sidebar's card, so the two match.
-  card?: boolean;
+export default function SidePanel(props: {
+  // In the side column, with a button to hide it.
+  column?: boolean;
   onClose?: () => void;
   class?: string;
 }) {
@@ -45,13 +45,12 @@ export default function NextPanel(props: {
       /^\/[ps]\//.test(location.pathname)
         ? openFromSearch(location.search)
         : undefined,
-    { name: 'nextPanelOpen' },
+    { name: 'sidePanelOpen' },
   );
   return (
     <aside
       class={[
         'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
-        props.card && PANEL_CARD,
         props.class,
       ]}
       aria-label="Workspace"
@@ -62,7 +61,7 @@ export default function NextPanel(props: {
             <Show when={'actions' in tab() ? gitTab.actions : undefined}>
               {(actions) => <Dynamic component={actions()} />}
             </Show>
-            <Show when={props.card}>
+            <Show when={props.column}>
               <ToolButton
                 icon={LayoutRightIcon}
                 label="Hide the side panel (⌥⌘B)"

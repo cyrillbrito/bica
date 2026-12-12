@@ -3,23 +3,13 @@ import { For } from 'solid-js';
 
 import type { Icon } from '@bica/ui/icons/icons';
 
-/**
- * The look both side panels share, BoardUI's sidebar: a grey card with a
- * white rim and a soft lift, inset from the window's edge. The sidebar and
- * the side panel are both tools around the page, so they match; the page
- * itself sits on the white between them.
- */
-export const PANEL_CARD =
-  'rounded-tray border border-rim bg-panel shadow-sidebar';
-
 /** A row in a panel's list: BoardUI's 36px rows with 10px corners. */
 export const PANEL_ROW =
   'flex h-9 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-body-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11';
 
 /**
  * BoardUI's pill tabs, from its AI chat's side panel: icon and label in a
- * pill, the picked one tinted blue. A new component for the spike; it
- * would move to packages/ui with its tests.
+ * pill, the picked one tinted blue. It belongs in packages/ui, with tests.
  */
 export function PillTabs<T extends string>(props: {
   tabs: { value: T; label: string; icon: Icon }[];

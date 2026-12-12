@@ -2,26 +2,33 @@
 
 Every page has three parts: the sidebar on the left, the page itself in the centre, and the side panel on the right.
 
-- The sidebar lists Artifacts, Schedules, [Dreams](./dreams.md#the-dreams-page) once dreaming is on, your [bots](./bots.md), your projects and their workspaces, and each workspace's sessions, terminals, and kept files ([projects.md](./projects.md)).
-- The centre shows what you opened: a session, a workspace page with a file or diff ([files.md](./files.md)), an artifact ([artifacts.md](./artifacts.md)), a terminal, a dream's proposal, or Settings.
-- The side panel shows the open workspace in two tabs, Files and Git ([git.md](./git.md)). A bot's session, artifacts, schedules, and dreams belong to no workspace, so their pages have no side panel.
+- The sidebar starts with search, New session, Schedules, and Artifacts, then your [bots](./bots.md), then your projects with their workspaces and each workspace's sessions ([projects.md](./projects.md)). Settings and your plan's usage sit at its foot.
+- The centre shows what you opened: a new session, a session, a workspace page with a file or diff ([files.md](./files.md)), an artifact ([artifacts.md](./artifacts.md)), a terminal, a dream's proposal, or Settings. Home is a new session.
+- The side panel shows the open workspace in two tabs, Changes ([git.md](./git.md)) and Files. A bot's session, artifacts, schedules, and dreams belong to no workspace, so their pages have no side panel.
+
+The page is the one part in front: on a tablet or wider, the sidebar and the side panel sit flat on a grey ground, and the page is a white card with a thin edge. [UI.md](./UI.md#layout) has the details.
+
+## Settings
+
+Settings takes over the sidebar: in place of your sessions it lists its sections, General, Models, Providers, Connections, Dreams, and Server, with Back to app on top. Each section has its own address, such as `/settings/models`. On the phone, `/settings` lists the sections and each opens on its own page.
 
 ## On each screen
 
 | Screen | Sidebar | Side panel |
 | --- | --- | --- |
 | Phone | Slides in from the left | Slides up from the bottom |
-| Tablet | A column | Slides in from the right |
+| Tablet | A column | Slides up from the bottom |
 | Wide screen | A column | A column |
 
-⌘B shows or hides the sidebar, ⌥⌘B the side panel, and Esc closes whichever slid in. On a wide screen, drag a column's inner edge to resize it, and double-click the edge to reset it. The centre always keeps enough room to read.
+⌘B shows or hides the sidebar and ⌥⌘B the side panel. When the sidebar is hidden, its toggle moves to the page's header, with a count of the sessions that need you.
 
 ## Side panel tabs
 
-The tab you pick is part of the address, such as `?panel=git`, so a reload or a shared link opens the same tab. A link without it keeps the tab you picked last, since you usually want the same kind of view when switching sessions. A link to a tab that no longer exists shows Git instead.
+The side panel keeps the tab you picked last, since you usually want the same kind of view when switching sessions.
 
-Each tab lives in its feature's folder, and `packages/client/src/app/SidePanel.tsx` lists them in the order they show.
+Each tab lives in its feature's folder, and `packages/client/src/app/SidePanel.tsx` lists them.
 
 ## Sources
 
 - VS Code's side views, which each say where they show: https://code.visualstudio.com/api/references/contribution-points#contributes.views
+- Linear's layout, where the sidebar steps back and the page comes forward: https://linear.app/now/behind-the-latest-design-refresh

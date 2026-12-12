@@ -10,7 +10,7 @@ export type Size = 'sm' | 'md' | 'lg';
 // A disabled primary drops to a quiet fill: a grey slab shouts "nothing here".
 const VARIANT: Record<Variant, string> = {
   primary:
-    'bg-fg font-medium text-bg not-disabled:hover:opacity-85 disabled:bg-active disabled:text-muted next:bg-button-primary next:text-on-fill next:shadow-control',
+    'bg-button-primary font-medium text-on-fill shadow-control not-disabled:hover:opacity-85 disabled:bg-active disabled:text-muted',
   // A main action that stays put (commit): filled, but not a black or white slab.
   soft: 'bg-active font-medium text-fg not-disabled:hover:bg-line-strong',
   outline:

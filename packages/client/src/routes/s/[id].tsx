@@ -42,7 +42,7 @@ import { menuItem, useSessionActions } from '../../sessions/actions';
 import { MenuButton, type MenuEntry } from '../../ui/ContextMenu';
 import TitleInput from '../../sessions/TitleInput';
 import TopBar from '../../app/TopBar';
-import ComposerStatus from '../../app/next/ComposerStatus';
+import ComposerStatus from '../../sessions/ComposerStatus';
 import { IconButton } from '../../ui/Button';
 import Empty from '../../ui/Empty';
 import {

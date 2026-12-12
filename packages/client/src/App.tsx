@@ -14,7 +14,7 @@ import BotDialog from './bots/BotDialog';
 import ProjectPicker from './projects/ProjectPicker';
 import ArchiveDialog from './sessions/ArchiveDialog';
 import TopBar from './app/TopBar';
-import NextShell from './app/next/NextShell';
+import Shell from './app/Shell';
 import { closeDrawer } from './ui/layout';
 import { Router, pageOf } from './router';
 import { Telemetry, reportError } from './telemetry/telemetry';
@@ -63,13 +63,13 @@ export default function App() {
       {(props) => (
         <>
           <Title>Bica</Title>
-          <NextShell>
+          <Shell>
             <Errored
               fallback={(error) => <Failed error={reportError(error())} />}
             >
               <Page>{props.children}</Page>
             </Errored>
-          </NextShell>
+          </Shell>
           <ProjectPicker />
           {/* Reads the projects topic, which the root mount mustn't wait on. */}
           <Loading>

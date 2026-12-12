@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
 import { Folder3Icon, GitBranchIcon } from '@bica/ui/icons/icons';
-import { useCurrentWorkspace } from '../../projects/projects';
+import { useCurrentWorkspace } from '../projects/projects';
 
 /**
  * The line under the composer in BoardUI's AI chat: where the session runs

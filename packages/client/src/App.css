@@ -2,7 +2,6 @@
 @layer ui-sdk;
 
 @import 'tailwindcss';
-/* packages/ui's look, under :root[data-layout='next'] (set in Document.tsx). */
 @import '@fontsource-variable/inter';
 @source '../../ui/src';
 
@@ -977,4 +976,4 @@
 }
 
 /* After the theme above, whose resets would drop the kit's own tokens. */
-@import './app/next/next-theme.css';
+@import './app/theme.css';

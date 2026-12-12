@@ -1,5 +1,5 @@
-import Board from '../app/next/Board';
+import NewSession from '../sessions/NewSession';
 
 export default function Home() {
-  return <Board />;
+  return <NewSession />;
 }

@@ -22,7 +22,6 @@ import {
   Folder3Icon,
   FolderOpenIcon,
   GitBranchIcon,
-  Home5Icon,
   MoonIcon,
   PagesIcon,
   SearchIcon,
@@ -51,9 +50,8 @@ import { closeDrawer, toggleSidebar } from '../../ui/layout';
 import { Logo } from '../../ui/Logo';
 import { stored } from '../../ui/stored';
 import { openPalette } from '../palette/CommandPalette';
-import { bySection, workspaceGroups, type Group } from '../sidebar/groups';
-import { createSidebarMenus } from '../sidebar/menus';
-import { PANEL_CARD } from './chrome';
+import { bySection, workspaceGroups, type Group } from './groups';
+import { createSidebarMenus } from './menus';
 import { SECTIONS } from '../settings/sections';
 
 // The data both sidebar shapes read: every live session, what needs you,
@@ -71,7 +69,7 @@ function createSidebarData() {
     s.status === 'done' && isOpen(s) ? 'idle' : s.status;
   const live = createMemo(
     () => sessions().filter((s) => !s.archivedAt && !s.bot),
-    { name: 'nextLive' },
+    { name: 'sidebarLive' },
   );
   const attention = createMemo(
     () =>
@@ -82,10 +80,10 @@ function createSidebarData() {
             urgency(statusOf(a)) - urgency(statusOf(b)) ||
             b.updatedAt - a.updatedAt,
         ),
-    { name: 'nextAttention' },
+    { name: 'sidebarAttention' },
   );
   const running = createMemo(() => live().filter((s) => isBusy(s.status)), {
-    name: 'nextRunning',
+    name: 'sidebarRunning',
   });
   const sections = createMemo(
     () =>
@@ -94,7 +92,7 @@ function createSidebarData() {
           (g) => !g.bot,
         ),
       ),
-    { name: 'nextSections' },
+    { name: 'sidebarSections' },
   );
   const botSession = (b: Bot) =>
     sessions().find((s) => s.bot === b.id && !s.archivedAt);
@@ -189,9 +187,10 @@ function SearchButton() {
   );
 }
 
-// BoardUI's nav rows: the page you're on is filled with the accent.
+// BoardUI's nav rows. The page you're on gets a quiet grey fill, as in
+// Linear, so the sidebar doesn't compete with the page.
 const NAV =
-  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-body-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-button-primary aria-[current=page]:text-on-fill aria-[current=page]:shadow-control touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
+  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-body-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
 
 function NavItem(props: {
   href?: string;
@@ -230,16 +229,9 @@ function MainNav(props: { data: Data }) {
     <div class="flex flex-col gap-0.5">
       <NavItem
         href={paths()}
-        icon={Home5Icon}
-        label="Home"
-        current={location.pathname === '/'}
-        count={props.data.attention().length}
-      />
-      <NavItem
-        href={paths.new()}
         icon={ChatNewIcon}
         label="New session"
-        current={location.pathname === '/new'}
+        current={location.pathname === '/'}
       />
       <NavItem
         href={paths.schedules()}
@@ -620,7 +612,7 @@ function SettingsNav(props: { data: Data }) {
   );
 }
 
-export default function NextSidebar(props: { drawer?: boolean }) {
+export default function Sidebar(props: { drawer?: boolean }) {
   const data = createSidebarData();
   const location = useLocation();
   const inSettings = () => location.pathname.startsWith('/settings');
@@ -634,8 +626,7 @@ export default function NextSidebar(props: { drawer?: boolean }) {
   return (
     <nav
       class={[
-        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-panel pl-[env(safe-area-inset-left)]',
-        !props.drawer && PANEL_CARD,
+        'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pl-[env(safe-area-inset-left)]',
       ]}
       aria-label="Sessions"
     >
