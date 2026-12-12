@@ -135,10 +135,6 @@
   --shadow-sheet:
     0 10px 10px -5px light-dark(#0000000a, #00000014),
     0 20px 25px -5px light-dark(#0000001a, #00000033);
-  --font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
-  --default-font-family: var(--font-ui);
-  --default-mono-font-family: var(--font-mono);
   --text-meta: 12px;
   --text-meta--line-height: 16px;
   --text-ui: 14px;
@@ -147,7 +143,6 @@
   --text-code--line-height: 1.6;
   --text-read: 16px;
   --text-read--line-height: 1.65;
-  --font-reading: var(--font-ui);
 }
 /* BoardUI's button-press-motion: colors change fast, and a pressed button
    shrinks a little, slower on the way back. */

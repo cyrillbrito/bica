@@ -5,31 +5,9 @@
 @import '@fontsource-variable/inter';
 @source '../../ui/src';
 
-/* Two voices: Atkinson Hyperlegible Next for the app (built for legibility,
-   narrow enough for dense rows), Libron (a book face) for what the agent
-   writes. Code is Atkinson Hyperlegible Mono, the same family, so it looks
-   the same on every device. Self-hosted so the app works offline and over
-   Tailscale. */
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  src: url('/fonts/AtkinsonHyperlegibleNext-latin.woff2') format('woff2');
-  font-weight: 200 800;
-  font-display: swap;
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Atkinson Hyperlegible Next';
-  src: url('/fonts/AtkinsonHyperlegibleNext-latin-ext.woff2') format('woff2');
-  font-weight: 200 800;
-  font-display: swap;
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
+/* Inter for everything, and Atkinson Hyperlegible Mono for code, diffs, and
+   terminals, self-hosted so code looks the same on every device and the
+   terminal can measure its cells. Both work offline and over Tailscale. */
 @font-face {
   font-family: 'Atkinson Hyperlegible Mono';
   src: url('/fonts/AtkinsonHyperlegibleMono-latin.woff2') format('woff2');
@@ -58,34 +36,6 @@
   font-display: block;
   unicode-range:
     U+23FB-23FE, U+2665, U+26A1, U+2B58, U+E000-F8FF, U+F0000-FFFFD;
-}
-@font-face {
-  font-family: 'Libron';
-  src: url('/fonts/Libron-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Libron';
-  src: url('/fonts/Libron-Italic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Libron';
-  src: url('/fonts/Libron-Bold.woff2') format('woff2');
-  font-weight: 500 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Libron';
-  src: url('/fonts/Libron-BoldItalic.woff2') format('woff2');
-  font-weight: 500 700;
-  font-style: italic;
-  font-display: swap;
 }
 
 @theme {
@@ -204,10 +154,7 @@
   /* Type: only these exist. Tailwind's own sizes and families are removed, so
      `text-sm` or `font-serif` does nothing. Pick by role, not by size. */
   --font-*: initial;
-  --font-ui:
-    'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, -apple-system,
-    sans-serif;
-  --font-reading: 'Libron', Charter, Georgia, serif;
+  --font-ui: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --default-font-family: var(--font-ui);
@@ -781,20 +728,20 @@
 /* Rendered Markdown (markdown/Markdown.tsx). Blocks are flex items,
    so spacing is the gap, not margins. */
 @layer components {
-  /* Read for minutes at a time: book face, 16px, generous leading. Headings
-     scale in em so they follow the body. */
+  /* Read for minutes at a time: 16px, generous leading. Headings scale in
+     em so they follow the body. */
   .markdown {
     /* `pretty` avoids a lone word on the last line. Not on phones: Safari
        evens out every line, which leaves a wide ragged gap in a narrow column. */
-    @apply flex min-w-0 flex-col gap-3.5 font-reading text-read break-words md:text-pretty;
+    @apply flex min-w-0 flex-col gap-3.5 text-read break-words md:text-pretty;
 
     & :is(h1, h2, h3, h4, h5, h6) {
       @apply mt-2 leading-snug font-bold text-balance;
     }
-    /* A note right before tool calls is narration, not the answer: in the book
-       face, one short line between tool cards reads like a heading. */
+    /* A note right before tool calls is narration, not the answer: at reading
+       size, one short line between tool cards reads like a heading. */
     [data-kind='text']:has(+ [data-kind='activity']) > & {
-      @apply font-ui text-ui;
+      @apply text-ui;
     }
     & h1 {
       @apply text-[1.375em];

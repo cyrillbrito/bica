@@ -28,7 +28,7 @@ const typeTokens = defineRule({
   meta: {
     messages: {
       removed:
-        '`{{cls}}` is not part of the type scale. Use text-meta, text-ui, text-code, text-read, text-display or font-ui, font-reading, font-mono.',
+        '`{{cls}}` is not part of the type scale. Use text-meta, text-ui, text-code, text-read, text-display or font-ui, font-mono.',
       raw: '`{{cls}}` bypasses the type scale. Use a role token from App.css @theme.',
     },
   },

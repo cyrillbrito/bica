@@ -133,7 +133,7 @@ Sizes are defined by role in `@theme`, and Tailwind's own sizes (`text-sm`, `tex
 - `text-code` (13px): code blocks, tool output, diffs, terminals.
 - `text-read` (16px, 1.65): the conversation (agent replies, your prompts, the composer) and touch inputs, since iOS zooms below 16px.
 - `text-display` (22px): one big number or title per screen.
-- `font-ui` (Atkinson Hyperlegible Next, built for legibility and narrower than Lexend, so rows fit more) for the app, `font-reading` (Libron, a book face) for what the agent writes (`.markdown`), and `font-mono` (Atkinson Hyperlegible Mono, the same family) for code, paths, diffs and terminals. Fonts are self-hosted in `public/fonts/`. Tables in replies stay in `font-ui`, and Markdown headings scale in `em`.
+- `font-ui` (Inter) for everything, the agent's replies too, and `font-mono` (Atkinson Hyperlegible Mono, self-hosted in `public/fonts/` so code looks the same on every device and the terminal can measure its cells) for code, paths, diffs and terminals. Markdown headings scale in `em`.
 - The `bica/type-tokens` lint rule (`lint/bica.js`) fails on removed Tailwind names and raw sizes like `text-[13px]`. A new role goes in `@theme` and here, not inline.
 
 ## Motion

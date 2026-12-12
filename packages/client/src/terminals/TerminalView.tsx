@@ -81,7 +81,10 @@ export default function TerminalView(props: { id: string }) {
       let gone = false;
       let made: Term | undefined;
       // The screen measures its cells once: the font must be in by then.
-      const font = document.fonts.load('13px "Atkinson Hyperlegible Mono"');
+      const mono = getComputedStyle(document.documentElement)
+        .getPropertyValue('--font-mono')
+        .trim();
+      const font = document.fonts.load(`13px ${mono}`);
       // The canvas never asks for a missing glyph's font, so load it here.
       const icons = document.fonts
         .load('13px "Symbols Nerd Font Mono"', '\uf115')
