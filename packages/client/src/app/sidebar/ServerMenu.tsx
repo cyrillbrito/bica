@@ -147,14 +147,21 @@ function UsageRing(props: { window: PlanWindow }) {
  * The sidebar's foot, the one place for who and where you are: the server
  * this page talks to and the plan account in use, with a ring for the
  * tightest limit beside it, on one filled card, as BoardUI's sidebar ends in
- * its team card. Both open one menu, upward: every limit of every account
- * with when it resets on its card, then Settings, Providers, and Server on
- * the tray under it.
+ * its team card. Each opens its own panel, upward, so checking usage never
+ * means going through the menu: the account opens Settings, Providers, and
+ * Server; the ring opens every limit of every account with when it resets.
  */
 export default function ServerMenu() {
   const id = createUniqueId();
+  const usageId = createUniqueId();
   let popover: HTMLDivElement | undefined;
-  const [open, setOpen] = createSignal(false, { name: 'serverMenuOpen' });
+  const [menuOpen, setMenuOpen] = createSignal(false, {
+    name: 'serverMenuOpen',
+  });
+  const [usageOpen, setUsageOpen] = createSignal(false, {
+    name: 'usagePanelOpen',
+  });
+  const open = () => menuOpen() || usageOpen();
   const usage = useTopic('plan.usage', () => ({}));
   const limit = createMemo(() => tightest(usage() ?? []), {
     name: 'planTightest',
@@ -177,12 +184,12 @@ export default function ServerMenu() {
         'flex items-center gap-0.5 rounded-card border-2 bg-field pr-1 transition-colors hover:border-line-strong',
         open() ? 'border-line-strong' : 'border-transparent',
       ]}
-      style={{ 'anchor-name': `--${id}` }}
+      style={{ 'anchor-name': `--${id}, --${usageId}` }}
     >
       <button
         type="button"
         popovertarget={id}
-        aria-expanded={open() ? 'true' : 'false'}
+        aria-expanded={menuOpen() ? 'true' : 'false'}
         class="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-lg pl-1.5 text-left touch:h-13"
       >
         <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-surface shadow-raised">
@@ -204,7 +211,8 @@ export default function ServerMenu() {
           {(w) => (
             <button
               type="button"
-              popovertarget={id}
+              popovertarget={usageId}
+              aria-expanded={usageOpen() ? 'true' : 'false'}
               title={`Plan usage ${percent(w())}%`}
               aria-label={`Plan usage ${percent(w())}%`}
               class="grid size-8 shrink-0 place-items-center rounded-md transition-colors hover:bg-hover touch:size-11"
@@ -220,32 +228,39 @@ export default function ServerMenu() {
         label={`Bica on ${location.hostname}`}
         place="top-start"
         width="sm"
-        card="gap-3 p-3"
-        onToggle={setOpen}
-        tray={
-          <nav class="flex flex-col pt-1" aria-label="Settings">
-            <MenuLink
-              href={paths.settings()}
-              icon={SettingsIcon}
-              label="Settings"
-              onClick={go}
-            />
-            <MenuLink
-              href={paths.settings('providers')()}
-              icon={ProviderIcon}
-              label="Providers"
-              onClick={go}
-            />
-            <MenuLink
-              href={paths.settings('server')()}
-              icon={ServerIcon}
-              label="Server"
-              onClick={go}
-            />
-          </nav>
-        }
+        card="p-1"
+        onToggle={setMenuOpen}
       >
-        <h2 class="text-ui font-medium text-fg">Bica on {location.hostname}</h2>
+        <nav class="flex flex-col" aria-label="Settings">
+          <MenuLink
+            href={paths.settings()}
+            icon={SettingsIcon}
+            label="Settings"
+            onClick={go}
+          />
+          <MenuLink
+            href={paths.settings('providers')()}
+            icon={ProviderIcon}
+            label="Providers"
+            onClick={go}
+          />
+          <MenuLink
+            href={paths.settings('server')()}
+            icon={ServerIcon}
+            label="Server"
+            onClick={go}
+          />
+        </nav>
+      </MenuPopover>
+      <MenuPopover
+        id={usageId}
+        label="Plan usage"
+        place="top-start"
+        width="sm"
+        card="gap-3 p-3"
+        onToggle={setUsageOpen}
+      >
+        <h2 class="text-ui font-medium text-fg">Plan usage</h2>
         <Loading>
           <Usage list={usage() ?? []} />
         </Loading>

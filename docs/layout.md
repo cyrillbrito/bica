@@ -6,7 +6,7 @@ Every page has three parts: the sidebar on the left, the page itself in the cent
 - Bots fold under their heading, as a project does. It lists at most five, the ones that need you first and then the ones that ran last, plus the one you're in; "N more" lists the rest.
 - Dreams joins them while a dream's proposal waits for review, with how many ([dreams.md](./dreams.md)).
 - Schedules and Artifacts join New session once you have a schedule or an artifact, so a new install starts with less to read. Until then, ⌘K reaches both ([command-palette.md](./command-palette.md)).
-- The Bica menu names the server the page talks to and the plan account in use. A ring beside it shows the tightest limit of that account: grey, then warn from 80%, and danger at the limit. Either opens one menu, upward, with every limit of every plan account and when each resets, then Settings, Providers, and Server.
+- The Bica menu names the server the page talks to and the plan account in use. A ring beside it shows the tightest limit of that account: grey, then warn from 80%, and danger at the limit. Each opens its own panel, upward: the Bica menu holds Settings, Providers, and Server, and the ring lists every limit of every plan account and when each resets.
 - The centre shows what you opened: a new session, a session, a workspace page with a file or diff ([files.md](./files.md)), an artifact ([artifacts.md](./artifacts.md)), a terminal, a dream's proposal, or Settings. Home is a new session.
 - The side panel shows the open workspace in two tabs, Changes ([git.md](./git.md)) and Files. A bot's session, a dream's session, artifacts, schedules, and Settings belong to no workspace, so their pages have no side panel and no toggle for it.
 
