@@ -75,7 +75,7 @@ Read state lives on the server, so opening a session on the phone marks it read 
 
 ## Session actions
 
-A session's row menu in the sidebar, ⌘K's This session group, and the ⋯ menu in the session's top bar offer the same actions, from one list in `packages/client/src/sessions/actions.tsx`: Stop, Mark as read or unread, Rename, Fork, Archive, Open in new tab, and Copy session ID. Each place leaves out what doesn't fit it: ⌘K hides actions that can't run now, and the top bar has no Open in new tab.
+A session's row menu in the sidebar, ⌘K's This session group, and the ⋯ menu in the session's top bar offer the same actions, from one list in `packages/client/src/sessions/actions.tsx`: Stop, Mark as read or unread, Rename, Fork, Archive, Open in new tab, and Copy session ID. Each place leaves out what doesn't fit it: ⌘K hides actions that can't run now, and the top bar has no Open in new tab. Rename edits the title in place, in the sidebar's row or the top bar, and a double-click on a sidebar row does the same.
 
 ## Archiving
 

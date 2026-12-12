@@ -6,7 +6,7 @@ For local programs or services reached through native MCP, see [MCP servers](./m
 
 ## Setting it up
 
-Settings → Connected apps starts with a field for a Composio project API key. Composio isn't a model provider, so its key lives here rather than in Providers, though it's saved with their keys in `auth.json`. Save checks the key with Composio first. The key comes from a developer project on [Composio's platform](https://platform.composio.dev), under the project's Settings → API Keys, and starts with `ak_`. Composio's free plan is enough for one person. Its consumer product, Composio Connect, uses other keys and only works over MCP, and apps connected there don't show in Bica: Composio keeps projects apart.
+Connected apps, in Settings → Tools, starts with a field for a Composio project API key. Composio isn't a model provider, so its key lives here rather than in Providers, though it's saved with their keys in `auth.json`. Save checks the key with Composio first. The key comes from a developer project on [Composio's platform](https://platform.composio.dev), under the project's Settings → API Keys, and starts with `ak_`. Composio's free plan is enough for one person. Its consumer product, Composio Connect, uses other keys and only works over MCP, and apps connected there don't show in Bica: Composio keeps projects apart.
 
 The card then shows which key is saved, with Remove key, and lists your apps with their status. Connect app searches Composio's catalog and opens the app's sign-in page, and the row turns Connected once you finish. Disconnect removes the app and revokes its access. The agent can also send a sign-in link in the chat when it needs an app that isn't connected.
 
