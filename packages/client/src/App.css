@@ -1,9 +1,5 @@
-/* UI SDK's components (packages/ui) style in their own layer, below ours. */
-@layer ui-sdk;
-
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
-@source '../../ui/src';
 
 /* Inter for everything, and Atkinson Hyperlegible Mono for code, diffs, and
    terminals, self-hosted so code looks the same on every device and the

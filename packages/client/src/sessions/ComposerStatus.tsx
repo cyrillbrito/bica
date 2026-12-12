@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import { Loading, Show } from 'solid-js';
 
-import { Folder3Icon, GitBranchIcon } from '@bica/ui/icons/icons';
+import { BranchIcon, FolderIcon } from '../ui/icons';
 import { useCurrentWorkspace } from '../projects/projects';
 
 /**
@@ -20,13 +20,13 @@ export default function ComposerStatus(props: { context?: JSX.Element }) {
               <Show when={c().workspace.branch}>
                 {(b) => (
                   <span class="flex min-w-0 items-center gap-1">
-                    <GitBranchIcon class="size-3.5 shrink-0" />
+                    <BranchIcon class="size-3.5 shrink-0" />
                     <span class="truncate font-mono">{b()}</span>
                   </span>
                 )}
               </Show>
               <span class="flex min-w-0 items-center gap-1">
-                <Folder3Icon class="size-3.5 shrink-0" />
+                <FolderIcon class="size-3.5 shrink-0" />
                 <span class="truncate">{c().project.name}</span>
               </span>
             </>
