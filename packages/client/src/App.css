@@ -925,23 +925,32 @@
 
 /* Pierre trees and diffs live in shadow roots; they read these variables. */
 .file-tree {
-  /* Opaque: sticky folder rows paint it over the rows scrolling under them. */
-  --trees-bg-override: var(--color-panel);
+  /* Opaque: sticky folder rows paint it over the rows scrolling under them.
+     The side panel sets what it sits on. */
+  --trees-bg-override: var(--side-bg, var(--color-bg));
   --trees-fg-override: var(--color-fg);
   --trees-fg-muted-override: var(--color-muted);
-  --trees-selected-bg-override: var(--color-active);
+  /* The sidebar's rows: a grey hover, a grey fill on the open one. */
+  --trees-bg-muted-override: var(--color-panel-hover);
+  --trees-selected-bg-override: var(--color-field);
+  --trees-selected-fg-override: var(--color-fg);
+  --trees-border-radius-override: var(--radius-lg);
   --trees-border-color-override: var(--color-line);
-  --trees-search-bg-override: var(--color-surface);
+  --trees-search-bg-override: var(--color-field);
+  --trees-input-bg-override: var(--color-field);
   --trees-font-family-override: var(--font-ui);
   --trees-font-size-override: var(--text-ui);
   /* Same gutters as the Git tab: boxes 8px in, row icons at 14px. */
   --trees-padding-inline-override: 8px;
   --trees-item-padding-x-override: 6px;
-  --trees-git-added-color-override: var(--color-running);
-  --trees-git-untracked-color-override: var(--color-running);
-  --trees-git-modified-color-override: var(--color-accent);
-  --trees-git-renamed-color-override: var(--color-accent);
-  --trees-git-deleted-color-override: var(--color-danger);
+  /* Only the status letter is colored (FileTree keeps names plain), and only
+     where it says something: a new or a deleted file, in the diff's colors.
+     Most changes are edits, so M stays grey. */
+  --trees-git-added-color-override: var(--color-added);
+  --trees-git-untracked-color-override: var(--color-added);
+  --trees-git-modified-color-override: var(--color-muted);
+  --trees-git-renamed-color-override: var(--color-muted);
+  --trees-git-deleted-color-override: var(--color-removed);
 }
 
 .code-view {

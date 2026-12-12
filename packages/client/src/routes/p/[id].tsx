@@ -7,7 +7,7 @@ import CommitView from '../../git/CommitView';
 import { commitFromSearch, sameCommit } from '../../git/git';
 import PullRequestBadge from '../../projects/PullRequestBadge';
 import TopBar from '../../app/TopBar';
-import WorkspaceOverview from '../../projects/WorkspaceOverview';
+import NewSession from '../../sessions/NewSession';
 import Empty from '../../ui/Empty';
 import { workspaceName } from '../../projects/projects';
 import { openFromSearch, sameOpen, workspaceHref } from '../../files/files';
@@ -38,10 +38,18 @@ export default function WorkspacePage(_props: RouteProps<'/p/:id'>) {
       {(c) => {
         const name = () => workspaceName(c().project, c().workspace.path);
         return (
-          <>
+          <Show
+            when={commit() || open()}
+            fallback={
+              <>
+                <Title>{name()}</Title>
+                <NewSession at={c().ref} />
+              </>
+            }
+          >
             <Title>
               {(commit()?.path ?? open()?.path)?.split('/').pop() ??
-                (commit() ? commit()!.hash.slice(0, 7) : name())}
+                commit()?.hash.slice(0, 7)}
             </Title>
             <TopBar>
               <h1 class="truncate font-semibold">{name()}</h1>
@@ -54,36 +62,21 @@ export default function WorkspacePage(_props: RouteProps<'/p/:id'>) {
                 {(pr) => <PullRequestBadge pr={pr()} />}
               </Show>
             </TopBar>
-            <Show when={commit()}>
-              {(o) => (
-                <div class="flex min-h-0 flex-1 flex-col border-t border-line">
-                  <CommitView workspace={c().ref} open={o()} />
-                </div>
-              )}
-            </Show>
-            <Show
-              when={!commit() && open()}
-              fallback={
-                <Show when={!commit()}>
-                  <WorkspaceOverview
-                    project={c().project}
-                    workspace={c().workspace}
-                    at={c().ref}
-                  />
-                </Show>
-              }
-            >
-              {(o) => (
-                <div class="flex min-h-0 flex-1 flex-col border-t border-line">
+            <div class="flex min-h-0 flex-1 flex-col border-t border-line">
+              <Show
+                when={commit()}
+                fallback={
                   <OpenFile
                     workspace={c()}
-                    open={o()}
+                    open={open()!}
                     href={(x) => workspaceHref(c().ref, x)}
                   />
-                </div>
-              )}
-            </Show>
-          </>
+                }
+              >
+                {(o) => <CommitView workspace={c().ref} open={o()} />}
+              </Show>
+            </div>
+          </Show>
         );
       }}
     </Show>
