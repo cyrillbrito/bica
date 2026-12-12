@@ -21,7 +21,7 @@ export default function NewSession(props: { at?: WorkspaceRef }) {
     <>
       <TopBar bare />
       <div class="chat-column flex flex-1 flex-col justify-center gap-6 pb-[15vh]">
-        <h1 class="text-center text-title-1-medium">{heading}</h1>
+        <h1 class="text-center text-display font-medium">{heading}</h1>
         <NewSessionForm at={props.at} />
       </div>
     </>

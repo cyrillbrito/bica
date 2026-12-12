@@ -78,10 +78,10 @@ function Row(props: { s: Schedule }) {
   return (
     <li class={[rowClass, 'items-start']}>
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span class="line-clamp-2 text-body-medium [overflow-wrap:anywhere]">
+        <span class="line-clamp-2 text-ui font-medium [overflow-wrap:anywhere]">
           {props.s.prompt}
         </span>
-        <span class="text-caption-1-regular text-muted [overflow-wrap:anywhere]">
+        <span class="text-meta text-muted [overflow-wrap:anywhere]">
           {repeat() ? timeWords(props.s.time) : momentWords(props.s.next ?? 0)}
           <Show when={props.s.next}>
             {(next) => (
@@ -132,7 +132,7 @@ function Where(props: { s: Schedule }) {
     </Show>
   );
   return (
-    <span class="truncate text-caption-1-regular text-muted">
+    <span class="truncate text-meta text-muted">
       <Show when={props.s.start} fallback={<>Comes back to {link()}</>}>
         {(start) => (
           <Show

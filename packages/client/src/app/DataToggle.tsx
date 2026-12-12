@@ -22,7 +22,7 @@ export default function DataToggle() {
   return (
     <Show when={enabled() && !hidden()}>
       <div
-        class="fixed right-3 bottom-[max(--spacing(3),env(safe-area-inset-bottom))] z-50 flex items-center gap-0.5 rounded-full border border-line bg-surface p-0.5 text-caption-1-regular shadow-menu"
+        class="fixed right-3 bottom-[max(--spacing(3),env(safe-area-inset-bottom))] z-50 flex items-center gap-0.5 rounded-full border border-line bg-surface p-0.5 text-meta shadow-menu"
         role="group"
         aria-label="Test data"
       >

@@ -98,7 +98,7 @@ export default function TopBar(props: {
           <SidebarButton />
         </Loading>
       </span>
-      <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-body-regular [&_h1]:truncate [&_h1]:text-body-medium">
+      <div class="flex min-w-0 flex-1 items-center gap-1 px-1 text-ui [&_h1]:truncate [&_h1]:text-ui [&_h1]:font-medium">
         {props.children}
       </div>
       <CallPill />

@@ -22,4 +22,4 @@ export const listClass =
 export const rowClass = 'flex min-w-0 gap-3 px-4 py-3';
 
 /** A small muted line under a list: when times fire, where files live. */
-export const noteClass = 'px-1 text-caption-1-regular text-muted';
+export const noteClass = 'px-1 text-meta text-muted';

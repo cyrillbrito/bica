@@ -4,7 +4,7 @@ import { definePlugin, defineRule } from '@oxlint/plugins';
 // families are removed there, so they would silently do nothing; raw sizes
 // would bypass the scale. Both fail here. See docs/UI.md, Tokens.
 const REMOVED =
-  /(?:^|[\s:'"`])(text-(?:xs|sm|base|lg|[2-9]?xl)|font-(?:sans|serif))(?=$|[\s'"`])/;
+  /(?:^|[\s:'"`])(text-(?:xs|sm|base|lg|[2-9]?xl|(?:body|caption|title|headline|display)-[\w-]+)|font-(?:sans|serif))(?=$|[\s'"`])/;
 const RAW = /(?:^|[\s:'"`])((?:text|font)-\[[^\]]*\])/;
 
 function check(context, node, value) {
@@ -28,7 +28,7 @@ const typeTokens = defineRule({
   meta: {
     messages: {
       removed:
-        '`{{cls}}` is not part of the type scale. Use text-meta, text-ui, text-code, text-read, text-display or font-ui, font-mono.',
+        '`{{cls}}` is not part of the type scale. Use text-meta, text-ui, text-code, text-read, text-title, text-display or font-ui, font-mono.',
       raw: '`{{cls}}` bypasses the type scale. Use a role token from App.css @theme.',
     },
   },

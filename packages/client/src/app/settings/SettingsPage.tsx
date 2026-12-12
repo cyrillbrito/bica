@@ -30,7 +30,7 @@ function SectionList() {
             ]}
           >
             {s.icon({})}
-            <span class="min-w-0 flex-1 truncate text-body-medium">
+            <span class="min-w-0 flex-1 truncate text-ui font-medium">
               {s.label}
             </span>
             <ChevronIcon class="text-faint" />

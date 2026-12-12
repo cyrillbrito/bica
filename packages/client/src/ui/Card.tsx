@@ -27,7 +27,7 @@ export function Card(props: {
         <header class="flex min-h-7 items-end gap-3">
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <Show when={props.title}>
-              <h2 class="text-body-medium">{props.title}</h2>
+              <h2 class="text-ui font-medium">{props.title}</h2>
             </Show>
             <Show when={props.description}>
               <p class="text-meta text-pretty text-muted">

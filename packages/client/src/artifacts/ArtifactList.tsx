@@ -43,11 +43,11 @@ export default function ArtifactList() {
                   'items-center transition-colors hover:bg-hover',
                 ]}
               >
-                <span class="min-w-0 flex-1 truncate text-body-medium">
+                <span class="min-w-0 flex-1 truncate text-ui font-medium">
                   {a().title}
                 </span>
                 <time
-                  class="shrink-0 text-caption-1-regular text-muted tabular-nums"
+                  class="shrink-0 text-meta text-muted tabular-nums"
                   datetime={new Date(a().updated).toISOString()}
                   title={clockTime(a().updated)}
                 >

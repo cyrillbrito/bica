@@ -147,7 +147,7 @@ function TopRow() {
 function SearchButton() {
   return (
     <button
-      class="flex h-9 w-full items-center gap-2 rounded-full bg-field p-2 text-left text-body-regular text-muted transition-colors hover:bg-line-strong/40 touch:h-11"
+      class="flex h-9 w-full items-center gap-2 rounded-full bg-field p-2 text-left text-ui text-muted transition-colors hover:bg-line-strong/40 touch:h-11"
       onClick={() => {
         closeDrawer();
         openPalette();
@@ -163,7 +163,7 @@ function SearchButton() {
 // BoardUI's nav rows. The page you're on gets a quiet grey fill, as in
 // Linear, so the sidebar doesn't compete with the page.
 const NAV =
-  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-body-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
+  'flex h-9 w-full items-center gap-2 rounded-card p-2 text-left text-ui font-medium text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11 [&>svg]:size-5 [&>svg]:shrink-0';
 
 function NavItem(props: {
   href?: string;
@@ -196,7 +196,7 @@ function NavItem(props: {
       {props.icon({})}
       <span class="flex-1 truncate">{props.label}</span>
       <Show when={props.count}>
-        <span class="rounded-sm bg-field px-1 py-px text-caption-1-medium text-muted tabular-nums">
+        <span class="rounded-sm bg-field px-1 py-px text-meta font-medium text-muted tabular-nums">
           {props.count}
         </span>
       </Show>
@@ -259,7 +259,7 @@ function MainNav() {
 
 function Heading(props: { label: string; end?: JSX.Element }) {
   return (
-    <div class="flex h-8 items-center px-2 text-body-medium text-muted">
+    <div class="flex h-8 items-center px-2 text-ui font-medium text-muted">
       <span class="flex-1">{props.label}</span>
       {props.end}
     </div>
@@ -274,7 +274,7 @@ function FoldHeading(props: {
 }) {
   return (
     <button
-      class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-body-medium text-muted transition-colors hover:text-fg touch:h-11"
+      class="group flex h-8 items-center gap-1 rounded-card px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg touch:h-11"
       aria-expanded={props.open ? 'true' : 'false'}
       onClick={() => props.onToggle()}
     >
@@ -293,7 +293,7 @@ function FoldHeading(props: {
 // A row in the tree, as in BoardUI's AI chat: muted until it's open, its
 // age in a small pill at the end, or what it needs from you.
 const TREE_ROW =
-  'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-body-regular text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11';
+  'flex h-8 w-full min-w-0 items-center gap-2 rounded-card px-2 text-left text-ui text-muted transition-colors hover:bg-panel-hover hover:text-fg aria-[current=page]:bg-field aria-[current=page]:text-fg touch:h-11';
 
 function TreeSession(props: { data: Data; session: SessionSummary }) {
   const s = () => props.session;
@@ -309,7 +309,7 @@ function TreeSession(props: { data: Data; session: SessionSummary }) {
     >
       <span
         dir="auto"
-        class={['flex-1 truncate', needsYou(status()) && 'text-body-medium']}
+        class={['flex-1 truncate', needsYou(status()) && 'text-ui font-medium']}
       >
         {s().title || 'New session'}
       </span>
@@ -420,7 +420,7 @@ function ProjectTree(props: {
         {...contextMenu(() => (main() ? menus.workspaceMenu(main()!) : []))}
       >
         <button
-          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-body-medium"
+          class="flex min-w-0 flex-1 items-center gap-2 self-stretch pl-2 text-left text-ui font-medium"
           aria-expanded={open() ? 'true' : 'false'}
           onClick={() =>
             setOpenProjects(

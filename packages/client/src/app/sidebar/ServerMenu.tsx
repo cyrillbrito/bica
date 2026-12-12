@@ -46,7 +46,7 @@ function Usage(props: { list: ProviderUsage[] }) {
     <Show
       when={accounts().length}
       fallback={
-        <p class="text-body-2-regular text-muted">
+        <p class="text-meta text-muted">
           Sign in to a plan to see its limits here.
         </p>
       }
@@ -54,7 +54,7 @@ function Usage(props: { list: ProviderUsage[] }) {
       <For each={accounts()} keyed={(u) => u.id}>
         {(u) => (
           <div class="flex flex-col gap-2.5">
-            <span class="-mb-0.5 flex min-w-0 items-center gap-1.5 text-caption-1-medium text-muted">
+            <span class="-mb-0.5 flex min-w-0 items-center gap-1.5 text-meta font-medium text-muted">
               <span class="truncate">{u().name}</span>
               <Show when={u().inUse && accounts().length > 1}>
                 <span class="shrink-0">· in use</span>
@@ -74,7 +74,7 @@ function Usage(props: { list: ProviderUsage[] }) {
                   label={
                     <>
                       {w().label}
-                      <span class="truncate text-body-2-regular text-muted">
+                      <span class="truncate text-meta text-muted">
                         <Show when={w().limited}> · at the limit</Show>
                         <Show when={w().resetsAt}>
                           {(at) => <> · resets in {timeUntil(at())}</>}
@@ -101,7 +101,7 @@ function MenuLink(props: {
   return (
     <a
       href={props.href}
-      class="flex h-8 items-center gap-2 rounded-lg px-2 text-body-regular text-muted transition-colors hover:bg-panel-hover hover:text-fg touch:h-11 [&>svg]:size-4"
+      class="flex h-8 items-center gap-2 rounded-lg px-2 text-ui text-muted transition-colors hover:bg-panel-hover hover:text-fg touch:h-11 [&>svg]:size-4"
       onClick={() => props.onClick()}
     >
       {props.icon({})}
@@ -140,8 +140,8 @@ export default function ServerMenu() {
           <Logo size={16} />
         </span>
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class="truncate text-body-medium">Bica</span>
-          <span class="truncate text-caption-1-regular text-muted">
+          <span class="truncate text-ui font-medium">Bica</span>
+          <span class="truncate text-meta text-muted">
             {location.hostname}
             <Loading>
               <Show when={limit()}>
@@ -167,7 +167,7 @@ export default function ServerMenu() {
         card="gap-3 p-3"
         onToggle={setOpen}
       >
-        <h2 class="text-body-medium text-fg">Bica on {location.hostname}</h2>
+        <h2 class="text-ui font-medium text-fg">Bica on {location.hostname}</h2>
         <Loading>
           <Usage list={usage() ?? []} />
         </Loading>

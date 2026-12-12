@@ -12,7 +12,7 @@ import { useCurrentWorkspace } from '../projects/projects';
 export default function ComposerStatus(props: { context?: JSX.Element }) {
   const current = useCurrentWorkspace();
   return (
-    <div class="flex h-8 items-center gap-3 px-2 text-caption-1-regular text-muted">
+    <div class="flex h-8 items-center gap-3 px-2 text-meta text-muted">
       <Loading>
         <Show when={current()}>
           {(c) => (

@@ -68,7 +68,7 @@ export default function ProposalList() {
       <For each={sections()} keyed={(s) => s.key}>
         {(s) => (
           <section class="flex flex-col gap-2">
-            <h2 class="flex items-center gap-1.5 px-1 text-caption-1-medium text-muted">
+            <h2 class="flex items-center gap-1.5 px-1 text-meta font-medium text-muted">
               <span class="truncate">{s().name}</span>
               <span class="font-normal tabular-nums">{s().list.length}</span>
             </h2>
@@ -90,12 +90,12 @@ function Row(props: { p: DreamProposal }) {
       <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <a
           href={proposalHref(props.p.id)}
-          class="text-body-medium [overflow-wrap:anywhere] hover:underline hover:decoration-line-strong hover:underline-offset-2"
+          class="text-ui font-medium [overflow-wrap:anywhere] hover:underline hover:decoration-line-strong hover:underline-offset-2"
         >
           {props.p.message}
         </a>
         <Show when={props.p.why}>
-          <span class="line-clamp-3 text-body-regular text-muted [overflow-wrap:anywhere]">
+          <span class="line-clamp-3 text-ui text-muted [overflow-wrap:anywhere]">
             {props.p.why}
           </span>
         </Show>

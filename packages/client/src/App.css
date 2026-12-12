@@ -192,32 +192,12 @@
      inputs, which must be 16px or iOS zooms. */
   --text-read: 16px;
   --text-read--line-height: 1.65;
-  /* One big number or one page title per screen. */
-  --text-display: 22px;
-  --text-display--line-height: 1.25;
-  --text-title-1-medium: 24px;
-  --text-title-1-medium--line-height: 30px;
-  --text-title-1-medium--font-weight: 500;
-  --text-title-2-medium: 20px;
-  --text-title-2-medium--line-height: 26px;
-  --text-title-2-medium--font-weight: 500;
-  --text-body-regular: 14px;
-  --text-body-regular--line-height: 20px;
-  --text-body-regular--font-weight: 400;
-  --text-body-medium: 14px;
-  --text-body-medium--line-height: 20px;
-  --text-body-medium--font-weight: 500;
-  --text-body-2-regular: 13px;
-  --text-body-2-regular--line-height: 18px;
-  --text-body-2-regular--font-weight: 400;
-  --text-caption-1-regular: 12px;
-  --text-caption-1-regular--line-height: 16px;
-  --text-caption-1-regular--letter-spacing: 0.15px;
-  --text-caption-1-regular--font-weight: 400;
-  --text-caption-1-medium: 12px;
-  --text-caption-1-medium--line-height: 16px;
-  --text-caption-1-medium--letter-spacing: 0.15px;
-  --text-caption-1-medium--font-weight: 500;
+  /* A page's title, in its header. */
+  --text-title: 20px;
+  --text-title--line-height: 26px;
+  /* One big number or greeting per screen. */
+  --text-display: 24px;
+  --text-display--line-height: 30px;
 
   /* A halo swelling and fading around a dot that waits on you (a session
      asking a question), after affectUI's Agent Inbox. */

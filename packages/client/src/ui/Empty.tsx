@@ -19,7 +19,7 @@ export default function Empty(props: {
   return (
     <div
       class={[
-        'grid flex-1 place-items-center p-6 text-center text-body-regular text-muted',
+        'grid flex-1 place-items-center p-6 text-center text-ui text-muted',
         props.class,
       ]}
     >
@@ -38,7 +38,7 @@ export default function Empty(props: {
             </span>
           </Show>
           <Show when={props.title}>
-            <p class="text-body-medium text-fg">{props.title}</p>
+            <p class="text-ui font-medium text-fg">{props.title}</p>
           </Show>
           <div class="text-pretty">{props.children}</div>
           <Show when={props.action}>
