@@ -146,3 +146,19 @@ test('a new worktree starts without waiting on an origin that never answers or w
   silent.stop();
   await signIn.stop();
 }, 30_000);
+
+test('removing a project archives its sessions and leaves its folder on disk', async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'bakery');
+  const session = await newSession(tab, ref, 'Bake bread');
+
+  await tab.request('project.remove', { id: ref.projectId });
+
+  const projects = await tab
+    .watch('projects', {})
+    .until((l) => !l.some((p) => p.id === ref.projectId));
+  expect(projects.some((p) => p.path === ref.cwd)).toBe(false);
+  const sessions = await tab.watch('sessions', {}).until(() => true);
+  expect(sessions.find((s) => s.id === session.id)?.archivedAt).toBeTruthy();
+  expect(existsSync(ref.cwd)).toBe(true);
+}, 20_000);

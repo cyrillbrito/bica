@@ -3,10 +3,15 @@ import { useLocation, useNavigate } from '@solidjs/router';
 import type { SessionSummary } from '@bica/shared/protocol';
 import { openInEditor, workspaceHref } from '../../files/files';
 import { openEditProject } from '../../projects/EditProject';
-import { CHATS_ID, type Target } from '../../projects/projects';
+import {
+  CHATS_ID,
+  removeProject as forget,
+  type Target,
+} from '../../projects/projects';
 import { removeWorktreeAsking } from '../../projects/remove';
 import { menuItem, useSessionActions } from '../../sessions/actions';
-import { isWorkspacePage, paths } from '../../router';
+import { isWorkspacePage, pageOf, paths } from '../../router';
+import { toast } from '@bica/ui/toast/Toast';
 import { copyText } from '@bica/ui/clipboard/clipboard';
 import type { MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import {
@@ -50,6 +55,28 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
     if (!(await removeWorktreeAsking(projectId, cwd!, label))) return;
     // Any file open or panel tab picked there is in the query too.
     if (isWorkspacePage(location, projectId, cwd!)) navigate(paths());
+  };
+
+  const removeProject = async (g: Group) => {
+    const id = g.projectKey;
+    const name = g.projectName;
+    if (
+      !(await confirmAction({
+        title: `Remove ${name}?`,
+        message:
+          'Its open sessions are archived and its terminals closed. Its folder and worktrees stay on disk, and adding the folder again brings it back.',
+        action: 'Remove',
+      }))
+    )
+      return;
+    try {
+      await forget(id);
+      toast.success(`Removed ${name}`);
+      const page = pageOf(location);
+      if (page.kind === 'p' && page.projectId === id) navigate(paths());
+    } catch (e) {
+      toast.error(e);
+    }
   };
 
   // Open in new tab and Copy session ID after a line: they leave Bica.
@@ -130,6 +157,16 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
             label: 'Remove worktree',
             icon: <DeleteIcon />,
             onSelect: () => void removeWorkspace(g),
+          },
+        ] satisfies MenuEntry[])
+      : []),
+    ...(g.target && !g.worktree && !g.bot && g.projectKey !== CHATS_ID
+      ? ([
+          'separator',
+          {
+            label: 'Remove project',
+            icon: <DeleteIcon />,
+            onSelect: () => void removeProject(g),
           },
         ] satisfies MenuEntry[])
       : []),

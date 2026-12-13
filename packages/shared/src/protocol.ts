@@ -751,6 +751,8 @@ export interface Calls {
   // Project ids in their new sidebar order; ids left out keep their place after.
   'project.reorder': { args: { ids: string[] }; result: null };
   'project.update': { args: { id: string } & ProjectEdit; result: null };
+  // Archives its open sessions and closes its terminals; the folder stays.
+  'project.remove': { args: { id: string }; result: null };
   // Pins replace the pin of the same item, so a pin keeps its latest view.
   'pin.add': { args: WorkspaceItem; result: null };
   'pin.remove': { args: WorkspaceItem; result: null };

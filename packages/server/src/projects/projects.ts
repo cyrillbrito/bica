@@ -213,6 +213,16 @@ export async function updateProject(id: string, edit: ProjectEdit) {
   await projects.refresh();
 }
 
+/** Drops a project from the list; its folder stays on disk. */
+export async function forgetProject(id: string) {
+  await file.update((list) => {
+    const i = list.findIndex((p) => p.id === id);
+    if (i < 0) throw new Error(`No project ${id}`);
+    list.splice(i, 1);
+  });
+  await projects.refresh();
+}
+
 /** Folders inside `path` (home by default), for picking a project. */
 export async function listDirs(path?: string): Promise<DirListing> {
   const dir = await realpath(path || homedir());

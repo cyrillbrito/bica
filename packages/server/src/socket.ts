@@ -16,7 +16,7 @@ import {
   type WorkspaceRef,
 } from '@bica/shared/protocol';
 import { archive, markSeen, rename } from './sessions/meta';
-import { removeWorktree } from './projects/worktrees';
+import { removeProject, removeWorktree } from './projects/worktrees';
 import {
   pruneContext,
   compact,
@@ -173,6 +173,7 @@ const calls: Handlers = {
   'project.add': async ({ path }) => addProject(path),
   'project.reorder': async ({ ids }) => reorderProjects(ids),
   'project.update': async ({ id, ...edit }) => updateProject(id, edit),
+  'project.remove': async ({ id }) => removeProject(id).then(() => null),
   'pin.add': async (item) => addPin(item).then(() => null),
   'pin.remove': async (item) => removePin(item).then(() => null),
   'worktree.cleanUp': async (args) =>

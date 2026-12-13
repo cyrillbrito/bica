@@ -26,6 +26,10 @@ export function updateProject(id: string, edit: ProjectEdit) {
   return request('project.update', { id, ...edit });
 }
 
+export function removeProject(id: string) {
+  return request('project.remove', { id });
+}
+
 export function listDirs(path?: string) {
   return request('fs.dirs', { path });
 }

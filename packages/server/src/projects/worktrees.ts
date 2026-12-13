@@ -10,7 +10,14 @@ import { closeRexSessions } from '../terminals/terminals';
 import { track } from '../telemetry/telemetry';
 import { copyIgnored } from './copy-ignored';
 import { moveToTrash } from './trash';
-import { getProject, refreshProjects, slugify } from './projects';
+import { isBusy } from '@bica/shared/status';
+import {
+  CHATS_ID,
+  forgetProject,
+  getProject,
+  refreshProjects,
+  slugify,
+} from './projects';
 
 /**
  * A new worktree for a session: its own branch from the freshly fetched
@@ -115,6 +122,25 @@ export async function removeWorktree(
   await refreshProjects();
   track('worktree_remove', { is_forced: force });
   return null;
+}
+
+/**
+ * Takes a project out of Bica: archives its open sessions and closes its
+ * terminals. Its folder and worktrees stay on disk, so adding the folder
+ * again brings it back.
+ */
+export async function removeProject(id: string) {
+  const project = await getProject(id);
+  if (project.id === CHATS_ID || project.bot)
+    throw new Error(`${project.name} can't be removed`);
+  const open = (await listSessions()).filter(
+    (s) => s.projectId === id && !s.archivedAt,
+  );
+  if (open.some((s) => isBusy(s.status)))
+    throw new Error(`A session in ${project.name} is still running`);
+  for (const s of open) await archive(s.id, true);
+  for (const w of project.workspaces) await closeRexSessions(w.path);
+  await forgetProject(id);
 }
 
 /**

@@ -17,6 +17,10 @@ Add project, the + beside the sidebar's Projects heading or in ⌘K, opens a fol
 
 Edit project, in a project's menu in the sidebar or on its name, renames it. The sidebar and pickers show the new name, and the folder stays where it is.
 
+## Removing a project
+
+Remove project, in the same menu, takes a project out of Bica after asking. Its open sessions are archived and its terminals closed, while its folder and worktrees stay on disk. It refuses while one of its sessions runs. Adding the folder again brings the project back as a new one. Chats and bot workspaces can't be removed.
+
 ## Where a session starts
 
 Under the home page's composer, the project menu lists projects, the ones used last first, then a new chat and adding a project. Beside it, the workspace picker searches Main folder, existing worktrees, and New worktree. Each visit starts on Main folder. To continue in an existing worktree, click its line in the sidebar, which opens the same page with it picked, or use ⌘K's New session in….
