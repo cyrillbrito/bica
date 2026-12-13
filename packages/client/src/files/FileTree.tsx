@@ -84,12 +84,13 @@ export default function FileTree(props: {
     const el = e.target as HTMLElement;
     if (el.matches?.('[data-file-tree-virtualized-scroll]')) top = el.scrollTop;
   };
-  const save = (t: Tree) => {
-    if (!key) return;
-    const open = [...new Set(shown.split('\n').flatMap(folders))].filter((f) =>
+  const openFolders = (t: Tree) =>
+    [...new Set(shown.split('\n').flatMap(folders))].filter((f) =>
       (t.getItem(f) as { isExpanded?: () => boolean })?.isExpanded?.(),
     );
-    leftAt.set(key, { expanded: open, top });
+  const save = (t: Tree) => {
+    if (!key) return;
+    leftAt.set(key, { expanded: openFolders(t), top });
   };
   // The folders to open: the remembered ones, and the open file's.
   const recall = () => {
@@ -242,8 +243,10 @@ export default function FileTree(props: {
       void untrack(create);
     },
   );
-  // The panel keeps one tree across workspaces: a new one swaps in the
-  // folders it was left with.
+  // Files come and go as agents work, and Pierre's reset sets every folder
+  // back to how the tree began, so each reset says which stay open. The panel
+  // also keeps one tree across workspaces: a new one swaps in the folders it
+  // was left with.
   createEffect(
     () => ({ paths: props.paths, remember: props.remember, fit: props.fit }),
     ({ paths, remember, fit }) => {
@@ -251,20 +254,17 @@ export default function FileTree(props: {
       const moved = !flat && !fit && remember !== key;
       if (!tree || (joined === shown && !moved)) return;
       const t = tree;
-      if (moved) save(t);
-      shown = joined;
-      index(paths);
       untrack(() => {
-        const remembered = moved ? recall() : undefined;
-        t.resetPaths(
-          paths.map(out),
-          fit
-            ? { initialExpandedPaths: expanded(t) }
-            : moved
-              ? { initialExpandedPaths: remembered ?? expanded() }
-              : undefined,
-        );
-        if (moved) scrollBack(t);
+        if (moved) save(t);
+        const open = fit
+          ? expanded(t)
+          : moved
+            ? (recall() ?? expanded())
+            : openFolders(t);
+        shown = joined;
+        index(paths);
+        t.resetPaths(paths.map(out), { initialExpandedPaths: open });
+        if (!fit) scrollBack(t);
       });
     },
   );
