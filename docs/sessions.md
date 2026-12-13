@@ -80,3 +80,5 @@ A session's row menu in the sidebar, ⌘K's This session group, and the ⋯ menu
 ## Archiving
 
 Archive takes a session out of the sidebar, where ⌘K still finds it, and unarchive brings it back, as does sending it a prompt. Nothing is deleted. The toast after archiving has an Undo button, which unarchives the same sessions; terminals closed with them stay closed, and detached child sessions stay detached. You can't archive a running session, but an agent can, and it goes once its turn ends. Archiving a parent asks which of its child sessions go with it, none by default, and detaches the rest ([orchestration](./orchestration.md)). Archiving a worktree's last open session offers to remove the worktree instead of Undo ([projects](./projects.md#worktrees)).
+
+Sessions picked in the sidebar with ⌘ or shift click archive or unarchive together ([projects](./projects.md)). Archiving them asks nothing: running ones are skipped and the toast says how many, child sessions left out are detached, and terminals they lead close.

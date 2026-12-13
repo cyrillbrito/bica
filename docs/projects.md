@@ -53,6 +53,7 @@ The sidebar starts with your [bots](./bots.md), then groups sessions by project 
 - A project starts folded, so a long list stays short, and opens itself while you're in one of its sessions, terminals, or pins. Folded, a dot says one of its sessions needs you, in blue, or runs, in green.
 - A branch says "detached" when its HEAD is, and "folder removed" when its folder is gone but sessions remain.
 - Archived sessions leave the tree. An open project ends in a quiet Archived row with their count, which unfolds them newest first, ten at a time; each opens its session, and its menu has Unarchive. ⌘K finds them too.
+- ⌘ click picks several sessions and shift click a range of the rows in view, open or archived but not both in one range. While two or more are picked, a bar above the account card counts them, with Archive and Unarchive, and the menu of a picked row offers the same ([archiving](./sessions.md#archiving)). Esc or a plain click clears them. The code is in `packages/client/src/app/sidebar/selection.tsx`.
 
 ## Safety
 

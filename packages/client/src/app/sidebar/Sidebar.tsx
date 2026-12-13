@@ -44,6 +44,7 @@ import { stored } from '../../ui/stored';
 import { openPalette } from '../palette/CommandPalette';
 import { bySection, workspaceGroups, type Group } from './groups';
 import { createSidebarMenus } from './menus';
+import { createSelection } from './selection';
 import ServerMenu from './ServerMenu';
 import {
   PlusIcon,
@@ -62,6 +63,8 @@ import {
   MoonIcon,
   DeleteIcon,
   ArchiveIcon,
+  CloseIcon,
+  RestoreIcon,
   CommitIcon,
   CopyIcon,
   DiffIcon,
@@ -176,6 +179,7 @@ function createSidebarData() {
     botWorkspace,
     archivedIn: (projectId: string) => archived().get(projectId) ?? [],
     whereOf: (s: SessionSummary) => whereOf(projects(), s),
+    selection: createSelection({ sessions, isOpen }),
   };
 }
 type Data = ReturnType<typeof createSidebarData>;
@@ -423,6 +427,30 @@ function Slot(props: { children: JSX.Element }) {
   );
 }
 
+// A session picked with ⌘ or shift click, see selection.tsx.
+const SELECTED = 'bg-accent/15! hover:bg-accent/20!';
+
+/**
+ * A session link's clicks and menu: a plain click opens it, ⌘ or shift
+ * picks it, and the menu of a picked row acts on all of them.
+ */
+function pickable(
+  data: Data,
+  s: () => SessionSummary,
+  menu: (s: SessionSummary) => MenuEntry[],
+) {
+  return {
+    'data-session-row': s().id,
+    'data-archived': String(!!s().archivedAt),
+    // Shift would also select the text it passes over.
+    onMouseDown: (e: MouseEvent) => e.shiftKey && e.preventDefault(),
+    onClick: (e: MouseEvent) => {
+      if (!data.selection.click(e, s())) closeDrawer();
+    },
+    ...contextMenu(() => data.selection.menuFor(s()) ?? menu(s())),
+  };
+}
+
 // The session whose title is being edited in place, by the menu's Rename
 // or a double-click. One at a time, across both sidebars.
 const [renaming, setRenaming] = createSignal<string | null>(null, {
@@ -457,10 +485,14 @@ function TreeSession(props: {
       <a
         href={paths.s(s().id)()}
         aria-current={props.data.isOpen(s()) ? 'page' : undefined}
-        class={[LEAF_ROW, INDENT[props.depth], 'context-target']}
-        onClick={closeDrawer}
+        class={[
+          LEAF_ROW,
+          INDENT[props.depth],
+          'context-target',
+          props.data.selection.isSelected(s().id) && SELECTED,
+        ]}
         onDblClick={() => setRenaming(s().id)}
-        {...contextMenu(() => menus.sessionMenu(s()))}
+        {...pickable(props.data, s, menus.sessionMenu)}
       >
         <Slot>
           <StatusDot status={status()} />
@@ -788,10 +820,10 @@ function ArchivedList(props: { data: Data; projectKey: string }) {
                   LEAF_ROW,
                   INDENT[2],
                   'context-target text-muted! hover:text-fg! aria-[current=page]:text-fg!',
+                  props.data.selection.isSelected(s().id) && SELECTED,
                 ]}
                 title={props.data.whereOf(s())}
-                onClick={closeDrawer}
-                {...contextMenu(() => menus.sessionMenu(s()))}
+                {...pickable(props.data, s, menus.sessionMenu)}
               >
                 <span dir="auto" class="flex-1 truncate">
                   {s().title || 'New session'}
@@ -951,6 +983,38 @@ function BotList(props: { data: Data }) {
   );
 }
 
+// While several sessions are picked: how many, and what to do with them.
+function SelectionBar(props: { data: Data }) {
+  return (
+    <Show when={props.data.selection.selected().length > 1}>
+      <div class="flex h-10 shrink-0 items-center gap-1 border-t border-line pr-2 pl-5">
+        <span class="flex-1 text-ui text-muted tabular-nums">
+          {props.data.selection.selected().length} selected
+        </span>
+        <Show when={props.data.selection.canArchive()}>
+          <ToolButton
+            icon={ArchiveIcon}
+            label="Archive selected"
+            onClick={() => void props.data.selection.archive()}
+          />
+        </Show>
+        <Show when={props.data.selection.canUnarchive()}>
+          <ToolButton
+            icon={RestoreIcon}
+            label="Unarchive selected"
+            onClick={() => void props.data.selection.unarchive()}
+          />
+        </Show>
+        <ToolButton
+          icon={CloseIcon}
+          label="Clear selection (Esc)"
+          onClick={props.data.selection.clear}
+        />
+      </div>
+    </Show>
+  );
+}
+
 function Footer() {
   return (
     <div class="shrink-0 px-3 pt-2 pb-[max(--spacing(3),env(safe-area-inset-bottom))]">
@@ -1013,6 +1077,12 @@ export default function Sidebar() {
         'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pl-[env(safe-area-inset-left)]',
       ]}
       aria-label="Sessions"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && data.selection.ids().length) {
+          e.stopPropagation();
+          data.selection.clear();
+        }
+      }}
     >
       <TopRow />
       <Show when={!inSettings()} fallback={<SettingsNav data={data} />}>
@@ -1032,6 +1102,7 @@ export default function Sidebar() {
           </div>
         </div>
       </Show>
+      <SelectionBar data={data} />
       <Footer />
     </nav>
   );
