@@ -161,6 +161,15 @@ function createSidebarData() {
     groups().find(
       (g) => g.bot && g.projectKey === b.id && g.path === b.workspace,
     );
+  // What runs in a bot's workspace, listed under its row: the projects
+  // leave bots out, so nothing started there is lost.
+  const botGroups = (b: Bot) =>
+    groups().filter(
+      (g) =>
+        g.bot &&
+        g.projectKey === b.id &&
+        (g.sessions.length || g.terminals.length || g.items.length),
+    );
   return {
     sessions,
     projects,
@@ -177,6 +186,7 @@ function createSidebarData() {
     },
     botSession,
     botWorkspace,
+    botGroups,
     archivedIn: (projectId: string) => archived().get(projectId) ?? [],
     whereOf: (s: SessionSummary) => whereOf(projects(), s),
     selection: createSelection({ sessions, isOpen }),
@@ -908,7 +918,15 @@ function BotList(props: { data: Data }) {
       for (const b of props.data.bots())
         rows.push({
           b,
-          need: Number(needsYou(statusOf(b))),
+          // A session in its workspace that waits keeps the bot in view.
+          need: Number(
+            needsYou(statusOf(b)) ||
+              props.data
+                .botGroups(b)
+                .some((g) =>
+                  g.sessions.some((s) => needsYou(props.data.statusOf(s))),
+                ),
+          ),
           at: sessionOf(b)?.updatedAt ?? 0,
         });
       rows.sort((x, y) => y.need - x.need || y.at - x.at);
@@ -937,35 +955,46 @@ function BotList(props: { data: Data }) {
         <Show when={botsOpen()}>
           <For each={shown()} keyed={(b) => b.id}>
             {(b) => (
-              <div
-                class={[
-                  'group context-target flex items-center rounded-lg pr-1 transition-colors hover:bg-hover',
-                  isOpen(b()) && 'bg-active',
-                ]}
-                {...contextMenu(() => menu(b()))}
-              >
-                <a
-                  href={paths.b(b().id)()}
-                  class="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left text-ui text-fg touch:h-11"
-                  aria-current={isOpen(b()) ? 'page' : undefined}
-                  onClick={closeDrawer}
+              <>
+                <div
+                  class={[
+                    'group context-target flex items-center rounded-lg pr-1 transition-colors hover:bg-hover',
+                    isOpen(b()) && 'bg-active',
+                  ]}
+                  {...contextMenu(() => menu(b()))}
                 >
-                  <BotMark bot={b()} />
-                  <span class="flex-1 truncate">{b().name}</span>
-                  <Show when={statusOf(b()) !== 'idle'}>
-                    <StatusDot status={statusOf(b())} />
-                  </Show>
-                </a>
-                <ToolButton
-                  icon={PlusIcon}
-                  label={`New session in ${b().name}'s workspace`}
-                  class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
-                  onClick={() => {
-                    closeDrawer();
-                    menus.newSession(target(b()));
-                  }}
-                />
-              </div>
+                  <a
+                    href={paths.b(b().id)()}
+                    class="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left text-ui text-fg touch:h-11"
+                    aria-current={isOpen(b()) ? 'page' : undefined}
+                    onClick={closeDrawer}
+                  >
+                    <BotMark bot={b()} />
+                    <span class="flex-1 truncate">{b().name}</span>
+                    <Show when={statusOf(b()) !== 'idle'}>
+                      <StatusDot status={statusOf(b())} />
+                    </Show>
+                  </a>
+                  <ToolButton
+                    icon={PlusIcon}
+                    label={`New session in ${b().name}'s workspace`}
+                    class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
+                    onClick={() => {
+                      closeDrawer();
+                      menus.newSession(target(b()));
+                    }}
+                  />
+                </div>
+                <For each={props.data.botGroups(b())} keyed={(g) => g.key}>
+                  {(g) => (
+                    <WorkspaceTree
+                      data={props.data}
+                      group={g()}
+                      named={props.data.botGroups(b()).length > 1}
+                    />
+                  )}
+                </For>
+              </>
             )}
           </For>
           <Show when={hidden() > 0}>

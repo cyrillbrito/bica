@@ -16,7 +16,7 @@ Bots live in `bots.json` in the data folder, in sidebar order, read every time, 
 
 ## Its session
 
-Each bot has a row at the top of the sidebar with its mark, name, and its session's status when it isn't idle. The Bots heading folds, and past five bots the rest wait under "N more" ([layout.md](./layout.md)). The row opens the bot's session, starting it in its home the first time, and stays highlighted while that session is open. The row's + starts a session in its workspace, and its menu has Open, the workspace's usual actions, Edit bot, and Delete bot. ⌘K lists each bot by its name or "bot".
+Each bot has a row at the top of the sidebar with its mark, name, and its session's status when it isn't idle, and the open sessions and terminals in its workspace below it. The Bots heading folds, and past five bots the rest wait under "N more" ([layout.md](./layout.md)). The row opens the bot's session, starting it in its home the first time, and stays highlighted while that session is open. The row's + starts a session in its workspace, and its menu has Open, the workspace's usual actions, Edit bot, and Delete bot. ⌘K lists each bot by its name or "bot".
 
 The bot's session opens on the normal session page ([sessions.md](./sessions.md)), with the context chip, the model picker, the composer, and a [voice call](./voice.md) button. The top bar shows the bot's mark and name instead of a title. A few things differ:
 
@@ -93,7 +93,7 @@ On a [voice call](./voice.md), what it says after a note is spoken too, so you h
 
 ## Its workspace
 
-Bica lists each bot's workspace as a project under the bot's id, so sessions there get terminals, the side panel, and voice like any other. The sidebar never lists them with your projects: the bot's Watching strip lists the ones it started or watches. The project picker and ⌘K's New session in… call the folder "Ada's workspace", after the bot's name. A bot's workspace has no worktrees: code work goes to a real project's worktree. Sessions it starts in a project show in that project, with the usual parent link. A session started without a folder by one of the bot's child sessions stays in the workspace too.
+Bica lists each bot's workspace as a project under the bot's id, so sessions there get terminals, the side panel, and voice like any other. In the sidebar they sit under the bot's row with the workspace's terminals and kept files, never with your projects, so a session there with no parent, such as one you started with the row's +, still has a place. A bot with one waiting on you stays among the five shown. The project picker and ⌘K's New session in… call the folder "Ada's workspace", after the bot's name. A bot's workspace has no worktrees: code work goes to a real project's worktree. Sessions it starts in a project show in that project, with the usual parent link. A session started without a folder by one of the bot's child sessions stays in the workspace too.
 
 ## Deleting one
 

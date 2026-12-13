@@ -3,7 +3,7 @@
 Every page has three parts: the sidebar on the left, the page itself in the centre, and the side panel on the right.
 
 - The sidebar starts with search and New session, then your [bots](./bots.md), then your projects with their workspaces and each workspace's sessions ([projects.md](./projects.md)). The Bica menu sits at its foot.
-- Bots fold under their heading, as a project does. It lists at most five, the ones that need you first and then the ones that ran last, plus the one you're in; "N more" lists the rest.
+- Bots fold under their heading, as a project does. Each lists the sessions and terminals in its workspace below it. It lists at most five bots, the ones that need you first and then the ones that ran last, plus the one you're in; "N more" lists the rest.
 - Dreams joins them while a dream's proposal waits for review, with how many ([dreams.md](./dreams.md)).
 - Schedules and Artifacts join New session once you have a schedule or an artifact, so a new install starts with less to read. Until then, ⌘K reaches both ([command-palette.md](./command-palette.md)).
 - The Bica menu names the server the page talks to and the plan account in use. A ring beside it shows the tightest limit of that account: grey, then warn from 80%, and danger at the limit. Each opens its own panel, upward: the Bica menu holds Settings, Providers, and Server, and the ring lists every limit of every plan account and when each resets.
