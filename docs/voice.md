@@ -2,7 +2,7 @@
 
 A voice call lets you talk to a session. The sound-wave button in the send spot starts one while nothing is typed, as in ChatGPT, and on the home page it starts a new session with a call on it. While the agent works, stop takes the spot and the call button sits beside it.
 
-During the call, the composer becomes the call panel: a level meter, what you are saying, the model picker, mute, and a red end button. Your words stay in the panel until their line is saved, as a typed prompt stays in the composer until sent. The voice's replies show in the transcript as they are spoken, under a Voice call heading, while the panel says "Speaking".
+During the call, the composer becomes the call panel: a level meter, what you are saying, the photo and share buttons, the model picker, mute, and a red end button. Your words stay in the panel until their line is saved, as a typed prompt stays in the composer until sent. The voice's replies show in the transcript as they are spoken, under a Voice call heading, while the panel says "Speaking".
 
 The call goes on when you leave its session's page. Every other page's top bar then shows the call pill: the level meter, the session's title, mute, and end. The pill opens the session, and on a phone it drops the title. A call that fails while you are away shows its error there until you close it.
 
@@ -15,7 +15,7 @@ A call has the mic, so other sessions can't start a second call or dictate while
      ◀─speech──                     ◀── result ───             ◀─ reply ──
 ```
 
-GPT-Live is only the voice, speaking with the voice picked in ChatGPT's settings, as in Codex. It listens, talks, can be interrupted, and decides when something needs the agent. The session does the work with its own model and tools. Handoffs arrive as ordinary prompts, so everything stays in the transcript, and they act as typed ones: they bring an archived session back, and they end the agent's wait in `terminal_read`.
+GPT-Live is only the voice, speaking with the voice picked in ChatGPT's settings, as in Codex. On the ChatGPT route OpenAI picks which GPT-Live model answers: the route takes any model name and reports none back. It listens, talks, can be interrupted, and decides when something needs the agent. The session does the work with its own model and tools. Handoffs arrive as ordinary prompts, so everything stays in the transcript, and they act as typed ones: they bring an archived session back, and they end the agent's wait in `terminal_read`.
 
 ### Handoffs
 
@@ -36,7 +36,13 @@ GPT-Live is only the voice, speaking with the voice picked in ChatGPT's settings
 
 The photo button in the call panel adds photos, and on a phone it can open the camera. The voice can't see them, so they wait on the server and go with the next handoff: take a picture, then ask "what's wrong with this?". If you say nothing for a few seconds, they go to the agent on their own, and its reply comes back as an update. The call panel says "Sending the photo to the agent…" until the photo has gone, as `pi-live-codex` keeps its attached badge, so a photo never looks handled while it waits.
 
+### Sharing the screen or camera
+
+The share button shares your screen, or on a phone the camera, and a small preview in the call panel shows what is shared. The voice can't see it: the ChatGPT route accepts a video track, but its model never read a word from one in testing. So, like photos, what you share goes to the agent. As you talk, the browser takes a frame at most every few seconds, and only when the picture changed, and the newest one goes with the next handoff, labelled as what was on screen while you said it. "Why is this red?" reaches the agent with the screen it's about. Frames never go alone, and stopping the share drops the one waiting. The voice is told quietly when sharing starts and stops, so it hands off questions about the screen instead of guessing.
+
 ### When the call ends
+
+A call nobody speaks in for 10 minutes while nothing runs was forgotten, and Bica hangs it up, since an open call spends the plan's voice allowance. When the call ends on the server's side, from that hang-up, OpenAI's 2-hour limit, or OpenAI dropping it, the call panel or the pill says why until you close it.
 
 What was said after the last handoff goes into the session's context without starting a run, as Codex keeps a call's last words. The agent reads them with your next prompt, so a closing "and clean up the branch after" isn't lost. A run of their own would mostly answer "thanks, bye". The transcript shows them once, in the call. Photos still waiting go to the agent with those words and start a run, since they ask it to look.
 
@@ -72,7 +78,7 @@ On a phone, the mic button in the composer records until you tap its check, then
 
 ## Sign-in
 
-Calls and dictation need the OpenAI Codex (legacy) provider in Settings → Providers ([models.md](./models.md#providers)). Settings → General → Voice calls always shows, so voice can be found: without the sign-in it says what to connect, and with it, it holds a switch that turns calls and dictation off, the voice, and the instructions. The voice list is Codex's, since there's no call that lists them, and Same as ChatGPT sends none, so the voice picked in ChatGPT speaks. Without the sign-in or with voice off, the call and dictate buttons don't show, and the empty composer's send spot is a faded send. The newer Sign in with ChatGPT under OpenAI only covers chat models, so it doesn't work for them. Both run on the plan, the way the `pi-live-codex` extension and Codex Desktop do. That route is unofficial and may break.
+Calls and dictation need the OpenAI Codex (legacy) provider in Settings → Providers ([models.md](./models.md#providers)). Settings → General → Voice calls always shows, so voice can be found: without the sign-in it says what to connect, and with it, it holds a switch that turns calls and dictation off, the voice, and the instructions. The voice list is Codex's, since there's no call that lists them, less the few the route refuses, and Same as ChatGPT sends none, so the voice picked in ChatGPT speaks. The API's GPT-Live settings for reply eagerness and standby end the call on this route, so pace stays in the instructions. Without the sign-in or with voice off, the call and dictate buttons don't show, and the empty composer's send spot is a faded send. The newer Sign in with ChatGPT under OpenAI only covers chat models, so it doesn't work for them. Both run on the plan, the way the `pi-live-codex` extension and Codex Desktop do. That route is unofficial and may break.
 
 ## When a call goes wrong
 
@@ -81,6 +87,7 @@ If the mic sends pure silence from the start, without even room noise, the call 
 ## Limits
 
 - One call at a time per browser tab, and no dictation while it runs.
+- Phone browsers can't share the screen, so the share button there shares the camera.
 - The mic needs a secure page: localhost or the Tailscale HTTPS address.
 - On iOS, the mic keeps working with the phone locked in Safari and Chrome, but not in web apps added to the home screen ([WebKit bug 226620](https://bugs.webkit.org/show_bug.cgi?id=226620)).
 
@@ -97,3 +104,7 @@ If the mic sends pure silence from the start, without even room noise, the call 
 - OpenClaw [#194114](https://github.com/openclaw/openclaw/issues/194114): the same route takes a `developer` channel, which counts as instructions and speaks nothing.
 - oh-my-pi's [live protocol](https://github.com/can1357/oh-my-pi/blob/403931b9/packages/coding-agent/src/live/protocol.ts): `session.context.append` on the same Codex route.
 - [How I make apps feel premium](https://youtu.be/MXLF8b15GhQ): a calorie app gives its dictation the nearby restaurant names so it hears them right.
+- OpenAI, [WebRTC: share video](https://developers.openai.com/api/docs/guides/voice-webrtc) and [Managing GPT-Live sessions](https://developers.openai.com/api/docs/guides/live-conversations): video on the same connection, `speech_eagerness`, and standby, which the API route has and the ChatGPT route doesn't.
+- NeoPi [#803](https://github.com/PsychedelicShayna/neopi/issues/803): the ChatGPT route accepts any model name and checks only the voice.
+- Wifedive [#83](https://github.com/portpowered/Wifedive/pull/83): a picture of the window in front goes with every handoff.
+- Hermes Agent [#111102](https://github.com/NousResearch/hermes-agent/pull/111102): a forgotten GPT-Live call hangs up after a quiet spell, but not while delegated work runs.

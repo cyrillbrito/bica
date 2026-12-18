@@ -1,6 +1,6 @@
 import type { EntryId } from '@earendil-works/pi-durable';
 
-import type { PromptImage } from '@bica/shared/protocol';
+import type { PromptImage, ShareSource } from '@bica/shared/protocol';
 import { withCallWords } from '@bica/shared/transcript';
 import { settings } from '../settings';
 import { heard } from './heard';
@@ -41,14 +41,31 @@ const CLAIM_MS = 2000;
 // setup has to stay short: at 16 pieces the voice knew the conversation but
 // said it was ChatGPT; at 9 it held both.
 const RECENT_CHARS = 1200;
+// A call nobody speaks in while nothing runs was forgotten: hung up, since
+// it spends the plan's voice allowance (Hermes hangs up after 5 minutes).
+const IDLE_MS = 10 * 60_000;
+const IDLE_CHECK_MS = 30_000;
+
+// Why the server ended a call, for the browser to show; the user's own
+// hang-up has none.
+type Reason = 'idle' | 'closed';
+const REASONS: Record<Reason, string> = {
+  idle: 'Hung up after 10 minutes of quiet',
+  closed: 'The call ended on OpenAI’s side',
+};
+// Calls last at most 2 hours on OpenAI's side.
+const LIMIT = 'Calls end after 2 hours. Start another to go on';
 
 type Call = {
-  stop: () => void;
+  stop: (reason?: Reason) => void;
   heardMic: () => void;
   // Resolves once the photos go to the agent.
   photos: (images: PromptImage[]) => Promise<void>;
+  share: (source: ShareSource | null, frame?: PromptImage) => void;
 };
 const calls = new Map<string, Call>();
+// Ended calls' reasons, kept a minute for the browser to ask.
+const ended = new Map<string, string>();
 
 /**
  * Starts a call on a session: forwards the browser's WebRTC offer and
@@ -78,6 +95,10 @@ export async function startCall(sessionId: string, sdp: string) {
 
   const said = heard((l) => session.save(l));
   const quiet = () => said.quiet(open);
+  // Anything said or done in the call, for the idle hang-up.
+  let active = Date.now();
+  const touch = () => void (active = Date.now());
+  let expiresAt = 0;
   // A result is the voice's cue to speak, so it waits for the user to finish.
   const result = async (delegation: string, text: string) => {
     await quiet();
@@ -92,6 +113,7 @@ export async function startCall(sessionId: string, sdp: string) {
   // On `commentary`, as Codex sends its quiet status: with no channel this
   // route speaks it.
   const stopProgress = session.onProgress((text) => {
+    touch();
     latest = { text, at: Date.now() };
     if (waiting[0]) append(text, waiting[0], 'commentary');
   });
@@ -101,6 +123,7 @@ export async function startCall(sessionId: string, sdp: string) {
   // the rest join it, so a bot hearing from three sessions speaks once.
   const updates: Ending[] = [];
   const update = async (ending: Ending) => {
+    touch();
     if (updates.push(ending) > 1) return;
     await quiet();
     append(prompt.update(updates.splice(0)), null, 'speakable');
@@ -140,6 +163,12 @@ export async function startCall(sessionId: string, sdp: string) {
     }, PHOTOS_ALONE_MS);
   };
 
+  // The screen or camera the user shares, and its newest frame that no
+  // handoff took yet. Frames never go alone: they show what a request is
+  // about.
+  let shared: ShareSource | null = null;
+  let frame: PromptImage | undefined;
+
   async function delegate(delegation: string, request: string) {
     if (request === prompt.STATUS) {
       const busy = await session.busy();
@@ -158,10 +187,13 @@ export async function startCall(sessionId: string, sdp: string) {
       );
     }
     const images = takePhotos();
+    const note = shared ? prompt.frameNote(shared, !!frame) : undefined;
+    if (frame) images.push(frame);
+    frame = undefined;
     waiting.push(delegation);
     try {
       const ending = await session.ask(
-        withCallWords(request, said.take(request)),
+        withCallWords(request, said.take(request), note),
         request,
         images,
       );
@@ -180,8 +212,12 @@ export async function startCall(sessionId: string, sdp: string) {
 
   const handle = (event: LiveEvent) => {
     const { type, item } = event;
+    // Mic audio streams in all call long, silence too: only words count.
+    if (type?.endsWith('transcript.added') || type?.startsWith('delegation.'))
+      touch();
     switch (type) {
       case 'session.started': {
+        expiresAt = (event.session?.expires_at ?? 0) * 1000;
         const parts = chunks(setup, APPEND_BYTES - 120);
         parts.forEach((part, i) =>
           append(prompt.setupPart(part, i, parts.length), null, 'developer'),
@@ -236,16 +272,43 @@ export async function startCall(sessionId: string, sdp: string) {
   });
 
   const connected = Date.now();
+  const idle = setInterval(async () => {
+    if (waiting.length || Date.now() - active < IDLE_MS) return;
+    if (await session.busy().catch(() => true)) return touch();
+    // Spoken to while that was checked.
+    if (Date.now() - active >= IDLE_MS) call.stop('idle');
+  }, IDLE_CHECK_MS);
   const call: Call = {
     photos: (images) => {
+      touch();
       photos.push(...images);
       append(prompt.photosAdded(images.length), null);
       photosLater();
       return new Promise<void>((resolve) => photosSent.push(resolve));
     },
-    heardMic: () => said.heardMic(),
-    stop: () => {
+    heardMic: () => {
+      touch();
+      said.heardMic();
+    },
+    share: (source, image) => {
+      touch();
+      if (source !== shared) {
+        append(prompt.sharing(source, shared), null, 'developer');
+        shared = source;
+      }
+      frame = source ? (image ?? frame) : undefined;
+    },
+    stop: (reason) => {
       if (!calls.delete(callId)) return;
+      clearInterval(idle);
+      if (reason) {
+        const near = expiresAt && Date.now() > expiresAt - 60_000;
+        ended.set(
+          callId,
+          reason === 'closed' && near ? LIMIT : REASONS[reason],
+        );
+        setTimeout(() => ended.delete(callId), 60_000);
+      }
       // Hung up mid-sentence: keep what was said so far.
       said.done('you');
       said.done('voice');
@@ -262,19 +325,33 @@ export async function startCall(sessionId: string, sdp: string) {
       track('voice_call_end', {
         session: sessionId,
         duration_ms: Date.now() - connected,
+        reason: reason ?? 'user',
       });
     },
   };
   calls.set(callId, call);
   track('voice_call_start', { session: sessionId });
-  line.socket.addEventListener('close', call.stop);
-  line.socket.addEventListener('error', call.stop);
+  line.socket.addEventListener('close', () => call.stop('closed'));
+  line.socket.addEventListener('error', () => call.stop('closed'));
 
   return { sdp: line.sdp, callId };
 }
 
-export function stopCall(callId: string) {
-  calls.get(callId)?.stop();
+/** Hangs up; answers why the server ended it first, if it did. */
+export function stopCall(callId: string, dropped = false) {
+  calls.get(callId)?.stop(dropped ? 'closed' : undefined);
+  return ended.get(callId) ?? null;
+}
+
+/** Starts, stops, or updates what the call shares. */
+export function share(
+  callId: string,
+  source: ShareSource | null,
+  frame?: PromptImage,
+) {
+  const call = calls.get(callId);
+  if (!call) throw new Error('The call has ended');
+  call.share(source, frame);
 }
 
 /** The browser's mic hears the user, ahead of their transcript. */

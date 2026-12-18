@@ -1,13 +1,28 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, onSettled } from 'solid-js';
 
-import { addPhotos, call, endCall, level, toggleMute } from './voice';
+import {
+  addPhotos,
+  call,
+  callOver,
+  endCall,
+  level,
+  shareSource,
+  startShare,
+  stopShare,
+  toggleMute,
+} from './voice';
 import { Button } from '@bica/ui/button/Button';
 import {
+  CameraIcon,
+  CameraOffIcon,
+  CloseIcon,
   HangUpIcon,
   ImageIcon,
   MicIcon,
   MicOffIcon,
+  ScreenShareIcon,
+  ScreenShareOffIcon,
 } from '@bica/ui/icons/icons';
 import { trayClass } from '@bica/ui/settings-card/SettingsCard';
 
@@ -112,9 +127,10 @@ export default function CallBar(props: {
   return (
     <Show when={call()?.sessionId === props.id ? call() : undefined}>
       {(c) => {
+        const source = shareSource();
         const state = () => {
           const now = c();
-          if (now.phase === 'error') return now.error ?? 'Call failed';
+          if (callOver(now)) return now.error ?? 'Call failed';
           if (now.phase === 'connecting') return 'Connecting…';
           if (now.photoNote) return now.photoNote.text;
           if (now.muted) return 'Muted';
@@ -163,6 +179,22 @@ export default function CallBar(props: {
                 >
                   {(caption) => <Caption text={caption()} />}
                 </Show>
+                {/* What is shared, so it's never a surprise; the agent gets a
+                  frame of it with each request. */}
+                <Show when={c().sharing} keyed>
+                  {(stream) => (
+                    <video
+                      ref={(el) => {
+                        el.muted = true;
+                        el.srcObject = stream;
+                      }}
+                      autoplay
+                      playsinline
+                      title={`The agent sees your ${source} with each request`}
+                      class="appear ml-auto h-8 w-14 shrink-0 rounded-sm border border-line bg-active object-cover"
+                    />
+                  )}
+                </Show>
               </div>
               <div class="-ml-1.5 flex items-center gap-0.5">
                 {/* Where the composer has it. Shown while connecting too, so the
@@ -191,6 +223,35 @@ export default function CallBar(props: {
                     void addPhotos(files);
                   }}
                 />
+                <Button
+                  square
+                  variant="ghost"
+                  size="compact"
+                  title={
+                    c().sharing
+                      ? `Stop sharing your ${source}`
+                      : `Share your ${source}`
+                  }
+                  aria-pressed={c().sharing ? 'true' : 'false'}
+                  class={c().sharing ? 'bg-active' : undefined}
+                  disabled={c().phase !== 'live'}
+                  onClick={() =>
+                    c().sharing ? stopShare() : void startShare(source)
+                  }
+                >
+                  <Show
+                    when={c().sharing}
+                    fallback={
+                      source === 'screen' ? <ScreenShareIcon /> : <CameraIcon />
+                    }
+                  >
+                    {source === 'screen' ? (
+                      <ScreenShareOffIcon />
+                    ) : (
+                      <CameraOffIcon />
+                    )}
+                  </Show>
+                </Button>
                 {props.controls}
                 <div class="ml-auto" />
                 <Show when={c().phase === 'live'}>
@@ -212,13 +273,15 @@ export default function CallBar(props: {
                 <Button
                   square
                   class="ml-1 [&_svg]:size-3.5 [&_svg]:stroke-[2.25]"
-                  variant="danger"
+                  variant={callOver(c()) ? 'ghost' : 'danger'}
                   size="compact"
                   round
-                  title={c().phase === 'error' ? 'Close' : 'End call'}
+                  title={callOver(c()) ? 'Close' : 'End call'}
                   onClick={endCall}
                 >
-                  <HangUpIcon />
+                  <Show when={callOver(c())} fallback={<HangUpIcon />}>
+                    <CloseIcon />
+                  </Show>
                 </Button>
               </div>
             </div>

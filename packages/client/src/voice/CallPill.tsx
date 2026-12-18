@@ -4,7 +4,7 @@ import { Show, createMemo } from 'solid-js';
 import { useTopicWhenReady } from '../socket/socket';
 import { paths, pageOf } from '../router';
 import { Meter } from './CallBar';
-import { call, endCall, toggleMute } from './voice';
+import { call, callOver, endCall, toggleMute } from './voice';
 import { Button } from '@bica/ui/button/Button';
 import {
   CloseIcon,
@@ -41,7 +41,7 @@ export default function CallPill() {
         const busy = () => isBusy(session()?.status);
         const state = () => {
           const now = c();
-          if (now.phase === 'error') return now.error ?? 'Call failed';
+          if (callOver(now)) return now.error ?? 'Call failed';
           if (now.phase === 'connecting') return 'Connecting…';
           if (now.muted) return 'Muted';
           if (now.micSilent) return 'No sound from your mic';
@@ -75,7 +75,7 @@ export default function CallPill() {
                     : '',
                 ]}
               >
-                {c().phase === 'error' ? state() : name()}
+                {callOver(c()) ? state() : name()}
               </span>
               <span class="sr-only" role="status">
                 {state()}
@@ -100,13 +100,13 @@ export default function CallPill() {
             <Button
               square
               class="[&_svg]:size-3 [&_svg]:stroke-[2.25]"
-              variant={c().phase === 'error' ? 'ghost' : 'danger'}
+              variant={callOver(c()) ? 'ghost' : 'danger'}
               size="xs"
               round
-              title={c().phase === 'error' ? 'Close' : 'End call'}
+              title={callOver(c()) ? 'Close' : 'End call'}
               onClick={endCall}
             >
-              <Show when={c().phase === 'error'} fallback={<HangUpIcon />}>
+              <Show when={callOver(c())} fallback={<HangUpIcon />}>
                 <CloseIcon />
               </Show>
             </Button>

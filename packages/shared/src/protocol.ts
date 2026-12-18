@@ -68,20 +68,38 @@ export type InCharge = { at: number; to: 'you' | 'parent' };
 
 /**
  * The voices GPT-Live speaks with on the ChatGPT sign-in. There is no call
- * to list them: this is Codex's list (openai/codex, `RealtimeVoicesList`).
+ * to list them: this is Codex's list (openai/codex, `RealtimeVoicesList`,
+ * v3), minus the ones the route refused a plan account: marin, porto, selva.
  */
 export const VOICES = [
   'arbor',
+  'aube',
   'breeze',
+  'bubbie',
   'cove',
   'ember',
+  'haetsal',
+  'hanul',
+  'himari',
   'juniper',
+  'leher',
   'maple',
+  'miko',
+  'neer',
+  'rindo',
+  'rio',
+  'rivage',
   'sol',
+  'sonna',
   'spruce',
+  'tinta',
   'vale',
+  'viola',
 ] as const;
 export type Voice = (typeof VOICES)[number];
+
+/** What a call shares besides speech: the screen, or the camera on a phone. */
+export type ShareSource = 'screen' | 'camera';
 
 /** Calls and dictation, in every session (docs/voice.md). */
 export type VoiceSettings = {
@@ -834,13 +852,25 @@ export interface Calls {
     args: { id: string; sdp: string };
     result: { sdp: string; callId: string };
   };
-  'voice.stop': { args: { callId: string }; result: null };
+  // Answers why the server ended the call, if it did, such as a forgotten
+  // call hung up after a long quiet. `dropped`: the browser saw the call end
+  // without the user, possibly before the server did.
+  'voice.stop': {
+    args: { callId: string; dropped?: boolean };
+    result: string | null;
+  };
   // The mic hears the user talking, a second ahead of their transcript.
   'voice.talking': { args: { callId: string }; result: null };
   // Photos added during a call; they go with its next handoff, or alone after
   // a few quiet seconds. Answers once they have gone to the agent.
   'voice.photos': {
     args: { callId: string; images: PromptImage[] };
+    result: null;
+  };
+  // The screen or camera shared in a call (null: stopped), with a frame of it
+  // as the user talks. The newest frame goes with the next handoff.
+  'voice.share': {
+    args: { callId: string; source: ShareSource | null; frame?: PromptImage };
     result: null;
   };
   // Dictation: a recording in, its text out. `audio` is base64.

@@ -62,7 +62,7 @@ export function openImage(image: PromptImage) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-async function base64(blob: Blob) {
+export async function base64(blob: Blob) {
   const url = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);

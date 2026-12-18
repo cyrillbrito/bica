@@ -12,8 +12,11 @@ import { models } from '../models/registry';
 const SIGNALING_URL =
   'https://chatgpt.com/backend-api/codex/realtime/calls?intent=quicksilver&architecture=avas';
 const CLIENT_VERSION = '0.144.1';
-// Codex's model (openai/codex#61259). Without a voice from Settings, none is
-// sent, so the one picked in ChatGPT's settings speaks.
+// Codex's model (openai/codex#61259). The route picks the model itself: it
+// takes any name and says none back (neopi#803), and OpenAI says Codex's
+// voice runs GPT-Live-1.2 while Codex still sends this. Without a voice from
+// Settings, none is sent, so the one picked in ChatGPT's settings speaks.
+// The API's `speech_eagerness` and standby (`wake_policy`) end the call here.
 const MODEL = 'gpt-live-1.1-codex';
 // Context appends are capped; pi-live-codex keeps them to 500 bytes.
 const CHUNK_BYTES = 500;
@@ -21,6 +24,7 @@ const CHUNK_BYTES = 500;
 /** The events from the sideband that the call reads. */
 export type LiveEvent = {
   type?: string;
+  session?: { expires_at?: number };
   turn?: { role?: string; transcript?: string };
   item?: {
     id: string;

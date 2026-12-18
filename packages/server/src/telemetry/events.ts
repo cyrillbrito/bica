@@ -98,8 +98,12 @@ export interface Events {
   commit_create: { is_amend: boolean };
   terminal_start: { by: 'user' | 'agent' };
   voice_call_start: { session: SessionRef };
-  // Hung up by either side, or dropped.
-  voice_call_end: { session: SessionRef; duration_ms: number };
+  // Hung up by the user, by Bica after a long quiet, or by OpenAI.
+  voice_call_end: {
+    session: SessionRef;
+    duration_ms: number;
+    reason: 'user' | 'idle' | 'closed';
+  };
   provider_connect: { provider: string; method: 'key' | 'sign_in' };
   bot_create: Record<string, never>;
   bot_delete: Record<string, never>;

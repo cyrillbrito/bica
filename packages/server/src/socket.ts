@@ -78,6 +78,7 @@ import { answerRequest } from './sessions/requests';
 import {
   addPhotos,
   heardMic,
+  share,
   startCall,
   stopCall,
   transcribe,
@@ -212,9 +213,11 @@ const calls: Handlers = {
   'voice.start': async ({ id, sdp }) => startCall(id, sdp),
   'voice.transcribe': async ({ audio, mimeType }) =>
     transcribe(audio, mimeType),
-  'voice.stop': async ({ callId }) => stopCall(callId),
+  'voice.stop': async ({ callId, dropped }) => stopCall(callId, dropped),
   'voice.talking': async ({ callId }) => heardMic(callId),
   'voice.photos': async ({ callId, images }) => addPhotos(callId, images),
+  'voice.share': async ({ callId, source, frame }) =>
+    share(callId, source, frame),
   'account.signIn': async ({ id, type }) => signIn(id, type),
   'account.answer': async ({ prompt, value }) => answer(prompt, value),
   'account.cancel': async () => cancel(),

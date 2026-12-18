@@ -18,9 +18,11 @@ Calls and dictation sign in to your ChatGPT plan the way OpenAI's Codex app does
 
 With nothing typed, the send button becomes a sound-wave button: press it to start a call. On the start screen, that starts a new session with the call on it. While the agent works, the call button sits next to stop.
 
-During a call the composer becomes the call panel, with a level meter, a live caption of what you say, the model picker, mute, and a red End call button. The voice's replies appear in the conversation as it speaks them.
+During a call the composer becomes the call panel, with a level meter, a live caption of what you say, the photo and share buttons, the model picker, mute, and a red End call button. The voice's replies appear in the conversation as it speaks them.
 
 The call keeps going when you open another session or page. The top bar then shows a small call pill with the session's name, mute, and end; tap it to go back. While a call is on, other sessions' call and mic buttons are faded: end the call first to start another or to dictate.
+
+A call nobody speaks in for 10 minutes while nothing runs hangs up by itself, so a forgotten call doesn't use up your plan's voice time. Calls also end after 2 hours. When a call ends on its own, the call panel or pill says why.
 
 ## The voice talks, the session works
 
@@ -50,6 +52,7 @@ Each handoff arrives as an ordinary prompt, so the whole call stays in the trans
 - The voice also tells you about work the call didn't start, such as a bot hearing that a session finished. It waits until you stop talking, and news that arrives together comes in one go.
 - What you say after your last request stays with the agent when you hang up, and it reads it with your next prompt.
 - The photo button adds photos, or opens the camera on a phone. They go with your next request: take a picture, then ask "what's wrong with this?".
+- The share button shares your screen, or the camera on a phone, with a small preview in the call panel. The voice can't see it, but each request you make carries a picture of what was shared as you spoke, so "why is this button grey?" reaches the agent with the screen it's about.
 
 Settings → General → Voice calls turns calls and dictation off, picks who speaks, and holds instructions for every call, such as "speak slowly". Same as ChatGPT uses the voice picked in the ChatGPT app.
 
