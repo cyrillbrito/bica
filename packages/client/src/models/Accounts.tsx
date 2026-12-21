@@ -1,8 +1,7 @@
-import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
+import { For, Show, createMemo, createSignal } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 
 import {
-  addAccount,
   answer,
   cancelSignIn,
   signIn,
@@ -10,6 +9,7 @@ import {
   useAccounts,
   useFirst,
 } from './models';
+import { useSignInFlow } from './sign-in-flow';
 import type { Account, SignIn } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, buttonClass } from '@bica/ui/button/Button';
@@ -70,58 +70,18 @@ export default function Accounts() {
   );
   const empty = () => !listed().length;
 
-  // The sign-in page opens in the click that asked for it, so it takes one
-  // click instead of two. The page arrives a moment later, still inside the
-  // browser's allowance for a popup; if it's blocked, the button stays.
-  let clicked = 0;
-  let picked: string | undefined;
-  const choose = (c: Choice) => {
-    clicked = Date.now();
-    // A plan already signed in takes another account.
-    attempt(
-      c.account.status
-        ? addAccount(c.account.id)
-        : signIn(c.account.id, c.type),
-    );
-  };
-  // Plan sign-ins first ask how: a browser login calls back to localhost,
-  // which only loads on the dev machine, so elsewhere take the other way
-  // (a code to copy or type) without asking.
-  createEffect(
-    () => data().signIn?.prompt,
-    (prompt) => {
-      if (prompt?.type !== 'select' || Date.now() - clicked > 5000) return;
-      if (prompt.id === picked) return;
-      const ids = prompt.options.map((o) => o.id);
-      if (!ids.includes('browser') || ids.length !== 2) return;
-      picked = prompt.id;
-      const local = ['localhost', '127.0.0.1', '[::1]'].includes(
-        location.hostname,
-      );
-      attempt(
-        answer(
-          prompt.id,
-          local ? 'browser' : ids.find((id) => id !== 'browser')!,
-        ),
-      );
-    },
-  );
-  createEffect(
-    () => data().signIn?.url,
-    (url) => {
-      if (url && Date.now() - clicked < 5000) {
-        clicked = 0;
-        window.open(url, '_blank', 'noopener');
-      }
-    },
-  );
+  const flow = useSignInFlow(data, attempt);
+  // A plan already signed in takes another account.
+  const choose = (c: Choice) =>
+    flow.start(c.account.id, c.type, !!c.account.status);
 
   const Row = (a: Account) => (
     <AccountRow
       account={a}
       signIn={data().signIn}
       attempt={attempt}
-      onAnswer={() => (clicked = Date.now())}
+      onStart={(type) => flow.start(a.id, type)}
+      onAnswer={() => flow.answered()}
     />
   );
 
@@ -181,7 +141,12 @@ export function WebAccess() {
       <ul class="flex flex-col divide-y divide-line">
         <For each={tools()}>
           {(a) => (
-            <AccountRow account={a} signIn={data().signIn} attempt={attempt} />
+            <AccountRow
+              account={a}
+              signIn={data().signIn}
+              attempt={attempt}
+              onStart={(type) => attempt(signIn(a.id, type))}
+            />
           )}
         </For>
       </ul>
@@ -200,6 +165,7 @@ function AccountRow(props: {
   account: Account;
   signIn: SignIn | null | undefined;
   attempt: (action: Promise<unknown>) => void;
+  onStart: (type: Method) => void;
   onAnswer?: () => void;
 }) {
   const a = () => props.account;
@@ -220,6 +186,11 @@ function AccountRow(props: {
                 First
               </Badge>
             </Show>
+            <Show when={a().expired}>
+              <Badge variant="caption" color="rose">
+                Expired
+              </Badge>
+            </Show>
           </span>
           <Status account={a()} signingIn={signingIn()} />
         </span>
@@ -232,14 +203,22 @@ function AccountRow(props: {
                 <Button
                   size="xs"
                   variant="secondary"
-                  onClick={() =>
-                    props.attempt(signIn(a().id, a().methods[0]!.type))
-                  }
+                  onClick={() => props.onStart(a().methods[0]!.type)}
                 >
                   {a().methods[0]?.label}
                 </Button>
               }
             >
+              {/* Signing in again replaces the saved sign-in in place. */}
+              <Show when={a().status?.type === 'oauth'}>
+                <Button
+                  size="xs"
+                  variant={a().expired ? 'primary' : 'secondary'}
+                  onClick={() => props.onStart('oauth')}
+                >
+                  Sign in again
+                </Button>
+              </Show>
               <Show when={(a().place ?? 0) > 0}>
                 <Button
                   size="xs"
@@ -262,7 +241,7 @@ function AccountRow(props: {
       </div>
       <Show when={signingIn() && props.signIn}>
         {(current) => (
-          <Panel
+          <SignInPanel
             signIn={current()}
             account={a()}
             onAnswer={(id, value) => {
@@ -459,11 +438,14 @@ function AddProvider(props: {
   );
 }
 
-function Panel(props: {
+/** A running sign-in's steps: the page to open, a code, or a question. */
+export function SignInPanel(props: {
   signIn: SignIn;
   account: Account;
   onAnswer: (prompt: string, value: string) => void;
   onCancel: () => void;
+  // Its indent; by default it lines up with a row's name.
+  class?: string;
 }) {
   const [value, setValue] = createSignal('', { name: 'signInAnswer' });
   const [tried, setTried] = createSignal(false, { name: 'signInTried' });
@@ -473,7 +455,12 @@ function Panel(props: {
       : undefined;
 
   return (
-    <div class="ml-11 flex flex-col gap-3 rounded-card border border-line bg-well p-3 appear max-sm:ml-0">
+    <div
+      class={[
+        'flex flex-col gap-3 rounded-card border border-line bg-well p-3 appear',
+        props.class ?? 'ml-11 max-sm:ml-0',
+      ]}
+    >
       <Show when={props.account.extra}>
         <p class="text-meta">
           Sign in with the other account. If the page opens on one already here,

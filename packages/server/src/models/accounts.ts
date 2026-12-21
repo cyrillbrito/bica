@@ -16,7 +16,15 @@ import {
 } from './account-info';
 import { EXA, exaAccount, exaSignIn } from './exa';
 import { GUIDES } from './known-providers';
-import { accountsOf, baseOf, forgetLimits, isExtra } from './plans';
+import {
+  accountsOf,
+  baseOf,
+  forgetLimits,
+  isExpired,
+  isExtra,
+  onLimits,
+  signedInAgain,
+} from './plans';
 import { refreshPlanUsage } from './usage';
 import { publicModel } from '../telemetry/models';
 import { track } from '../telemetry/telemetry';
@@ -70,6 +78,7 @@ async function accounts(): Promise<Account[]> {
           !!p.auth.oauth?.isSubscription &&
           current?.type === 'oauth',
         extra: isExtra(p.id),
+        expired: !!current && isExpired(p.id),
         tool: false,
       };
     }),
@@ -103,6 +112,9 @@ const feed = live<Accounts>(async () => ({
 }));
 
 export const watchAccounts = feed.watch;
+
+// An account's sign-in can expire in the middle of any request.
+onLimits(() => void feed.refresh());
 
 async function changed() {
   await Promise.all([feed.refresh(), refreshModels(), refreshPlanUsage()]);
@@ -240,6 +252,7 @@ export async function signIn(id: string, type: AuthType) {
         await learn(id, true, () => void feed.refresh());
         await refuseTwin(id);
       }
+      signedInAgain(id);
       track('provider_connect', {
         provider: id === EXA ? EXA : publicModel(id, '').provider,
         method: type === 'oauth' ? 'sign_in' : 'key',

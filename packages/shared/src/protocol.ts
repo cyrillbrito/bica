@@ -272,6 +272,8 @@ export interface Account {
   addAccount: boolean;
   // Another account of a plan: anthropic:2.
   extra: boolean;
+  // The provider refused its sign-in for good; it needs signing in again.
+  expired: boolean;
   // Not a model provider but a tool's key, like Exa's for web search.
   tool: boolean;
 }

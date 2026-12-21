@@ -385,6 +385,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
         methods: [{ type: 'oauth', label: 'Sign in with Claude' }, key],
         addAccount: true,
         extra: false,
+        expired: false,
         tool: false,
       },
       {
@@ -401,6 +402,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
         methods: [{ type: 'oauth', label: 'Sign in with Claude' }],
         addAccount: false,
         extra: true,
+        expired: false,
         tool: false,
       },
       {
@@ -415,6 +417,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
         methods: [{ type: 'oauth', label: 'Sign in with ChatGPT' }],
         addAccount: true,
         extra: false,
+        expired: false,
         tool: false,
       },
       {
@@ -429,6 +432,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
         methods: [key],
         addAccount: false,
         extra: false,
+        expired: false,
         tool: false,
       },
       {
@@ -446,6 +450,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
         methods: [key],
         addAccount: false,
         extra: false,
+        expired: false,
         tool: false,
       },
       {
@@ -462,6 +467,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
         methods: [key],
         addAccount: false,
         extra: false,
+        expired: false,
         tool: true,
       },
     ],

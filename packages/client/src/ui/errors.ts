@@ -24,9 +24,14 @@ export function readError(raw: string): {
     const readable = /sign-in expired or was revoked/i.test(text);
     return {
       signIn: true,
+      // Errors saved before Sign in again moved onto the error keep the
+      // old way there.
       message: readable
-        ? text
-        : 'The provider sign-in expired or was revoked. Sign in again in Settings → Providers, then resend your prompt.',
+        ? text.replace(
+            /Sign in again in Settings → Providers, then resend your prompt\./,
+            'Sign in again to continue.',
+          )
+        : 'The provider sign-in expired or was revoked. Sign in again to continue.',
       details: readable ? undefined : text,
     };
   }

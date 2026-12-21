@@ -88,7 +88,27 @@ export function restoreLimits(
 export function forgetLimits(id: string) {
   limits.delete(id);
   cooling.delete(id);
+  expired.delete(id);
   changed();
+}
+
+// Accounts whose sign-in the provider refused for good, until signed in
+// again. Kept in memory: after a restart the next request finds out again.
+const expired = new Set<string>();
+
+export function isExpired(id: string) {
+  return expired.has(id);
+}
+
+function expire(id: string) {
+  if (expired.has(id)) return;
+  expired.add(id);
+  changed();
+}
+
+/** A fresh sign-in replaced the refused one. */
+export function signedInAgain(id: string) {
+  if (expired.delete(id)) changed();
 }
 
 /** Reads the plan's rate-limit headers off a reply, when it has them. */
@@ -202,6 +222,7 @@ export function routeAccounts(models: MutableModels) {
               !options?.signal?.aborted &&
               ACCOUNT_ERROR.test(event.error.errorMessage ?? '')
             ) {
+              if (isExpiredSignIn(event.error.errorMessage ?? '')) expire(id);
               coolDown(id, event.error.errorMessage);
               break;
             }
@@ -221,10 +242,11 @@ export function routeAccounts(models: MutableModels) {
             isExpiredSignIn(event.error.errorMessage ?? '')
           ) {
             console.error('[accounts]', id, event.error.errorMessage);
+            expire(id);
             const name = models.getProvider(id)?.name ?? id;
             failure = {
               ...event.error,
-              errorMessage: `${name} sign-in expired or was revoked. Sign in again in Settings → Providers, then resend your prompt.`,
+              errorMessage: `${name} sign-in expired or was revoked. Sign in again to continue.`,
             };
             out.push({ ...event, error: failure });
           } else out.push(event);

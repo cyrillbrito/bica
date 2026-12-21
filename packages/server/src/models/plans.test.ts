@@ -5,7 +5,13 @@ import {
   fauxProvider,
 } from '@earendil-works/pi-ai/providers/faux';
 
-import { extraAccount, routeAccounts, setPreferred } from './plans';
+import {
+  extraAccount,
+  isExpired,
+  routeAccounts,
+  setPreferred,
+  signedInAgain,
+} from './plans';
 
 function failure(errorMessage: string) {
   return fauxAssistantMessage('', { stopReason: 'error', errorMessage });
@@ -82,6 +88,10 @@ test('a request the first account cannot take goes out on the next one', async (
       'extra first',
     ),
   ).toEqual(answered('expired'));
+  expect(isExpired('expired:2')).toBe(true);
+  expect(isExpired('expired')).toBe(false);
+  signedInAgain('expired:2');
+  expect(isExpired('expired:2')).toBe(false);
 });
 
 test('an expired sign-in tells the user how to recover without a stack trace', async () => {
@@ -103,11 +113,12 @@ test('an expired sign-in tells the user how to recover without a stack trace', a
     for await (const event of stream)
       if (event.type === 'error') errors.push(event.error.errorMessage ?? '');
     const expected = detail.startsWith('invalid_grant')
-      ? 'Test plan sign-in expired or was revoked. Sign in again in Settings → Providers, then resend your prompt.'
+      ? 'Test plan sign-in expired or was revoked. Sign in again to continue.'
       : raw;
     expect(errors).toEqual([expected]);
     expect((await stream.result()).errorMessage).toBe(expected);
   }
+  expect(isExpired('expired-single')).toBe(true);
 });
 
 test('an error the account is not to blame for stays on it', async () => {

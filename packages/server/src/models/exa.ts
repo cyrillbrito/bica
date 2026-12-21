@@ -23,6 +23,7 @@ export function exaAccount(status: Account['status']): Account {
     methods: [{ type: 'api_key', label: 'Add key' }],
     addAccount: false,
     extra: false,
+    expired: false,
     tool: true,
   };
 }

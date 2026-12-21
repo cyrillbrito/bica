@@ -7,8 +7,8 @@ import { STATUS } from '@bica/ui/alert/Alert';
 import Summary from '@bica/ui/summary/Summary';
 import { AlertIcon } from '@bica/ui/icons/icons';
 import Chevron from '@bica/ui/chevron/Chevron';
-import { Button, buttonClass } from '@bica/ui/button/Button';
-import { paths } from '../router';
+import { Button } from '@bica/ui/button/Button';
+import SignInAgain from '../models/SignInAgain';
 
 /**
  * A failed turn: the readable reason up front, the raw response folded away.
@@ -31,6 +31,20 @@ export default function ErrorReply(props: {
       )
       .finally(() => setRetrying(false));
   };
+  const RetryButton = () => (
+    <Show when={props.onRetry}>
+      {(run) => (
+        <Button
+          variant="secondary"
+          size="xs"
+          loading={retrying()}
+          onClick={() => retry(run())}
+        >
+          Retry
+        </Button>
+      )}
+    </Show>
+  );
   return (
     <div class="group/err min-w-0" role="alert">
       <div class="flex items-start gap-2">
@@ -59,33 +73,22 @@ export default function ErrorReply(props: {
               {(n) => <span class="text-muted"> Tried {n()} times.</span>}
             </Show>
           </p>
-          <Show when={props.onRetry || error().signIn}>
-            <div class="mt-2 flex flex-wrap gap-2">
+          <Show
+            when={error().signIn}
+            fallback={
               <Show when={props.onRetry}>
-                {(run) => (
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    loading={retrying()}
-                    onClick={() => retry(run())}
-                  >
-                    Retry
-                  </Button>
-                )}
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <RetryButton />
+                </div>
               </Show>
-              <Show when={error().signIn}>
-                <a
-                  href={`${paths.settings()}#providers`}
-                  class={buttonClass({
-                    plain: true,
-                    variant: 'secondary',
-                    size: 'xs',
-                  })}
-                >
-                  Open Providers
-                </a>
-              </Show>
-            </div>
+            }
+          >
+            <SignInAgain
+              message={error().message}
+              onSignedIn={props.onRetry && (() => retry(props.onRetry!))}
+            >
+              <RetryButton />
+            </SignInAgain>
           </Show>
           <Show when={error().details}>
             {(details) => (
