@@ -1,19 +1,19 @@
 # Agents
 
-An agent is what goes into a session: its system prompt, its model and effort, its extensions with their tools, its skills, the copies its prompt keeps, such as a bot's memory index, and its voice brief, which tells a [voice call](./voice.md#what-the-voice-is-told) who the voice is and which names to hear. Every session runs as one agent. Pi Durable uses the same word for the bundle a conversation runs with, and so do Claude Code, opencode, and eve.
+An agent is what a session runs as, a word Pi Durable, Claude Code, and opencode share. It holds the system prompt ([system-prompt.md](./system-prompt.md)), the model and effort, the extensions with their tools, the skills, and the copies its prompt keeps, such as a bot's memory index. It also holds a voice brief, which tells a [voice call](./voice.md#what-the-voice-is-told) who the voice is and which names to hear.
 
-- Coding: one task in one workspace, with every tool. The default.
-- Bot: a bot's session, which talks with you about all your work and gets it done through sessions, with memory in its home ([bots.md](./bots.md)). It has Coding's extensions, [connected apps](./connectors.md) included, and its prompt says what only a bot should do with them.
-- Dream: a nightly [dream](./dreams.md), which goes over recent sessions and proposes changes to a project's instructions or your own files, or tidies a bot's memory. It has only files and bash, no `ask`, session, or terminal tools, and runs at high effort, since nobody watches it. What it may change comes in its first prompt, which differs by what it dreams about.
+Bica has three agents. Nobody picks one: Bica sets Bot and Dream itself, and every other session runs as Coding.
 
-An agent holds nothing else. What Bica does around a session is a feature of its own that looks at which agent the session runs as:
+- Coding: one task in one workspace, with every tool. A [scheduled](./schedules.md) run is a Coding session whose prompt says nobody watches it.
+- Bot: a bot's session, which talks with you about all your work and gets it done through other sessions, with memory in its home ([bots.md](./bots.md)). It has Coding's extensions, [connected apps](./connectors.md) included, and its prompt says what only a bot should do with them.
+- Dream: a nightly [dream](./dreams.md) that goes over recent sessions and proposes changes to instructions, or tidies a bot's memory. It has only files and bash, and runs at high effort, since nobody watches it. Its first prompt says what it may change.
+
+An agent holds nothing else. Features around a session look at which agent it runs as:
 
 - [Housekeeping](./bots.md#housekeeping) prunes and compacts bots' sessions while they sit idle.
-- The bots feature starts a bot's session as Bot in its home, on the model its last session ran on, and passes the bot to the prompt sections, so one agent serves every bot with its own name, files, and workspace. A Bot session has no side panels, and sessions it starts get the default model, not its own.
+- The bots feature starts a bot's session in its home, on the model its last session ran on, and passes the bot to the prompt sections, so one agent serves every bot. A Bot session has no side panels, and sessions it starts get the default model.
 
-Nobody picks an agent: Bica sets Bot and Dream itself, and every other session runs as Coding. A [scheduled](./schedules.md) run is a Coding session whose prompt says nobody watches it.
-
-Each agent is one file, a plain object that names its extensions: Coding in `packages/server/src/agents/`, Bot and Dream in their features' folders, all listed in `packages/server/src/agents/registry.ts`. `packages/server/src/agents/extensions.ts` installs the extensions behind the names at startup, and a session picks its agent's from Pi Durable's registry by name. Its system prompt fills the shared prompt sections ([system-prompt.md](./system-prompt.md)). The browser's half, each agent's label and description, is `packages/shared/src/agents.ts`.
+Each agent is one file, a plain object that names its extensions. Coding is in `packages/server/src/agents/`, Bot and Dream in their features' folders, and all are listed in `packages/server/src/agents/registry.ts`. The browser's labels and descriptions are in `packages/shared/src/agents.ts`.
 
 ## Sources
 

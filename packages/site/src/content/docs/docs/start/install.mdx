@@ -5,7 +5,7 @@ description: Download the Bica Mac app, install the server alone on Linux, or bu
 
 import { Steps } from '@astrojs/starlight/components';
 
-Bica runs as a Mac app. It can run Bica's server on your Mac, and its windows, like every other device, connect to that server. The Mac app needs a Mac with Apple silicon, and you need a way to pay for a model: a Claude or ChatGPT plan, or an API key.
+Bica is a Mac app that runs Bica's server on your Mac. It needs an Apple silicon Mac, and a way to pay for a model: a Claude or ChatGPT plan, or an API key.
 
 <Steps>
 
@@ -15,7 +15,7 @@ Bica runs as a Mac app. It can run Bica's server on your Mac, and its windows, l
 
 </Steps>
 
-Open Bica from Spotlight or Launchpad like any other app. It updates itself, as [Update and uninstall](/docs/setup/update-uninstall/) explains. Next, [send a first prompt](/docs/start/first-run/).
+The app updates itself ([Update and uninstall](/docs/setup/update-uninstall/)). Next, [send a first prompt](/docs/start/first-run/).
 
 ## The server alone
 
@@ -25,11 +25,15 @@ On Linux, or on a Mac without the app, install just the server:
 curl -fsSL https://bica.sh/install | sh
 ```
 
-It puts `bica` in `~/.local/bin`, or in the folder `BICA_INSTALL_DIR` names, and starts nothing. Run `bica`, then open [http://localhost:3141](http://localhost:3141) in a browser. To keep it running after you log out, start it from your own service manager, such as a systemd user service. [The server](/docs/reference/server/) lists its options. Releases cover Linux on x64 and arm64, and Apple silicon Macs.
+It puts `bica` in `~/.local/bin`, or in `BICA_INSTALL_DIR`, and starts nothing. Run `bica`, then open [http://localhost:3141](http://localhost:3141).
+
+- Releases cover Linux on x64 and arm64, and Apple silicon Macs.
+- To keep it running after you log out, start it from a service manager, such as a systemd user service.
+- [The server](/docs/reference/server/) lists its options.
 
 ## From the repo
 
-To build the Mac app yourself, you need [Bun](https://bun.sh) 1.4.3 or newer, Rust installed with [rustup](https://rustup.rs), Xcode's command line tools, and `git`.
+To build the Mac app yourself, you need [Bun](https://bun.sh) 1.4.3 or newer, Rust from [rustup](https://rustup.rs), Xcode's command line tools, and `git`.
 
 <Steps>
 
@@ -41,7 +45,7 @@ To build the Mac app yourself, you need [Bun](https://bun.sh) 1.4.3 or newer, Ru
    bun install
    ```
 
-2. Check that the tools are in place. It prints a fix for anything missing:
+2. Check the toolchain. It prints a fix for anything missing:
 
    ```sh
    bun run --cwd packages/native doctor
@@ -62,8 +66,11 @@ To build the Mac app yourself, you need [Bun](https://bun.sh) 1.4.3 or newer, Ru
 
 </Steps>
 
-A Mac app you built isn't signed, so if macOS refuses to open it the first time, right-click it and pick Open. It doesn't update itself either. `bun run build:bica` alone writes the server to `dist/bica/bica`, and `--target bun-linux-x64` or `--target bun-linux-arm64` builds it for Linux.
+A Mac app you built isn't signed and doesn't update itself. If macOS refuses to open it the first time, right-click it and pick Open.
+
+`bun run build:bica` alone writes the server to `dist/bica/bica`. Add `--target bun-linux-x64` or `--target bun-linux-arm64` to build it for Linux.
 
 ## Optional extras
 
-The [GitHub CLI](https://cli.github.com) (`gh`), signed in, shows each branch's pull request in the sidebar. [Tailscale](https://tailscale.com) lets you [use Bica from your phone](/docs/start/phone/).
+- The [GitHub CLI](https://cli.github.com) (`gh`), signed in, shows each branch's pull request in the sidebar.
+- [Tailscale](https://tailscale.com) lets you [use Bica from your phone](/docs/start/phone/).

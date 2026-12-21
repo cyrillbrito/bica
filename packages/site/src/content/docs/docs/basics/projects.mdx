@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-A project is a folder on your dev machine that you want agents to work in, usually a git repo. Each session runs in the project's main folder or in one of its git worktrees, so you can give each feature its own folder and run several agents at once without them touching each other's files.
+A project is a folder on your dev machine that you want agents to work in, usually a git repo. Each session runs in the project's main folder or in one of its git worktrees. Give each feature its own worktree, and several agents can work at once without touching each other's files.
 
 ## One worktree per feature
 
@@ -22,40 +22,46 @@ repo -> a
 repo -> b
 ```
 
-Each agent edits and runs tests in its own folder, and you commit and push each branch on its own from its [Changes tab](/docs/basics/git/).
+Each agent edits and runs tests in its own folder, and you commit and push each branch from its [Changes tab](/docs/basics/git/).
 
 ## Start a session
 
-On the home page, under the composer, the project menu picks the project. Next to it, the workspace picker searches Main folder, existing worktrees, and New worktree.
+On the home page, the project menu under the composer picks the project. The workspace picker next to it picks Main folder, an existing worktree, or New worktree.
 
 ![The home page with the project menu open: bica and blog, New chat, no project, and Add project, next to the workspace picker](../../../../assets/screens/project-menu-desktop-light.png)
 
-New worktree makes a branch named after the session, in a folder next to the project's: `shop` gets `shop-dark-mode`. It starts from the latest default branch. If the remote wants a sign-in or doesn't answer, it starts from the last fetched copy, and a toast says so. The worktree also gets copies of the main folder's ignored files, such as `.env` and `node_modules`, so it runs without a fresh install. That needs a disk that can clone files, such as APFS on macOS or btrfs and XFS on Linux; on other disks nothing is copied, and the agent installs what it needs.
+New worktree makes a branch named after the session, in a folder next to the project's: `shop` gets `shop-dark-mode`.
 
-To keep working in a worktree you already have, pick it in the workspace picker, use the + on its row in the sidebar, or choose New session in… in the [command palette](/docs/basics/command-palette/).
+- It starts from the latest default branch. If the remote doesn't answer, it uses the last fetched copy, and a toast says so.
+- It gets copies of ignored files such as `.env` and `node_modules`, so it runs without a fresh install. That needs a disk that can clone files, such as APFS or btrfs; elsewhere the agent installs what it needs.
 
-Add project… in the same menu, or the + beside the sidebar's Projects heading, opens a folder browser on the dev machine. A folder without git works too, but it gets no worktrees. Edit project, in a project's menu in the sidebar, renames it. Remove project, in the same menu, takes it out of Bica: its open sessions are archived and its terminals closed, but its folder stays on disk.
+To start another session in an existing worktree, pick it in the workspace picker, use the + on its row in the sidebar, or choose New session in… in the [command palette](/docs/basics/command-palette/).
+
+## Add and remove projects
+
+- Add project…, in the project menu or the + beside the sidebar's Projects heading, opens a folder browser. A folder without git works too, but gets no worktrees.
+- Edit project, in a project's sidebar menu, renames it.
+- Remove project archives its sessions and closes its terminals. Its folder stays on disk.
 
 ## In the sidebar
 
-The sidebar lists each project with its workspaces: the main folder and every worktree, each on its own line with its branch and [pull request](/docs/basics/git/#pull-request-badges). Under each one are its terminals, [pinned files and commits](/docs/basics/files/#pin-it-to-the-sidebar), and sessions. Click a workspace's line to open its [workspace page](/docs/basics/files/).
+Each project lists its workspaces, each on its own line with its branch and [pull request](/docs/basics/git/#pull-request-badges). Under each are its terminals, [pinned files and commits](/docs/basics/files/#pin-it-to-the-sidebar), and sessions. Click a workspace's line to open its [workspace page](/docs/basics/files/#the-workspace-page).
 
-- A project starts folded, and opens itself while you're in one of its sessions.
-- Folded, a dot says one of its sessions is working or has news.
+A project starts folded and opens while you're in one of its sessions. Folded, a dot says a session in it is working or has news.
 
 ![The sidebar on the left: the bica project with its main folder and two worktrees with pull request badges, then blog and Chats](../../../../assets/screens/workspace-desktop-light.png)
 
 ## Chats
 
-A chat is a session with no project. Pick New chat, no project in the project menu. Each chat gets its own empty folder under `~/.bica/chats`, so the agent can still write files. Chats are listed last in the sidebar.
+A chat is a session with no project: pick New chat, no project in the project menu. Each chat gets its own empty folder under `~/.bica/chats`, so the agent can still write files. Chats are listed last in the sidebar.
 
 ## Clean up worktrees
 
-Remove worktree, in a worktree's menu in the sidebar, deletes its folder and local branch, archives its sessions, and closes its terminals. It asks first if you would lose uncommitted files or commits that aren't merged. A branch whose pull request was squash-merged counts as merged.
+Remove worktree deletes the worktree's folder and local branch, archives its sessions, and closes its terminals. It asks first if you'd lose uncommitted files or unmerged commits. A squash-merged pull request counts as merged.
 
-You'll also see Remove worktree as a button once the [pull request](/docs/basics/git/#pull-request-badges) is merged or closed, and in the toast when you archive the last session in a worktree.
+You find it in a worktree's sidebar menu, as a button once its [pull request](/docs/basics/git/#pull-request-badges) is merged or closed, and in the toast when you archive its last session.
 
-Bica also cleans up on its own every hour. It removes a worktree whose pull request merged and that has sat idle for a day, or one unused for a week whose commits are all on the default branch. It never touches a worktree with uncommitted files or a running session.
+Bica also cleans up on its own every hour. It removes a worktree whose pull request merged and that sat idle for a day, or one unused for a week whose commits are all on the default branch. It never touches one with uncommitted files or a running session.
 
 ## Next
 

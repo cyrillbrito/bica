@@ -7,13 +7,11 @@ sidebar:
 
 import Demo from '../../../../demos/Demo.astro';
 
-A session is one conversation with an agent, working in one folder of your project: its main folder or a worktree. Each session has its own model, transcript, and queue of prompts, and you can run many at once.
-
-Sessions keep running when you close the tab, and a restart loses nothing ([how it works](/docs/start/how-it-works/#sessions-keep-running)).
+A session is one conversation with an agent, working in one folder of your project: its main folder or a worktree. Each session has its own model, transcript, and queue of prompts, and you can run many at once. They keep running when you close the tab, and a restart loses nothing ([how it works](/docs/start/how-it-works/#sessions-keep-running)).
 
 ## Start one
 
-The home page is a composer. Pick the project and workspace under it, write your first prompt, and send. The [fast model](/docs/setup/providers/#the-default-and-fast-models) names the session after that prompt. Click the title in the top bar or the sidebar to rename it.
+The home page is a composer. Pick the project and workspace under it, write your prompt, and send. The [fast model](/docs/setup/providers/#the-default-and-fast-models) names the session after it. Click the title in the top bar or the sidebar to rename it.
 
 ![The home page: the sidebar on the left, and in the centre a greeting above the composer, with the project and workspace pickers below it](../../../../assets/screens/home-desktop-light.png)
 
@@ -21,15 +19,15 @@ The home page is a composer. Pick the project and workspace under it, write your
 
 The transcript shows your prompts, the agent's replies, and the work in between.
 
-- Thinking and tool calls between two replies fold into one list, headed like "Worked for 18s · 6 tools, 1 thought". Open a call to see its command and output, its diff, or its arguments.
-- While the agent works, one line at the bottom shows how long the run has taken.
-- Replies can hold diagrams, and a file path in a reply opens that file in Bica.
+- Thinking and tool calls between two replies fold into one list, such as "Worked for 18s · 6 tools, 1 thought". Open a call to see its command and output, diff, or arguments.
+- While the agent works, a line at the bottom shows how long the run has taken.
+- Replies can hold diagrams, and file paths in them open the file in Bica.
 - Hover a reply to copy it or fork from it.
-- Opening a session takes you back to where you were reading.
+- A session reopens where you were reading.
 
 ![A running session: a finished list headed Worked for 3s, a reply, a second list with a bash call still running, and the working line at the bottom](../../../../assets/screens/running-desktop-light.png)
 
-To hide thinking on one device, use Settings → General → Hide thinking.
+Settings → General → Hide thinking hides thinking on one device.
 
 ## Status shows which sessions need you
 
@@ -39,25 +37,25 @@ A dot next to each session in the sidebar shows its status.
 
 - Running: the agent is working, and the row shows a clock.
 - Retrying: the provider failed, and Bica will try again.
-- Waiting for you: the agent [asked you a question](/docs/features/tools/#the-agent-can-ask-you-questions), or an action in a [connected app](/docs/features/connected-apps/#nothing-changes-without-your-yes) waits for your yes.
+- Waiting for you: the agent [asked you a question](/docs/features/tools/#the-agent-can-ask-you-questions), or a [connected app](/docs/features/connected-apps/#nothing-changes-without-your-yes) action waits for your yes.
 - Unread: the run finished with a reply you haven't opened.
-- Failed: the last run ended in an error, and the transcript says why. A strip above the composer explains when the work is stuck, and Stop ends it.
+- Failed: the last run ended in an error, and the transcript says why. When the work is stuck, a strip above the composer explains, and Stop ends it.
 - Idle: everything else, including a run you stopped.
 
 Waiting for you, Unread, and Failed count as needing you. Opening a session marks it read on every device. A chime plays when a session stops.
 
 ## Session actions
 
-The ⋯ menu in the top bar, a session's menu in the sidebar, and ⌘K offer the same actions: Stop, Mark as unread, Rename, Fork, Archive, and a few more.
+The ⋯ menu in the top bar, a session's sidebar menu, and ⌘K offer the same actions, such as Stop, Mark as unread, Rename, Fork, and Archive.
 
-Fork makes a new session with the history up to a reply you pick, from Fork from here on that reply. It works in the same folder, so the files aren't rolled back.
+Fork from here, on a reply, makes a new session with the history up to that reply. It works in the same folder, so the files aren't rolled back.
 
-Archive takes a session out of the sidebar's list. Nothing is deleted: each project ends in an Archived row that unfolds its archived sessions, and ⌘K finds them too. The toast's Undo, Unarchive in an archived session's menu, or sending it a prompt brings it back.
+Archive takes a session out of the sidebar's list without deleting it. Each project ends in an Archived row that lists them, and ⌘K finds them too. Undo in the toast, Unarchive in the session's menu, or a new prompt brings it back.
 
-- If the session leads [child sessions](/docs/features/orchestration/) or terminals, Bica asks which go with it. Child sessions you leave stay open, detached from it.
+- If the session leads [child sessions](/docs/features/orchestration/) or terminals, Bica asks which go with it. Child sessions left behind stay open, detached.
 - Archiving the last open session of a worktree offers to remove the worktree too.
-- A running session can't be archived by you, but you can ask the agent to archive its own session, which happens when its turn ends.
-- To archive or unarchive several at once, ⌘ click or shift click them in the sidebar, then use the bar that appears above your account, or right-click one of them. Running sessions are skipped, and Bica doesn't ask about child sessions or terminals: children you didn't pick stay open, detached, and terminals close. Esc clears the picks.
+- You can't archive a running session, but its agent can archive itself when its turn ends.
+- To archive or unarchive several, ⌘-click or Shift-click them in the sidebar, then use the bar above your account or right-click. Running sessions are skipped, children you didn't pick stay open, and terminals close. Esc clears the picks.
 
 ## Next
 

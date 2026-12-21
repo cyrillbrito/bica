@@ -7,15 +7,15 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-The Mac app updates itself. You remove Bica by deleting the Mac app, its background server, and the `~/.bica` folder.
+The Mac app updates itself. To remove Bica, delete the Mac app, its background server, and the `~/.bica` folder.
 
 ## Update
 
-When a new version is out, the Mac app offers it at launch, and Bica → Check for Updates… looks for one any time. Install and Restart downloads it, restarts the server it keeps running in the background, and opens Bica again. With Only while the app is open, the server stops with the app, so start it again from the picker.
+The Mac app offers a new version at launch, and Bica → Check for Updates… looks any time. Install and Restart downloads it, restarts the background server, and opens Bica again. With Only while the app is open, start the server again from the picker.
 
-Your sessions, projects, and sign-ins stay as they were, and runs that were going when the server restarted continue. Reload any window from another device, so it gets the new version of the page. Settings → Server shows the commit the server runs.
+Sessions, projects, and sign-ins stay as they were, and running sessions continue. Reload windows on other devices to get the new page.
 
-If you installed the server alone, run the install script again, then restart `bica`:
+For the server alone, run the install script again, then restart `bica`:
 
 ```sh
 curl -fsSL https://bica.sh/install | sh
@@ -27,7 +27,7 @@ A Mac app you built yourself doesn't update itself.
 
 <Steps>
 
-1. In your copy of the repo, get the new code and build the Mac app again:
+1. In your copy of the repo, pull and build again:
 
    ```sh
    git pull
@@ -43,23 +43,27 @@ A Mac app you built yourself doesn't update itself.
    cp -R packages/native/src-tauri/target/release/bundle/macos/Bica.app /Applications/
    ```
 
-3. Restart the server, which still runs the old version until it starts again. With Only while the app is open, quitting and opening the Mac app does it. With Keep running when I quit, run:
+3. Restart the server, which still runs the old version. With Only while the app is open, quit and reopen the app. With Keep running when I quit, run:
 
    ```sh
    launchctl kickstart -k gui/$(id -u)/sh.bica.server
    ```
 
-4. Reload every open Bica window, so each one gets the new version of the page.
+4. Reload every open Bica window.
 
 </Steps>
 
-If you run a server you built yourself instead of the Mac app, rebuild it with `bun run build:bica` and start it again.
+For a server you built without the Mac app, run `bun run build:bica` and start it again.
 
 ## Back up
 
-Everything Bica keeps is in `~/.bica`: your sessions, projects, settings, and sign-ins in `~/.bica/data`, and your own `AGENTS.md`, skills, and chat folders next to it. To back it up, stop the server with Stop next to This Mac in the Mac app's server picker (File → Switch Server…), and copy `~/.bica` somewhere safe. Start and connect starts it again. Your repos and their worktrees aren't in it; they stay where they are on your disk.
+Everything Bica keeps is in `~/.bica`. Your repos and worktrees aren't in it.
 
-If you set `BICA_DATA_DIR`, copy that folder too. [The data folder](/docs/reference/server/#the-data-folder) lists every file.
+1. Stop the server: Stop next to This Mac in the server picker (File → Switch Server…).
+2. Copy `~/.bica` somewhere safe, plus your `BICA_DATA_DIR` folder if you set one.
+3. Start and connect starts it again.
+
+[The data folder](/docs/reference/server/#the-data-folder) lists every file.
 
 ## Uninstall
 
@@ -84,7 +88,7 @@ If you set `BICA_DATA_DIR`, copy that folder too. [The data folder](/docs/refere
    tailscale serve --https=3141 off
    ```
 
-4. Delete the data, once you've saved anything you want from it, such as your `AGENTS.md`, your skills, or files the agents wrote in chats:
+4. Save what you want to keep, such as your `AGENTS.md`, skills, or files from chats, then delete the data:
 
    ```sh
    rm -rf ~/.bica
@@ -92,4 +96,4 @@ If you set `BICA_DATA_DIR`, copy that folder too. [The data folder](/docs/refere
 
 </Steps>
 
-Worktrees that Bica made sit in folders next to their projects, and uninstalling leaves them alone. Remove the ones you no longer need from Bica first, or with `git worktree remove`.
+Worktrees Bica made sit next to their projects and stay. Remove them from Bica first, or with `git worktree remove`.

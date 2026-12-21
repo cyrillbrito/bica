@@ -7,7 +7,7 @@ sidebar:
 
 import { FileTree } from '@astrojs/starlight/components';
 
-Bica's server does the work: it runs the agents and git, follows the terminals Rex runs, and keeps your data. Every window, from the Mac app to a phone, shows what one server sends. Settings → Server shows which server a window is talking to.
+Bica's server does the work: it runs the agents and git, follows the terminals Rex runs, and keeps your data. Every window, from the Mac app to a phone, shows what one server sends. Settings → Server shows which server a window talks to.
 
 ```d2 title="The Mac app runs the server or finds one; every window connects to it"
 direction: down
@@ -28,14 +28,14 @@ phone -> machine.bica: "through Tailscale"
 
 ## In the Mac app
 
-Each Mac app window opens on the server picker. When you pick This Mac and nothing answers on port 3141, the picker runs the server the app carries, in one of two ways:
+Each Mac app window opens on the server picker. If a server already answers on port 3141, picking This Mac connects to it. If not, the app runs the server it carries, in one of two ways:
 
-- Only while the app is open: the server is the app's own, and quitting stops it.
-- Keep running when I quit: the app hands it to launchd, macOS's service manager. From then on the server runs without the Mac app, and it starts again at login and after a crash.
+- Only while the app is open: quitting the app stops the server.
+- Keep running when I quit: macOS's launchd runs the server, which then starts again at login and after a crash.
 
-Either way its log is `~/Library/Logs/Bica/sh.bica.server.log`, and Stop next to This Mac stops it. If a server already runs on 3141, the Mac app connects to that one instead and starts nothing.
+Either way, Stop next to This Mac stops it, and its log is `~/Library/Logs/Bica/sh.bica.server.log`.
 
-An update restarts the launchd server on its own. To restart it by hand, for example after you rebuilt the Mac app:
+An update restarts the launchd server. To restart it by hand, for example after you rebuilt the Mac app:
 
 ```sh
 launchctl kickstart -k gui/$(id -u)/sh.bica.server
@@ -43,36 +43,35 @@ launchctl kickstart -k gui/$(id -u)/sh.bica.server
 
 ## Running it yourself
 
-On a machine without the Mac app, run `bica`, from the [install script](/docs/start/install/#the-server-alone) or from `bun run build:bica`, which writes it to `dist/bica/bica`. It logs to the terminal and runs until you stop it with Ctrl-C. Runs that were going continue the next time it starts, and [terminals](/docs/basics/terminals/) keep running in Rex.
+Without the Mac app, run `bica`, from the [install script](/docs/start/install/#the-server-alone) or from `bun run build:bica`, which writes `dist/bica/bica`. It logs to the terminal and runs until Ctrl-C. Runs that were going continue when it starts again, and [terminals](/docs/basics/terminals/) keep running in Rex.
 
 | Flag | What it does | Default |
 | --- | --- | --- |
-| `--port <port>` | Listens on another port. If the port is taken, `bica` stops instead of picking another. | `3141` |
-| `-v`, `--version` | Prints the version and exits. A build from the repo is `0.0.0`. | |
-| `-h`, `--help` | Prints the usage and exits. | |
+| `--port <port>` | Listens on another port. If the port is taken, `bica` stops. | `3141` |
+| `-v`, `--version` | Prints the version. A build from the repo is `0.0.0`. | |
+| `-h`, `--help` | Prints the usage. | |
 
 ## Environment variables
 
-Set them in the shell that starts `bica`, such as `PI_FAST_MODEL=anthropic/claude-haiku-5-5 bica`. The Mac app's server gets only `PATH`, `VISUAL`, and `EDITOR` from your login shell, so with the Mac app, pick models in Settings instead.
+Set them in the shell that starts `bica`, such as `PI_FAST_MODEL=anthropic/claude-haiku-5-5 bica`. The Mac app's server gets only `PATH`, `VISUAL`, and `EDITOR` from your login shell, so with the Mac app, pick models in Settings.
 
 | Variable | What it does | Default |
 | --- | --- | --- |
 | `BICA_DATA_DIR` | The folder Bica keeps its data in. | `~/.bica/data` |
-| `PI_MODEL` | The model new sessions start with, as `provider/model`, until you pick one in Settings → Models. | `anthropic/claude-sonnet-5` |
-| `PI_FAST_MODEL` | The fast model, as `provider/model`, until you pick one in Settings → Models. | None |
-| `SHELL` | The shell each [terminal](/docs/basics/terminals/) runs. | `/bin/bash` |
+| `PI_MODEL` | The model new sessions start with, as `provider/model`. | `anthropic/claude-sonnet-5` |
+| `PI_FAST_MODEL` | The fast model, as `provider/model`. | None |
 | `VISUAL`, `EDITOR` | The editor Open in editor starts. Only GUI editors such as VS Code or Sublime work. | |
 | `DO_NOT_TRACK`, `BICA_TELEMETRY` | `DO_NOT_TRACK=1` or `BICA_TELEMETRY=0` turns off [telemetry](/docs/reference/telemetry/), whatever Settings says. | |
 
-A model picked in Settings always wins over `PI_MODEL` and `PI_FAST_MODEL`. They pick a model, never a key: its provider still has to be connected in [Settings → Providers](/docs/setup/providers/).
+A model picked in Settings → Models wins over `PI_MODEL` and `PI_FAST_MODEL`. They pick a model, never a key: its provider still has to be connected in [Settings → Providers](/docs/setup/providers/).
 
 ## The port
 
-The server listens on port 3141, and only on your own machine, so other devices can't reach it directly. To use it from a phone, forward the port with Tailscale: see [Use it from your phone](/docs/start/phone/).
+The server listens on port 3141, only on your own machine, so other devices can't reach it directly. To use it from a phone, forward the port with Tailscale: see [Use it from your phone](/docs/start/phone/).
 
 ## The data folder
 
-Bica keeps everything in `~/.bica`. Your own files sit at the top, and Bica's state sits in `data/`. `BICA_DATA_DIR` moves only `data/`.
+Bica keeps everything in `~/.bica`: your own files at the top, and Bica's state in `data/`. `BICA_DATA_DIR` moves only `data/`.
 
 <FileTree>
 
@@ -88,16 +87,17 @@ Bica keeps everything in `~/.bica`. Your own files sit at the top, and Bica's st
     - accounts.json plan accounts and their order
     - plan-usage.json plan limits for the usage meters
     - telemetry.json the random id telemetry sends
+    - artifacts/ the report pages agents build
     - attachments/ images sent with prompts
     - server.pid the running server, so a second one won't start
 
 </FileTree>
 
 - Your `AGENTS.md` and skills go into every session. See [Instructions](/docs/features/instructions/).
-- Your code isn't here. Projects, worktrees, and branches are plain git in their own folders.
-- Each window keeps its own appearance settings, composer drafts, and a copy of what it last showed. Clearing it loses nothing that matters.
+- Your code isn't here. Projects and worktrees are plain git in their own folders.
+- Each window keeps its own appearance settings, drafts, and a cache of what it last showed. Clearing it loses nothing that matters.
 
-Only one server can use a data folder at a time, since two would run the same sessions twice. A second one stops at start and says which process holds the folder. To run two, give the second its own `BICA_DATA_DIR` and `--port`.
+Only one server can use a data folder at a time. A second one stops at start and names the process that holds it. To run two, give the second its own `BICA_DATA_DIR` and `--port`.
 
 ## Next
 

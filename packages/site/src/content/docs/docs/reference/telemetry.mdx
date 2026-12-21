@@ -5,18 +5,22 @@ sidebar:
   order: 5
 ---
 
-The Mac app and the `bica` server send anonymous usage data and Bica's own errors to PostHog, an analytics service, so Bica's author can see which features get used and what breaks. Screen recordings are sent too, but only if you turn them on. Your prompts, code, and file names are never sent. The app tells you once, the first time it opens, with a link to these settings. A Bica you build from source sends nothing.
+The Mac app and the `bica` server send anonymous usage data and Bica's own errors to PostHog, an analytics service, so Bica's author can see which features get used and what breaks. Your prompts, code, and file names are never sent.
+
+- The app tells you once, the first time it opens.
+- Screen recordings are sent only if you turn them on.
+- A Bica you build from source sends nothing.
 
 ## Turn it off
 
-- In Settings → General → Telemetry, turn off Usage data and errors. Bica then sends nothing at all.
+- In Settings → General → Telemetry, turn off Usage data and errors. Bica then sends nothing.
 - Or set `DO_NOT_TRACK=1` or `BICA_TELEMETRY=0` where the server starts. This wins over Settings.
 
 ## What is sent
 
-- Counts and timings: sessions started and archived, prompts, runs, and each model call and tool call in a run, with its errors, tokens, and cost.
-- Which features you use, such as worktrees, the Changes tab, terminals, voice, bots, schedules, dreams, connected apps, and MCP servers, by kind and never by name.
-- Which page kinds you open and which commands, shortcuts, and settings you use. Clicks are sent without their text.
+- Counts and timings: sessions started and archived, prompts, runs, and each model and tool call, with its errors, tokens, and cost.
+- Which features you use, such as worktrees, terminals, voice, bots, or MCP servers, by kind and never by name.
+- Which kinds of page you open, and which commands, shortcuts, and settings you use. Clicks are sent without their text.
 - Bica's own bugs, with file paths, machine names, emails, and keys removed.
 
 Each install has a random id, kept in `telemetry.json` in [the data folder](/docs/reference/server/#the-data-folder). The app sends everything through your own Bica server, which strips cookies and your browser's address.
@@ -30,7 +34,7 @@ Each install has a random id, kept in `telemetry.json` in [the data folder](/doc
 
 ## Screen recordings
 
-Screen recordings start off and need Usage data and errors on. A recording shows the app's layout, the pointer, and what opens. Every text is shown as asterisks, inputs are masked, and images, terminals, and other canvases are blank boxes. A recording still shows how long each hidden text is, which is why it stays off until you turn it on.
+Screen recordings start off and need Usage data and errors on. A recording shows the app's layout, the pointer, and what opens. All text shows as asterisks, inputs are masked, and images and terminals are blank boxes. It still shows how long each hidden text is, which is why it's off by default.
 
 ## The website
 

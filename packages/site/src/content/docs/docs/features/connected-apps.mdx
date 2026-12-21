@@ -5,39 +5,36 @@ sidebar:
   order: 4
 ---
 
-Connected apps let the agent work with your own apps: read your mail, look up a GitHub issue, check your last Strava run, or post to Slack when you ask. [Composio](https://composio.dev) handles the sign-ins and keeps the tokens, so Bica never stores them.
+Connected apps let the agent work with your own apps: read your mail, look up a GitHub issue, or post to Slack when you ask. [Composio](https://composio.dev) handles the sign-ins and keeps the tokens, so Bica never stores them.
 
 ## Set it up
 
-1. Make a free developer project on [Composio's platform](https://platform.composio.dev) and copy its API key from the project's Settings → API Keys. It starts with `ak_`.
-2. In Bica, open Settings → Tools → Connected apps, paste the key, and press Save. Bica checks it with Composio before saving it.
+1. Make a free developer project on [Composio's platform](https://platform.composio.dev) and copy its API key from Settings → API Keys. It starts with `ak_`.
+2. In Bica, open Settings → Tools → Connected apps, paste the key, and press Save.
 3. Press Connect app, search for the app, and sign in on the page that opens. The row shows Connected once you're done.
 
-Remove key takes the key away and turns connected apps off, without disconnecting anything in Composio. Disconnect on an app's row removes the app and revokes Bica's access. When the agent needs an app you haven't connected, it sends you a sign-in link in the chat instead.
+- Disconnect on an app's row removes it and revokes Bica's access. Remove key turns connected apps off without disconnecting anything.
+- For two accounts of one app, such as a personal and a work Gmail, press Connect app again. The agent uses the one you name and asks when it isn't clear.
+- When the agent needs an app you haven't connected, it sends a sign-in link in the chat.
+- Apps connected through Composio's own apps, such as Composio Connect for Claude, don't show up here. Composio keeps each project's connections apart.
 
-To use two accounts of one app, such as a personal and a work Gmail, press Connect app again and sign in with the other one. Each row shows the address or name it signed in as. The agent sees every account, picks the one you name, asks when it isn't clear, and the approval card shows which account an action runs on.
-
-Apps you connected in Composio's own apps, such as Composio Connect for Claude, don't show up here. Composio keeps each project's connections apart.
-
-## What the agent knows
-
-A new session is told which apps are connected, so it knows what it can reach without asking. An app you connect during a session shows up for it after its next [compaction](/docs/features/context/), and in new sessions right away.
-
-Every session uses them, [bots](/docs/features/bots/) and [schedules](/docs/features/schedules/) included.
+Every session uses them, [bots](/docs/features/bots/) and [schedules](/docs/features/schedules/) included. A new session is told which apps are connected. An app you connect mid-session reaches it after its next [compaction](/docs/features/context/).
 
 ## Nothing changes without your yes
 
-Reading runs on its own. Anything that sends, posts, creates, or edits waits for you: the agent stops, a card shows in the chat, and the session shows Waiting for you. The card leads with the agent's own words for each action, such as "Label 4 emails from your bank as Finance", with names instead of ids, then the app, the action, and the account. The exact arguments it would send fold away under Arguments. Nothing runs while it waits, and nothing times out, so you can answer hours later from another device, even after Bica restarts. Once answered, the card folds into one row with what you chose.
+Reading runs on its own. Anything that sends, posts, creates, or edits waits for you: a card shows in the chat, and the session shows Waiting for you.
 
-- Approve runs it once, and the agent carries on with the result.
+The card leads with the agent's words for the action, such as "Label 4 emails from your bank as Finance", then the app, the action, and the account. Arguments shows the exact input. Nothing times out, so you can answer hours later from another device.
+
+- Approve runs it once.
 - Always approve stops asking for that action in that app.
 - Deny tells the agent no, and it doesn't try another way.
 
-A delete shows a red card and never offers Always approve. Typing a message instead leaves the card unanswered, and the action doesn't run. A [scheduled](/docs/features/schedules/) run waits on its card too, since a prompt that fired on its own isn't your yes.
+A delete shows a red card and never offers Always approve. Typing a message instead leaves the action unrun. A [scheduled](/docs/features/schedules/) run waits on its card too.
 
-The agent is told to prefer what can be undone: trash over a permanent delete, a draft over a send. It's also told to send only when you said what to send and to whom. "Handle my inbox" is not an ask for it to reply to anyone.
+The agent is told to prefer what can be undone, such as trash over delete or a draft over a send. It sends only when you said what to send and to whom.
 
-Composio decides which actions count as changes, and it can get one wrong. If an action that only reads keeps asking, Always approve settles it.
+Composio decides which actions count as changes, and can get one wrong. If an action that only reads keeps asking, use Always approve.
 
 ## Next
 

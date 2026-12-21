@@ -16,10 +16,10 @@ flowchart TD
 ## Cutting one
 
 - Run the `release` workflow from the Actions tab on `main` and pick which part of the version to raise. It counts up from the newest `v*` tag.
-- Check the draft, edit its notes, which list the commits since the last tag, and publish it.
-- Untick Apple signing to release without the Apple secrets. The app then gets an ad-hoc signature and no notarization, so macOS blocks a downloaded copy until `xattr -dr com.apple.quarantine /Applications/Bica.app` clears it, and the release notes say so. The updater still works, since it checks its own key.
+- Check the draft, edit its notes (the commits since the last tag), and publish it.
+- Untick Apple signing to release without the Apple secrets. The app then gets no notarization, so macOS blocks a downloaded copy until `xattr -dr com.apple.quarantine /Applications/Bica.app` clears it. The release notes say so, and the updater still works.
 
-The version lives only in the tag. The workflow writes it into the app and the binary while it builds, so the repo stays at `0.0.0`. A build from source keeps that version and never updates itself, so a release can't replace your own build.
+The version lives only in the tag; the repo stays at `0.0.0`. A build from source keeps that version and never updates itself, so a release can't replace your own build.
 
 ## What a release holds
 
@@ -31,27 +31,32 @@ The version lives only in the tag. The workflow writes it into the app and the b
 | `bica-linux-x64.tar.gz`, `bica-linux-arm64.tar.gz`, `bica-darwin-arm64.tar.gz` | Running the server without the Mac app |
 | `SHA256SUMS` | Checksums of the rest, which the install script checks |
 
-The Mac app is Apple silicon only. The app bundles `bica` inside it and puts nothing on the `PATH`. Windows has no build, since the server relies on a Unix shell and Unix sockets.
+The Mac app is Apple silicon only, and bundles `bica` without putting it on the `PATH`. Windows has no build, since the server relies on a Unix shell and Unix sockets.
 
 ## Updates
 
-- The Mac app checks `latest.json` of the latest published release at launch, and from Bica → Check for Updates…. It asks before it installs. It then restarts the server launchd keeps running ([native.md](native.md#mac)), and restarts itself.
-- A server installed with `curl -fsSL https://bica.sh/install | sh` updates by running the script again. It puts `bica` in `~/.local/bin`, or in `BICA_INSTALL_DIR`, and starts nothing ([running.md](running.md#the-bica-binary)).
+- The Mac app checks the latest published release at launch and from Bica → Check for Updates…. It asks before installing, then restarts the launchd server ([native.md](native.md#mac)) and itself.
+- A server installed with `curl -fsSL https://bica.sh/install | sh` updates by running the script again ([running.md](running.md#the-bica-binary)).
 
 ## Security
 
 The workflow follows [GitHub's secure use guide](https://docs.github.com/en/actions/reference/security/secure-use), and [zizmor](https://docs.zizmor.sh) reports nothing on it.
 
-- Each job runs with the least it needs. `build` runs the repo's code and its packages with no secrets. Its one credential is an OIDC token that can only upload source maps to PostHog ([Telemetry](#telemetry)). `sign` holds the signing keys and runs only Apple's tools and the pinned Tauri CLI on the built files. `publish` holds the one token that can write, and runs no build.
-- Every action is pinned to a commit, and Dependabot proposes updates a week after they're released. No checkout keeps its credentials, and no job caches.
-- `publish` attests the build's provenance, so anyone can check a download came from this workflow with `gh attestation verify <file> --repo cyrillbrito/bica`.
-- The secrets live in the `release` environment. Limit it to the `main` branch in Settings → Environments, so a workflow on another branch never sees them.
+- `build` runs the repo's code with no secrets. Its one credential is an OIDC token that can only upload source maps to PostHog ([Telemetry](#telemetry)).
+- `sign` holds the signing keys and runs only Apple's tools and the pinned Tauri CLI.
+- `publish` holds the one token that can write, and runs no build.
+- Every action is pinned to a commit, and Dependabot proposes updates a week after release. No checkout keeps its credentials, and no job caches.
+- `publish` attests provenance, so `gh attestation verify <file> --repo cyrillbrito/bica` checks a download came from this workflow.
 
-In the repo's settings, also turn on immutable releases, so a published release's files can't change, and keep the workflow token's default to read-only.
+Repo settings to keep:
+
+- Limit the `release` environment, which holds the secrets, to `main` in Settings → Environments.
+- Turn on immutable releases.
+- Keep the workflow token's default read-only.
 
 ## Secrets
 
-The workflow needs these secrets in the `release` environment. A run without Apple signing needs only `TAURI_SIGNING_PRIVATE_KEY`:
+These live in the `release` environment. A run without Apple signing needs only `TAURI_SIGNING_PRIVATE_KEY`.
 
 | Secret | What it is |
 | --- | --- |
@@ -62,15 +67,13 @@ The workflow needs these secrets in the `release` environment. A run without App
 | `APPLE_API_KEY_P8` | That key's `.p8` file, as text |
 | `TAURI_SIGNING_PRIVATE_KEY` | The updater's private key, from `bunx tauri signer generate` without a password |
 
-The updater's public key is in `packages/native/src-tauri/tauri.conf.json`. Losing the private key means installed apps can't update anymore, so keep a copy outside the machine.
-
-The workflow is `.github/workflows/release.yml`.
+The updater's public key is in `packages/native/src-tauri/tauri.conf.json`. Losing the private key means installed apps can't update anymore, so keep a copy off the machine. The workflow is `.github/workflows/release.yml`.
 
 ## Telemetry
 
-Releases report to PostHog ([telemetry.md](telemetry.md)) when the repo has the Actions variables `POSTHOG_KEY`, the project's public `phc_...` key, and `POSTHOG_HOST`, its ingest host or empty for the EU cloud. A fork without them sends nothing.
+Releases report to PostHog ([telemetry.md](telemetry.md)) when the repo has the Actions variables `POSTHOG_KEY` (the public `phc_...` key) and `POSTHOG_HOST` (empty for the EU cloud). A fork without them sends nothing.
 
-The build then uploads the client's source maps with [hog](https://posthog.com/docs/cli), signed in by [OIDC](https://posthog.com/docs/api/oidc), so GitHub stores no PostHog key. It skips the upload until PostHog trusts the repo:
+The build uploads the client's source maps with [hog](https://posthog.com/docs/cli), signed in by [OIDC](https://posthog.com/docs/api/oidc), so GitHub stores no PostHog key. It skips the upload until PostHog trusts the repo:
 
 1. Run `hog auth login`, then `hog ci setup --preset branch_push=main --scope error_tracking:write` in the repo.
 2. An admin of the PostHog organization approves the request.

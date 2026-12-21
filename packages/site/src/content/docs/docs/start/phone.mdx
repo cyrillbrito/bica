@@ -7,7 +7,7 @@ import { Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import sessionPhone from '../../../../assets/screens/session-phone-light.png';
 
-Bica only listens on the machine it runs on. To follow your sessions from your phone or a second computer, give it an address on [Tailscale](https://tailscale.com), a free private network between your own devices.
+Bica only listens on the machine it runs on. To reach it from your phone or another computer, give it an address on [Tailscale](https://tailscale.com), a free private network between your own devices. Only devices signed in to your Tailscale account can reach that address.
 
 ```d2 title="The phone reaches bica through Tailscale, which passes it on to localhost"
 direction: down
@@ -20,8 +20,6 @@ machine: Your Mac {
 phone -> machine.ts: "HTTPS, inside your tailnet"
 ```
 
-Only devices signed in to your Tailscale account can reach that address. Nothing is opened to the internet.
-
 <Steps>
 
 1. Install Tailscale on the Mac that runs Bica and on your phone, and sign in to the same account on both.
@@ -32,7 +30,7 @@ Only devices signed in to your Tailscale account can reach that address. Nothing
    tailscale serve --bg --https=3141 http://localhost:3141
    ```
 
-   If HTTPS isn't turned on for your tailnet yet, the command prints a link to turn it on. Open it, then run the command again.
+   If HTTPS isn't on for your tailnet yet, the command prints a link to turn it on. Then run it again.
 
 3. Find the address:
 
@@ -42,19 +40,23 @@ Only devices signed in to your Tailscale account can reach that address. Nothing
 
    It looks like `https://<machine>.<tailnet>.ts.net:3141`.
 
-4. Open that address on your phone, in the iPhone app below or in Safari. You see the same sessions as on the Mac, updating live.
+4. Open that address on your phone, in the iPhone app or Safari. You see the same sessions as on the Mac, updating live.
 
    <Image src={sessionPhone} style={{ maxWidth: '16rem' }} alt="A session on a phone: the transcript fills the screen, with the composer at the bottom and buttons for the sidebar and side panel in the top bar" />
 
 </Steps>
 
-Tailscale keeps this setting across reboots, and the Mac app keeps the server running, so the address keeps working after a restart. [Voice calls](/docs/features/voice/) need this HTTPS address too, since they use the microphone.
+The address survives reboots. [Voice calls](/docs/features/voice/) need it too, since browsers only allow the microphone over HTTPS.
 
 ## The iPhone app
 
-The iPhone app is Bica in its own window, with links that open in Safari. It opens on the same server picker as the Mac app, without This Mac: add the address from step 3 and press Connect. You can leave out `https://` and the port: the picker tries the address as typed, then ports 3141 and 3142, and keeps the first where Bica answers. It remembers the servers you used, and Always connect to this server skips the picker at launch while that server answers. It only accepts a Tailscale HTTPS address, so it can't be pointed anywhere else by mistake.
+The iPhone app opens on the same server picker as the Mac app, without This Mac. Add the address from step 3 and press Connect.
 
-There is no download, so you build it from the repo and install it on a phone connected to the Mac. That needs Xcode and an Apple developer account; [the native apps guide](https://github.com/cyrillbrito/bica/blob/main/docs/native.md#building) has the steps. Without it, Safari works just as well.
+- You can leave out `https://` and the port; the picker finds them.
+- It remembers your servers, and Always connect to this server skips the picker while that server answers.
+- It only accepts a Tailscale HTTPS address.
+
+There is no download: you build it from the repo and install it on a phone connected to the Mac. That needs Xcode and an Apple developer account; [the native apps guide](https://github.com/cyrillbrito/bica/blob/main/docs/native.md#building) has the steps. Safari works just as well.
 
 ## Keep it private
 

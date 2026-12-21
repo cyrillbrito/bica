@@ -11,7 +11,7 @@ Find the symptom, apply the fix, and follow the link if you need more.
 
 ### The build fails
 
-Run `bun run --cwd packages/native doctor` in the repo. It checks Rust, Xcode's tools, and the server build the Mac app needs, and prints the fix for each missing piece.
+Run `bun run --cwd packages/native doctor` in the repo. It checks what the Mac app build needs and prints the fix for each missing piece.
 
 ### macOS says Bica can't be opened
 
@@ -19,19 +19,19 @@ A Mac app you built from the repo isn't signed by Apple. Right-click it in Appli
 
 ### The server picker says Bica did not start
 
-The server on This Mac didn't come up. Its log, `~/Library/Logs/Bica/sh.bica.server.log`, says why. A common cause is another program holding port 3141: `lsof -i :3141` shows which. Stop it and press Start and connect again.
+The server's log, `~/Library/Logs/Bica/sh.bica.server.log`, says why. Often another program holds port 3141: `lsof -i :3141` shows which. Stop it and press Start and connect again.
 
 ### The Mac app shows an older version
 
-A server that keeps running when you quit outlives the Mac app, so a rebuilt app still talks to the old server. Updates restart it, but a rebuild doesn't. Settings → Server shows which commit it runs. Restart it as [A build from the repo](/docs/setup/update-uninstall/#a-build-from-the-repo) shows.
+A server that keeps running when you quit outlives the Mac app. Updates restart it, but a rebuild doesn't, so a rebuilt app still talks to the old server. Settings → Server shows which commit it runs. Restart it as [A build from the repo](/docs/setup/update-uninstall/#a-build-from-the-repo) shows.
 
 ### It says Port 3141 is in use
 
-When you run `bica` yourself, another program has the port. Start on another one with `bica --port 3150` and open that port instead. `lsof -i :3141` shows what holds it.
+When you run `bica` yourself, another program has the port. `lsof -i :3141` shows which. Or start on another port with `bica --port 3150` and open that one.
 
 ### It says Another Bica server uses the data folder
 
-A Bica is already running on `~/.bica/data`, and the message gives its process id. Use that one, or stop it first. To run two on purpose, see [the data folder](/docs/reference/server/#the-data-folder).
+A Bica already runs on `~/.bica/data`, and the message gives its process id. Use that one, or stop it first. To run two, see [the data folder](/docs/reference/server/#the-data-folder).
 
 ### Bica stops at start with Invalid format
 
@@ -43,7 +43,7 @@ A file in the data folder is damaged, and the message names it. Fix its JSON, or
 
 ### The page doesn't load
 
-Check that the server is still running, in Settings → Server on another window or with `lsof -i :3141`, and that the port in the address matches. From another device, the machine's IP address never works, because Bica listens only on your own machine. Use Tailscale, below.
+Check that the server runs (`lsof -i :3141`) and that the port in the address matches. From another device, the machine's IP address never works, because Bica listens only on your own machine. Use Tailscale, below.
 
 ## Reaching it from another device
 
@@ -63,7 +63,7 @@ It needs a secure address: `localhost` on the dev machine, or the Tailscale HTTP
 
 ### A plan sign-in fails or never finishes
 
-From a phone or another computer, the provider gives you a code to copy back; if it offers no other way, sign in on the Mac that runs Bica. The provider may also refuse plan sign-ins from Bica, and an API key always works. See [Providers and models](/docs/setup/providers/).
+From a phone or another computer, the provider gives you a code to copy back. If it doesn't, sign in on the Mac that runs Bica. A provider may also refuse plan sign-ins from Bica; an API key always works. See [Providers and models](/docs/setup/providers/).
 
 ### Settings says the default model's provider isn't connected
 
@@ -89,9 +89,10 @@ Press Esc twice in the composer, or use Stop. Discard in the Changes tab undoes 
 
 ### A session is Failed
 
-Read the error in the transcript, which gives the provider's reason. Fix the cause, such as a sign-in or a limit, then press Retry on the error. Retrying needs nothing from you: Bica tries again after a countdown, for about 4 minutes, which covers most network drops.
+The error in the transcript gives the provider's reason. Fix the cause, such as a sign-in or a limit, then press Retry on the error. Network drops need nothing from you: Bica retries on its own for about 4 minutes first.
 
-If the transcript ends with a step that crashed Bica too often in a row, the run stopped there: send a prompt to try again. If a red strip above the composer says its code is gone from Bica, the tool it was running no longer exists, and Stop ends it.
+- If the run stopped at a step that crashed Bica too often, send a prompt to try again.
+- If a red strip above the composer says its code is gone from Bica, the tool it ran no longer exists. Stop ends it.
 
 ### A schedule didn't run on time
 
@@ -109,8 +110,11 @@ Bica runs git without a terminal, so git can't ask for a password. Use an SSH re
 
 ### Open in editor does nothing
 
-Set `VISUAL` or `EDITOR` in your shell's login profile, such as `export EDITOR=code` in `~/.zprofile`. The Mac app passes it to the server when it starts the server, so press Stop next to This Mac in the server picker (File → Switch Server…), then Start and connect. When you run `bica` yourself, set it in that shell. Only GUI editors work.
+Set `VISUAL` or `EDITOR` in your shell's login profile, such as `export EDITOR=code` in `~/.zprofile`. Only GUI editors work.
+
+- With the Mac app, restart its server: in the server picker (File → Switch Server…), press Stop next to This Mac, then Start and connect.
+- When you run `bica` yourself, set it in that shell.
 
 ### Terminals are missing
 
-Terminals run in [Rex](https://www.superlogical.com/rex). When its app isn't running, Bica hides them and a terminal's page says Rex isn't running. Open the Rex app, and they come back within seconds.
+Terminals run in [Rex](https://www.superlogical.com/rex). When its app isn't running, Bica hides them. Open the Rex app, and they come back within seconds.

@@ -5,7 +5,7 @@ sidebar:
   order: 3
 ---
 
-The Changes tab is where you commit and push the agent's work. It sits in the side panel next to every session and on every workspace page, and it always shows that workspace's branch. If you know source control in VS Code, it works the same way.
+The Changes tab is where you commit and push the agent's work. It sits in the side panel next to every session and on every workspace page, and shows that workspace's branch. It works like source control in VS Code.
 
 ![The Changes tab on the right: the branch with one commit to push, the commit box, Changes, and Commits](../../../../assets/screens/workspace-desktop-light.png)
 
@@ -13,32 +13,30 @@ The Changes tab is where you commit and push the agent's work. It sits in the si
 
 From the top down, the Changes tab holds:
 
-- The branch, with a button to pull, to push (it shows how many commits are waiting), or Publish for a new branch.
-- The commit box, with Commit in its footer. It reads Commit all when nothing is staged, and pointing at it says how many files go in. The arrow next to it has Commit and push, and Amend last commit.
-- Staged and Changes, the files with lines added and removed. Click one to open its [diff](/docs/basics/files/). Its menu stages, unstages, or discards it.
+- The branch, with a button to pull, to push (with the count of commits waiting), or Publish for a new branch.
+- The commit box. Commit takes what's staged, and reads Commit all when nothing is. The arrow next to it has Commit and push, and Amend last commit.
+- Staged and Changes, the changed files. Click one to open its [diff](/docs/basics/files/). Its menu stages, unstages, or discards it. Discard asks first.
 - Commits, the branch's history.
-
-Commit takes what's staged, or every change when nothing is staged. Discard asks before it throws anything away.
 
 ## Let the fast model write the message
 
-Leave the commit box empty and press Commit (or ⌘Enter), and the fast model writes the message for you. Write puts the message in the box first, so you can read and edit it, and Rewrite asks for another. The message is one short line in the style of your recent commits, and it uses your prompts to the agents in this workspace to say why the change was made.
+Leave the commit box empty and press Commit (or ⌘Enter), and the fast model writes the message. Write puts it in the box first so you can edit it, and Rewrite asks for another.
 
-This needs a fast model. [Providers and models](/docs/setup/providers/#the-default-and-fast-models) sets one. Without it, you write the message yourself.
+The message is one short line in the style of your recent commits. It uses your prompts in this workspace to say why the change was made. Without a [fast model](/docs/setup/providers/#the-default-and-fast-models), you write it yourself.
 
 ## The commits list
 
-Commits lists the branch's commits, newest first, and loads more as you scroll. An arrow marks the ones you haven't pushed yet.
+Commits lists the branch's commits, newest first. An arrow marks the ones not pushed yet.
 
-Click a commit to open it full size, with its message, author, date, and changed files. Click a file to see its diff. Open on remote opens the commit on GitHub or GitLab once it's pushed, and the menu copies its hash or message.
+Click a commit to open it full size, with its message, author, date, and changed files. Open on remote opens it on GitHub or GitLab, and the menu copies its hash or message.
 
 ## Pull request badges
 
-Each branch shows its pull request's number and state, such as `#57` in green for open, in the sidebar and on the [workspace page](/docs/basics/files/#the-workspace-page). Click it to open the pull request on GitHub. A branch whose pull request is merged or closed offers to [remove its worktree](/docs/basics/projects/#clean-up-worktrees).
+Each branch shows its pull request's number and state, such as `#57` in green for open, in the sidebar and on the [workspace page](/docs/basics/files/#the-workspace-page). Click it to open the pull request. Once it's merged or closed, the branch offers to [remove its worktree](/docs/basics/projects/#clean-up-worktrees).
 
-The badges come from the GitHub CLI on your dev machine. Install [`gh`](https://cli.github.com) and run `gh auth login` there, and they show up within a minute, without restarting Bica. Only your own pull requests get a badge. Without `gh`, Bica works the same, just with no badges.
-
-You open and merge pull requests on GitHub, or ask the agent to run `gh pr create`.
+- Badges need the GitHub CLI: install [`gh`](https://cli.github.com) and run `gh auth login` on your dev machine. They show up within a minute, without a restart.
+- Only your own pull requests get a badge.
+- You open and merge pull requests on GitHub, or ask the agent to run `gh pr create`.
 
 ## Folders without git
 

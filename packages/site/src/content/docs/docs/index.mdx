@@ -21,7 +21,10 @@ import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 Bica runs coding agents on the machine that holds your code and gives you one web page to work with them. You give an agent a task, watch it work, steer it while it runs, and review what it changed.
 
-Each agent works in a session, and you can run many sessions at once. A feature can get its own git worktree, so agents working in parallel don't touch the same files. You read their changes in full-size diffs and commit them from the Changes tab. Closing the browser stops nothing: the agents keep working, and a run that was cut off by a restart picks up where it stopped.
+- Each agent works in a session, and you can run many at once.
+- A feature can get its own git worktree, so parallel agents don't touch the same files.
+- You read changes in full-size diffs and commit them from the Changes tab.
+- Closing the browser stops nothing, and a run cut off by a restart picks up where it stopped.
 
 ```d2 title="Your browsers talk to bica on your machine, and bica talks to the model providers"
 direction: down
@@ -34,13 +37,15 @@ bica -> code
 bica -> providers
 ```
 
-Bica is a Mac app that runs a server on your machine, and you reach it from the app, your phone, or any browser. Your code, your sessions, and your sign-ins stay on your machine, and only the calls to the model leave it, plus anonymous [telemetry](/docs/reference/telemetry/) when it's on. You pay for the model with a Claude or ChatGPT plan you already have, or with an API key.
+Bica is a Mac app that runs a server on your machine. You reach it from the app, your phone, or any browser.
+
+Your code, sessions, and sign-ins stay on your machine. Only the calls to the model leave it, plus anonymous [telemetry](/docs/reference/telemetry/) when it's on. You pay for the model with a Claude or ChatGPT plan you already have, or with an API key.
 
 ## How it differs from Claude Code or Cursor
 
 Claude Code and Codex run in a terminal, and Cursor is an editor with an agent inside. Bica is a web page for running several agents side by side and reviewing their work. You still open your editor for heavy editing.
 
-Bica runs its own agent and doesn't drive Claude Code underneath. It reads the `AGENTS.md` or `CLAUDE.md` files and the skills you already have. Since the agents run on your machine and not in the page, you can start a task on the laptop and follow it from your phone.
+Bica runs its own agent and doesn't drive Claude Code underneath. It reads the `AGENTS.md` or `CLAUDE.md` files and the skills you already have. The agents run on your machine, so you can start a task on the laptop and follow it from your phone.
 
 :::caution[Early and personal]
 One developer builds Bica for his own daily work, so expect rough edges. It has no login: it listens only on your own machine, and other devices reach it through a private network such as Tailscale.
@@ -48,13 +53,13 @@ One developer builds Bica for his own daily work, so expect rough edges. It has 
 
 ## Where to go next
 
-Read Start here from the top: install Bica, send a first prompt, and get a picture of how it works. Then pick the pages you need. The [FAQ](/docs/start/faq/) answers the usual first questions in a line or two each.
+Read Start here from the top, then pick the pages you need. The [FAQ](/docs/start/faq/) answers the usual first questions.
 
 <CardGrid>
   <LinkCard
     title="Install"
     href="/docs/start/install/"
-    description="Download bica for macOS or Linux and check that it runs."
+    description="Download the Mac app, or the server alone for Linux."
   />
   <LinkCard
     title="How Bica works"

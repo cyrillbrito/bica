@@ -7,7 +7,7 @@ sidebar:
 
 import { FileTree } from '@astrojs/starlight/components';
 
-Instructions tell the agent how you work: your conventions, the commands to run, what to avoid. You write them in plain `AGENTS.md` files, and Bica gives them to every session. Skills teach the agent a whole task, and it reads one only when the task comes up.
+Instructions tell the agent how you work: your conventions, the commands to run, what to avoid. You write them in plain `AGENTS.md` files, and Bica gives them to every session. Skills teach the agent a whole task, which it reads only when the task comes up.
 
 ## AGENTS.md files
 
@@ -29,23 +29,18 @@ Bica reads these files into every session, in this order:
 
 </FileTree>
 
-Edits reach sessions that are already running, from their next turn. A file you already wrote for Claude Code or another agent works as it is.
+Edits reach running sessions from their next turn. Files written for Claude Code or another agent work as they are.
+
+Sessions also start with the `MEMORY.md` file in their folder, if there is one.
 
 ## Skills
 
-A skill is a folder with a `SKILL.md` file that explains how to do one kind of task, in the [Agent Skills](https://agentskills.io) format. The agent sees only each skill's name and description, and reads the whole skill when a task matches, so having many skills costs little.
+A skill is a folder with a `SKILL.md` that explains one kind of task, in the [Agent Skills](https://agentskills.io) format. The agent sees only each skill's name and description, and reads the rest when a task matches, so many skills cost little.
 
-Bica looks for skills in the project's `.agents/skills`, `.claude/skills`, and `.bica/skills` folders, then in the same folders in your home. When two skills share a name, the project's wins. Skills written for Claude Code or Pi work as they are.
+Bica looks in the project's `.agents/skills`, `.claude/skills`, and `.bica/skills` folders, then in the same folders in your home. When two share a name, the project's wins. Skills written for Claude Code or Pi work as they are.
 
 ## What Bica adds
 
-Around your instructions, Bica tells the agent what it needs to work in Bica:
+Around your instructions, Bica tells the agent what Bica is, what the session is for, its role (such as a bot's), how to use each [tool](/docs/features/tools/), and how to reply.
 
-- What Bica is, and what this session is for.
-- How to use each of its [tools](/docs/features/tools/), such as keeping git read-only unless you ask.
-- Its role, such as a bot's.
-- How to reply.
-
-Replies are short on purpose, because you likely run several sessions and skim each one. The first sentence is the answer or the outcome, most replies are a few lines, and the last line says what to do next.
-
-Sessions also start with the `MEMORY.md` file from their folder, if there is one. [Bots](/docs/features/bots/) keep theirs in their own folder, to remember things across months.
+Replies are short on purpose, since you likely run several sessions and skim each one. The first sentence is the answer, most replies are a few lines, and the last line says what to do next.

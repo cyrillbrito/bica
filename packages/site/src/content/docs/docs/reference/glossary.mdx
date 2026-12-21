@@ -10,32 +10,31 @@ Bica uses one name for each idea, in the app and in these docs. Each term links 
 | Term | What it means |
 | --- | --- |
 | [Account](/docs/setup/providers/#more-than-one-account-on-a-plan) | One sign-in to a provider. A plan can have several, which take turns as each nears its limits. |
-| [Approval](/docs/features/connected-apps/#nothing-changes-without-your-yes) | Your yes on the card a connected app's action waits for before it sends, edits, or deletes something. |
-| [Archive](/docs/basics/sessions/#session-actions) | Hiding a finished session from the list, keeping everything. Undo, or a new prompt, brings it back. |
-| [Artifact](/docs/features/artifacts/) | A report page an agent builds, listed under Artifacts in the sidebar, which you can theme and download as one file. |
-| [Background server](/docs/reference/server/) | The server the Mac app leaves running after you quit, through launchd. The picker calls it Keep running when I quit. |
-| [Bot](/docs/features/bots/) | An agent you make and keep for months, which runs your work through sessions. |
-| [Chat](/docs/basics/projects/#chats) | A session with no project, in its own new folder under `~/.bica/chats`. |
+| [Approval](/docs/features/connected-apps/#nothing-changes-without-your-yes) | Your yes on the card a connected app's action waits on before it sends, edits, or deletes. |
+| [Archive](/docs/basics/sessions/#session-actions) | Hiding a finished session, keeping everything. Undo or a new prompt brings it back. |
+| [Artifact](/docs/features/artifacts/) | A report page an agent builds, which you can theme and download as one file. |
+| [Background server](/docs/reference/server/) | The server the Mac app leaves running after you quit. The picker calls it Keep running when I quit. |
+| [Bot](/docs/features/bots/) | An agent you keep for months, which runs your work through sessions. |
+| [Chat](/docs/basics/projects/#chats) | A session with no project, in its own folder under `~/.bica/chats`. |
 | [Child session](/docs/features/orchestration/) | A session another session started. Its parent hears each run it ends. |
 | [Command palette](/docs/basics/command-palette/) | The ⌘K search box for going anywhere and doing anything. |
-| [Connected app](/docs/features/connected-apps/) | One of your apps, such as Gmail, that the agent reaches through Composio. |
 | [Compact](/docs/features/context/#compact-and-prune) | Having a model summarize the older part of a session, so the next prompt is smaller. |
+| [Connected app](/docs/features/connected-apps/) | One of your apps, such as Gmail, that the agent reaches through Composio. |
 | [Context](/docs/features/context/) | What the model rereads on each turn: its instructions, the conversation, and tool output. |
-| [Context chip](/docs/features/context/) | The chip in the line under a session's composer that shows how full the context window is. |
+| [Context chip](/docs/features/context/) | The chip under a session's composer that shows how full the context window is. |
 | [Context window](/docs/features/context/) | How much context a model can read at once. |
 | [Default model](/docs/setup/providers/#the-default-and-fast-models) | The model new sessions start with. |
 | [Detach](/docs/features/orchestration/) | Taking a child session or terminal from its parent, so it's yours alone. |
 | [Dictation](/docs/features/voice/#dictation-on-the-phone) | Recording speech on the phone and writing it into the composer. |
-| [Dream](/docs/features/dreams/) | A nightly pass over the day's sessions that proposes changes to a project's or your instructions, reviewed on the Dreams page, and tidies a bot's memory. |
-| [Effort](/docs/basics/composer/#the-model-picker) | How hard a model thinks. Picked per session, next to the model. |
-| [Exa](/docs/setup/providers/#exa-turns-on-web-search) | The service behind the agent's web search and fetch, turned on with its key. |
+| [Dream](/docs/features/dreams/) | A nightly pass over the day's sessions that proposes changes to instructions and tidies a bot's memory. |
+| [Effort](/docs/basics/composer/#the-model-picker) | How hard a model thinks, picked per session next to the model. |
+| [Exa](/docs/setup/providers/#exa-turns-on-web-search) | The service behind the agent's web search, turned on with its key. |
 | [Fast model](/docs/setup/providers/#the-default-and-fast-models) | A small, cheap model that titles sessions and writes commit messages. |
 | [Fork](/docs/basics/sessions/#session-actions) | A new session with another session's history up to a chosen reply. |
 | [Home](/docs/features/bots/#its-files) | A bot's own folder, with its files and memory. |
 | [Main folder](/docs/basics/projects/) | A project's own folder, as opposed to its worktrees. |
 | [Memory files](/docs/features/bots/#its-files) | Markdown files, starting from `MEMORY.md`, where a bot keeps what lasts. |
 | [Needs you](/docs/basics/sessions/#status-shows-which-sessions-need-you) | Sessions waiting for an answer, unread, or failed. |
-| [Schedule](/docs/features/schedules/) | A prompt that runs later, once or on a repeat, back in the session that set it or as a new session. |
 | [Note](/docs/features/orchestration/) | A prompt from Bica itself, such as a child session's finished run. |
 | [Parent](/docs/features/orchestration/) | The session that started a child session and leads it. |
 | [Pin](/docs/basics/files/#pin-it-to-the-sidebar) | A file, diff, or commit kept in the sidebar under its workspace, on every device. |
@@ -45,24 +44,25 @@ Bica uses one name for each idea, in the app and in these docs. Each term links 
 | [Prompt cache](/docs/features/context/) | The provider's copy of the context so far, cheap to reread until it expires. |
 | [Provider](/docs/setup/providers/) | Where models come from, connected by a plan sign-in or an API key. |
 | [Prune](/docs/features/context/#compact-and-prune) | Shrinking old tool output to a short note, without a model call. The transcript keeps it. |
-| [Queue](/docs/basics/composer/) | Holding a prompt while a run works, so it starts the next run. ⌘Enter, or Queue under the send button's chevron. |
+| [Queue](/docs/basics/composer/) | Holding a prompt while a run works, so it starts the next run. |
 | [Run](/docs/start/how-it-works/#sessions-keep-running) | The agent working from a prompt until it replies, stops, or fails. |
-| [Server](/docs/start/how-it-works/) | The `bica` process on your dev machine that runs the agents and keeps the data. Each window connects to one. |
-| [Server picker](/docs/start/first-run/) | The Mac and iPhone apps' first page, where each window picks a saved server, or runs one on the Mac. |
+| [Schedule](/docs/features/schedules/) | A prompt that runs later, once or on a repeat. |
+| [Server](/docs/start/how-it-works/) | The `bica` process on your dev machine that runs the agents and keeps the data. |
+| [Server picker](/docs/start/first-run/) | The Mac and iPhone apps' first page, where each window picks a server, or runs one on the Mac. |
 | [Session](/docs/basics/sessions/) | One conversation with an agent, in one workspace. |
 | [Side panel](/docs/basics/layout/) | The column on the right, with the Changes and Files tabs. |
 | [Sidebar](/docs/basics/layout/) | The column on the left, with bots, projects, workspaces, and their sessions, terminals, and pins. |
-| [Soul](/docs/features/bots/#its-files) | A bot's `SOUL.md`: how it talks, and its opinions and limits. |
 | [Skill](/docs/features/instructions/#skills) | A folder of instructions for one task, which the agent reads when it fits. |
+| [Soul](/docs/features/bots/#its-files) | A bot's `SOUL.md`: how it talks, and its opinions and limits. |
 | [Status](/docs/basics/sessions/#status-shows-which-sessions-need-you) | Where a session stands: Running, Retrying, Waiting for you, Unread, Failed, or Idle. |
-| [Steer](/docs/basics/composer/) | Sending while the agent works, so the prompt joins the current run after the step in progress. |
+| [Steer](/docs/basics/composer/) | Sending while the agent works, so the prompt joins the current run. |
 | [Tailnet](/docs/start/phone/) | Your private Tailscale network, the safe way to reach Bica from other devices. |
-| [Telemetry](/docs/reference/telemetry/) | The anonymous usage data and errors, and screen recordings if you turn them on, that Bica sends its author while it's on. |
+| [Telemetry](/docs/reference/telemetry/) | The anonymous usage data and errors Bica sends its author, and screen recordings if you turn them on. |
 | [Terminal](/docs/basics/terminals/) | A shell in a workspace, run by Rex, that you and the agents share. |
 | [Transcript](/docs/basics/sessions/#read-the-transcript) | What a session shows: prompts, replies, thinking, and tool calls. |
 | [Voice call](/docs/features/voice/) | Talking to a session out loud, with the call panel in the composer's place. |
 | [Watch](/docs/features/orchestration/#watching-a-session) | A session following one it didn't start, hearing each run it ends. |
-| [Watching strip](/docs/features/bots/#its-session) | The list above a bot's session of the sessions it started or watches. |
+| [Watching strip](/docs/features/bots/#its-session) | The line above a bot's chat that counts and lists the sessions it hears from. |
 | [Workspace](/docs/basics/projects/) | The folder a session or terminal works in: a project's main folder or one of its worktrees. |
 | [Workspace page](/docs/basics/files/#the-workspace-page) | A workspace's own page: its sessions, changes, and commits, or a file or diff full size. |
 | [Worktree](/docs/basics/projects/#one-worktree-per-feature) | A git worktree of a project: its own folder and branch, usually one per feature. |

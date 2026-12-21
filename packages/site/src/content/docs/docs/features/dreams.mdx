@@ -5,13 +5,13 @@ sidebar:
   order: 3
 ---
 
-Dreams learn from the day's sessions while you sleep. Bica reads what you and your agents said, finds where an agent was corrected, failed, or worked from a stale fact, and fixes what agents start from: a project's instructions, a bot's memory, or your own `~/.bica` files. In the morning you review a short list of proposed changes.
+Dreams learn from the day's sessions while you sleep. Bica finds where an agent was corrected, failed, or worked from a stale fact, and fixes what agents start from: a project's instructions, a bot's memory, or your own `~/.bica` files. In the morning you review a short list of proposed changes.
 
 ## Turn it on
 
-In Settings → General, under Dreams, switch on Dream every night and pick the time. If the computer is asleep then, the dreams start when it wakes, unless the day has already begun.
+In Settings → General → Dreams, switch on Dream every night and pick the time. If the computer is asleep then, dreams start when it wakes, unless the day has already begun.
 
-Each dream is a session on your default model, so it costs about what a long session costs. A project or bot with nothing new since its last dream is skipped.
+Each dream is a session on your default model, so it costs about as much as a long session. A project or bot with nothing new since its last dream is skipped.
 
 ```d2 title="Each night: projects, then bots, then you"
 direction: right
@@ -30,19 +30,19 @@ you -> page: proposes
 
 ## Review proposals
 
-A project's dream works on a private copy of your default branch, so it adds no worktree or branch and leaves your main folder alone. Each thing it finds becomes one proposal: a small patch with a title, such as "docs: say bun, not npm", and a sentence on why, naming the sessions it came from.
+Each thing a project's dream finds becomes a proposal: a small patch with a title, such as "docs: say bun, not npm", and a sentence on why, naming its sessions. The dream works on a private copy of your default branch, so it adds no worktree or branch.
 
-Open Dreams from the [command palette](/docs/basics/command-palette/). They're grouped by project, and opening one shows its whole diff.
+Open Dreams from the [command palette](/docs/basics/command-palette/). Proposals are grouped by project, and opening one shows its diff and links to the dream's session and log.
 
-- Apply commits the change alone on your default branch, in the project's main folder. It won't if that folder is on another branch or the files have uncommitted changes, and tells you which. It never pushes.
+- Apply commits the change alone on your default branch, in the project's main folder. It refuses, and says why, if that folder is on another branch or has uncommitted changes. It never pushes.
 - Dismiss rejects it. Later dreams don't propose it again without new evidence.
 
-If your default branch changes the same lines first, the proposal shows "No longer applies". Dismiss it, and a later dream may propose it again on the new code. Each proposal links to the dream's session and its log.
+A proposal whose lines changed on your default branch shows "No longer applies". Dismiss it; a later dream may propose it again.
 
 ## Bots
 
-A bot's dream checks its memory files against what was said. It fixes wrong notes, merges duplicates, drops stale ones, and keeps `MEMORY.md` short. It never changes what you said about yourself in `USER.md`. Bica commits each night's edits in the bot's home, so you can undo one. See [Bots](/docs/features/bots/#its-files).
+A bot's dream checks its memory files against what was said. It fixes wrong notes, merges duplicates, drops stale ones, and keeps `MEMORY.md` short. It never changes what you said about yourself in `USER.md`. Each night's edits are committed in the bot's home, so you can undo one. See [Bots](/docs/features/bots/#its-files).
 
 ## Your own files
 
-When dreams across several projects or bots point at the same habit, such as replies that run long, your own dream proposes changes to your [instructions and skills](/docs/features/instructions/) in `~/.bica`. They show under You on the Dreams page, and Apply edits those files.
+When several projects or bots point at the same habit, such as replies that run long, your own dream proposes changes to your [instructions and skills](/docs/features/instructions/) in `~/.bica`. They show under You on the Dreams page.

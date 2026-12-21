@@ -9,7 +9,7 @@ A terminal is a shell in a workspace, for commands and long-running processes su
 
 ## Rex runs the shells
 
-Terminals need [Rex](https://www.superlogical.com/rex), a terminal multiplexer, running on your dev machine. Rex runs the shells, and Bica shows them in any browser tab and lets the agent drive them. A terminal keeps running when Bica restarts. The Rex app shows the same terminals, in one Rex session per workspace, labelled with the workspace's folder.
+Terminals need [Rex](https://www.superlogical.com/rex), a terminal multiplexer, running on your dev machine. Rex runs the shells, so they keep running when Bica restarts. Bica shows them in any tab and lets the agent drive them. The Rex app shows the same terminals, one Rex session per workspace.
 
 ```d2 title="One shell, used by you and by the agent"
 direction: down
@@ -24,17 +24,17 @@ bica <-> rex
 app <-> rex
 ```
 
-Bica never installs or starts Rex. Without Rex the rest of Bica works, New terminal hides, and a terminal's page says Rex isn't running. Open the Rex app and the terminals come back within seconds.
+Bica never installs or starts Rex. Without it, the rest of Bica works and New terminal hides. Open the Rex app and the terminals come back within seconds.
 
-Either of you can press Ctrl-C on what the other started and run something else. Several tabs can show the same terminal, and one that opens late still sees the output so far.
+Either of you can press Ctrl-C on what the other started. Several tabs can show the same terminal, and a late one still sees the output so far.
 
 ## Open a terminal
 
-- Press ⌃` (Control and backtick) for a new terminal in the workspace you're in, or pick New terminal here in a workspace's menu in the sidebar.
-- The sidebar lists terminals above the workspace's sessions, with Running or the exit code. A terminal you or an agent opened in Rex itself, such as with `rex run`, shows there too.
+- Press ⌃` (Control and backtick) for a new terminal in this workspace, or pick New terminal here in a workspace's sidebar menu.
+- The sidebar lists terminals above the workspace's sessions, with Running or the exit code. Ones opened in Rex itself, such as with `rex run`, show too.
 - A terminal opens full size in the centre. On a phone, a key bar adds Esc, Tab, ^C, and the arrow keys.
-- The ports its programs listen on, such as a dev server's, show in its top bar. Clicking one opens that port.
-- Its ⋯ menu has Restart, which opens a fresh shell and runs its first command again, and Close, which ends the shell and whatever it runs.
+- Ports its programs listen on show in its top bar. Click one to open it.
+- Its ⋯ menu has Restart, which runs its first command again in a fresh shell, and Close, which ends it.
 
 It's your normal login shell. When the shell exits, the terminal keeps its output and exit code until you close it.
 
@@ -42,9 +42,9 @@ It's your normal login shell. When the shell exits, the terminal keeps its outpu
 
 ## Terminals the agent starts
 
-The agent uses terminals for dev servers, builds, and test runs, instead of running them in the background where you can't see them. It can wait for a command to finish or for a line such as a server's ready message, and it hears when a command it started ends, so a crashed dev server doesn't go unnoticed. [The agent's tools](/docs/features/tools/) lists them.
+The agent runs dev servers, builds, and tests in terminals, where you can see them. It can wait for a command to end or for a line such as a server's ready message, and it hears when a command it started ends. [The agent's tools](/docs/features/tools/) lists them.
 
-A terminal the agent starts belongs to its session. A strip under its top bar names that session, and Detach there makes the terminal yours: the agent can no longer type into it unless you tell it to. Archiving the session asks which of its terminals to close when one is still running a command. Terminals with nothing running just close.
+A terminal the agent starts belongs to its session, and a strip under its top bar names the session. Detach there makes it yours: the agent can no longer type into it unless you tell it to. Archiving the session asks which of its busy terminals to close; idle ones just close.
 
 ## Next
 

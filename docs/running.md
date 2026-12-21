@@ -24,15 +24,17 @@ One server owns a data folder at a time, since Pi Durable's store has no lock of
 
 ## Rex for terminals
 
-Terminals need [Rex](https://www.superlogical.com/rex) running on the same machine. Install its app, or its server on Linux, and Bica connects to Rex's personal server socket, or to the one `REX_SERVER` names. Bica never installs or starts Rex, and runs without terminals until Rex is up. Every Bica server on the machine, dev servers included, sees the same terminals ([terminals.md](./terminals.md#rex)).
+Terminals need [Rex](https://www.superlogical.com/rex) running on the same machine: its app, or its server on Linux. Bica connects to Rex's personal server socket, or the one `REX_SERVER` names. Bica never installs or starts Rex, and runs without terminals until Rex is up ([terminals.md](./terminals.md#rex)).
 
 ## The `bica` binary
 
-`bun run build:bica` compiles the server and the built client into one file, `dist/bica/bica`, that runs anywhere with no repo. `--target bun-linux-x64` cross-compiles. `bica --port` and `BICA_DATA_DIR` move the port and the data, and `bica --version` prints the release it came from. The entry is `packages/server/cli/bica.ts`.
+`bun run build:bica` compiles the server and the built client into one file, `dist/bica/bica`, that runs anywhere with no repo. The entry is `packages/server/cli/bica.ts`.
 
-Each release carries the binary for Linux and Apple silicon Macs ([releasing.md](releasing.md)). `curl -fsSL https://bica.sh/install | sh` installs it in `~/.local/bin` and starts nothing, so running it at login is up to you. The script is `packages/site/public/install`.
+- `--target bun-linux-x64` cross-compiles.
+- `bica --port` and `BICA_DATA_DIR` move the port and the data, and `bica --version` prints its release.
+- `BICA_POSTHOG_KEY` and `BICA_POSTHOG_HOST` at build time set where its telemetry goes. A build without the key sends nothing ([telemetry.md](./telemetry.md#on-and-off)).
 
-`BICA_POSTHOG_KEY` and `BICA_POSTHOG_HOST` at build time set where the binary's telemetry goes, and a build without the key sends nothing ([telemetry.md](./telemetry.md#on-and-off)).
+Each release carries the binary for Linux and Apple silicon Macs ([releasing.md](releasing.md)). `curl -fsSL https://bica.sh/install | sh` installs it in `~/.local/bin`, or `BICA_INSTALL_DIR`, and starts nothing, so running it at login is up to you. The script is `packages/site/public/install`.
 
 ## Remote access
 
@@ -42,4 +44,6 @@ Phones and other machines reach Bica through [`tailscale serve`](https://tailsca
 tailscale serve --bg --https=3141 http://localhost:3141
 ```
 
-HTTPS is what the microphone needs ([voice.md](voice.md)). There is no login, so never use `tailscale funnel`: the tailnet is the only lock. The server answers only to `localhost`, IP addresses, and `.ts.net` hosts, which blocks DNS rebinding; another proxy needs its host added in `packages/server/src/serve.ts`.
+- HTTPS is what the microphone needs ([voice.md](voice.md)).
+- There is no login, so never use `tailscale funnel`: the tailnet is the only lock.
+- The server answers only to `localhost`, IP addresses, and `.ts.net` hosts, which blocks DNS rebinding. Another proxy needs its host added in `packages/server/src/serve.ts`.

@@ -8,49 +8,53 @@ sidebar:
 import { Image } from 'astro:assets';
 import providers from '../../../../assets/screens/providers-phone-light.png';
 
-A provider is where models come from, such as Anthropic or OpenAI. Bica needs at least one before a session can start, and until then the new session page points you to Settings → Providers. You connect them in Settings → Providers, then pick in Settings → Models which model does what.
+A provider is where models come from, such as Anthropic or OpenAI. Bica needs at least one before a session can start. Connect them in Settings → Providers, then pick in Settings → Models which model does what.
 
 ## Connect a provider
 
 Press Add provider and pick one of two ways:
 
-- Sign in with a plan uses a subscription such as Claude Max or ChatGPT Plus. A sign-in page opens. On the Mac that runs Bica it comes back by itself; from a phone or another computer, the provider gives you a code to copy or type instead.
+- Sign in with a plan uses a subscription such as Claude Max or ChatGPT Plus. A sign-in page opens. On the Mac that runs Bica it comes back by itself; from another device, the provider gives you a code to paste instead.
 - Add an API key takes a key you paste, and you pay per request.
 
 <Image src={providers} style={{ maxWidth: '16rem' }} alt="Settings → Providers on a phone, with the Add provider menu open: Sign in with a plan, and Add an API key" />
 
-The list has every provider Bica's model library knows, from Anthropic, OpenAI, and Google to OpenRouter and GitHub Copilot.
+The list covers many providers, from Anthropic, OpenAI, and Google to OpenRouter and GitHub Copilot. Bica only uses the keys and sign-ins listed here, never environment variables or another app's login.
 
 :::caution[Plans are meant for the provider's own apps]
 A plan sign-in uses your subscription the way the provider's own coding app does, and the provider may refuse that at any time. An API key always works.
 :::
 
-Bica only uses the keys and sign-ins listed here. It never reads them from environment variables or from another app's login.
+A ChatGPT plan can sign in two ways: Sign in with ChatGPT under OpenAI, or OpenAI Codex (legacy). [Voice](/docs/features/voice/) needs the legacy one.
 
-If a sign-in expires or is revoked and no other account can take over, the session asks you to sign in again. Press Open Providers, sign in, then resend your prompt. Saved errors show the same explanation, with the technical details folded under Full response.
+### When a sign-in expires
 
-A ChatGPT plan can sign in two ways: Sign in with ChatGPT under OpenAI, or the older OpenAI Codex (legacy). [Voice](/docs/features/voice/) needs the legacy one.
+If a sign-in expires or is revoked and no other account can take over, the session asks you to sign in again. Press Sign in again and finish the sign-in, and the session resends your prompt on its own.
+
+Settings → Providers marks the account Expired, with the same Sign in again button. Saved errors show the same explanation, with the technical details folded under Full response.
 
 ## More than one account on a plan
 
-Once a plan is signed in, Add provider offers it again as Another account, say a personal and a work Claude plan. The accounts take turns. Requests go to the one marked First until it passes 98% of a limit or loses its sign-in, then move to the next. Use first on a row changes the order.
+Once a plan is signed in, Add provider offers it again as Another account, say a personal and a work Claude plan.
 
-Accounts don't share a prompt cache, so a switch resends the conversation once. The ring at the foot of the sidebar, beside the Bica menu, shows how much of your plan you've used. Click it for each account's limits.
+- Requests go to the account marked First until it nears a limit or loses its sign-in, then move to the next. Use first on a row changes the order.
+- Accounts don't share a prompt cache, so a switch resends the conversation once.
+- The ring beside the Bica menu, at the foot of the sidebar, shows how much of your plan you've used. Click it for each account's limits.
 
 ## Exa turns on web search
 
-Exa isn't a model provider, so its card, Web access, is in Settings → Tools. Press Add key there and paste your key, and the agent's web search and fetch [tools](/docs/features/tools/) start working. Exa's free plan is enough.
+Exa isn't a model provider, so its card, Web access, is in Settings → Tools. Press Add key and paste your key, and the agent's web search and fetch [tools](/docs/features/tools/) start working. Exa's free plan is enough.
 
 ## The default and fast models
 
 Settings → Models picks two models:
 
-- Default model is the model and effort every new session starts with. You can switch one session in its [model picker](/docs/basics/composer/).
+- Default model is the model and effort new sessions start with. Change it for one session in its [model picker](/docs/basics/composer/#the-model-picker).
 - Fast model is a small, cheap model that titles sessions and writes [commit messages](/docs/basics/git/). Without one, a title is the prompt's first words and you write commit messages yourself.
 
-If you run `bica` yourself with `PI_MODEL` or `PI_FAST_MODEL` set, they fill in until you pick in Settings. See [The server](/docs/reference/server/#environment-variables).
+When you run `bica` yourself, `PI_MODEL` and `PI_FAST_MODEL` fill in until you pick in Settings ([The server](/docs/reference/server/#environment-variables)).
 
-The Model picker card below Models narrows which models the picker in each session offers. With none chosen, it offers them all.
+The Model picker card narrows which models each session's picker offers. With none chosen, it offers them all.
 
 ## Next
 

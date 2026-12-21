@@ -1,20 +1,25 @@
 # System prompt and skills
 
-The system prompt is built from named prompt sections that every [agent](./agents.md) shares, as in the Pi coding agent. Edits apply to running sessions. A bot's memory index and project list, and the connected apps, are copies taken at a session's first prompt and after each compaction, so their changes don't break the prompt cache. The sections that change least come first, so a change keeps most of the prompt cache.
+The system prompt is built from named prompt sections that every [agent](./agents.md) shares, as in the Pi coding agent. Edits apply to running sessions.
+
+The sections that change least come first, so a change keeps most of the prompt cache. For the same reason, a bot's memory index and project list, and the connected apps, are copies taken at a session's first prompt and after each compaction.
 
 1. What Bica is and what this session does.
-2. The tools the session has, one line each, with their rules, such as git staying read-only unless asked. A session without a tool gets neither its line nor its rules.
-3. The connected apps and how to reach them ([connectors.md](./connectors.md)), then the declarations of the tools code mode scripts can call. Enabled [MCP servers](./mcp.md) appear as short namespace descriptions, with discovery instructions rather than their tool schemas. Their configuration and credentials stay out of the prompt.
-4. Project instructions: your `~/.bica/AGENTS.md`, then the `AGENTS.md` or `CLAUDE.md` of each folder down to the workspace, then a bot's memory index and project list, the skills, a line on where [artifacts](./artifacts.md) live for agents with skills, and the workspace's path. A [bot](./bots.md) gets only your `~/.bica/AGENTS.md`, then its own `AGENTS.md`, `SOUL.md`, and `USER.md` from its home, read live.
-5. Rules shared by kind: a bot's delegation rules for child sessions, and a bot's rules for keeping memory in a session that lasts months.
-6. The agent's own role, such as a bot's.
+2. The tools the session has, one line each, with their rules, such as git staying read-only unless asked. A session without a tool gets neither.
+3. The connected apps and how to reach them ([connectors.md](./connectors.md)), then the tools code mode scripts can call. Enabled [MCP servers](./mcp.md) appear as short namespace descriptions, never their schemas, configuration, or credentials.
+4. Project instructions: your `~/.bica/AGENTS.md`, then the `AGENTS.md` or `CLAUDE.md` of each folder down to the workspace, then a bot's memory index and project list, the skills, where [artifacts](./artifacts.md) live, and the workspace's path. In place of folder instructions, a [bot](./bots.md) gets its own `AGENTS.md`, `SOUL.md`, and `USER.md`, read live from its home.
+5. Rules shared by kind, such as a bot's rules for delegating and for keeping memory.
+6. The agent's own role.
 7. Shared reply rules and the agent's own reply guidance.
 
 ## Skills
 
-Skills are Agent Skills folders, each with a `SKILL.md`. Only their names and descriptions go into the system prompt, and the agent reads a skill when it fits. Bica looks in the workspace's `.agents/skills`, `.claude/skills`, and `.bica/skills`, then the same folders in your home, then the skills Bica ships, such as `artifacts` ([artifacts.md](./artifacts.md)). On a name clash the workspace wins, and Bica's own lose to any other.
+Skills are Agent Skills folders, each with a `SKILL.md`. Only their names and descriptions go into the system prompt, and the agent reads a skill when it fits.
 
-This repo's own skills are installed with the [skills](https://skills.sh) CLI: `bunx skills add <owner/repo> -s <skill> -a pi`, and `bunx skills update -p` refreshes them.
+- Bica looks in the workspace's `.agents/skills`, `.claude/skills`, and `.bica/skills`, then the same folders in your home, then the skills Bica ships, such as `artifacts`.
+- On a name clash the workspace wins, and Bica's own lose to any other.
+
+This repo's own skills are added with the [skills](https://skills.sh) CLI, as `AGENTS.md` describes, and `bunx skills update -p` refreshes them.
 
 ## Sources
 

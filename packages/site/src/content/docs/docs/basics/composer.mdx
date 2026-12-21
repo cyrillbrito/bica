@@ -5,11 +5,12 @@ sidebar:
   order: 2
 ---
 
-The composer is the box at the bottom of a session where you write to the agent. You don't have to wait for the agent to finish: a prompt can join the run in progress or wait for the next one.
+The composer is the box at the bottom of a session where you write to the agent. You don't have to wait for the agent to finish.
 
 ## Send while the agent works
 
-Enter sends. If the agent is working, your prompt joins the current run right after the step in progress, so you can correct course without stopping it. To keep a prompt for later instead, press ⌘Enter or pick Queue under the chevron next to the send button. A queued prompt starts the next run.
+- Enter sends. If the agent is working, your prompt joins the current run after the step in progress, so you can correct course without stopping it.
+- ⌘Enter, or Queue under the chevron next to the send button, keeps the prompt for the next run instead.
 
 ![The send button's chevron open while the agent works, offering Queue, which sends when the run ends, and Stop, which ends the run now](../../../../assets/screens/send-menu-desktop-light.png)
 
@@ -24,33 +25,35 @@ you -> tray: ⌘Enter or Queue
 tray -> next: when the run ends
 ```
 
-Prompts that haven't gone in yet wait on a tray above the composer. Send now on a queued line moves it into the current run, and clicking a line takes it back into the box to edit or clear. Every tab and device sees the same tray.
+Waiting prompts sit on a tray above the composer, the same on every device. Send now moves one into the current run, and clicking a line takes it back into the box to edit.
 
 ## Stop the run
 
-To end a run, use Stop under the chevron, the stop button when the box is empty, or press Esc twice. Anything still waiting comes back into the box.
+Use Stop under the chevron, the stop button when the box is empty, or Esc twice. Anything still waiting comes back into the box.
 
 ## Schedule
 
-On the home page, the chevron also offers Schedule…. It runs the new session later instead, once or on a repeat. See [Schedules](/docs/features/schedules/).
+On the home page, the chevron also offers Schedule…, which starts the session later, once or on a repeat. See [Schedules](/docs/features/schedules/).
 
 ## Images and long pastes
 
-Paste, drop, or pick an image with the Attach images button. A marker like `[Image #1]` lands where the cursor is, and its thumbnail shows the same number, so you can refer to images in order. Backspace right after a marker removes the image. A long paste folds into a marker like `[Pasted text #1 · 40 lines]` and is sent in full.
+Paste, drop, or attach an image, and a marker like `[Image #1]` lands at the cursor, numbered like its thumbnail. Backspace right after a marker removes the image.
 
-Each session keeps its own unsent draft on the device. ↑ at the start of the box brings back the prompts you sent before.
+A long paste folds into a marker like `[Pasted text #1 · 40 lines]` and is sent in full.
+
+Each session keeps its unsent draft on the device. ↑ at the start of the box brings back earlier prompts.
 
 ## Voice
 
-With nothing typed, the send button becomes a sound-wave button that starts a [voice call](/docs/features/voice/) with the session. On a phone, the mic button next to it dictates into the box. Both need the OpenAI Codex (legacy) provider; without it the buttons don't show.
+With nothing typed, the send button becomes a sound-wave button that starts a [voice call](/docs/features/voice/). On a phone, the mic button next to it dictates into the box. Both need the OpenAI Codex (legacy) provider, and hide without it.
 
 ## The model picker
 
-The model button at the bottom left of the composer picks the model for this session only, and you can change it at any time. Where a model supports it, the Thinking switch and Effort (Low to Max) set how hard it thinks. The foot shows the model's context window and price.
+The model button at the bottom left picks the model for this session only, at any time. Where a model supports it, the Thinking switch and Effort (Low to Max) set how hard it thinks. The foot shows the context window and price.
 
 ![The model picker open on the home page: models grouped by provider, the Thinking switch, Effort from Low to Max, and the context window and price at the bottom](../../../../assets/screens/model-picker-desktop-light.png)
 
-Settings chooses which models the picker lists and which one new sessions start on ([Providers and models](/docs/setup/providers/)).
+Settings picks which models it lists and which one new sessions start on ([Providers and models](/docs/setup/providers/)).
 
 ## Next
 

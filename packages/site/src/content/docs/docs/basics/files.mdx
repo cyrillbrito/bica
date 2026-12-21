@@ -5,15 +5,15 @@ sidebar:
   order: 2
 ---
 
-Bica is where you read the agent's work: whole files and full-screen diffs, from any browser. The files stay on your dev machine, and Bica shows them to you.
+Bica is where you read the agent's work: whole files and full-screen diffs, from any browser. The files stay on your dev machine.
 
 ## The workspace page
 
-Click a workspace in the sidebar to open its workspace page. With no file open, it's the same page as a new session, with that workspace already picked: type a prompt to start a session there.
+Click a workspace in the sidebar to open its workspace page. With no file open, it's a new session page with that workspace picked.
 
-The side panel on the right has two tabs. Files shows the whole tree, with git colors and a name search. [Git](/docs/basics/git/) holds the changes and commits. The same side panel sits next to every session.
+The side panel has two tabs, the same as next to every session: Files, the whole tree with git colors and a name search, and [Changes](/docs/basics/git/), the changes and commits.
 
-Files, diffs, and commits belong to the workspace, since several sessions can work in one worktree. They always open on the workspace page, and Back takes you to the session you came from.
+Files, diffs, and commits belong to the workspace, since several sessions can share one. They open on the workspace page, and Back returns to your session.
 
 ## Open a file or a diff
 
@@ -21,21 +21,21 @@ Click a file to open it full size in the centre.
 
 ![A changed file's diff, split side by side, with the Changes tab on the right](../../../../assets/screens/workspace-diff-desktop-light.png)
 
-- File and Diff switch between the file and its changes. Split shows them side by side and Unified in one column. A phone always gets Unified.
+- File and Diff switch between the file and its changes. Split shows them side by side, Unified in one column. A phone always gets Unified.
 - Images, PDFs, audio, and video show as themselves, before and after side by side in a diff.
-- Markdown, HTML, and Mermaid open rendered, and the eye button shows the source. A Markdown file's frontmatter shows at the top as a list of properties, as in Obsidian.
-- Download saves the file through your browser, at any size, so you can get it onto your phone or another computer.
-- Open in editor opens the file in your editor on the dev machine.
+- Markdown, HTML, and Mermaid open rendered, and the eye button shows the source. Markdown frontmatter shows as a list of properties.
+- Download saves the file through your browser, at any size.
+- Open in editor opens it in your editor on the dev machine.
 
-The open file is in the address bar, so reload, back, and shared links all work. When you come back to a workspace, the Files tab, the open file, and its scroll are where you left them. An open diff refreshes on its own while the agent keeps editing.
+The open file is in the address bar, so reload, back, and shared links work. A workspace remembers its open file and scroll. An open diff refreshes while the agent keeps editing.
 
 ## Pin it to the sidebar
 
-What you have open shows in the sidebar under its workspace, in italics, and goes once you move to another page. To keep it, double-click its row or use a pin button. Pins show on every device, and the pin on a pinned row removes it.
+What you have open shows in italics in the sidebar under its workspace, until you move to another page. Double-click its row or use a pin button to keep it. Pins show on every device, and the pin on a pinned row removes it.
 
 ## Paths in replies
 
-File paths in the agent's replies are links. A click opens the file in Bica, so it works from your phone too. ⌘-click opens it in your editor instead, and Alt-click shows it in Finder.
+File paths in the agent's replies are links. A click opens the file in Bica, ⌘-click in your editor, and Alt-click in Finder.
 
 ## Select several files
 

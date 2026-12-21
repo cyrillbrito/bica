@@ -4,9 +4,15 @@ Providers are where models come from. Settings → Providers connects any provid
 
 ## Providers
 
-Connect a provider with a plan sign-in, such as Claude Max or ChatGPT Plus, or with an API key. Plans are meant for the provider's own apps, so they may refuse Bica at any time. Keys and sign-ins come only from Settings, never from environment variables or other apps' logins, so Bica never uses an account it doesn't list. Until one is connected, the new session page shows a line above the composer that links to Settings → Providers.
+Connect a provider with a plan sign-in, such as Claude Max or ChatGPT Plus, or with an API key. Plans are meant for the provider's own apps, so they may refuse Bica at any time. Keys and sign-ins come only from Settings, never from environment variables or other apps' logins, so Bica never uses an account it doesn't list. Until one is connected, the new session page links to Settings → Providers.
 
-When a plan's sign-in expires or is revoked and no other account can take the request, the transcript asks you to sign in again in Settings → Providers, then resend your prompt. Open Providers takes you there. Saved errors from earlier runs get the same explanation, with the original error under Full response. The server log keeps the provider's full error. A temporary refresh failure keeps its original error so it can be retried.
+When a plan's sign-in expires or is revoked and no other account can take the request, the transcript asks you to sign in again:
+
+- Sign in again runs the sign-in right there and resends the turn once it's done. Retry is for a sign-in made elsewhere.
+- In Settings → Providers the account shows Expired. Every plan account has Sign in again, which replaces its sign-in without signing out.
+- The server learns a sign-in expired from the failed request and keeps that only in memory, so after a restart the next request finds out again.
+- Saved errors from earlier runs get the same explanation, with the original error under Full response. The server log keeps the provider's full error.
+- A temporary refresh failure keeps its original error so it can be retried.
 
 A ChatGPT plan can sign in two ways: Sign in with ChatGPT under OpenAI, or the older OpenAI Codex (legacy). [Voice calls and dictation](./voice.md) need the legacy one.
 
@@ -23,7 +29,9 @@ Add provider offers a signed-in plan again as Another account. Each request goes
 
 ## The picker
 
-The Model picker card in Settings chooses which models the picker offers. The picker lists them by name, with a Thinking switch and an Effort choice where a model has them. Point at a model to see its context size and list price. A pick in a session applies to that session only. When no sign-in reaches a session's model any more, say you signed out of its provider, the next prompt moves it to the same model through another provider, or else to the default model. With neither signed in, the prompt is refused with what to connect.
+The Model picker card in Settings chooses which models the picker offers. The picker lists them by name, with a Thinking switch and an Effort choice where a model has them. Point at a model to see its context size and list price. A pick in a session applies to that session only.
+
+When no sign-in reaches a session's model any more, the next prompt moves it to the same model through another provider, or else to the default model. With neither signed in, the prompt is refused with what to connect.
 
 The picker's button shows a short name, such as Opus for Claude Opus 4.5. Only the newest version gets it, so an older Opus keeps its full name.
 

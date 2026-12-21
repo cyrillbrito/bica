@@ -8,4 +8,10 @@ Few packages, each version written once, updates that a check can verify.
 
 ## Updating
 
-`bunfig.toml` skips releases younger than a day. Run `bun outdated --recursive`, raise the ranges, `bun install`, and read the changelogs of Pi, Solid, Pierre, and any major jump. Then run `bun run checks`, `bun run test:ui` for the kit, `bun run build`, and `bun run build:site`: the build catches breaks the type-check misses, such as a renamed icon. A package that breaks a check stays on its last good version, with the reason in the commit message.
+`bunfig.toml` skips releases younger than a day.
+
+1. Run `bun outdated --recursive`, raise the ranges, and `bun install`.
+2. Read the changelogs of Pi, Solid, Pierre, and any major jump.
+3. Run `bun run checks`, `bun run test:ui`, `bun run build`, and `bun run build:site`. The builds catch breaks the type-check misses, such as a renamed icon.
+
+A package that breaks a check stays on its last good version, with the reason in the commit message.

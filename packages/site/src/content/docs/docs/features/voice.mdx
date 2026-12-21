@@ -14,19 +14,26 @@ A voice call lets you talk to a session instead of typing, which helps most away
 Calls and dictation sign in to your ChatGPT plan the way OpenAI's Codex app does. That route isn't meant for other apps, so OpenAI may break or block it at any time.
 :::
 
+## What you need
+
+- The OpenAI Codex (legacy) provider, signed in with a ChatGPT plan, in [Settings → Providers](/docs/setup/providers/#connect-a-provider). Sign in with ChatGPT doesn't cover voice. Without it, the call and mic buttons don't show.
+- A secure page for the mic: `localhost`, or the HTTPS address from [Use it from your phone](/docs/start/phone/).
+
+On iOS, the mic keeps working with the phone locked in Safari and Chrome.
+
 ## Start a call
 
-With nothing typed, the send button becomes a sound-wave button: press it to start a call. On the start screen, that starts a new session with the call on it. While the agent works, the call button sits next to stop.
+With nothing typed, the send button becomes a sound-wave button: press it to start a call. On the start screen, that starts a new session. While the agent works, the call button sits next to stop.
 
-During a call the composer becomes the call panel, with a level meter, a live caption of what you say, the photo and share buttons, the model picker, mute, and a red End call button. The voice's replies appear in the conversation as it speaks them.
+During a call, the composer becomes the call panel: a level meter, a live caption, photo and share buttons, the model picker, mute, and End call.
 
-The call keeps going when you open another session or page. The top bar then shows a small call pill with the session's name, mute, and end; tap it to go back. While a call is on, other sessions' call and mic buttons are faded: end the call first to start another or to dictate.
-
-A call nobody speaks in for 10 minutes while nothing runs hangs up by itself, so a forgotten call doesn't use up your plan's voice time. Calls also end after 2 hours. When a call ends on its own, the call panel or pill says why.
+- The call keeps going when you open another page. A call pill in the top bar takes you back.
+- Only one call runs at a time, and dictation waits for it to end.
+- A call hangs up after 10 minutes of quiet while nothing runs, and after 2 hours. The call panel or pill says why.
 
 ## The voice talks, the session works
 
-The voice, OpenAI's GPT-Live, only listens and talks. When something needs the agent, it hands your words to the session, which does the work with its own model and tools, and the voice tells you the result.
+The voice, OpenAI's GPT-Live, only listens and talks. It hands your words to the session, which does the work with its own model and tools, and then speaks the result. Each handoff is an ordinary prompt, so the whole call stays in the transcript.
 
 ```d2 title="A call hands your words to the session, and speaks its reply"
 shape: sequence_diagram
@@ -39,30 +46,25 @@ session -> voice: progress, then the reply
 voice -> you: speech
 ```
 
-Each handoff arrives as an ordinary prompt, so the whole call stays in the transcript.
-
 ![A session started from a call: the call's lines from You and Voice, the request passed on, then the agent's work](../../../../assets/screens/voice-desktop-light.png)
 
-- The voice passes on your own words without rephrasing them.
-- The agent knows its reply will be spoken, so it answers in a sentence or two first.
-- The voice speaks as the agent. On a [bot](/docs/features/bots/)'s session it uses the bot's name and the tone in its `SOUL.md`.
-- It knows the names you are likely to say, so it hears them right: Bica, the project's files, or, on a bot's session, your projects and session titles.
-- Speaking while the agent works joins the run at once, so "no, the other branch" lands before the wrong thing is done.
-- "How's it going" gets the latest progress, and "stop" stops the run. Long runs never time out.
-- The voice also tells you about work the call didn't start, such as a bot hearing that a session finished. It waits until you stop talking, and news that arrives together comes in one go.
-- What you say after your last request stays with the agent when you hang up, and it reads it with your next prompt.
-- The photo button adds photos, or opens the camera on a phone. They go with your next request: take a picture, then ask "what's wrong with this?".
-- The share button shares your screen, or the camera on a phone, with a small preview in the call panel. The voice can't see it, but each request you make carries a picture of what was shared as you spoke, so "why is this button grey?" reaches the agent with the screen it's about.
+- The voice passes on your words without rephrasing them, and the agent answers in a sentence or two first.
+- On a [bot](/docs/features/bots/)'s session, the voice uses the bot's name and the tone in its `SOUL.md`.
+- It knows the names you're likely to say, such as the project's files or your session titles, so it hears them right.
+- Speaking while the agent works joins the run, so "no, the other branch" lands in time. "How's it going" gets the latest progress, and "stop" stops the run.
+- It tells you about other work too, such as a session a bot hears finished, once you stop talking.
+- What you said after your last request reaches the agent with your next prompt, even after you hang up.
 
-Settings → General → Voice calls turns calls and dictation off, picks who speaks, and holds instructions for every call, such as "speak slowly". Same as ChatGPT uses the voice picked in the ChatGPT app.
+### Photos and screen sharing
+
+The photo button adds photos, or opens the camera on a phone. They go with your next request, so you can take a picture and ask "what's wrong with this?".
+
+The share button shares your screen, or the camera on a phone. The voice can't see it, but each request carries a picture of what was shared as you spoke, so "why is this button grey?" reaches the agent with the screen.
+
+## Settings
+
+Settings → General → Voice calls turns calls and dictation off, picks the voice, and holds instructions for every call, such as "speak slowly". Same as ChatGPT uses the voice picked in the ChatGPT app.
 
 ## Dictation on the phone
 
-The mic button in the composer records until you tap its check, then writes the text where the cursor is. It hears names and code words better than the keyboard's dictation. The recording goes to ChatGPT's transcription, and ChatGPT keeps it for 30 days.
-
-## What you need
-
-- The OpenAI Codex (legacy) provider, signed in with a ChatGPT plan, in [Settings → Providers](/docs/setup/providers/#connect-a-provider). The newer Sign in with ChatGPT doesn't cover voice. Without it, the call and mic buttons don't show.
-- A secure page for the mic: `localhost`, or the HTTPS address from [Use it from your phone](/docs/start/phone/).
-- On iOS, the mic keeps working with the phone locked in Safari and Chrome.
-
+The mic button in the composer records until you tap its check, then writes the text at the cursor. It hears names and code words better than the keyboard's dictation. The recording goes to ChatGPT's transcription, which keeps it for 30 days.

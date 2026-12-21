@@ -1,103 +1,92 @@
 # Bots
 
-A bot is a long-lived agent you make, with a name, a color, a home folder, and a workspace. You talk to it in one session that never resets, often from the phone, about all your work. It answers what its memory and a quick look can answer, and gets bigger work done through sessions it starts, briefs, and follows. You can have as many as you like, such as one for your code and one for your notes.
+A bot is a long-lived agent you make, with a name, a color, a home folder, and a workspace. You talk to it in one session that never resets, often from the phone, about all your work. It answers from its memory or a quick look, and gets bigger work done through sessions it starts, briefs, and follows. You can have several, such as one for your code and one for your notes.
 
 ## Making one
 
-New bot, the + beside the sidebar's Bots heading or in ⌘K, opens a dialog. With no bots yet, the sidebar shows the Bots heading with only its +.
+New bot, the + beside the sidebar's Bots heading or in ⌘K, opens a dialog:
 
 - Name and color. The color only fills the bot's mark, a small tile with its first letter, so status colors keep their meaning.
-- Workspace, required: the folder that holds your projects, such as `~/Repos`. Sessions it starts outside a project run there. A folder that doesn't exist is refused, since it is more likely a typo than a folder to create.
-- Home, empty for a folder in Bica's data folder: where its files and memory live, such as a folder in your notes vault.
+- Workspace, required: the folder that holds your projects, such as `~/Repos`. Sessions it starts outside a project run there. A folder that doesn't exist is refused, since it is more likely a typo.
+- Home, optional: where its files and memory live, such as a folder in your notes vault. Empty means a folder in Bica's data folder.
 
-Edit bot, in its session's ⋯ menu, its sidebar row, or ⌘K, opens the same dialog with its three files below the fields: Instructions (`AGENTS.md`), Soul (`SOUL.md`), and About you (`USER.md`). Only the files you changed are saved. A file the bot changed since the dialog opened is refused, so your save never erases its edits: close and open again to see its version. Heavy edits go to your editor.
+Edit bot, in the bot's ⋯ menu, sidebar row, or ⌘K, opens the same dialog with its three files below: Instructions (`AGENTS.md`), Soul (`SOUL.md`), and About you (`USER.md`). Only files you changed are saved. A file the bot changed since the dialog opened is refused, so your save never erases its edits.
 
-Bots live in `bots.json` in the data folder, in sidebar order, read every time, so a hand edit applies at once (`packages/server/src/bots/`).
+Bots live in `bots.json` in the data folder, read every time, so a hand edit applies at once.
 
 ## Its session
 
-Each bot has a row at the top of the sidebar with its mark, name, and its session's status when it isn't idle, and the open sessions and terminals in its workspace below it. The Bots heading folds, and past five bots the rest wait under "N more" ([layout.md](./layout.md)). The row opens the bot's session, starting it in its home the first time, and stays highlighted while that session is open. The row's + starts a session in its workspace, and its menu has Open, the workspace's usual actions, Edit bot, and Delete bot. ⌘K lists each bot by its name or "bot".
+Each bot has a row at the top of the sidebar with its mark, name, and status, and the open sessions and terminals in its workspace below it. Past five bots, the rest wait under "N more" ([layout.md](./layout.md)). The row opens the bot's session, starting it in its home the first time. The row's + starts a session in its workspace.
 
-The bot's session opens on the normal session page ([sessions.md](./sessions.md)), with the context chip, the model picker, the composer, and a [voice call](./voice.md) button. The top bar shows the bot's mark and name instead of a title. A few things differ:
+The bot's session is a normal session page ([sessions.md](./sessions.md)) with a [voice call](./voice.md) button, and the top bar shows the bot's mark and name. It differs in three ways:
 
-- No side panels, since it works in its home, not a workspace.
-- No Rename, Fork, or Archive. Its ⋯ menu adds Edit bot, Start a new session, and Delete bot. Start a new session archives the current one and starts fresh: its memory stays in its home.
+- No side panel, since it works in its home, not a workspace.
+- No Rename, Fork, or Archive. Its ⋯ menu has Edit bot, Start a new session, and Delete bot. Start a new session archives the current one and starts fresh; its memory stays in its home.
 - A Watching strip above the transcript.
 
-The Watching strip lists the open sessions the bot hears from: its child sessions and the ones it watches, what needs you first, then the newest. Each row shows the session's status, workspace, last change, and cost at list prices, and opens that session. The header counts what needs you, what runs, and what they spent. The strip starts folded to one line with those counts, and stays as you left it.
+The Watching strip lists the open sessions the bot hears from: its child sessions and the ones it watches, what needs you first. Each row shows status, workspace, last change, and cost, and opens that session. Folded, it is one line of counts: what needs you, what runs, and what they spent.
 
 ## Its model
 
-A bot has no model setting: its model is its session's, picked with the model picker like any session's. A new bot starts on the Bot agent's default, a model that talks and routes well at low effort. Start a new session keeps the model the last session ran on. Sessions it starts run on your default model, not the bot's.
+A bot's model is its session's, picked with the model picker. A new bot starts on the Bot agent's default, a model that talks and routes well at low effort. Start a new session keeps the last model. Sessions it starts run on your default model.
 
 ## Its files and memory
 
-The home holds the files its system prompt loads, read live like project instructions, so an edit applies from the next request:
+The home holds the files its system prompt loads, read live like project instructions:
 
 - `AGENTS.md`: its instructions, what it is for and how to work.
 - `SOUL.md`: how it talks, its opinions and boundaries. It may edit it, and tells you when it does.
 - `USER.md`: what it knows about you, as short lines starting with Always, Never, or Prefer. A changed preference replaces its line.
 
-The name and color live in Bica, not in a file, and the system prompt says the name. Your own `~/.bica/AGENTS.md` loads too, but not the instructions of folders above the home.
+Your own `~/.bica/AGENTS.md` loads too, but not the instructions of folders above the home.
 
-`MEMORY.md` is its memory index. It starts with a plain list of open work, one line per open session: what it is for, where it stands, and whose move it is. Below it, it links one memory file per area. Live status comes from the sessions themselves, so the files hold only what Bica can't know. The bot saves only what you said or it verified, and writes facts, not orders, since an order gets read later as a new instruction.
+`MEMORY.md` is its memory index. It starts with a list of open work, one line per open session: what it is for, where it stands, and whose move it is. Below that, it links one memory file per area. The bot saves only what you said or it verified, and writes facts, not orders, since an order gets read later as a new instruction.
 
-With dreaming on, a nightly [dream](./dreams.md#a-bots-dream) checks these files against the day's sessions, fixes and tidies them, and commits the result in the home, which it makes a git repo. The bot hears what changed in a note.
+The memory index goes into the bot's system prompt. Bica copies it when the session starts and refreshes it only after a compaction, so the prompt cache holds. A long index is cut, and the agent is told so. Other sessions get no memory index.
+
+With dreaming on, a nightly [dream](./dreams.md#a-bots-dream) checks these files against the day's sessions, tidies them, and commits the result in the home.
 
 ## Housekeeping
 
-A bot's session is a long-lived session: it lasts months, so the conversation is short-term memory, trimmed regularly, and the files in its home are long-term memory. Housekeeping is what Bica does for it while it sits idle, so it never interrupts your work.
+A bot's session lasts months. The conversation is short-term memory, trimmed regularly; the files in its home are long-term memory. Housekeeping runs only while the session is idle, so it never interrupts you.
 
-- Once the prompt cache has expired, it prunes old tool output. Your prompts and the bot's replies stay.
-- If the session is still big, a memory save asks the bot to write what's worth keeping to its memory files, then Bica compacts the older context, just before the cache expires, while that is still cheap.
-- If a session gets very big during heavy use, it does the same at the first idle minute.
+- Once the prompt cache has expired, Bica prunes old tool output. Your prompts and its replies stay.
+- If the session is still big, a memory save asks the bot to write what's worth keeping to its files, then Bica compacts the older context, just before the cache expires.
+- If the session gets very big during heavy use, the same happens at the first idle minute.
 
-Why it works this way:
-
-- Every change to old context breaks the prompt cache once, so Bica changes it rarely, in large steps, and only when the cache is cold or about to be ([context-usage.md](./context-usage.md)).
-- Pruning old tool output keeps nearly all the value of a summary at no cost, so it comes first.
-- A summary of a summary forgets more each time. Saving to files first means the summary never has to carry what matters most.
+Each change to old context breaks the prompt cache once, so Bica changes it rarely, in large steps, when the cache is cold or about to be ([context-usage.md](./context-usage.md)). Pruning tool output keeps nearly all the value of a summary for free, so it comes first. Saving to files before compacting means a summary never has to carry what matters most.
 
 It needs a model with a known cache lifetime, which means Anthropic's.
 
-## The memory index
-
-A bot's session starts with the memory index, the `MEMORY.md` in its home, in its system prompt. Other sessions get none: a project's agent instructions go in its `AGENTS.md`. Bica takes a copy when the session starts and refreshes it only after a compaction, automatic or not, so the prompt cache holds. A long index is cut, and the agent is told so. A bot's session keeps a copy of your project list the same way.
-
 ## What it can do
 
-A bot's session runs as the Bot [agent](./agents.md), with the same tools as a Coding session ([tools.md](./tools.md)): files and bash, terminals, web search and fetch, `list` and the session tools across every project ([orchestration.md](./orchestration.md#the-session-tools)), `schedule` for reminders and routines ([schedules.md](./schedules.md)), `ask`, code mode with [connected apps](./connectors.md), and skills. Its prompt says what only a bot should do with them:
+A bot runs as the Bot [agent](./agents.md), with the same tools as a Coding session ([tools.md](./tools.md)), including the session tools across every project ([orchestration.md](./orchestration.md#the-session-tools)), `schedule` ([schedules.md](./schedules.md)), and [connected apps](./connectors.md). Its prompt adds:
 
-- It writes freely in its home, and outside it makes only a small edit you asked for.
-- It reads terminals with `terminal_read`, to see why a child session's tests or dev server failed without messaging it, but starts no terminals or long commands: anything that keeps running belongs in a session.
+- It writes freely in its home. Outside it, it makes only small edits you asked for.
+- It reads terminals to see why a child session's tests failed, but starts no terminals or long commands.
+- It does a thing itself only when it takes at most two rounds of tool calls. Anything bigger goes to a session, so it stays quick to answer.
+- A brief stands alone and states the problem, not the fix: symptoms, context, constraints, what done looks like, and the report to end with.
+- Code work in a project gets its own worktree. Work outside any project runs in its workspace.
+- One session per thread. A report is checked against the brief, and "running" is not done.
+- After the same error twice, it stops and tells you.
 
-It holds to delegation:
-
-- It does a thing itself only when it takes at most two rounds of tool calls, such as an answer from memory, a file, `list`, or one search. Anything bigger goes to a session, so it stays quick to answer.
-- A brief stands alone and states the problem, not the fix: symptoms, how to reproduce them, context, constraints, what done looks like, and the report to end with. A suspected cause goes in as a hunch to verify.
-- Code work in a project gets its own worktree. Work outside any project, such as research across repos, runs in its workspace.
-- One session per thread: a follow-up goes to that thread's session. A report is checked against the brief, and "running" is not done.
-- The same error twice, and it stops and tells you instead of trying a third time.
-
-## How it behaves
-
-It acts on its own when a step can be undone and stays inside what you asked: starting, messaging, steering, and watching sessions, stopping a child session that went off track, and writing in its home. It says what it did. It asks first before anything destructive or that leaves the machine: removing worktrees, deleting files outside its home, merging, pushing, committing to main, opening pull requests, archiving sessions it doesn't lead. A standing instruction you gave covers what it names.
+It acts on its own when a step can be undone and stays inside what you asked: starting, messaging, and watching sessions, stopping a child session that went off track, and writing in its home. It asks first before anything destructive or that leaves the machine: removing worktrees, deleting files outside its home, merging, pushing, committing to main, opening pull requests, archiving sessions it doesn't lead.
 
 A session with no parent is yours, whoever started it ([orchestration.md](./orchestration.md)). The bot only reports on it.
 
 ## What it hears
 
-A bot hears what any parent hears: each run its child sessions end. A question or failure further down reaches it through the child session, which passes up what it can't settle in its own reply. To follow a session it doesn't lead, such as one you started or one it messaged for you, it watches it until that thread closes ([orchestration.md](./orchestration.md#watching)).
+A bot hears what any parent hears: each run its child sessions end, and what they pass up from further down. To follow a session it doesn't lead, it watches it until that thread closes ([orchestration.md](./orchestration.md#watching)).
 
-On a [voice call](./voice.md), what it says after a note is spoken too, so you hear results and questions without asking. The voice speaks as the bot, with its name and the tone in its `SOUL.md`, and it hears your projects and open session titles right.
+On a [voice call](./voice.md), what it says after a note is spoken too, so you hear results and questions without asking. The voice speaks as the bot, with its name and tone.
 
 ## Its workspace
 
-Bica lists each bot's workspace as a project under the bot's id, so sessions there get terminals, the side panel, and voice like any other. In the sidebar they sit under the bot's row with the workspace's terminals and kept files, never with your projects, so a session there with no parent, such as one you started with the row's +, still has a place. A bot with one waiting on you stays among the five shown. The project picker and ⌘K's New session in… call the folder "Ada's workspace", after the bot's name. A bot's workspace has no worktrees: code work goes to a real project's worktree. Sessions it starts in a project show in that project, with the usual parent link. A session started without a folder by one of the bot's child sessions stays in the workspace too.
+Bica lists each bot's workspace as a project, so sessions there get terminals, the side panel, and voice. In the sidebar they sit under the bot's row, never with your projects. The project picker calls it "Ada's workspace", after the bot's name. A bot's workspace has no worktrees: code work goes to a real project's worktree, and those sessions show in that project.
 
 ## Deleting one
 
-Delete bot asks first. It archives the bot's session and every open session in its workspace, closes their terminals, and ends the bot's watches. Sessions it started in projects stay open and become yours. The home stays on disk with its files and memory, since they are your data.
+Delete bot asks first. It archives the bot's session and every open session in its workspace, closes their terminals, and ends its watches. Sessions it started in projects stay open and become yours. The home stays on disk.
 
 ## Sources
 

@@ -3,7 +3,7 @@ title: How Bica works
 description: What runs where, why sessions keep going when you close the window or restart, how every device sees the same sessions, and where your data lives.
 ---
 
-Bica is a server on your dev machine and the windows that show it: the Mac app, the iPhone app, or a browser. The Mac app can run the server, either while the app is open or in the background, and its server picker shows which server each window connects to. The server does the work: it runs the agents, reads and writes your files, runs git, shows the terminals that Rex runs, and keeps the data. Each window shows what the server sends, so your Mac and your phone see the same thing.
+Bica is a server on your dev machine, plus the windows that show it: the Mac app, the iPhone app, or a browser. The server does the work: it runs the agents, edits your files, runs git, shows the terminals Rex runs, and keeps the data. Every window shows what the server sends, so your Mac and your phone see the same thing.
 
 ```d2 title="Everything runs on your machine except the model"
 direction: down
@@ -21,23 +21,28 @@ browser <-> machine.bica
 machine.bica <-> providers
 ```
 
-The agent's tools run on your machine, as your user, in the session's folder. Only the calls to the model leave it, and they go to the provider you signed in to with your plan or API key. The Mac app and the `bica` server also send anonymous [telemetry](/docs/reference/telemetry/), never with your prompts or code, until you turn it off. Web search goes through [Exa](/docs/setup/providers/#exa-turns-on-web-search) if you add a key, and pull requests come from GitHub through the `gh` command.
+The agent's tools run on your machine, as your user, in the session's folder. What leaves the machine:
+
+- Calls to the model, to the provider you signed in to.
+- Anonymous [telemetry](/docs/reference/telemetry/), never with your prompts or code, until you turn it off.
+- Web searches through [Exa](/docs/setup/providers/#exa-turns-on-web-search), if you add a key.
+- Pull request lookups on GitHub, through the `gh` command.
 
 ## Sessions keep running
 
-A session is one conversation with an agent, working in one folder. When you send a prompt, the agent works through a run: it asks the model, runs the tools the model asks for, and repeats until it replies. The [glossary](/docs/reference/glossary/) has the other words you'll meet.
+A session is one conversation with an agent, working in one folder. Each prompt starts a run: the agent asks the model, runs the tools it asks for, and repeats until it replies. The [glossary](/docs/reference/glossary/) has the other words you'll meet.
 
-The run happens on the server, so closing the tab, putting the phone away, or losing signal doesn't stop it. Bica's agent engine, Pi Durable, saves every step before you see it. If Bica stops in the middle of a run, because you quit it, it crashed, or you updated it, the run continues from the last saved step the next time the server starts:
+Runs happen on the server, so closing the tab or losing signal doesn't stop them. Every step is saved before you see it. If Bica stops mid-run, because you quit, it crashed, or it updated, the run continues when the server starts again:
 
-- A reply the model was writing is asked for again, after a short pause.
-- A command, edit, or file write that was cut off doesn't run twice. The agent is told it was interrupted, sees the output so far, and decides what to do.
-- Queued prompts stay queued, and a question the agent asked still waits for your answer.
+- A reply the model was writing is asked for again.
+- A command or edit that was cut off doesn't run twice. The agent is told it was interrupted and sees the output so far.
+- Queued prompts stay queued, and a question the agent asked still waits for you.
 
-[Terminals](/docs/basics/terminals/) run in Rex, so they keep running too. Work that crashes Bica over and over stops after a few tries: its session shows Failed, the transcript says why, and a new prompt tries again.
+[Terminals](/docs/basics/terminals/) run in Rex, so they keep running too. A run that crashes Bica over and over stops after a few tries and shows Failed. A new prompt tries again.
 
 ## Every browser sees the same sessions
 
-Each tab keeps a live connection to the server, and only what's on screen streams to it. Open Bica on the laptop and the phone at once, and both show the same transcripts and queues as they change. Opening a session on one marks it read on the other.
+Open Bica on the laptop and the phone at once, and both show the same transcripts and queues live. Opening a session on one marks it read on the other.
 
 ```d2 title="A prompt from the phone, and the reply streaming to every open tab"
 shape: sequence_diagram
@@ -51,15 +56,15 @@ bica -> phone: reply, as it streams {style.stroke-dash: 3}
 bica -> laptop: reply, as it streams {style.stroke-dash: 3}
 ```
 
-When a phone comes back from the background, Bica shows the last copy it had at once, then catches up with only what's new. A prompt sent just before the connection dropped is sent again, and it runs once.
+When a phone comes back from the background, it shows its last copy at once, then catches up. A prompt sent just before the connection dropped runs once.
 
 ## Where your data lives
 
-Everything is in plain files on your dev machine. Nothing is kept in the cloud.
+Everything is in plain files on your dev machine, with nothing in the cloud.
 
-- `~/.bica/data` holds your sessions and transcripts, the projects you added, your settings, and your keys and sign-ins.
-- `~/.bica` itself holds what you write for Bica: an `AGENTS.md` and skills for every session (see [instructions](/docs/features/instructions/)), and a folder for each [chat](/docs/basics/projects/).
-- Your code stays in your repos. Projects, worktrees, and branches are plain git, so a worktree you make in a terminal shows up in Bica too.
-- Each browser keeps only what belongs to that device, such as the theme and your unsent drafts, plus a copy of what it last showed.
+- `~/.bica/data` holds your sessions, projects, settings, keys, and sign-ins.
+- `~/.bica` holds what you write for Bica: an `AGENTS.md` and skills for every session (see [instructions](/docs/features/instructions/)), and a folder for each [chat](/docs/basics/projects/#chats).
+- Your code stays in your repos. Worktrees and branches are plain git, so one you make in a terminal shows up in Bica too.
+- Each browser keeps only its own things, such as the theme and unsent drafts.
 
-Only one Bica can use a data folder at a time, and a second one refuses to start. To keep the data somewhere else, see `BICA_DATA_DIR` in [the server reference](/docs/reference/server/). To back it up or remove it, see [update and uninstall](/docs/setup/update-uninstall/).
+Only one Bica can use a data folder at a time. To move it, see `BICA_DATA_DIR` in [the server reference](/docs/reference/server/). To back it up or remove it, see [Update and uninstall](/docs/setup/update-uninstall/).

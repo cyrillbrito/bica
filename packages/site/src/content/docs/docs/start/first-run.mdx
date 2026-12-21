@@ -7,39 +7,46 @@ import { Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import start from '../../../../assets/screens/start-empty-desktop-light.png';
 
-Once Bica is [installed](/docs/start/install/), it takes a few minutes to send your first prompt: open the Mac app, sign in to a model provider, and pick the repo the agent should work in.
+Once Bica is [installed](/docs/start/install/), your first prompt takes a few minutes: start the server, connect a model provider, and pick a repo.
 
 <Steps>
 
-1. Open Bica from Spotlight or Launchpad. It opens on the server picker, which lists This Mac and any servers you add. Bica is a server, and each app window connects to one.
+1. Open Bica from Spotlight or Launchpad. It opens on the server picker, which lists This Mac and any servers you add.
 
-   Pick This Mac and choose how its server runs: Only while the app is open, or Keep running when I quit. The second keeps sessions, schedules, and your phone working after you quit. Press Start and connect. Tick Always connect to this server once you'd rather skip the picker; it still comes back if the server doesn't answer, and from File → Switch Server… (⇧⌘S).
+   Pick This Mac and choose how its server runs:
 
-   The start screen is a composer under a greeting that changes each visit, with a project menu below it:
+   - Only while the app is open.
+   - Keep running when I quit, so sessions, schedules, and your phone keep working after you quit.
+
+   Press Start and connect. Tick Always connect to this server to skip the picker next time. File → Switch Server… (⇧⌘S) brings it back.
+
+   The start screen is a composer under a greeting, with a project menu below it:
 
    <Image
      src={start}
      alt="Bica's start screen: the greeting What needs fixing?, the composer with Start a new session in it, and the No project menu below it"
    />
 
-2. Connect a model provider. Open the Bica menu at the foot of the sidebar and pick Providers, then press Add provider. Choose Sign in with a plan for a Claude or ChatGPT subscription and follow the sign-in page, or Add an API key and paste your key. [Providers and models](/docs/setup/providers/) covers signing in from another device.
+2. Connect a model provider. Open the Bica menu at the foot of the sidebar, pick Providers, and press Add provider. Choose Sign in with a plan for a Claude or ChatGPT subscription, or Add an API key. See [Providers and models](/docs/setup/providers/).
 
-3. Add your repo. Open the project menu under the composer, which says No project, and pick Add project…. A folder browser opens on your machine, with git repos marked. Go to your repo's folder and press Add this folder.
+3. Add your repo. Open the project menu under the composer, which says No project, and pick Add project…. Browse to your repo and press Add this folder.
 
-   The project is now picked, and the workspace picker next to it says where the session works: Main folder, the repo as it is, or New worktree, a fresh branch and folder of its own. Leave it on Main folder for now.
+   The workspace picker next to it says where the session works: Main folder, the repo as it is, or New worktree, a branch and folder of its own. Leave it on Main folder for now.
 
 4. Type something small, such as _What does this project do?_, and press Enter.
 
-   The session appears in the sidebar under your project, and the reply streams in while the agent reads your code. A chime plays when it's done.
+   The session appears in the sidebar under your project, and the reply streams in. A chime plays when it's done.
 
 </Steps>
 
-To ask something that isn't about a repo, pick New chat, no project in the project menu instead. [Projects and worktrees](/docs/basics/projects/) explains both choices, and [sessions](/docs/basics/sessions/) explains what you see in a session.
+For a question that isn't about a repo, pick New chat, no project in the project menu. See [Projects and worktrees](/docs/basics/projects/) and [Sessions](/docs/basics/sessions/).
 
 ## Quitting the Mac app
 
-What quitting does depends on the choice in the picker. With Only while the app is open, quitting stops the server, and with it running sessions and schedules. With Keep running when I quit, the server stays in the background, so sessions keep working, schedules still fire, and your phone can still reach Bica; it starts again when you log in. Stop next to This Mac in the picker stops it, whichever way it runs.
+- With Only while the app is open, quitting stops the server, along with running sessions and schedules.
+- With Keep running when I quit, the server stays in the background and starts again when you log in.
+- Stop next to This Mac in the picker stops it either way.
 
-File → New Window (⌘N) opens another window on the picker, to show a different server next to this one.
+File → New Window (⌘N) opens another window, to show a different server next to this one.
 
-Bica has no login, so it only listens on your own machine. To use it from another device, follow [use it from your phone](/docs/start/phone/).
+To use Bica from another device, see [Use it from your phone](/docs/start/phone/).

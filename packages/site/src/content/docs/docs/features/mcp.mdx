@@ -3,11 +3,11 @@ title: 'MCP servers'
 description: 'Give the agent tools from local programs or remote MCP servers.'
 ---
 
-MCP servers add tools from programs on your dev machine or services over HTTP. Open Settings → Tools → MCP servers when you have an MCP server's command or URL. These connections are separate from [Connected apps](/docs/features/connected-apps/).
+MCP servers give the agent tools from programs on your dev machine or services over HTTP. Add one in Settings → Tools → MCP servers when you have its command or URL. They are separate from [Connected apps](/docs/features/connected-apps/).
 
 ## Add a server
 
-Choose Add server, enter a name, and paste the server's entry from its documentation. Bica reads the `mcpServers` entry that other MCP clients use:
+Choose Add server, enter a name, and paste the server's `mcpServers` entry from its documentation, the same one other MCP clients use:
 
 ```json
 {
@@ -17,7 +17,7 @@ Choose Add server, enter a name, and paste the server's entry from its documenta
 }
 ```
 
-Local programs run on the machine hosting Bica, in the calling session's workspace. A `cwd` moves them: a relative one is inside the workspace, and `~` is your home folder. A remote server uses `url` and, if needed, `headers`:
+A local program runs on the machine hosting Bica, in the session's workspace. A `cwd` moves it: relative to the workspace, or `~` for your home folder. A remote server uses `url` and, if needed, `headers`:
 
 ```json
 {
@@ -26,20 +26,30 @@ Local programs run on the machine hosting Bica, in the calling session's workspa
 }
 ```
 
-`${NAME}` reads a variable from the environment Bica runs in, so the token stays out of the saved configuration. Plain values work too.
+`${NAME}` reads a variable from Bica's environment, so the token stays out of the saved settings. Plain values work too.
 
-Saving leaves the server off. Choose Turn on and read the trust warning before it connects. Local programs get Bica's host access, and servers receive the credentials you configure. Their tool calls, including writes and deletes, run without asking you each time. Composio's approvals do not apply.
+## Turn it on
+
+A saved server starts off. Choose Turn on and read the trust warning first:
+
+- Local programs get the same access to the machine as Bica.
+- Servers receive the credentials you configure.
+- Their tool calls, writes and deletes included, run without asking you. Connected apps' approvals don't apply.
+
+Tools from servers that are on reach Coding and Bot sessions, including open ones. Turning a server off stops further calls but can't undo what it did.
 
 ## Sign in with OAuth
 
-An HTTP server without an `Authorization` header signs in with OAuth when it asks for it. Choose Turn on, then Sign in, then open the sign-in page. After signing in, copy the full URL you land on, paste it into the server's field, and choose Complete sign-in. Keep this URL private: it can contain an authorization code.
+An HTTP server without an `Authorization` header signs in with OAuth when it asks for it.
 
-A service that needs your own registered client takes `clientId` and `clientSecret` inside `oauth`. Its allowed callback must be the Settings page's URL, which Bica picks itself.
+1. Choose Turn on, then Sign in, and open the sign-in page.
+2. After signing in, copy the full URL you land on. Keep it private: it can hold an authorization code.
+3. Paste it into the server's field and choose Complete sign-in.
+
+A service that needs your own registered client takes `clientId` and `clientSecret` inside `oauth`. Its allowed callback must be the Settings page's URL.
 
 ## Check a connection
 
-Refresh shows each server's status (Connecting, Connected, or Failed), tool count, and the error with what a local program printed. Reconnect starts it again. Turn off stops using it, and Remove deletes it after confirmation.
+Refresh shows each server's status (Connecting, Connected, or Failed), its tool count, and any error with what the program printed. Reconnect starts it again, Turn off stops using it, and Remove deletes it.
 
-Edit shows literal environment values, headers, and OAuth secrets as `<redacted>`, and `${NAME}` references as written. Leave the markers unchanged to keep the saved values.
-
-Tools from servers that are on are available to Coding and Bot sessions, including sessions already open. The agent finds MCP tools as it needs them, along with any instructions the server gives. A server that drops reconnects on the next call. Turning a server off stops further calls but can't undo what it already did.
+Edit shows saved secrets as `<redacted>` and `${NAME}` references as written. Leave the markers as they are to keep the saved values.

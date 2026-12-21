@@ -10,32 +10,33 @@ flowchart TD
   Server -->|"serves the UI and the socket"| Window
 ```
 
-Both apps are Tauri 2 shells around the system web view. Features are built in the web app, never in the shell, so a UI change reaches every app without a rebuild. The UI always comes from the server the window talks to, so an app and a server can't drift apart on versions.
+Both apps are Tauri 2 shells around the system web view. Features are built in the web app, never in the shell, so a UI change reaches every app without a rebuild, and an app and its server can't drift apart on versions.
 
 ## The server picker
 
-The picker lists saved servers, each just a URL, with a dot that is green when Bica answers there. On the Mac it also lists This Mac. You can add a server by its address or remove it.
-
-Bica answers means the server's `GET /health` returns `{ "app": "bica" }`, so an address that reaches another site counts as down, and Connect refuses it. An address can be typed without a scheme (`https`, or `http` for loopback) and without a port. Without a port, the picker tries the scheme's default port, then 3141, then 3142, and saves the first where Bica answers.
-
-Always connect to this server is off by default. With it on, the window skips the picker at launch, and the picker comes back when that server doesn't answer.
+- The picker lists saved servers, each a URL, with a green dot when Bica answers there. On the Mac it also lists This Mac.
+- Bica answers when the server's `GET /health` returns `{ "app": "bica" }`. An address that reaches another site counts as down, and Connect refuses it.
+- An address can skip the scheme and the port. Without a port, the picker tries the scheme's default, then 3141, then 3142, and saves the first that answers.
+- Always connect to this server, off by default, skips the picker at launch. The picker comes back when that server doesn't answer.
 
 ## Mac
 
 Picking This Mac when nothing runs there offers two ways to run the bundled `bica` server:
 
 - Only while the app is open: the app starts it and stops it on quit.
-- Keep running when I quit: a launchd agent runs it, so agent runs, schedules, and phone access go on after the app quits, and it starts again at login.
+- Keep running when I quit: a launchd agent runs it, so agents, schedules, and phone access go on after the app quits, and it starts at login.
 
 Either way it uses the same data folder as every other way to run Bica ([running.md](running.md)).
 
-A Bica window has no title bar: the page runs up under the window buttons, which sit in the sidebar's top row with the sidebar toggle and Back and Forward after them, as in Claude's Mac app. Dragging that row moves the window, and a double-click zooms it. The web view adds `BicaMac/<version>` to its user agent, which is how the page knows to draw that row; a browser and the phone get the usual layout. The picker keeps a standard title bar.
+A Bica window has no title bar, as in Claude's Mac app. The window buttons sit in the sidebar's top row, with the sidebar toggle and Back and Forward after them. Dragging that row moves the window, and a double-click zooms it.
 
-Only a server whose `GET /health` says `macOverlay: true` gets that window, since only its page draws the row. An older server's window keeps a standard title bar and no `BicaMac/` token, so its page lays out as in a browser. The app asks when it connects, and Switch Server builds the window again when the new server differs.
+- The web view adds `BicaMac/<version>` to its user agent, which tells the page to draw that row.
+- Only a server whose `GET /health` says `macOverlay: true` gets that window. An older server's window keeps a standard title bar.
+- The picker keeps a standard title bar.
 
-The File menu has New Window (⌘N), which opens another picker so each window can show a different server, and Switch Server… (⇧⌘S), which brings the picker back for the window in front.
+The File menu has New Window (⌘N), which opens another picker so each window can show a different server, and Switch Server… (⇧⌘S) for the window in front.
 
-A released Mac app updates itself. It offers an update at launch and from Bica → Check for Updates…, and installing one restarts the app and the launchd server, since both run what's inside the app ([releasing.md](releasing.md#updates)).
+A released Mac app updates itself, at launch and from Bica → Check for Updates…. Installing restarts the app and the launchd server ([releasing.md](releasing.md#updates)).
 
 ## iPhone
 
@@ -45,7 +46,9 @@ The phone runs no server, since iOS can't run Bun. Its picker is the same list w
 
 Server pages get no native access, because anything the Bica window could call, every server, artifact, and agent-made page could call too. Only the bundled picker has native commands.
 
-The one exception is the Mac title bar. With it hidden, the page's top row has to move the window, so Mac server windows may start a window drag and zoom the window (`core:window:allow-start-dragging` and `core:window:allow-internal-toggle-maximize`), and only from loopback and `*.ts.net` addresses. Any page there could do the same, which moves or zooms the window and nothing else. The `window-drag` capability in `tauri.conf.json` grants it. Links to other sites open in the default browser. The picker accepts only Tailscale HTTPS and loopback addresses, the ones the server already trusts.
+- The one exception is the Mac title bar. Server windows may start a window drag and zoom the window, and only from loopback and `*.ts.net` addresses. The `window-drag` capability in `tauri.conf.json` grants it.
+- Links to other sites open in the default browser.
+- The picker accepts only Tailscale HTTPS and loopback addresses, the ones the server already trusts.
 
 ## Building
 
