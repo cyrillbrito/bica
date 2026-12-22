@@ -7,12 +7,7 @@ import {
   type EntryRecord,
 } from '@earendil-works/pi-durable';
 
-import {
-  ASK,
-  questionsOf,
-  requestOf,
-  type PostedForms,
-} from '@bica/shared/requests';
+import { questionsOf, requestOf, type Forms } from '@bica/shared/requests';
 import {
   SentEntry,
   openRequests,
@@ -24,7 +19,7 @@ import {
 } from '@bica/shared/transcript';
 import { context, getHarness } from '../harness';
 import { FormsDoc } from './session-doc';
-import { getConversation, listSessions, summarize } from './store';
+import { getConversation, listSessions, sessionMeta, summarize } from './store';
 
 /**
  * How agents and notes name a session: the title first, which the user
@@ -57,7 +52,7 @@ export async function readState(
   live: Run | undefined,
   last?: EntryId,
 ) {
-  const [page, doc] = await Promise.all([
+  const [page, doc, meta] = await Promise.all([
     (await getConversation(String(id))).entries(
       { maxEntryId: last },
       50,
@@ -65,15 +60,16 @@ export async function readState(
       context,
     ),
     (await getHarness()).snapshot(FormsDoc, id, context),
+    sessionMeta(id),
   ]);
   const entries = page.items.toReversed();
   const reply = entries
     .flatMap((e) => e.model ?? [])
     .findLast((m) => m.role === 'assistant' && textOf(m.content));
   return {
-    status: statusOf(live, entries, doc?.forms),
+    status: statusOf(live, entries, doc?.forms, meta?.forkedAt),
     reply: reply ? textOf(reply.content) : '',
-    waits: waitsIn(live, entries, doc?.forms),
+    waits: waitsIn(live, entries, doc?.forms, meta?.forkedAt),
   };
 }
 
@@ -84,26 +80,18 @@ export async function readState(
 function waitsIn(
   live: Run | undefined,
   entries: EntryRecord[],
-  forms: PostedForms['forms'] = {},
+  forms: Forms['forms'] = {},
+  forkedAt?: number,
 ) {
   const lines: string[] = [];
-  for (const form of Object.values(forms))
-    if (form.open) lines.push(...questionsOf(form.questions).map(questionLine));
-  const open = openRequests(live, entries, forms);
+  const open = openRequests(live, entries, forms, forkedAt);
+  for (const [call, form] of Object.entries(forms))
+    if (open.has(call))
+      lines.push(...questionsOf(form.questions).map(questionLine));
   for (const m of entries.flatMap((e) => e.model ?? [])) {
-    if (m.role === 'assistant')
-      for (const b of m.content)
-        if (
-          b.type === 'toolCall' &&
-          b.name === ASK &&
-          open.has(b.id) &&
-          !forms[b.id]
-        )
-          for (const q of questionsOf(b.arguments.questions))
-            lines.push(questionLine(q));
     const request =
       m.role === 'toolResult' && open.has(m.toolCallId) && requestOf(m);
-    if (request && request !== 'question')
+    if (request)
       lines.push(
         `Approval card: ${request.items.map((i) => i.tool ?? i.message).join(', ')}. It hasn't run, and only the user can approve it.`,
       );

@@ -149,7 +149,7 @@ export async function summarize(
   if (meta?.profile === 'dream') return undefined;
   const newest = recent.findLast(isTurn);
   const createdAt = meta?.createdAt ?? 0;
-  let status = statusOf(live, recent, forms?.forms);
+  let status = statusOf(live, recent, forms?.forms, meta?.forkedAt);
   const stuck = isStuck(id);
   // Its run would look busy for good.
   if (stuck && isBusy(status)) status = 'error';

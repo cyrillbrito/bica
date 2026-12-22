@@ -26,7 +26,7 @@ import {
   requestOf,
   type Answer,
   type ApprovalRequest,
-  type PostedForms,
+  type Forms,
   type Question,
 } from './requests';
 
@@ -192,8 +192,7 @@ export function toMessages(
     for (const m of entry.model ?? [])
       if (m.role === 'toolResult') results.set(m.toolCallId, m);
   const slots = new Map(live?.tools?.map((s) => [s.callId, s]));
-  const forms = formsOf(view);
-  const waitingOn = openRequests(live, view.entries, forms);
+  const waitingOn = openRequests(live, view.entries, formsOf(view), forkedAt);
 
   const toolCall = (block: PiToolCall): ToolCall => {
     const result = results.get(block.id);
@@ -229,13 +228,12 @@ export function toMessages(
     // open instead of growing field by field as its arguments stream in.
     // One the tool turned down stays a failed call.
     if (block.name === ASK && result && !result.isError)
-      return defined({
-        kind: 'question' as const,
+      return {
+        kind: 'question',
         questions: questionsOf(block.arguments.questions),
-        posted: !!forms?.[block.id] || undefined,
-      });
-    const request = result && requestOf(result);
-    return request === 'question' ? undefined : request;
+        posted: !block.arguments.wait,
+      };
+    return result && requestOf(result);
   };
 
   type Flat = { key: string } & (Exclude<Message, Activity> | Step);
@@ -517,14 +515,6 @@ function num(v: unknown) {
   return typeof v === 'number' ? v : undefined;
 }
 
-// JSON has no `undefined`, and the diff of two projections fails on one.
-function defined<T extends object>(value: T): T {
-  const record = value as Record<string, unknown>;
-  for (const key of Object.keys(record))
-    if (record[key] === undefined) delete record[key];
-  return value;
-}
-
 // The server reads Pi's live doc, the browser its projection: both keep these.
 export type Run = Pick<LiveState, 'run' | 'generation'> & {
   runFailure?: Failure;
@@ -567,25 +557,29 @@ function retryable(failure: RunFailure | undefined) {
 
 /**
  * The calls whose requests wait on you. A posted form waits until you
- * answer or dismiss it, whatever happens meanwhile. The others were made
- * since your last prompt or answer, while no run works: a note or another
- * session's message runs the agent but leaves them open, since only you can
- * answer. A compaction closes the ones it summarized, not the recent ones it
- * keeps.
+ * answer or dismiss it, whatever happens meanwhile. The others, forms that
+ * ended the run and approvals, were made since your last prompt or answer,
+ * while no run works: a note or another session's message runs the agent but
+ * leaves them open, since only you can answer. A compaction closes the ones
+ * it summarized, not the recent ones it keeps. In a fork, what came up to
+ * `forkedAt` was asked by its parent, and only its parent takes the answer;
+ * posted forms aren't copied into it (FormsDoc).
  */
 export function openRequests(
   live: Run | undefined,
   // Oldest first; the newest few are enough.
   entries: readonly EntryRecord[],
-  forms?: PostedForms['forms'],
+  forms: Forms['forms'] = {},
+  forkedAt = 0,
 ) {
   const open = new Set<string>();
-  for (const [call, form] of Object.entries(forms ?? {}))
-    if (form.open) open.add(call);
+  const waiting = new Set<string>();
+  for (const [call, form] of Object.entries(forms))
+    if (form.open) (form.wait ? waiting : open).add(call);
   if (live?.run) return open;
   let kept = 0;
   for (const entry of entries.toReversed()) {
-    if (entry.id < kept) break;
+    if (entry.id < kept || entry.id <= forkedAt) break;
     if (entry.head !== undefined) {
       kept = Math.max(kept, entry.head);
       continue;
@@ -593,7 +587,10 @@ export function openRequests(
     const model = entry.model ?? [];
     if (!SentEntry.is(entry) && model.some((m) => m.role === 'user')) break;
     for (const m of model)
-      if (m.role === 'toolResult' && requestOf(m) && !forms?.[m.toolCallId])
+      if (
+        m.role === 'toolResult' &&
+        (requestOf(m) || waiting.has(m.toolCallId))
+      )
         open.add(m.toolCallId);
   }
   return open;
@@ -614,19 +611,20 @@ export function statusOf(
   live: Run | undefined,
   // Oldest first; the newest few are enough.
   entries: readonly EntryRecord[],
-  forms?: PostedForms['forms'],
+  forms?: Forms['forms'],
+  forkedAt?: number,
 ): SessionStatus {
   if (live?.run) return live.generation?.retry ? 'retrying' : 'running';
   if (failureText(live?.runFailure)) return 'error';
-  if (openRequests(live, entries, forms).size) return 'waiting';
+  if (openRequests(live, entries, forms, forkedAt).size) return 'waiting';
   const last = entries.findLast(isTurn)?.model?.at(-1);
   return last?.role === 'assistant' && last.stopReason === 'error'
     ? 'error'
     : 'idle';
 }
 
-export function viewStatus(view: ProjectedView) {
-  return statusOf(liveOf(view), view.entries, formsOf(view));
+export function viewStatus(view: ProjectedView, forkedAt?: number) {
+  return statusOf(liveOf(view), view.entries, formsOf(view), forkedAt);
 }
 
 function liveOf(view: ProjectedView) {

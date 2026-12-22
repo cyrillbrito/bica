@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 
-import { questionsOf, type PostedForms } from '@bica/shared/requests';
+import { questionsOf, type Forms } from '@bica/shared/requests';
 import { Button } from '@bica/ui/button/Button';
 import { FormIcon } from '@bica/ui/icons/icons';
 import { Strip } from '@bica/ui/strip/Strip';
@@ -15,12 +15,12 @@ import { answerForm, dismissForm, requestCardId } from './requests';
  */
 export default function OpenForms(props: {
   session: string;
-  forms: PostedForms['forms'] | undefined;
+  forms: Forms['forms'] | undefined;
 }) {
   const open = createMemo(
     () =>
       Object.entries(props.forms ?? {})
-        .filter(([, f]) => f.open)
+        .filter(([, f]) => f.open && !f.wait)
         .toSorted(([, a], [, b]) => a.at - b.at),
     { name: 'openForms' },
   );

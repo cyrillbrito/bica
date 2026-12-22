@@ -7,6 +7,7 @@ import {
 
 import type { ProjectedView } from '@bica/shared/projection';
 import { requestOf } from '@bica/shared/requests';
+import { toMessages } from '@bica/shared/transcript';
 import { shows, startBica, type Bica } from '../testing/bica';
 
 // A fake Composio with Gmail connected: it asks before any tool not hinted
@@ -326,6 +327,70 @@ test('a call approved as a note arrives runs once, and Stop loses neither its re
   );
 });
 
+test("a fork can't approve what its parent asked, nor waits on it, and its own approvals work", async () => {
+  const tab = await bica.connect();
+  const { projectId } = await bica.project(tab, 'apps-fork');
+  ran.length = 0;
+  const write = (tool_slug: string) =>
+    writeApps({
+      tool_slug,
+      arguments: { to: 'priya@example.com' },
+      account: 'gmail_work-word',
+      description: 'Send Priya the Q3 numbers',
+    });
+  const statusIs = (id: string, status: string) =>
+    tab
+      .watch('sessions', {})
+      .until((l) => l.some((s) => s.id === id && s.status === status));
+  const callIn = async (id: string) =>
+    (await tab.watch('conversation', { id }).until((v) => !!requestIn(v)))!;
+  const approve = (session: string, call: string) =>
+    tab.request('request.answer', { session, call, value: 'approve' });
+
+  bica.reply(write('GMAIL_SEND_EMAIL'));
+  const { id: parent } = await tab.request('session.create', {
+    projectId,
+    prompt: 'Send it',
+    requestId: crypto.randomUUID(),
+  });
+  await statusIs(parent, 'waiting');
+  const { call } = requestIn(await callIn(parent))!;
+
+  const { readSession } = await import('../sessions/read');
+  const refuses = async (fork: string, asked: string) => {
+    const list = await statusIs(fork, 'idle');
+    expect((await readSession(fork)).waits).toEqual([]);
+    const { forkedAt } = list.find((s) => s.id === fork)!;
+    const cards = toMessages(await callIn(fork), forkedAt!).filter(
+      (m) => m.kind === 'request',
+    );
+    expect(cards.some((m) => m.open)).toBe(false);
+    await expect(approve(fork, asked)).rejects.toThrow('no longer open');
+  };
+  const fork = await tab.request('session.fork', { id: parent });
+  await refuses(fork, call);
+
+  bica.reply(write('GMAIL_DELETE_MESSAGE'));
+  await tab.request('session.submit', {
+    id: fork,
+    prompt: 'Delete it instead',
+    requestId: crypto.randomUUID(),
+  });
+  await statusIs(fork, 'waiting');
+  const own = toMessages(await callIn(fork)).find(
+    (m) => m.kind === 'request' && m.open,
+  )!;
+  await refuses(await tab.request('session.fork', { id: fork }), own.key);
+  expect(ran).toEqual([]);
+
+  bica.reply(fauxAssistantMessage('Deleted.'), fauxAssistantMessage('Sent.'));
+  await approve(fork, own.key);
+  await statusIs(fork, 'done');
+  await approve(parent, call);
+  await statusIs(parent, 'done');
+  expect(ran).toEqual(['GMAIL_DELETE_MESSAGE', 'GMAIL_SEND_EMAIL']);
+});
+
 test('a write without a description runs nothing and asks the agent for one', async () => {
   const tab = await bica.connect();
   const { projectId } = await bica.project(tab, 'apps-describe');
@@ -357,7 +422,7 @@ function requestIn(view: ProjectedView | null) {
   for (const entry of view?.entries ?? [])
     for (const m of entry.model ?? []) {
       const request = requestOf(m);
-      if (m.role === 'toolResult' && request && request !== 'question')
+      if (m.role === 'toolResult' && request)
         return { call: m.toolCallId, request };
     }
   return undefined;

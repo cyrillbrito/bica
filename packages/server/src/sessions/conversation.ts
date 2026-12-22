@@ -12,7 +12,7 @@ import {
   stepDetail,
   type ProjectedView,
 } from '@bica/shared/projection';
-import type { PostedForms } from '@bica/shared/requests';
+import type { Forms } from '@bica/shared/requests';
 import { watchModels } from '../models/models';
 import { activeView, readActive, WHOLE_HISTORY } from './active-view';
 import { saveImage } from './attachments';
@@ -21,7 +21,7 @@ import { FormsDoc } from './session-doc';
 /**
  * The conversation's view now, then the ops of every commit that changes it;
  * both slimmed by packages/shared/src/projection.ts. Pi's view carries only
- * its own documents, so the posted forms are added here.
+ * its own documents, so the forms are added here.
  */
 export async function watchConversation(
   id: string,
@@ -47,7 +47,7 @@ export async function watchConversation(
   const watch = await conversation.watch(context, WHOLE_HISTORY);
   const formsWatch = await watchForms(conversation.id);
   let latest = watch.value;
-  let forms = formsWatch?.value as PostedForms | undefined;
+  let forms = formsWatch?.value as Forms | undefined;
   const project = () => {
     const view = projectView(activeView(latest));
     return Object.keys(forms?.forms ?? {}).length
@@ -82,7 +82,7 @@ export async function watchConversation(
   });
   formsWatch?.start(async (call) => {
     if (call.kind !== 'value') return;
-    forms = call.value as PostedForms | undefined;
+    forms = call.value as Forms | undefined;
     send();
   });
   return () => {

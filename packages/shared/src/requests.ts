@@ -53,18 +53,19 @@ export function questionsOf(value: unknown): Question[] {
 }
 
 /**
- * A form `ask` posted without waiting: it stays open, through runs, notes,
- * and prompts, until you answer it on its card or dismiss it. Forms asked
- * with `wait` aren't here.
+ * A form `ask` put to you. `open` until you answer it on its card or dismiss
+ * it. With `wait` it ended the run, and your next prompt answers it too
+ * (openRequests in transcript.ts).
  */
-export type PostedForm = {
+export type Form = {
   at: number;
   open: boolean;
+  wait?: boolean;
   questions: Question[];
 };
 
-/** The `bica.forms` document: a session's posted forms, by `ask` call. */
-export type PostedForms = { forms: Record<string, PostedForm> };
+/** The `bica.forms` document: a session's forms, by `ask` call. */
+export type Forms = { forms: Record<string, Form> };
 
 export const SKIPPED = '(skipped)';
 
@@ -147,10 +148,9 @@ export const AnswerEntry = entryKind<Answer>('bica.answer');
 // Kept in step with packages/server/src/tools/ask.ts, which the browser can't import.
 export const ASK = 'ask';
 
-/** What a tool result waits on you for: questions, another request, or nothing. */
-export function requestOf(m: Message): 'question' | RequestDetails | undefined {
+/** What a tool result waits on you for, forms aside. */
+export function requestOf(m: Message): RequestDetails | undefined {
   if (m.role !== 'toolResult' || m.isError) return undefined;
-  if (m.toolName === ASK) return 'question';
   const request = (m.details as { request?: RequestDetails } | undefined)
     ?.request;
   return request && typeof request === 'object' && 'kind' in request

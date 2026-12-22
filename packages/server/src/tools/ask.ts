@@ -8,10 +8,9 @@ import { FormsDoc } from '../sessions/session-doc';
 const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /**
- * Asks the user through a form card (docs/requests.md). Posted, the form
- * stays open in `FormsDoc` through runs, notes, and prompts, while the agent
- * carries on; with `wait`, the run ends and the next prompt answers it.
- * Either way nothing waits in memory, so a form survives restarts and can be
+ * Asks the user through a form card (docs/requests.md), kept in `FormsDoc`.
+ * The agent carries on; with `wait`, the run ends and the next prompt answers
+ * it too. Nothing waits in memory, so a form survives restarts and can be
  * answered hours later from another device. The browser draws it from the
  * call's arguments (packages/client/src/sessions/QuestionCard.tsx).
  */
@@ -75,6 +74,15 @@ A skipped question comes back as "(skipped)": decide it yourself.`,
     const problem = check(questions);
     if (problem)
       return { output: [{ type: 'text', text: problem }], isError: true };
+    await api.commit(async (tx) => {
+      const doc = await tx.doc(FormsDoc, api.conversationId);
+      doc.forms[api.callId] ??= {
+        at: api.now(),
+        open: true,
+        questions,
+        ...(args.wait && { wait: true }),
+      };
+    }, context);
     if (args.wait)
       return {
         output: [
@@ -85,14 +93,6 @@ A skipped question comes back as "(skipped)": decide it yourself.`,
         ],
         control: { terminate: true },
       };
-    await api.commit(async (tx) => {
-      const doc = await tx.doc(FormsDoc, api.conversationId);
-      doc.forms[api.callId] ??= {
-        at: api.now(),
-        open: true,
-        questions,
-      };
-    }, context);
     return {
       output: [
         {

@@ -2,7 +2,7 @@ import { defineDoc } from '@earendil-works/pi-durable';
 
 import { isAgent } from '@bica/shared/agents';
 import type { PullRequest } from '@bica/shared/protocol';
-import type { PostedForms } from '@bica/shared/requests';
+import type { Forms } from '@bica/shared/requests';
 
 // App metadata stored next to each conversation; Pi Durable has no titles.
 // Read and changed through sessionMeta and editSession (store.ts).
@@ -68,8 +68,8 @@ export const SessionDoc = defineDoc<SessionMeta>({
   checkpointWhen: (_value, _ops, { deltasSinceBase }) => deltasSinceBase >= 32,
 });
 
-/** The forms posted to the user (docs/requests.md), by the call that made each. */
-export const FormsDoc = defineDoc<PostedForms>({
+/** The forms put to the user (docs/requests.md), by the call that made each. */
+export const FormsDoc = defineDoc<Forms>({
   kind: 'bica.forms',
   version: 1,
   scope: 'conversation',

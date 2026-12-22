@@ -55,122 +55,153 @@ function lastPrompt(context: Context) {
     : (m?.content ?? []).map((b) => ('text' in b ? b.text : '')).join('');
 }
 
-test('a posted form stays open through other prompts until it is answered or dismissed on its card, and the agent hears which', async () => {
-  for (const c of [
-    { answer: true, heard: 'My answers to your form "Which channel?":\nBeta' },
-    { answer: false, heard: 'I dismissed your form "Which channel?"' },
-  ]) {
-    const tab = await bica.connect();
-    const heard: string[] = [];
-    bica.reply(
-      askFor({
-        questions: [
-          {
-            question: 'Which channel?',
-            options: [{ label: 'Beta' }, { label: 'Stable' }],
-          },
-        ],
-      }),
-      fauxAssistantMessage('Carrying on meanwhile'),
-      fauxAssistantMessage('Unrelated answer'),
-      (context) => {
-        heard.push(lastPrompt(context));
-        return fauxAssistantMessage('Thanks');
-      },
-    );
-    const id = await start(tab, 'Ship it');
-    const conversation = tab.watch('conversation', { id });
-    await conversation.until((v) => shows(v, 'Carrying on meanwhile'));
-    await statusIs(tab, id, 'waiting');
-
-    // A prompt typed after it used to answer it; a posted form stays.
-    await tab.request('session.submit', {
-      id,
-      prompt: 'Something else first',
-      requestId: crypto.randomUUID(),
-    });
-    await conversation.until((v) => shows(v, 'Unrelated answer'));
-    await statusIs(tab, id, 'waiting');
-    const card = cards(await conversation.until((v) => cards(v)[0]?.open))[0]!;
-
-    if (c.answer)
-      await tab.request('request.answer', {
-        session: id,
-        call: card.key,
-        value: JSON.stringify(['Beta']),
-      });
-    else await tab.request('request.dismiss', { session: id, call: card.key });
-    await conversation.until((v) => shows(v, 'Thanks'));
-    expect(heard[0]).toStartWith(c.heard);
-    expect(cards(await conversation.until(() => true))[0]?.open).toBe(false);
-    await expect(
-      tab.request('request.answer', {
-        session: id,
-        call: card.key,
-        value: JSON.stringify(['Stable']),
-      }),
-    ).rejects.toThrow('no longer open');
-  }
-});
-
-test('answers queued on a posted form survive Stop, and reach the agent with the next prompt', async () => {
+/** A session whose agent asked, and stopped: with its form posted, or to wait. */
+async function asked(kind: 'posted' | 'waiting') {
   const tab = await bica.connect();
-  bica.reply(
-    askFor({ questions: [{ question: 'Which name?', type: 'text' }] }),
-  );
-  const held = bica.hold();
-  const id = await start(tab, 'Name it');
-  await held.started;
-  const conversation = tab.watch('conversation', { id });
-  const card = cards(await conversation.until((v) => cards(v)[0]?.open))[0]!;
-  await tab.request('request.answer', {
-    session: id,
-    call: card.key,
-    value: JSON.stringify(['Heron']),
-  });
-  // Not a draft: the card is closed, so its answers have nowhere else to go.
-  expect(await tab.request('session.stop', { id })).toEqual([]);
-  bica.reply((context) =>
-    fauxAssistantMessage(shows(context, 'Heron') ? 'Got it' : 'No answers'),
-  );
-  await tab.request('session.submit', {
-    id,
-    prompt: 'Carry on',
-    requestId: crypto.randomUUID(),
-    whenBusy: 'steer',
-  });
-  await conversation.until((v) => shows(v, 'Got it'));
-});
-
-test('a form the agent waits on can still be answered after a compaction', async () => {
-  const tab = await bica.connect();
-  bica.reply(fauxAssistantMessage('Ready'));
   // Long enough that a compaction has something to summarize.
-  const id = await start(tab, `Ship it ${'words '.repeat(12_000)}`);
+  const words = 'words '.repeat(12_000);
+  bica.reply(fauxAssistantMessage('Ready'));
+  const id = await start(tab, words);
   await statusIs(tab, id, 'done');
   bica.reply(
+    askFor({
+      wait: kind === 'waiting',
+      questions: [{ question: 'Which name?', type: 'text' }],
+    }),
+  );
+  if (kind === 'posted') bica.reply(fauxAssistantMessage('Carrying on'));
+  await tab.request('session.submit', {
+    id,
+    prompt: words,
+    requestId: crypto.randomUUID(),
+  });
+  const conversation = tab.watch('conversation', { id });
+  await statusIs(tab, id, 'waiting');
+  const { key } = cards(await conversation.until((v) => cards(v)[0]?.open))[0]!;
+  return {
+    tab,
+    id,
+    conversation,
+    card: () => cards(conversation.value ?? null)[0],
+    answer: (session = id) =>
+      tab.request('request.answer', {
+        session,
+        call: key,
+        value: JSON.stringify(['Heron']),
+      }),
+    dismiss: () => tab.request('request.dismiss', { session: id, call: key }),
+    type: (words: string, session = id) =>
+      tab.request('session.submit', {
+        id: session,
+        prompt: words,
+        requestId: crypto.randomUUID(),
+      }),
+  };
+}
+
+for (const kind of ['posted', 'waiting'] as const) {
+  test(`a ${kind} form closes once answered or dismissed, and the agent hears which`, async () => {
+    for (const c of [
+      { act: 'answer', heard: 'My answers to your form "Which name?":\nHeron' },
+      { act: 'dismiss', heard: 'I dismissed your form "Which name?"' },
+    ] as const) {
+      const s = await asked(kind);
+      let heard = '';
+      bica.reply((context) => {
+        heard = lastPrompt(context);
+        return fauxAssistantMessage('Thanks');
+      });
+      await s[c.act]();
+      await s.conversation.until((v) => shows(v, 'Thanks'));
+      expect(heard).toStartWith(c.heard);
+      await statusIs(s.tab, s.id, 'done');
+      expect(s.card()?.open).toBe(false);
+      await expect(s.answer()).rejects.toThrow('no longer open');
+    }
+  });
+
+  test(`a prompt typed after a ${kind} form ${kind === 'posted' ? 'leaves it open' : 'answers it'}`, async () => {
+    const s = await asked(kind);
+    bica.reply(fauxAssistantMessage('Read it'));
+    await s.type('Call it Egret');
+    await s.conversation.until((v) => shows(v, 'Read it'));
+    await statusIs(s.tab, s.id, kind === 'posted' ? 'waiting' : 'done');
+    expect(s.card()?.open).toBe(kind === 'posted');
+    expect(s.card()?.answer?.text).toBe(
+      kind === 'posted' ? undefined : 'Call it Egret',
+    );
+  });
+
+  test(`the answer to a ${kind} form survives Stop`, async () => {
+    const s = await asked(kind);
+    const held = bica.hold();
+    // A posted form is answered while the agent works, so its answer queues.
+    if (kind === 'posted') {
+      await s.type('Something else first');
+      await held.started;
+    }
+    await s.answer();
+    await held.started;
+    // Not a draft: the card is closed, so its answer has nowhere else to go.
+    expect(await s.tab.request('session.stop', { id: s.id })).toEqual([]);
+    bica.reply((context) =>
+      fauxAssistantMessage(shows(context, 'Heron') ? 'Got it' : 'No answer'),
+    );
+    await s.tab.request('session.submit', {
+      id: s.id,
+      prompt: 'Carry on',
+      requestId: crypto.randomUUID(),
+      whenBusy: 'steer',
+    });
+    await s.conversation.until((v) => shows(v, 'Got it'));
+  });
+
+  test(`a fork can't answer a ${kind} form, and doesn't wait on it`, async () => {
+    const s = await asked(kind);
+    const fork = await s.tab.request('session.fork', { id: s.id });
+    await statusIs(s.tab, fork, 'idle');
+    await expect(s.answer(fork)).rejects.toThrow('no longer open');
+    bica.reply(fauxAssistantMessage('Going another way'));
+    await s.type('Try something else', fork);
+    await s.tab
+      .watch('conversation', { id: fork })
+      .until((v) => shows(v, 'Going another way'));
+    await statusIs(s.tab, s.id, 'waiting');
+  });
+
+  test(`a ${kind} form can still be answered after a compaction`, async () => {
+    const s = await asked(kind);
+    bica.reply(fauxAssistantMessage('<summary>shipping</summary>'));
+    await s.tab.request('session.compact', { id: s.id });
+    await s.conversation.until((v) => shows(v, 'pi.compaction'));
+    bica.reply(fauxAssistantMessage('Named'));
+    await s.answer();
+    await s.conversation.until((v) => shows(v, 'Named'));
+  });
+}
+
+test('a prompt queued before the agent asks and waits answers it', async () => {
+  const tab = await bica.connect();
+  const held = bica.hold(
     askFor({
       wait: true,
       questions: [{ question: 'Which name?', type: 'text' }],
     }),
   );
+  const id = await start(tab, 'Ship it');
+  await held.started;
   await tab.request('session.submit', {
     id,
-    prompt: `Go on ${'words '.repeat(12_000)}`,
+    prompt: 'Call it Egret',
     requestId: crypto.randomUUID(),
+    whenBusy: 'followUp',
   });
-  await statusIs(tab, id, 'waiting');
-  bica.reply(fauxAssistantMessage('<summary>shipping</summary>'));
-  await tab.request('session.compact', { id });
+  bica.reply(fauxAssistantMessage('Read it'));
+  held.release();
   const conversation = tab.watch('conversation', { id });
-  const view = await conversation.until((v) => shows(v, 'pi.compaction'));
-  bica.reply(fauxAssistantMessage('Named'));
-  await tab.request('request.answer', {
-    session: id,
-    call: cards(view)[0]!.key,
-    value: JSON.stringify(['Heron']),
-  });
-  await conversation.until((v) => shows(v, 'Named'));
+  const view = await conversation.until((v) => shows(v, 'Read it'));
+  await statusIs(tab, id, 'done');
+  expect(cards(view)[0]?.answer?.text).toBe('Call it Egret');
 });
 
 test("a secret typed in a form reaches the agent's commands as a variable, and never the model or the stored session", async () => {

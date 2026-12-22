@@ -17,7 +17,7 @@ A form is posted or waiting:
 
 An approval always ends the run, and takes an answer only on its card. If you write something else instead, the call doesn't run. The code around a tool makes the approval, never the model, so an agent can't skip it.
 
-Only you can answer a request. Notes and messages from other sessions leave it open. Once answered, the card folds into one row.
+Only you can answer a request. Notes and messages from other sessions leave it open. A fork shows what its parent asked, forms and approvals alike, but can't answer it and doesn't wait on it. Once answered, the card folds into one row.
 
 ## Secrets
 
@@ -30,7 +30,7 @@ This keeps secrets out of the transcript and the model's context, where pasted k
 
 ## Adding a kind
 
-A tool keeps its request in its result and ends the run. The browser draws the card in the shared frame, `packages/client/src/requests/RequestCard.tsx`. If the answer needs work on the server, such as running an approved call, the feature registers a handler in `packages/server/src/sessions/requests.ts` that returns what the model reads.
+A form is kept in a document of its own, `FormsDoc`. Any other tool keeps its request in its result and ends the run. The browser draws the card in the shared frame, `packages/client/src/requests/RequestCard.tsx`. If the answer needs work on the server, such as running an approved call, the feature registers a handler in `packages/server/src/sessions/requests.ts` that returns what the model reads.
 
 ## Sources
 

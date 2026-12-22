@@ -17,7 +17,7 @@ import { contextBreakdown, type ContextBreakdown } from './context-breakdown';
 import { contextOf, contextUsage, type ContextUsage } from './context-usage';
 import { piDocs } from './pi-types';
 import type { ModelCatalog, StepDetail } from './protocol';
-import { ASK, type PostedForms } from './requests';
+import { ASK, type Forms } from './requests';
 import { firstLine } from './tool-calls';
 
 type Json = Record<string, unknown>;
@@ -42,8 +42,7 @@ export type ProjectedView = Omit<ConversationView, 'docs'> & {
     'pi.inbox'?: InboxState;
     'pi.usage'?: UsageState;
     'bica.context'?: ContextUsage & ContextBreakdown;
-    // Forms `ask` posted (packages/shared/src/requests.ts).
-    'bica.forms'?: PostedForms;
+    'bica.forms'?: Forms;
   };
 };
 

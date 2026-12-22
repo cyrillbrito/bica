@@ -361,8 +361,8 @@ export default function Session(props: RouteProps<'/s/:id'>) {
         {/* The open session is always read: only show a state worth noticing. */}
         <Ready>
           {(v) => (
-            <Show when={viewStatus(v()) !== 'idle'}>
-              <StatusDot status={viewStatus(v())} />
+            <Show when={viewStatus(v(), forkedAt()) !== 'idle'}>
+              <StatusDot status={viewStatus(v(), forkedAt())} />
             </Show>
           )}
         </Ready>

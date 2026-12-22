@@ -14,7 +14,7 @@ import {
   type ProjectedView,
 } from '@bica/shared/projection';
 import { PruneEntry } from '@bica/shared/prune';
-import type { PostedForm } from '@bica/shared/requests';
+import type { Form } from '@bica/shared/requests';
 import { SentEntry, VoiceEntry, type Sender } from '@bica/shared/transcript';
 import type {
   ModelCatalog,
@@ -38,7 +38,7 @@ export type Block =
       details?: Json;
       // In a live answer: the call has returned, `ms` after it started.
       done?: boolean;
-      // An `ask` that posted its form, still open (packages/shared/src/requests.ts).
+      // An `ask` whose posted form is still open (packages/shared/src/requests.ts).
       posted?: boolean;
     };
 
@@ -170,7 +170,7 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
       0,
     );
 
-  const forms: Record<string, PostedForm> = {};
+  const forms: Record<string, Form> = {};
   entry('pi.system', [SYSTEM]);
   for (const turn of turns) {
     at += 20_000;
@@ -223,7 +223,7 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
           forms[ids[i]!] = {
             at,
             open: true,
-            questions: b.args.questions as PostedForm['questions'],
+            questions: b.args.questions as Form['questions'],
           };
         const ms = b.ms ?? 400;
         entry(
