@@ -7,6 +7,7 @@ import {
   DISMISSED,
   SKIPPED,
   answerText,
+  questionsOf,
   requestOf,
   type Question,
   type RequestDetails,
@@ -65,14 +66,15 @@ export function answerRequest(
     const conversation = await getConversation(session);
     const posted = await postedForm(conversation.id, call);
     if (posted) {
-      await answerForm(session, call, posted, value, secrets);
+      const questions = questionsOf(posted.questions);
+      await answerForm(session, call, { ...posted, questions }, value, secrets);
       await closeForm(conversation.id, call);
       return;
     }
     const open = await openCall(session, call);
     const request = requestOf(open.result);
     if (request === 'question') {
-      const questions = (open.args.questions ?? []) as Question[];
+      const questions = questionsOf(open.args.questions);
       await answerForm(session, call, { questions }, value, secrets);
       return;
     }
@@ -121,7 +123,7 @@ export function dismissRequest(session: string, call: string) {
 async function answerForm(
   session: string,
   call: string,
-  form: { questions: Question[]; title?: string; at?: number },
+  form: { questions: Question[]; at?: number },
   value: string,
   secrets: Record<string, string>,
 ) {
@@ -167,8 +169,8 @@ function parseAnswers(value: string): string[] {
   throw new Error('A form takes its answers as a list');
 }
 
-function formName(form: { title?: string; questions: Question[] }) {
-  return `"${form.title || form.questions[0]?.question || 'untitled'}"`;
+function formName(form: { questions: Question[] }) {
+  return `"${form.questions[0]?.question || 'untitled'}"`;
 }
 
 async function postedForm(id: ConversationId, call: string) {

@@ -461,7 +461,6 @@ export const worstAsk: Turn[] = [
         args: {
           questions: [
             {
-              header: 'Overflow',
               question:
                 'The ticket tag, the PR badge and the branch name can’t all fit on one line at 320px. Which should give way first?',
               options: [
@@ -483,7 +482,6 @@ export const worstAsk: Turn[] = [
               ],
             },
             {
-              header: 'Translations that need a much longer header',
               question: 'Which languages should I check?',
               multiSelect: true,
               options: [

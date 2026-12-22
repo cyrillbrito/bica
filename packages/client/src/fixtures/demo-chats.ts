@@ -148,7 +148,6 @@ There are two ways to fix it.`,
         args: {
           questions: [
             {
-              header: 'Fix',
               question: 'How should the queue come back after a reconnect?',
               options: [
                 {

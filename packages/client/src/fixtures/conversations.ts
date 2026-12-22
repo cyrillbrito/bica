@@ -170,39 +170,24 @@ function asking(worst: boolean): Turn[] {
           tool: 'ask',
           posted: true,
           args: {
-            title: worst
-              ? 'Publishing to the blog, the newsletter, and the changelog page'
-              : 'Publishing',
             questions: [
               {
-                header: 'Slug',
+                question: worst
+                  ? 'Where should the post about the new diff view go: the blog, the newsletter, or the changelog page?'
+                  : 'Where should the post go?',
+                options: [
+                  {
+                    label: 'Blog and newsletter (Recommended)',
+                    description: 'Most readers, one extra email',
+                  },
+                  { label: 'Blog only', description: 'Quiet launch' },
+                ],
+              },
+              {
                 question: 'What should the post’s address be?',
                 type: 'text',
-                placeholder: 'new-diff-view',
               },
               {
-                header: 'Newsletter',
-                question: 'Send it to the newsletter too?',
-                type: 'yesno',
-              },
-              ...(worst
-                ? [
-                    {
-                      header: 'Notes',
-                      question:
-                        'Anything the release notes must mention, such as known issues or thanks to contributors?',
-                      type: 'text',
-                      multiline: true,
-                    },
-                    {
-                      header: 'Words',
-                      question: 'About how many words?',
-                      type: 'number',
-                    },
-                  ]
-                : []),
-              {
-                header: 'CMS key',
                 question: 'Which API key should publishing use?',
                 type: 'secret',
                 name: worst
@@ -227,7 +212,6 @@ function asking(worst: boolean): Turn[] {
           args: {
             questions: [
               {
-                header: 'Tone',
                 question: 'How should the post sound?',
                 options: [
                   {
@@ -242,7 +226,6 @@ function asking(worst: boolean): Turn[] {
                 ],
               },
               {
-                header: 'Media',
                 question: 'What should it show?',
                 multiSelect: true,
                 options: [

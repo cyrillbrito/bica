@@ -71,7 +71,6 @@ test('a handoff whose run ends on a question says it waits for the user', async 
         questions: [
           {
             question: 'Which branch?',
-            header: 'Branch',
             options: [{ label: 'main' }, { label: 'dev' }],
           },
         ],

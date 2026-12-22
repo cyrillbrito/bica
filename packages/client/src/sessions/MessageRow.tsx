@@ -209,7 +209,6 @@ export default function MessageRow(props: {
                   <QuestionCard
                     id={requestCardId(row().key)}
                     questions={ask().questions}
-                    title={ask().title}
                     posted={ask().posted}
                     open={row().open}
                     answer={row().answer}

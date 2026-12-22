@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 
-import type { PostedForms } from '@bica/shared/requests';
+import { questionsOf, type PostedForms } from '@bica/shared/requests';
 import { Button } from '@bica/ui/button/Button';
 import { FormIcon } from '@bica/ui/icons/icons';
 import { Strip } from '@bica/ui/strip/Strip';
@@ -32,7 +32,7 @@ export default function OpenForms(props: {
     const list = open();
     if (list.length !== 1) return `${list.length} open forms`;
     const [, form] = list[0]!;
-    return `Open form: ${form.title || form.questions[0]?.question || 'untitled'}`;
+    return `Open form: ${questionsOf(form.questions)[0]?.question || 'untitled'}`;
   };
 
   const show = () => {
@@ -64,8 +64,7 @@ export default function OpenForms(props: {
           <For each={open()} keyed={([call]) => call}>
             {(entry) => (
               <QuestionCard
-                questions={entry()[1].questions}
-                title={entry()[1].title}
+                questions={questionsOf(entry()[1].questions)}
                 posted
                 open
                 onAnswer={(answers, secrets) =>

@@ -22,6 +22,7 @@ import type { PromptImage, SessionStatus } from './protocol';
 import {
   ASK,
   AnswerEntry,
+  questionsOf,
   requestOf,
   type Answer,
   type ApprovalRequest,
@@ -166,7 +167,6 @@ export type UserRequest =
   | {
       kind: 'question';
       questions: Question[];
-      title?: string;
       posted?: boolean;
     }
   | ApprovalRequest;
@@ -257,8 +257,7 @@ export function toMessages(
     if (block.name === ASK && result && !result.isError)
       return defined({
         kind: 'question' as const,
-        questions: questionsOf(block.arguments),
-        title: str(block.arguments.title),
+        questions: questionsOf(block.arguments.questions),
         posted: !!forms?.[block.id] || undefined,
       });
     const request = result && requestOf(result);
@@ -550,29 +549,6 @@ export function promptAt(m: { kind: string }): number | undefined {
 
 function num(v: unknown) {
   return typeof v === 'number' ? v : undefined;
-}
-
-/** The arguments as they stream in: any field may still be missing. */
-function questionsOf(args: Record<string, unknown>): Question[] {
-  const list = Array.isArray(args.questions) ? args.questions : [];
-  return list.map((q: Partial<Question> | undefined) => ({
-    question: typeof q?.question === 'string' ? q.question : '',
-    header: typeof q?.header === 'string' ? q.header : '',
-    type: FIELD_TYPES.includes(q?.type as never) ? q!.type : undefined,
-    options: (Array.isArray(q?.options) ? q.options : []).filter(
-      (o) => typeof o?.label === 'string',
-    ),
-    multiSelect: q?.multiSelect === true,
-    multiline: q?.multiline === true,
-    placeholder: str(q?.placeholder) || undefined,
-    name: str(q?.name) || undefined,
-  }));
-}
-
-const FIELD_TYPES = ['choice', 'text', 'yesno', 'number', 'secret'];
-
-function str(value: unknown) {
-  return typeof value === 'string' ? value : '';
 }
 
 // JSON has no `undefined`, and the diff of two projections fails on one.

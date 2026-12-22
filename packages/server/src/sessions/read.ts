@@ -5,7 +5,7 @@ import {
   type Cursor,
 } from '@earendil-works/pi-durable';
 
-import { requestOf } from '@bica/shared/requests';
+import { questionsOf, requestOf } from '@bica/shared/requests';
 import {
   SentEntry,
   openRequests,
@@ -55,10 +55,7 @@ async function waitingOn(id: ConversationId, waiting: boolean) {
   ]);
   const lines: string[] = [];
   for (const form of Object.values(doc?.forms ?? {}))
-    if (form.open) {
-      if (form.title) lines.push(`Form: ${form.title}`);
-      lines.push(...form.questions.map(questionLine));
-    }
+    if (form.open) lines.push(...questionsOf(form.questions).map(questionLine));
   const entries = (page?.items ?? []).toReversed();
   const open = openRequests(live, entries, doc?.forms);
   for (const m of entries.flatMap((e) => e.model ?? [])) {
@@ -70,8 +67,7 @@ async function waitingOn(id: ConversationId, waiting: boolean) {
           open.has(b.id) &&
           !doc?.forms[b.id]
         )
-          for (const q of (b.arguments as { questions?: Question[] })
-            .questions ?? [])
+          for (const q of questionsOf(b.arguments.questions))
             lines.push(questionLine(q));
     const request =
       m.role === 'toolResult' && open.has(m.toolCallId) && requestOf(m);

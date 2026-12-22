@@ -181,7 +181,6 @@ function fallback(title: string, status: string): Turn[] {
             args: {
               questions: [
                 {
-                  header: 'Approach',
                   question: 'Which way should I take?',
                   options: [
                     { label: 'The small fix (Recommended)' },

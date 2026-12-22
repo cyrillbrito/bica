@@ -62,7 +62,6 @@ test("runs reach PostHog as counts of turns, tools, errors, and repeats, without
       questions: [
         {
           question: 'Which zebra?',
-          header: 'Zebra',
           options: [{ label: 'Plains' }, { label: 'Mountain' }],
         },
       ],

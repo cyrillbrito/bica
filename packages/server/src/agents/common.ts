@@ -194,7 +194,7 @@ const TOOL_GUIDE: { tools: string[]; line: string; rules?: string[] }[] = [
   },
   {
     tools: ['ask'],
-    line: 'Put questions or a small form to the user, secrets included',
+    line: 'Align with the user before building: questions, mostly multiple choice, and secrets',
   },
 ];
 

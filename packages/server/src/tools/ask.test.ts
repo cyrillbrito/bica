@@ -57,18 +57,16 @@ function lastPrompt(context: Context) {
 
 test('a posted form stays open through other prompts until it is answered or dismissed on its card, and the agent hears which', async () => {
   for (const c of [
-    { answer: true, heard: 'My answers to your form "Release":\nBeta' },
-    { answer: false, heard: 'I dismissed your form "Release"' },
+    { answer: true, heard: 'My answers to your form "Which channel?":\nBeta' },
+    { answer: false, heard: 'I dismissed your form "Which channel?"' },
   ]) {
     const tab = await bica.connect();
     const heard: string[] = [];
     bica.reply(
       askFor({
-        title: 'Release',
         questions: [
           {
             question: 'Which channel?',
-            header: 'Channel',
             options: [{ label: 'Beta' }, { label: 'Stable' }],
           },
         ],
@@ -126,7 +124,6 @@ test("a secret typed in a form reaches the agent's commands as a variable, and n
       questions: [
         {
           question: 'Which key should checkout use?',
-          header: 'Key',
           type: 'secret',
           name: 'CHECKOUT_KEY',
         },

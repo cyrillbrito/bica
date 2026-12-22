@@ -347,7 +347,6 @@ test('a bot hears each turn of a session it watches, until the user stops the wa
           questions: [
             {
               question: 'Tabs or spaces?',
-              header: 'Indent',
               options: [{ label: 'Tabs' }, { label: 'Spaces' }],
             },
           ],

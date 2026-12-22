@@ -18,16 +18,12 @@ import { CheckMark } from '@bica/ui/check-mark/CheckMark';
 import { Input } from '@bica/ui/input/Input';
 import { Textarea } from '@bica/ui/textarea/Textarea';
 import { Kbd } from '@bica/ui/kbd/Kbd';
-import { Badge } from '@bica/ui/badge/Badge';
 import { FormIcon, QuestionIcon, SecretIcon } from '@bica/ui/icons/icons';
 
 const MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 
-const YES_NO: Question['options'] = [{ label: 'Yes' }, { label: 'No' }];
-
-/** The options a question offers as buttons: a choice's, or Yes and No. */
+/** The options a question offers as buttons: a choice's. */
 function optionsOf(q: Question): Question['options'] {
-  if (q.type === 'yesno') return YES_NO;
   return !q.type || q.type === 'choice' ? q.options : [];
 }
 
@@ -37,8 +33,7 @@ const openCards: { open: () => boolean }[] = [];
 
 /**
  * The agent's form (the `ask` tool), a request card after affectUI's
- * Decision Inbox: choices with number keys, text, yes or no, numbers, and
- * secrets, ⌘↵ to send. Any question can be skipped. A secret goes to the
+ * Decision Inbox: choices with number keys, text, and secrets, ⌘↵ to send. Any question can be skipped. A secret goes to the
  * server apart from the answers and never into the transcript. A posted
  * form stays open, whatever else happens, until it is sent or dismissed.
  * Once answered, the card glides down into one row, which opens to the
@@ -47,7 +42,6 @@ const openCards: { open: () => boolean }[] = [];
 export default function QuestionCard(props: {
   id?: string;
   questions: Question[];
-  title?: string;
   posted?: boolean;
   open: boolean;
   // The prompt that answered, from the card or the composer.
@@ -169,17 +163,15 @@ export default function QuestionCard(props: {
   });
 
   const count = () => props.questions.length;
-  const title = () => props.title || 'The agent asks';
   return (
     <RequestTray
       id={props.id}
       open={props.open}
-      label={props.open ? title() : 'Asked'}
+      label={props.open ? 'The agent asks' : 'Asked'}
       busy={sending() || dismissing()}
       resolved={(seen) => (
         <Resolved
           questions={props.questions}
-          title={props.title}
           answer={props.answer}
           seen={seen}
         />
@@ -188,7 +180,7 @@ export default function QuestionCard(props: {
       <div ref={(el) => (root = el)} class="contents">
         <RequestHeader
           icon={props.posted ? <FormIcon /> : <QuestionIcon />}
-          title={title()}
+          title="The agent asks"
         >
           <span class="shrink-0">
             · {count()} {count() === 1 ? 'question' : 'questions'}
@@ -203,18 +195,13 @@ export default function QuestionCard(props: {
                 onFocusIn={() => setCurrent(i)}
               >
                 <legend class="contents">
-                  <span class="flex items-baseline gap-2">
-                    <Show when={q().header}>
-                      <Badge variant="caption" class="shrink-0">
-                        {q().header}
-                      </Badge>
-                    </Show>
-                    <Show when={q().multiSelect && optionsOf(q()).length}>
-                      <span class="text-meta text-muted">Pick any</span>
-                    </Show>
-                  </span>
-                  <span class="mt-1.5 block text-pretty font-medium">
+                  <span class="block text-pretty font-medium">
                     {q().question}
+                    <Show when={q().multiSelect && optionsOf(q()).length}>
+                      <span class="ml-2 text-meta font-normal text-muted">
+                        Pick any
+                      </span>
+                    </Show>
                   </span>
                 </legend>
                 <div class="flex flex-col gap-1">
@@ -309,7 +296,7 @@ export default function QuestionCard(props: {
   );
 }
 
-/** Where a question is written: a choice's own answer, text, a number, or a secret. */
+/** Where a question is written: a choice's own answer, text, or a secret. */
 function Field(props: {
   question: Question;
   value: string;
@@ -327,7 +314,7 @@ function Field(props: {
           spellcheck={false}
           data-1p-ignore
           data-lpignore="true"
-          placeholder={props.question.placeholder ?? 'Paste it here'}
+          placeholder="Paste it here"
           aria-label={label()}
           value={props.value}
           onValueChange={props.onInput}
@@ -337,28 +324,19 @@ function Field(props: {
           . The agent never sees it.
         </span>
       </Match>
-      <Match when={props.question.type === 'text' && props.question.multiline}>
+      <Match when={props.question.type === 'text'}>
         <Textarea
           autoResize
-          placeholder={props.question.placeholder ?? 'Your answer…'}
+          placeholder="Your answer…"
           aria-label={label()}
           value={props.value}
           onValueChange={props.onInput}
         />
       </Match>
-      <Match when={props.question.type === 'yesno'}>{null}</Match>
       <Match when={true}>
         <Input
           class="touch:h-11"
-          inputmode={props.question.type === 'number' ? 'decimal' : undefined}
-          placeholder={
-            props.question.placeholder ??
-            (props.question.type === 'text'
-              ? 'Your answer…'
-              : props.question.type === 'number'
-                ? 'A number'
-                : 'Your own answer, or a note…')
-          }
+          placeholder="Your own answer, or a note…"
           aria-label={label()}
           value={props.value}
           onValueChange={props.onInput}
@@ -371,15 +349,14 @@ function Field(props: {
 /** The answered card, folded to one row that opens to the questions and answers. */
 function Resolved(props: {
   questions: Question[];
-  title?: string;
   answer?: { text: string; value?: string };
   seen: boolean;
 }) {
   const dismissed = () => props.answer?.value === DISMISSED;
   const answers = () =>
     dismissed() ? undefined : answersOf(props.questions, props.answer?.text);
-  const first = () => props.title || props.questions[0]?.question || '';
-  const more = () => (props.title ? 0 : props.questions.length - 1);
+  const first = () => props.questions[0]?.question || '';
+  const more = () => props.questions.length - 1;
   return (
     <ResolvedRow
       seen={props.seen}
@@ -405,7 +382,6 @@ function Resolved(props: {
       <For each={props.questions} keyed={false}>
         {(q, i) => (
           <div class="flex flex-col gap-1">
-            <div class="text-meta font-medium text-muted">{q().header}</div>
             <div class="text-pretty text-muted">{q().question}</div>
             <Show
               when={answers()}

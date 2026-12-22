@@ -41,9 +41,11 @@ This keeps secrets out of the transcript and the model's context, which is where
 
 ## Sources
 
+- Claude Code's `AskUserQuestion`: mostly 2 to 4 options with a trade-off each, the recommendation first, an own answer always possible, and questions that stand on their own: https://code.claude.com/docs/en/agent-sdk/user-input
+- Anthropic's prompting guidance for current Claude models: plain "use this tool when" wording instead of CRITICAL or MUST, which now overtriggers: https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/claude-4-best-practices
 - Claude Code's `defer` permission decision: a headless session stops at a tool call, keeps its transcript, and resumes once the caller has the answer.
 - The AI SDK's tool approvals and OpenAI's Agents SDK interruptions: the run ends with the request, and the answer is added to the history before the next one.
-- MCP's elicitation and its multi round-trip requests, which Composio's approvals follow: accept, decline, or cancel, and a held call is repeated with the answer. Its form fields (text, number, yes or no, single and multiple choice) shaped the form's field types, and its rule that secrets never go through a form shaped their separate path: https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation
+- MCP's elicitation and its multi round-trip requests, which Composio's approvals follow: accept, decline, or cancel, and a held call is repeated with the answer. Its form fields (text, number, yes or no, single and multiple choice) shaped the first field types, later cut to choice, text, and secret, and its rule that secrets never go through a form shaped their separate path: https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation
 - Grok Bot's approval cards, question widgets, and secure secret card, where a saved value is never shown to the bot or read back: https://docs.grok.com/grok-bot/vault
 - OpenClaw's `secrets` tool, which asks for a credential by name and gives the agent only a reference to it: https://docs.openclaw.ai/tools/secrets
 - T3 Code's `request_secret` card and hushbox's `request_secret`: the agent learns where a secret went, never its value, and typing near the card never reaches the composer: https://github.com/pingdotgg/t3code/pull/15907, https://github.com/division-software/hushbox

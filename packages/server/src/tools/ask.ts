@@ -5,7 +5,11 @@ import {
   defineTool,
 } from '@earendil-works/pi-durable';
 
-import type { PostedForms, Question } from '@bica/shared/requests';
+import {
+  questionsOf,
+  type PostedForms,
+  type Question,
+} from '@bica/shared/requests';
 
 /**
  * Asks the user through a form card (docs/requests.md). Posted, the form
@@ -33,15 +37,15 @@ const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const ask = defineTool({
   name: ASK,
-  description: `Ask the user through a form card: one to eight questions, each a choice among options (one or several), free text, yes or no, a number, or a secret. Use it for decisions that are genuinely theirs (what to build, which approach, scope) and for what only they have, not for facts you can look up.
-By default the form is posted: it stays open until they answer it on its card, also through other messages, and you carry on with what doesn't need it. Their answers arrive later in a message; don't ask the same again meanwhile. Set wait when you can't go on without the answers: your turn ends, and their next message answers it.
-A secret field (an API key, token, or password) never reaches you: Bica saves it, and your bash commands get it as the environment variable you name, such as $STRIPE_API_KEY. Before asking, check whether the variable is set. To put a secret in a file, write it from bash through the variable, never with its value. Never ask for a secret in a text field or in your reply.
-For a choice, put your recommended option first and end its label with " (Recommended)". A skipped question comes back as "(skipped)": decide it yourself or ask again later.`,
+  description: `Ask the user questions on a form card.
+Align with them before you build: unless the task is small and clear, or they already settled it, ask about its scope and approach first. Ask also for what only they have, such as an API key. Don't ask what you can find out yourself.
+Make most questions choices. Offer 2 to 4 distinct options, each with a short description of its trade-off, and put your recommendation first with " (Recommended)" at the end of its label. They can always write their own answer instead. Use text only when options can't cover it.
+They may see the card apart from your reply, so each question stands on its own: name what it asks about.
+By default the form is posted: it stays open until they answer it, also through other messages, and you carry on with what doesn't need it; the answers arrive later in a message. Set wait when you can't go on without them: your turn ends, and their next message answers it.
+A secret (an API key, token, or password) never reaches you: Bica saves it, and your bash commands get it as the environment variable you name, such as $STRIPE_API_KEY. Check whether it is set before asking. Put it in a file from bash through the variable, never with its value. Never ask for a secret as text or in your reply.
+A skipped question comes back as "(skipped)": decide it yourself.`,
   parameters: obj(
     {
-      title: opt(
-        str({ description: 'A few words for the form, shown on its card' }),
-      ),
       wait: opt(
         bool({
           description:
@@ -53,11 +57,8 @@ For a choice, put your recommended option first and end its label with " (Recomm
           question: str({
             description: 'The full question, ending with a question mark',
           }),
-          header: str({
-            description: 'A very short label for it, at most 12 characters',
-          }),
           type: opt(
-            oneOf(['choice', 'text', 'yesno', 'number', 'secret'], {
+            oneOf(['choice', 'text', 'secret'], {
               description: 'What it takes. Default: choice',
             }),
           ),
@@ -69,15 +70,11 @@ For a choice, put your recommended option first and end its label with " (Recomm
                   str({ description: 'What choosing it means' }),
                 ),
               }),
-              { maxItems: 6, description: 'A choice: 2 to 6 options' },
+              { maxItems: 4, description: 'A choice: its 2 to 4 options' },
             ),
           ),
           multiSelect: opt(
             bool({ description: 'A choice: allow picking several options' }),
-          ),
-          multiline: opt(bool({ description: 'Text: several lines' })),
-          placeholder: opt(
-            str({ description: 'Text, number, or secret: an example value' }),
           ),
           name: opt(
             str({
@@ -94,10 +91,7 @@ For a choice, put your recommended option first and end its label with " (Recomm
   replay: 'safe',
   callers: ['model'],
   async execute(args, api, context) {
-    const questions = args.questions.map((q) => ({
-      ...q,
-      options: q.options ?? [],
-    })) as Question[];
+    const questions = questionsOf(args.questions);
     const problem = check(questions);
     if (problem)
       return { output: [{ type: 'text', text: problem }], isError: true };
@@ -116,7 +110,6 @@ For a choice, put your recommended option first and end its label with " (Recomm
       doc.forms[api.callId] ??= {
         at: api.now(),
         open: true,
-        ...(args.title && { title: args.title }),
         questions,
       };
     }, context);
@@ -137,7 +130,7 @@ function check(questions: Question[]) {
   for (const q of questions) {
     const type = q.type ?? 'choice';
     if (type === 'choice' && (q.options?.length ?? 0) < 2)
-      return `"${q.question}" is a choice, so it needs 2 to 6 options. For an open answer, make it type "text".`;
+      return `"${q.question}" is a choice, so it needs 2 to 4 options. For an open answer, make it type "text".`;
     if (type === 'secret') {
       if (!q.name || !VARIABLE.test(q.name))
         return `The secret "${q.question}" needs a name, the environment variable it is saved as, such as STRIPE_API_KEY.`;

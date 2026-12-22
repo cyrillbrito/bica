@@ -8,7 +8,6 @@ export default (host: HTMLElement) =>
       <QuestionCard
         open
         posted
-        title="Checkout setup"
         onAnswer={(answers) => {
           console.log('Answers:', answers);
           return Promise.resolve();
@@ -16,7 +15,6 @@ export default (host: HTMLElement) =>
         onDismiss={() => Promise.resolve()}
         questions={[
           {
-            header: 'Storage',
             question: 'Where should the drafts be kept?',
             options: [
               {
@@ -30,12 +28,10 @@ export default (host: HTMLElement) =>
             ],
           },
           {
-            header: 'Stripe key',
             question: 'Which Stripe test key should checkout use?',
             type: 'secret',
             name: 'STRIPE_SECRET_KEY',
             options: [],
-            placeholder: 'sk_test_…',
           },
         ]}
       />

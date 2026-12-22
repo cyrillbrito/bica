@@ -92,7 +92,7 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 
 **Form**: The card an agent puts to you with `ask`, one kind of request: one or more questions, posted to stay open while the agent carries on, or waiting with its turn ended. _Avoid_: elicitation, survey
 
-**Question**: One field of a form: a choice, text, yes or no, a number, or a secret. You answer it. _Avoid_: prompt, poll
+**Question**: One field of a form: a choice, text, or a secret. You answer it. _Avoid_: prompt, poll
 
 **Secret**: An API key, token, or password you type into a form's secret field. Bica saves it under an environment variable for the agent's commands, and the agent never sees its value. _Avoid_: credential, vault, env var
 

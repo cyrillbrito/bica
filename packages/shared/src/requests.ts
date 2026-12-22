@@ -11,22 +11,55 @@ import { entryKind } from './pi-types';
  */
 
 /** What a field of a form takes. Absent: `choice`. */
-export type FieldType = 'choice' | 'text' | 'yesno' | 'number' | 'secret';
+export type FieldType = 'choice' | 'text' | 'secret';
 
 /** One question of a form (the `ask` tool, packages/server/src/tools/ask.ts). */
 export type Question = {
   question: string;
-  header: string;
   type?: FieldType;
   // A choice's options; the other types have none.
   options: { label: string; description?: string }[];
   multiSelect?: boolean;
-  // Text: several lines.
-  multiline?: boolean;
-  placeholder?: string;
   // A secret: the environment variable it is saved as, such as STRIPE_API_KEY.
   name?: string;
+  // A short label the tool once took; kept to read old forms' answers back.
+  header?: string;
 };
+
+/**
+ * The questions of an `ask` call's arguments or a stored form, any field
+ * possibly missing while they stream. Forms from before the tool shrank
+ * read as today's: yes or no as a choice, a number as text.
+ */
+export function questionsOf(value: unknown): Question[] {
+  const list = Array.isArray(value) ? value : [];
+  return list.map((raw) => {
+    const q = (raw ?? {}) as Record<string, unknown>;
+    const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+    const type = str(q.type);
+    const options = (Array.isArray(q.options) ? q.options : []).filter(
+      (o) => typeof o?.label === 'string',
+    ) as Question['options'];
+    return Object.fromEntries(
+      Object.entries({
+        question: str(q.question) ?? '',
+        type:
+          type === 'yesno'
+            ? 'choice'
+            : type === 'number'
+              ? 'text'
+              : type === 'text' || type === 'secret' || type === 'choice'
+                ? type
+                : undefined,
+        options:
+          type === 'yesno' ? [{ label: 'Yes' }, { label: 'No' }] : options,
+        multiSelect: q.multiSelect === true || undefined,
+        name: str(q.name),
+        header: str(q.header) || undefined,
+      }).filter(([, v]) => v !== undefined),
+    ) as Question;
+  });
+}
 
 /**
  * A form `ask` posted without waiting: it stays open, through runs, notes,
@@ -36,7 +69,6 @@ export type Question = {
 export type PostedForm = {
   at: number;
   open: boolean;
-  title?: string;
   questions: Question[];
 };
 
@@ -48,14 +80,18 @@ export const SKIPPED = '(skipped)';
 
 /**
  * The text a form's answers become, one per question: alone for a single
- * question, else one `header: answer` line each.
+ * question, else a line each, after its question.
  */
 export function answerText(questions: Question[], answers: string[]) {
   const answer = (i: number) => answers[i]?.trim() || SKIPPED;
   if (questions.length === 1) return answer(0);
-  return questions
-    .map((q, i) => `${q.header || q.question}: ${answer(i)}`)
-    .join('\n');
+  return questions.map((q, i) => `${labelOf(q)}${answer(i)}`).join('\n');
+}
+
+// "Which branch? main", or an old form's "Branch: main".
+function labelOf(q: Question) {
+  const label = q.header || q.question;
+  return /[?:]$/.test(label) ? `${label} ` : `${label}: `;
 }
 
 /**
@@ -65,7 +101,7 @@ export function answerText(questions: Question[], answers: string[]) {
 export function answersOf(questions: Question[], text: string | undefined) {
   if (text === undefined) return undefined;
   if (questions.length === 1) return [text];
-  const labels = questions.map((q) => `${q.header || q.question}: `);
+  const labels = questions.map(labelOf);
   const answers: string[] = [];
   for (const line of text.split('\n')) {
     const next = labels[answers.length];

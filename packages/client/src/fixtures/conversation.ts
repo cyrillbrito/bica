@@ -218,7 +218,6 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
           forms[ids[i]!] = {
             at,
             open: true,
-            title: b.args.title as string | undefined,
             questions: b.args.questions as PostedForm['questions'],
           };
         const ms = b.ms ?? 400;
