@@ -37,7 +37,6 @@ import {
   DiscardIcon,
 } from '@bica/ui/icons/icons';
 import { confirmAction } from '@bica/ui/confirm/Confirm';
-import { trayCardClass, trayClass } from '@bica/ui/settings-card/SettingsCard';
 import { errorText } from '../ui/errors';
 
 function plural(n: number, word: string) {
@@ -75,7 +74,7 @@ export default function GitPanel(props: {
 }) {
   const many = () => props.status.submodules.length > 0;
   return (
-    <div class="flex flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-2 pb-[max(--spacing(2),env(safe-area-inset-bottom))]">
+    <div class="flex flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-[max(--spacing(2),env(safe-area-inset-bottom))]">
       <Repo
         workspace={props.workspace}
         repo=""
@@ -218,7 +217,7 @@ function Repo(props: {
     const s = () => props.status;
     const canPush = () => s().ahead > 0 || (!s().upstream && !!s().branch);
     return (
-      <div class="flex h-9 items-center gap-1.5 pr-1 pl-2.5 touch:h-11">
+      <div class="flex h-8 items-center gap-1.5 px-1.5 touch:h-11">
         <span class="text-muted">
           <BranchIcon />
         </span>
@@ -290,9 +289,10 @@ function Repo(props: {
     />
   );
 
-  // A tray's title row: a label, its count, and the totals, as BoardUI's
-  // changes panel heads its list. The chevron and the section's button show
-  // on hover, and always on touch. It sticks while its list scrolls under.
+  // A section's title row, quiet like the sidebar's headings: a label, its
+  // count, and the totals. The chevron and the section's button show on
+  // hover, and always on touch. It sticks while its list scrolls under, so
+  // it paints what the panel sits on.
   const SectionHeader = (p: {
     id: string;
     title: string;
@@ -303,17 +303,17 @@ function Repo(props: {
     children?: JSX.Element;
   }) => (
     <h3
-      class="group context-target sticky top-0 z-10 flex h-9 items-center gap-1 rounded-t-sheet bg-panel pr-1 touch:h-11"
+      class="group context-target sticky top-0 z-10 flex h-8 items-center gap-1 bg-[var(--side-bg)] px-2 touch:h-11"
       {...(p.menu ? contextMenu(p.menu) : {})}
     >
       <button
-        class="flex h-full min-w-0 flex-1 items-center gap-1.5 px-2.5 text-left text-ui font-medium text-fg"
+        class="flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-ui font-medium text-muted transition-colors hover:text-fg"
         aria-expanded={closed()[p.id] ? 'false' : 'true'}
         onClick={() => setClosed((c) => ({ ...c, [p.id]: !c[p.id] }))}
       >
         <span class="truncate">{p.title}</span>
         <Show when={p.count !== undefined}>
-          <span class="font-normal text-muted tabular-nums">
+          <span class="font-normal tabular-nums">
             {p.count?.toLocaleString()}
           </span>
         </Show>
@@ -423,7 +423,7 @@ function Repo(props: {
       ];
     };
     return (
-      <section class={trayClass}>
+      <section>
         <SectionHeader
           id={p.view}
           title={p.title}
@@ -464,7 +464,7 @@ function Repo(props: {
           </Button>
         </SectionHeader>
         <Show when={!closed()[p.view]}>
-          <div class={[trayCardClass, 'py-1 [--side-bg:var(--color-surface)]']}>
+          <div class="px-0.5">
             <ChangeList
               changes={p.changes}
               open={props.open?.view === p.view ? props.open.path : undefined}
@@ -486,22 +486,20 @@ function Repo(props: {
   };
 
   const Commits = () => (
-    <section class={trayClass}>
+    <section>
       <SectionHeader id="recent" title="Commits" />
       <Show when={!closed().recent}>
-        <div class={trayCardClass}>
-          <History
-            workspace={props.workspace}
-            repo={props.repo}
-            status={props.status}
-          />
-        </div>
+        <History
+          workspace={props.workspace}
+          repo={props.repo}
+          status={props.status}
+        />
       </Show>
     </section>
   );
 
   const RepoHeader = (p: { title: string }) => (
-    <h2 class="flex h-9 items-center pt-1 touch:h-11">
+    <h2 class="flex h-9 items-center px-2 pt-1 touch:h-11">
       <button
         class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1.5 text-left text-ui font-medium transition-colors hover:bg-hover touch:h-10"
         aria-expanded={folded() ? 'false' : 'true'}
@@ -519,7 +517,7 @@ function Repo(props: {
   );
 
   return (
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-3">
       <Show when={props.title}>
         {(title) => <RepoHeader title={title()} />}
       </Show>
@@ -532,7 +530,7 @@ function Repo(props: {
   function Body() {
     return (
       <>
-        <section class={trayClass} aria-label="Commit">
+        <section class="flex flex-col gap-1 px-2" aria-label="Commit">
           <Sync />
           <CommitBoxHere />
         </section>
@@ -543,7 +541,7 @@ function Repo(props: {
           <Section title="Changes" view="changes" changes={unstaged()} />
         </Show>
         <Show when={!staged().length && !unstaged().length}>
-          <p class="px-3 py-1 text-ui text-muted">No changes</p>
+          <p class="px-3.5 text-ui text-muted">No changes</p>
         </Show>
         <Show when={props.status.recent.length}>
           <Commits />

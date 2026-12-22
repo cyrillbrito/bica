@@ -191,7 +191,8 @@ What each screen size shows is in [layout.md](./layout.md): phone below `md`, ta
 
 - From `md`, the page is the one raised surface, after Linear: a white card with a hairline edge and an 8px inset, in front of the sidebar and side panel, which sit flat on the darker ground. On the phone the page fills the screen.
 - The sidebar stays quiet: the current row gets a grey fill, not the accent. Counts and ages are `Counter`s. It ends in an account card with the server, plan account, and usage ring.
-- The side panel's Changes tab groups its parts in trays as Settings does. The Files tab is one flat tree.
+- The side panel sits flat on the ground, with no trays: the Changes tab's one white card is the commit box, and its sections (Staged, Changes, Commits) are quiet headings over flat lists, like the sidebar's. The Files tab is one flat tree.
+- The gap between the page and a column belongs to the column, so each resize line sits on the page card's edge.
 - Toggles sit in the page's top bar.
 - Hiding or showing a column slides it. Dragging an edge or resizing the window stays instant.
 - Columns resize by dragging their inner edge (arrow keys when focused, double-click resets). The centre column always keeps 400px.

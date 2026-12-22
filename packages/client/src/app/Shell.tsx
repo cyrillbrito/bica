@@ -53,6 +53,9 @@ export function useInWorkspace() {
 // phone the page fills the screen, and both panels come in as drawers.
 export default function Shell(props: { children: JSX.Element }) {
   const inWorkspace = useInWorkspace();
+  // From xl the side column holds the gap to the page, so its resize line
+  // sits on the card's edge, as the sidebar's does.
+  const sideColumn = () => !noPanels() && inWorkspace() && !sidePanelHidden();
   return (
     <div class="flex h-dvh overflow-hidden bg-bg md:bg-ground">
       <div
@@ -88,6 +91,9 @@ export default function Shell(props: { children: JSX.Element }) {
           'relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg',
           'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-raised',
           sidebarHidden() && 'md:ml-2',
+          sideColumn() && 'xl:mr-0',
+          sliding() &&
+            'motion-safe:transition-[margin] motion-safe:duration-200 motion-safe:ease-out',
         ]}
       >
         <div class="@container flex min-h-0 min-w-0 flex-1 flex-col">
@@ -115,7 +121,10 @@ export default function Shell(props: { children: JSX.Element }) {
               max={sidePanelMax()}
               onResize={setSidePanelW}
             />
-            <div class="flex shrink-0" style={{ width: `${sidePanelW()}px` }}>
+            <div
+              class="flex shrink-0 pl-2"
+              style={{ width: `${sidePanelW()}px` }}
+            >
               <Errored
                 fallback={(error) => <Failed error={reportError(error())} />}
               >
