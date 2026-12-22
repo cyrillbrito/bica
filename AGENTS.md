@@ -16,6 +16,8 @@ Bica is built first for its author's own daily work: a complete development tool
 
 If a daily dev task forces a switch to another app, that is a gap worth closing. Heavy editing in a full editor is the one accepted exception.
 
+[Pi Roam](https://pi.dev/roam) is Bica's biggest inspiration. It is the Pi team's own web UI for Pi Durable agents, so it solves many of the same problems on the same base. Before designing a feature or changing how parts fit together, look at how [its source](https://github.com/earendil-works/pi/tree/main/apps/roam) does it. Take its discipline: features stay apart, and the core never names one. Leave what serves many users or other people's code, such as plugins, roles, and live reload.
+
 There is no time to prove every idea here, so borrow from people who already built or measured it: other apps, Pi packages, studies, and posts. Look at several sources, take the part that gives the most benefit for the least complexity, and leave the rest. Treat their numbers with care, since anyone can find a benchmark that flatters their tool, but still link them: they show the direction is sound and where the idea came from. A doc for a feature built this way ends with its sources.
 
 ## Goals

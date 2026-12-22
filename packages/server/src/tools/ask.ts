@@ -1,15 +1,11 @@
 import { arr, bool, obj, oneOf, opt, str } from '@earendil-works/pi-schema';
-import {
-  defineDoc,
-  defineExtension,
-  defineTool,
-} from '@earendil-works/pi-durable';
+import { defineExtension, defineTool } from '@earendil-works/pi-durable';
 
-import {
-  questionsOf,
-  type PostedForms,
-  type Question,
-} from '@bica/shared/requests';
+import { ASK, questionsOf, type Question } from '@bica/shared/requests';
+import { FormsDoc } from '../sessions/session-doc';
+
+// An environment variable's name, as shells take it.
+const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /**
  * Asks the user through a form card (docs/requests.md). Posted, the form
@@ -19,22 +15,6 @@ import {
  * answered hours later from another device. The browser draws it from the
  * call's arguments (packages/client/src/sessions/QuestionCard.tsx).
  */
-export const ASK = 'ask';
-
-export const FormsDoc = defineDoc<PostedForms>({
-  kind: 'bica.forms',
-  version: 1,
-  scope: 'conversation',
-  history: 'latest',
-  // A fork can't answer its parent's forms.
-  fork: 'initial',
-  initial: () => ({ forms: {} }),
-  checkpointWhen: (_value, _ops, { deltasSinceBase }) => deltasSinceBase >= 32,
-});
-
-// An environment variable's name, as shells take it.
-const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-
 const ask = defineTool({
   name: ASK,
   description: `Ask the user questions on a form card.

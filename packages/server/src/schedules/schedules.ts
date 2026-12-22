@@ -2,14 +2,23 @@ import type { ConversationId } from '@earendil-works/pi-durable';
 
 import type { Calls, Schedule, ScheduleStart } from '@bica/shared/protocol';
 import { momentWords } from '@bica/shared/schedules';
+import { isBusy } from '@bica/shared/status';
+import { context } from '../harness';
 import { live } from '../live';
 import { jsonFile } from '../storage';
 import { archiveWithWorktree } from '../projects/worktrees';
-import { createSession, spawnSession } from '../sessions/create';
-import { archive, setAgent } from '../sessions/meta';
-import { submit } from '../sessions/prompts';
-import { readSession } from '../sessions/read';
-import { editSession, listSessions, sessionMeta } from '../sessions/store';
+import { createSession, spawnSession } from '../create-session';
+import { unarchive } from '../sessions/meta';
+import { send } from '../sessions/prompts';
+import { userWords } from '../sessions/read';
+import type { RunEnd } from '../sessions/runs';
+import {
+  editSession,
+  getConversation,
+  listSessions,
+  sessionMeta,
+  summarize,
+} from '../sessions/store';
 import { track } from '../telemetry/telemetry';
 
 // Schedules (docs/schedules.md): prompts that fire later, once or on a
@@ -117,14 +126,19 @@ export function createFromComposer({
 }
 
 export async function deleteSchedule(id: string) {
-  let found = false;
+  if (!(await deleteSchedules((s) => s.id === id)))
+    throw new Error(`No schedule ${id}`);
+}
+
+/** Deletes the schedules `which` picks; how many there were. */
+export async function deleteSchedules(which: (s: Stored) => boolean) {
+  let deleted = 0;
   await file.update((list) => {
-    const i = list.findIndex((s) => s.id === id);
-    if (i >= 0) list.splice(i, 1);
-    found = i >= 0;
+    for (let i = list.length - 1; i >= 0; i--)
+      if (which(list[i]!)) deleted += list.splice(i, 1).length;
   });
-  if (!found) throw new Error(`No schedule ${id}`);
   await changed();
+  return deleted;
 }
 
 async function changed() {
@@ -184,11 +198,7 @@ async function fireDue() {
       console.error('[schedules]', s.id, error),
     );
   // A one-off is done once fired.
-  await file.update((list) => {
-    for (let i = list.length - 1; i >= 0; i--)
-      if ('at' in list[i]!.time && list[i]!.lastRunAt) list.splice(i, 1);
-  });
-  await feed.refresh();
+  await deleteSchedules((s) => 'at' in s.time && !!s.lastRunAt);
 }
 
 async function fire(s: Stored, at: number, now: number) {
@@ -204,13 +214,11 @@ async function fire(s: Stored, at: number, now: number) {
   });
   if (!s.start) {
     const target = await liveTarget(s.session!);
-    await submit(
-      target,
-      `A schedule you set ${momentWords(s.createdAt)} fired.${late} Its prompt:\n\n${s.prompt}`,
-      [],
+    await send(target, {
+      from: 'bica',
+      text: `A schedule you set ${momentWords(s.createdAt)} fired.${late} Its prompt:\n\n${s.prompt}`,
       requestId,
-      'bica',
-    );
+    });
     return;
   }
   const prompt = `${UNATTENDED}${late}\n\n${s.prompt}`;
@@ -251,21 +259,23 @@ async function liveTarget(id: string) {
   if (!s.archivedAt) return id;
   const current = s.bot && all.find((o) => o.bot === s.bot && !o.archivedAt);
   if (current) return current.id;
-  await archive(id, false);
+  await unarchive(id);
   return id;
 }
 
 /**
- * A schedule's run that replied "Nothing new" goes to the archive, so its
- * parent hears nothing (orchestration/notes.ts skips archived sessions).
+ * A schedule's run that replied "Nothing new" goes to the archive, unless
+ * the user wrote to it or more work is queued.
  */
-export async function archiveIfQuiet(id: ConversationId) {
-  const meta = await sessionMeta(id);
-  if (!meta?.schedule || meta.archivedAt || meta.lastFrom === 'user') return;
-  const s = await readSession(String(id));
-  if (s.status !== 'idle' && s.status !== 'done') return;
-  if (!/^nothing new\.?$/i.test(s.reply.trim())) return;
-  await archiveWithWorktree(String(id), true);
+export async function archiveIfQuiet(end: RunEnd) {
+  const { id, status, reply } = end;
+  if (status !== 'idle' || !/^nothing new\.?$/i.test(reply.trim())) return;
+  const conversation = Number(id) as ConversationId;
+  if (!(await sessionMeta(conversation))?.schedule) return;
+  if (await userWords(end)) return;
+  const s = await summarize(conversation);
+  if (!s || s.archivedAt || isBusy(s.status)) return;
+  await archiveWithWorktree(id, true);
 }
 
 /**
@@ -277,8 +287,11 @@ async function retireNightRuns() {
     const id = Number(s.id) as ConversationId;
     const meta = (await sessionMeta(id)) as { profile?: string } | undefined;
     if (meta?.profile !== 'night') continue;
-    await setAgent(s.id, 'coding');
+    // The default extensions, which are Coding's.
+    const conversation = await getConversation(s.id);
+    await conversation.configure({ extensions: null }, context);
     const held = await editSession(id, (m) => {
+      m.profile = 'coding';
       const old = m as { tonight?: string };
       const was = old.tonight;
       delete old.tonight;

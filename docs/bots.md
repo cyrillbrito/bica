@@ -86,7 +86,7 @@ Bica lists each bot's workspace as a project, so sessions there get terminals, t
 
 ## Deleting one
 
-Delete bot asks first. It archives the bot's session and every open session in its workspace, closes their terminals, and ends its watches. Sessions it started in projects stay open and become yours. The home stays on disk.
+Delete bot asks first. It archives the bot's session and every open session in its workspace, closes their terminals, deletes their schedules, and ends its watches. Sessions it started in projects stay open and become yours. The home stays on disk.
 
 ## Sources
 

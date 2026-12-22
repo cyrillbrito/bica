@@ -16,9 +16,12 @@ import { bunImages } from '../tools/fit-image';
 import { ToolSummary } from '../tools/summary';
 import { createWebTools } from '../tools/web';
 import { exaKey } from '../models/exa';
+import { connectedAppsLine } from '../connectors/apps';
 import { Connectors } from '../connectors/tools';
 import { install, registry } from '../harness';
-import { SessionDoc, agentIdOf } from '../sessions/session-doc';
+import { copiesFrom } from '../sessions/prompts';
+import { RunEndHook } from '../sessions/runs';
+import { SessionDoc, agentIdOf, copiesOf } from '../sessions/session-doc';
 import { SessionTools } from '../orchestration/tools';
 import { TerminalTools } from '../terminals/tools';
 import { getBot } from '../bots/store';
@@ -61,11 +64,10 @@ function on(key: SectionKey, options?: { tag: boolean }) {
       const text = await renderSection(getAgent(agentIdOf(meta)), key, {
         tools: input.agent.tools.map((t) => t.name),
         cwd: input.agent.cwd ?? '',
-        memory: meta?.memory || undefined,
-        projects: meta?.projects || undefined,
+        copies: copiesOf(meta),
         bot: getBot(meta?.bot),
       });
-      return text ?? undefined;
+      return text || undefined;
     },
     options,
   );
@@ -81,6 +83,7 @@ const BicaPrompt = defineExtension({
   sections: HEAD_SECTIONS.map((key) =>
     on(key, key === 'preamble' ? { tag: false } : undefined),
   ),
+  hooks: [RunEndHook],
 });
 
 /**
@@ -126,6 +129,13 @@ function extensionsOf(a: Agent) {
 /** Installs every extension an agent picks, before the harness opens. */
 export function installAgents() {
   install(new Set(allAgents().flatMap(extensionsOf)), extensionsOf(coding));
+  copiesFrom(async (agent, cwd) => {
+    const [copies, apps] = await Promise.all([
+      getAgent(agent).copies?.(cwd),
+      connectedAppsLine(),
+    ]);
+    return { ...copies, apps };
+  });
   installMcp((tools) =>
     registry.install(announceRuns(timeTools(codemodeWithMcp(tools)))),
   );

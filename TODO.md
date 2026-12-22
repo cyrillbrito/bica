@@ -19,7 +19,7 @@ The one list of work still to do on Bica. Release is what ships before the next 
 
 ## Ideas
 
-- `packages/ui`, BoardUI's look on UI SDK, stays a trial apart from the app. Left in it: the complex components (combobox, command palette, date pickers, tables, trees) and the BoardUI basics it lacks (avatar, skeleton, button group, link button, status dot, meter). Two branches on GitHub hold earlier trials: `boardui-solid-port-prototype` and `monorepo-react-client`.
+- What `packages/ui` still lacks: the complex components (combobox, command palette, date pickers, tables, trees) and some BoardUI basics (avatar, skeleton, button group, link button, status dot, meter).
 - What the sidebar had before its rework and lacks now: dragging projects to reorder them (the server's `project.reorder` still exists), and a branch's leading ticket key as a tag that opens the ticket.
 - A script for the home page's screenshots in `packages/site/src/assets/home/`, like `screens.sh` for the docs' ones: the review shot is 1280×600 with the sidebar hidden, and the sidebar shot a crop of the hero.
 - Opening, switching, and reconnecting faster on the phone. See [fast-loading.md](docs/explorations/fast-loading.md).

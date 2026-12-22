@@ -3,17 +3,24 @@ import {
   For,
   Show,
   createEffect,
+  createMemo,
   createSignal,
   onCleanup,
-  untrack,
 } from 'solid-js';
 
 import { Meter } from '../voice/CallBar';
 import { createDictation } from '../voice/dictation';
 import { micInCall, micTakenNotice, useVoiceReady } from '../voice/voice';
 import { imageUrl, toPromptImage } from './images';
+import {
+  draftOf,
+  editDraft,
+  highestRef,
+  imageId,
+  type Attached,
+} from './drafts';
 import type { PromptImage } from '@bica/shared/protocol';
-import { imageMarker, imageMarkers } from '@bica/shared/images';
+import { imageMarker } from '@bica/shared/images';
 import Alert from '../ui/Alert';
 import { createDropZone } from '@bica/ui/drop-zone/DropZone';
 import { Button } from '@bica/ui/button/Button';
@@ -36,10 +43,6 @@ import { errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
 import { trayClass } from '@bica/ui/settings-card/SettingsCard';
 
-// `ref` is the n of its `[Image #n]` marker. While it's still being read,
-// `data` is empty and `preview` shows the file as picked.
-type Attached = PromptImage & { id: number; ref: number; preview?: string };
-let nextId = 0;
 let nextMenu = 0;
 
 // Prompts sent from this browser, oldest first, shared by every composer.
@@ -61,33 +64,10 @@ function remember(prompt: string) {
   } catch {}
 }
 
-// What's typed, kept per session so it neither follows you to the next one
-// nor dies with a reload. Images stay in memory, since they're too big.
-type Draft = { text: string; pastes: [number, string][] };
-function draftKey(key: string) {
-  return `draft:${key}`;
-}
-function readDraft(key: string): Draft {
-  try {
-    const draft = JSON.parse(localStorage.getItem(draftKey(key)) ?? 'null');
-    if (draft) return draft;
-  } catch {}
-  return { text: '', pastes: [] };
-}
-function writeDraft(key: string, draft: Draft) {
-  try {
-    if (draft.text.trim())
-      localStorage.setItem(draftKey(key), JSON.stringify(draft));
-    else localStorage.removeItem(draftKey(key));
-  } catch {}
-}
-const draftImages = new Map<string, Attached[]>();
-
 const foldedPaste = /\[Pasted text #(\d+) · \d+ lines\]/g;
 
 export interface ComposerApi {
-  // Puts a prompt taken back from the queue into the box, after what's typed.
-  restore: (prompt: string, images: PromptImage[]) => void;
+  focus: () => void;
   problem: (message: string) => void;
 }
 
@@ -119,15 +99,15 @@ export default function Composer(props: {
   onStop?: () => Promise<unknown>;
   ref?: (api: ComposerApi) => void;
 }) {
-  const [images, setImages] = createSignal<Attached[]>([]);
+  const draft = createMemo(() => draftOf(props.draft), { name: 'draft' });
+  const images = () => draft().images;
   const [problem, setProblem] = createSignal('');
   const [stopping, setStopping] = createSignal(false);
   // Prompts with images still on their way to the server, slow on a phone.
   const [uploading, setUploading] = createSignal(0, { name: 'uploading' });
   const reading = new Set<Promise<unknown>>();
   // Whether there's anything to send: the send button wakes up when there is.
-  const [typed, setTyped] = createSignal(false, { name: 'composerTyped' });
-  const empty = () => !typed() && !images().length;
+  const empty = () => !draft().text.trim() && !images().length;
   // Working with nothing typed: the send button stops instead.
   const stopHere = () => !!props.busy && !!props.onStop && empty();
   // Without the sign-in voice needs, or with voice off in Settings, calls
@@ -152,9 +132,13 @@ export default function Composer(props: {
   let sendMenu: HTMLDivElement | undefined;
   const sendMenuId = `send-menu-${++nextMenu}`;
   // Long pastes show as a short marker and go out in full.
-  const pastes = new Map<number, string>();
-  const unfold = (text: string) =>
-    text.replace(foldedPaste, (marker, n) => pastes.get(Number(n)) ?? marker);
+  const unfold = (text: string) => {
+    const pastes = new Map(draft().pastes);
+    return text.replace(
+      foldedPaste,
+      (marker, n) => pastes.get(Number(n)) ?? marker,
+    );
+  };
   // Where ↑/↓ is in the history, and what was typed before; null while typing.
   let browsing: { list: string[]; index: number; draft: string } | null = null;
   let lastEscape = 0;
@@ -169,66 +153,36 @@ export default function Composer(props: {
     save();
   };
 
-  const save = (key = props.draft) => {
-    setTyped(!!textarea.value.trim());
-    writeDraft(key, { text: textarea.value, pastes: [...pastes] });
+  const save = () => {
+    const text = textarea.value;
+    editDraft(props.draft, () => ({ text }));
   };
 
   createEffect(
     () => props.draft,
-    (now, before) => {
-      if (before) {
-        save(before);
-        draftImages.set(before, untrack(images));
-      }
-      const draft = readDraft(now);
-      textarea.value = draft.text;
-      setTyped(!!textarea.value.trim());
-      pastes.clear();
-      for (const [n, text] of draft.pastes) pastes.set(n, text);
+    () => {
       browsing = null;
-      setImages(draftImages.get(now) ?? []);
-      draftImages.delete(now);
       setProblem('');
     },
   );
-
-  const api: ComposerApi = {
-    restore(prompt, restored) {
-      // Numbered past what the box holds already, markers and all.
-      const base = nextRef() - 1;
-      const refs = new Set(restored.flatMap((i) => i.ref ?? []));
-      if (base)
-        prompt = prompt.replace(imageMarkers, (m, n) =>
-          refs.has(Number(n)) ? imageMarker(Number(n) + base) : m,
-        );
-      if (prompt)
-        textarea.value = textarea.value.trim()
-          ? `${textarea.value.trimEnd()}\n\n${prompt}`
-          : prompt;
-      let next = base + Math.max(0, ...refs);
-      if (restored.length)
-        setImages((list) => [
-          ...list,
-          ...restored.map((i) => ({
-            ...i,
-            id: ++nextId,
-            ref: i.ref === undefined ? ++next : i.ref + base,
-          })),
-        ]);
-      textarea.focus();
-      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-      save();
+  // Not a `value` binding: that also writes when another attribute changes,
+  // over what's just been typed.
+  createEffect(
+    () => draft().text,
+    (text) => {
+      if (textarea.value !== text) textarea.value = text;
     },
-    problem: setProblem,
-  };
+  );
 
   const stop = async () => {
     if (!props.onStop || stopping()) return;
     setStopping(true);
     setProblem('');
     try {
+      const before = draft();
       await props.onStop();
+      // Your queued prompts came back into the box.
+      if (draft() !== before) textarea.focus();
     } catch (error) {
       setProblem(errorText(error));
     } finally {
@@ -262,14 +216,7 @@ export default function Composer(props: {
     onFiles: (files) => attach(files),
   });
 
-  // One past the highest number in use, so a marker never means two images.
-  const nextRef = () =>
-    1 +
-    Math.max(
-      0,
-      ...untrack(images).map((i) => i.ref),
-      ...[...textarea.value.matchAll(imageMarkers)].map((m) => Number(m[1])),
-    );
+  const nextRef = () => 1 + highestRef(textarea.value, images());
 
   // At the caret, spaced from the words around it.
   const insert = (text: string) => {
@@ -286,36 +233,24 @@ export default function Composer(props: {
     save();
   };
 
-  // A picked image's marker goes with it, and the space before it.
-  const unmark = (ref: number) => {
-    const value = textarea.value.replace(
-      new RegExp(` ?\\[Image #${ref}\\]`),
-      '',
-    );
-    if (value !== textarea.value) {
-      textarea.value = value;
-      save();
-    }
-  };
-
-  // Changes it in whichever draft holds it now, since reading can outlast
-  // a switch to another session.
-  const update = (id: number, change: (i: Attached) => Attached | null) => {
-    const apply = (list: Attached[]) =>
-      list.flatMap((i) => (i.id === id ? (change(i) ?? []) : [i]));
-    setImages(apply);
-    for (const [key, list] of draftImages) draftImages.set(key, apply(list));
-  };
+  // An image's marker goes with it, and the space before it.
+  const removeImage = (key: string, image: Attached) =>
+    editDraft(key, ({ text, images }) => ({
+      text: text.replace(new RegExp(` ?\\[Image #${image.ref}\\]`), ''),
+      images: images.filter((i) => i.id !== image.id),
+    }));
 
   // Each image shows at once, from the file, while it's read and shrunk:
   // a photo on a phone takes a few seconds.
   const attach = (files: File[]) => {
     setProblem('');
+    // Reading can outlast a switch to another session.
+    const key = props.draft;
     let ref = nextRef();
     const slots = files.map((file) => ({
       file,
       image: {
-        id: ++nextId,
+        id: imageId(),
         ref: ref++,
         mimeType: file.type,
         data: '',
@@ -323,13 +258,20 @@ export default function Composer(props: {
       } satisfies Attached,
     }));
     insert(slots.map((s) => imageMarker(s.image.ref)).join(' '));
-    setImages((list) => [...list, ...slots.map((s) => s.image)]);
+    editDraft(key, ({ images }) => ({
+      images: [...images, ...slots.map((s) => s.image)],
+    }));
     for (const { file, image } of slots) {
       const done = toPromptImage(file)
-        .then((read) => update(image.id, (i) => ({ ...i, ...read })))
+        .then((read) =>
+          editDraft(key, ({ images }) => ({
+            images: images.map((i) =>
+              i.id === image.id ? { ...i, ...read } : i,
+            ),
+          })),
+        )
         .catch((error) => {
-          update(image.id, () => null);
-          unmark(image.ref);
+          removeImage(key, image);
           setProblem(errorText(error));
         })
         .finally(() => {
@@ -349,15 +291,12 @@ export default function Composer(props: {
       if (props.draft !== key) return;
     }
     const typed = textarea.value.trim();
-    const sentPastes = [...pastes];
     const prompt = unfold(typed);
     const sent = images();
     if (!prompt && !sent.length) return;
     // Cleared up front so typing can go on; put back if it fails.
-    textarea.value = '';
-    save();
+    editDraft(key, () => ({ text: '', images: [] }));
     browsing = null;
-    setImages([]);
     setProblem('');
     if (sent.length) setUploading((n) => n + 1);
     try {
@@ -368,19 +307,15 @@ export default function Composer(props: {
         alternate,
       );
       if (prompt) remember(prompt);
-      if (props.draft === key && !textarea.value.includes('[Pasted text #'))
-        pastes.clear();
+      editDraft(key, ({ text, pastes }) => ({
+        pastes: text.includes('[Pasted text #') ? pastes : [],
+      }));
     } catch (error) {
       console.error(error);
-      if (props.draft !== key) {
-        // Moved on to another session meanwhile: back into its own draft.
-        if (!readDraft(key).text)
-          writeDraft(key, { text: typed, pastes: sentPastes });
-        return;
-      }
-      if (!textarea.value) textarea.value = typed;
-      save();
-      setImages((list) => [...sent, ...list]);
+      editDraft(key, ({ text, images }) => ({
+        text: text || typed,
+        images: [...sent, ...images],
+      }));
     } finally {
       if (sent.length) setUploading((n) => n - 1);
     }
@@ -393,7 +328,9 @@ export default function Composer(props: {
     <div class={[trayClass, 'shadow-float']}>
       <div class="flex flex-col px-1">{props.top}</div>
       <form
-        ref={() => props.ref?.(api)}
+        ref={() =>
+          props.ref?.({ focus: () => textarea.focus(), problem: setProblem })
+        }
         {...drop.handlers}
         class="@container/composer relative flex flex-col gap-1 rounded-sheet border border-line bg-surface py-2.5 pr-2.5 pl-3 shadow-raised transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-line-strong focus-within:ring-3 focus-within:ring-accent/12"
         onSubmit={(e) => {
@@ -427,10 +364,7 @@ export default function Composer(props: {
                     class="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full border border-line bg-surface text-muted shadow-control transition-[color,scale,opacity] duration-150 ease-out hover:text-fg motion-safe:active:scale-90 touch:size-7 [&_svg]:size-3"
                     title="Remove image"
                     onClick={() => {
-                      setImages((list) =>
-                        list.filter((i) => i.id !== image().id),
-                      );
-                      unmark(image().ref);
+                      removeImage(props.draft, image());
                     }}
                   >
                     <CloseIcon />
@@ -478,8 +412,10 @@ export default function Composer(props: {
             const lines = text.split('\n').length;
             if (lines <= 15 && text.length <= 2000) return;
             e.preventDefault();
-            const n = pastes.size + 1;
-            pastes.set(n, text);
+            const n = draft().pastes.length + 1;
+            editDraft(props.draft, ({ pastes }) => ({
+              pastes: [...pastes, [n, text]],
+            }));
             const marker = `[Pasted text #${n} · ${lines} lines]`;
             // execCommand keeps the paste in the undo history; setRangeText doesn't.
             if (!document.execCommand('insertText', false, marker))
@@ -517,8 +453,8 @@ export default function Composer(props: {
                 box.setSelectionRange(caret - marker[0].length, caret);
                 if (!document.execCommand('delete'))
                   box.setRangeText('', box.selectionStart, caret, 'end');
-                setImages((list) => list.filter((i) => i.id !== image.id));
                 save();
+                removeImage(props.draft, image);
                 return;
               }
             }

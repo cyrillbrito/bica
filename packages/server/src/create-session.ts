@@ -1,8 +1,4 @@
-import {
-  AgentDoc,
-  type ConversationId,
-  type EntryId,
-} from '@earendil-works/pi-durable';
+import { AgentDoc, type ConversationId } from '@earendil-works/pi-durable';
 
 import type { AgentId } from '@bica/shared/agents';
 import type {
@@ -11,31 +7,29 @@ import type {
   ThinkingLevel,
 } from '@bica/shared/protocol';
 import { isOwnProject } from '@bica/shared/projects';
-import { context, getHarness } from '../harness';
-import { agentChoice, atLeast } from '../agents/choice';
-import { getAgent, selection } from '../agents/registry';
+import { context, getHarness } from './harness';
+import { agentChoice, atLeast } from './agents/choice';
+import { getAgent, selection } from './agents/registry';
 import {
   CHATS_ID,
   createChatFolder,
   getProject,
   listProjects,
-} from '../projects/projects';
-import { getBot } from '../bots/store';
-import { createWorktree } from '../projects/worktrees';
-import { checkChoice } from '../models/registry';
-import { fastModelId } from '../models/fast-model';
-import { telemetryOn, track } from '../telemetry/telemetry';
-import { VOICE_TITLE, nameSession, promptTitle, retitle } from './names';
-import { submit } from './prompts';
-import type { SessionMeta } from './session-doc';
+} from './projects/projects';
+import { getBot } from './bots/store';
+import { createWorktree } from './projects/worktrees';
+import { checkChoice } from './models/registry';
+import { fastModelId } from './models/fast-model';
+import { telemetryOn, track } from './telemetry/telemetry';
 import {
-  SessionDoc,
-  getConversation,
-  agentIdOf,
-  newestEntry,
-  sessionMeta,
-  sessions,
-} from './store';
+  VOICE_TITLE,
+  nameSession,
+  promptTitle,
+  retitle,
+} from './sessions/names';
+import { send } from './sessions/prompts';
+import type { SessionMeta } from './sessions/session-doc';
+import { SessionDoc, agentIdOf, sessionMeta } from './sessions/store';
 
 export interface NewSession {
   projectId: string;
@@ -59,6 +53,31 @@ export interface NewSession {
   dream?: SessionMeta['dream'];
   // Its title, instead of one named from the prompt.
   title?: string;
+}
+
+/** A session with nothing sent yet, running as `agentId` in `cwd`. */
+export async function startEmpty(
+  agentId: AgentId,
+  choice: ModelChoice,
+  cwd: string,
+  fields: Omit<SessionMeta, 'createdAt' | 'seenEntry' | 'profile'>,
+) {
+  const extensions = selection(getAgent(agentId));
+  return (await getHarness()).createConversation(
+    {
+      ownership: { kind: 'ownerless' },
+      agent: { ...choice, cwd, ...(extensions && { extensions }) },
+      init: async (tx, id) => {
+        Object.assign(await tx.doc(SessionDoc, id), {
+          ...fields,
+          createdAt: Date.now(),
+          seenEntry: 0,
+          profile: agentId,
+        });
+      },
+    },
+    context,
+  );
 }
 
 export async function createSession({
@@ -98,42 +117,27 @@ export async function createSession({
   // A dream may run outside any workspace: in a bot's home, or ~/.bica.
   else if (cwd && !dream && !project.workspaces.some((w) => w.path === cwd))
     throw new Error(`${cwd} is not a workspace of ${project.name}`);
-  const { model, thinkingLevel } = choice
-    ? await checkChoice(atLeast(agent, choice))
-    : await agentChoice(agent);
-  const extensions = selection(agent);
-  const harness = await getHarness();
-  const workdir = cwd ?? project.path;
-  const conversation = await harness.createConversation(
+  const conversation = await startEmpty(
+    agentId,
+    choice
+      ? await checkChoice(atLeast(agent, choice))
+      : await agentChoice(agent),
+    cwd ?? project.path,
     {
-      ownership: { kind: 'ownerless' },
-      agent: {
-        model,
-        thinkingLevel,
-        cwd: workdir,
-        ...(extensions && { extensions }),
-      },
-      init: async (tx, id) => {
-        const doc = await tx.doc(SessionDoc, id);
-        // With a fast model the title stays empty until its name arrives, so
-        // the row never shows a stand-in that then switches.
-        doc.title =
-          title ||
-          named ||
-          (prompt && fastModelId() && !worktree
-            ? ''
-            : promptTitle(prompt) || (images.length ? 'Image' : VOICE_TITLE));
-        doc.createdAt = Date.now();
-        doc.projectId = projectId;
-        doc.seenEntry = 0;
-        doc.profile = agentId;
-        if (startedBy) doc.startedBy = startedBy;
-        doc.parent = (!detached && startedBy) || null;
-        if (schedule) doc.schedule = schedule;
-        if (dream) doc.dream = dream;
-      },
+      // With a fast model the title stays empty until its name arrives, so
+      // the row never shows a stand-in that then switches.
+      title:
+        title ||
+        named ||
+        (prompt && fastModelId() && !worktree
+          ? ''
+          : promptTitle(prompt) || (images.length ? 'Image' : VOICE_TITLE)),
+      projectId,
+      parent: (!detached && startedBy) || null,
+      ...(startedBy && { startedBy }),
+      ...(schedule && { schedule }),
+      ...(dream && { dream }),
     },
-    context,
   );
   // Only telemetry asks who started it.
   const starter =
@@ -157,13 +161,12 @@ export async function createSession({
   });
   // Nothing to send: started for a voice call, whose first handoff names it.
   if (prompt || images.length)
-    await submit(
-      String(conversation.id),
-      prompt,
+    await send(String(conversation.id), {
+      from: startedBy ? { session: startedBy } : 'user',
+      text: prompt,
       images,
       requestId,
-      startedBy ?? 'user',
-    );
+    });
   // Not awaited: the session opens now and the title swaps in when ready.
   if (prompt && !worktree && !title) void retitle(conversation.id, prompt);
   return { id: String(conversation.id), warning };
@@ -232,63 +235,4 @@ export async function spawnSession(
     detached,
     schedule,
   });
-}
-
-/**
- * A new session with this one's history up to `at` (default: all of it).
- * The original is untouched; files on disk are shared, not copied.
- */
-export async function fork(id: string, at?: number) {
-  const conversation = await getConversation(id);
-  // A second session claiming the bot would be odd; starting over is
-  // archiving its session (docs/bots.md).
-  if ((await sessionMeta(conversation.id))?.bot)
-    throw new Error("A bot's session can't be forked");
-  const entry = at ?? (await newestEntry(conversation.id))?.id;
-  if (entry === undefined) throw new Error('Nothing to fork yet');
-  const forked = await conversation.fork(
-    entry as EntryId,
-    {
-      ownership: { kind: 'ownerless' },
-      // SessionDoc forks with the parent's current value. It keeps the
-      // project, agent, and voice; what belongs to the parent's runs, its
-      // starter, or its prompt cache goes. Only the user forks, so it's theirs.
-      init: async (tx, newId) => {
-        const doc = await tx.doc(SessionDoc, newId);
-        doc.title = `${doc.title || 'Session'} (fork)`.slice(0, 200);
-        doc.createdAt = Date.now();
-        doc.forkedFrom = id;
-        doc.forkedAt = entry;
-        doc.seenEntry = entry;
-        doc.parent = null;
-        for (const field of [
-          'archivedAt',
-          'startedBy',
-          'quiet',
-          'userPrompted',
-          'lastFrom',
-          'handoffs',
-          'cleanedUp',
-          'watchedBy',
-          'memory',
-          'projects',
-          'apps',
-          'schedule',
-          'dream',
-          'archiveAfterRun',
-        ] as const)
-          delete doc[field];
-      },
-    },
-    context,
-  );
-  track('session_create', {
-    agent: agentIdOf(await sessionMeta(forked.id)),
-    session: forked.id,
-    is_child: false,
-    origin: 'fork',
-    is_worktree: false,
-  });
-  await sessions.refresh();
-  return String(forked.id);
 }

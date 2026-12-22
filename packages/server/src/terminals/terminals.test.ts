@@ -1,6 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   fauxAssistantMessage,
@@ -8,41 +7,50 @@ import {
 } from '@earendil-works/pi-ai/providers/faux';
 
 import { connect, launch, startBica, type Bica } from '../testing/bica';
-import { probeRex, rexCall } from './rex';
 
-// Terminals run in Rex, so these tests need the Rex app running, and skip
-// without it. They make Rex sessions labelled with scratch folders only,
-// and destroy them at the end.
-const rex = await probeRex();
+// Terminals run in Rex. These tests start a server of their own, so they
+// never touch the user's, and skip when the `rex` command isn't installed.
+const rex = Bun.which('rex');
 
 let bica: Bica;
-const roots: string[] = [];
+let folder: string;
+let socket: string;
+let server: Bun.Subprocess | undefined;
 beforeAll(async () => {
-  bica = await startBica({ rex });
-  roots.push(bica.root);
-  if (rex)
-    await (
-      await bica.connect()
-    )
-      .watch('terminals', {})
-      .until((l) => l.rex, 10_000);
+  if (!rex) return;
+  // In /tmp, since a socket's path can't be long.
+  folder = await realpath(await mkdtemp('/tmp/bica-rex-'));
+  socket = `unix://${folder}/rex.sock`;
+  server = Bun.spawn(
+    [
+      rex,
+      'server',
+      'run',
+      '--listen',
+      socket,
+      '--state-dir',
+      join(folder, 'state'),
+    ],
+    {
+      // Without the user's own Rex settings.
+      env: { PATH: process.env.PATH, HOME: folder },
+      stdout: 'ignore',
+      stderr: 'ignore',
+    },
+  );
+  bica = await startBica({ rex: socket });
+  await (
+    await bica.connect()
+  )
+    .watch('terminals', {})
+    .until((l) => l.rex, 10_000);
 }, 15_000);
 afterAll(async () => {
-  if (rex) {
-    const { sessions } = await rexCall<{
-      sessions: { session_id: string; label: string }[];
-    }>('session.list');
-    const destroyed = sessions
-      .filter((s) => roots.some((r) => s.label.startsWith(`${r}/`)))
-      .map((s) => rexCall('session.destroy', { session_id: s.session_id }));
-    // Rex can take a while to destroy a session that a crashed Bica was
-    // attached to; it still does once asked.
-    await Promise.race([Promise.allSettled(destroyed), Bun.sleep(3000)]);
-  }
   await bica?.stop();
-  await Promise.all(
-    roots.slice(1).map((r) => rm(r, { recursive: true, force: true })),
-  );
+  // Nothing to save, and a polite stop can wait for good on the crashed Bica.
+  server?.kill('SIGKILL');
+  await server?.exited;
+  if (folder) await rm(folder, { recursive: true, force: true });
 }, 15_000);
 
 test.skipIf(!rex)('a terminal streams its output and takes input', async () => {
@@ -190,6 +198,24 @@ test.skipIf(!rex)(
     });
     await done(second);
 
+    // Sent while the agent still writes the call, before the wait starts.
+    const writing = bica.hold(read(stuck));
+    bica.reply(fauxAssistantMessage('Stopped waiting'));
+    const { id: early } = await tab.request('session.create', {
+      projectId: ref.projectId,
+      prompt: 'Wait for the job',
+      requestId: crypto.randomUUID(),
+    });
+    await writing.started;
+    await tab.request('session.submit', {
+      id: early,
+      prompt: 'Never mind',
+      requestId: crypto.randomUUID(),
+      whenBusy: 'steer',
+    });
+    writing.release();
+    await done(early);
+
     // Send now on a queued prompt steers too.
     bica.reply(read(stuck), fauxAssistantMessage('Stopped waiting'));
     const { id: queuer } = await tab.request('session.create', {
@@ -305,11 +331,8 @@ test.skipIf(!rex)(
 test.skipIf(!rex)(
   'a terminal keeps running, with its output and parent, across a Bica restart',
   async () => {
-    const root = await realpath(
-      await mkdtemp(join(tmpdir(), 'bica-terminal-restart-')),
-    );
-    roots.push(root);
-    const first = await launch(root, 'start-terminal');
+    const root = join(folder, 'restart');
+    const first = await launch(root, 'start-terminal', socket);
     const cwd = join(root, 'project');
     await mkdir(cwd);
     let id: string;
@@ -329,11 +352,15 @@ test.skipIf(!rex)(
       await tab
         .watch('terminal', { id: terminal })
         .until((o) => o?.output.includes('BEFORE'));
+      // A run cut off here would start the terminal again after the restart.
+      await tab
+        .watch('sessions', {})
+        .until((l) => l.some((s) => s.id === id && s.status === 'done'));
     } finally {
       await first.crash();
     }
 
-    const second = await launch(root, 'start-terminal');
+    const second = await launch(root, 'start-terminal', socket);
     try {
       const again = await connect(second.port);
       const back = await again

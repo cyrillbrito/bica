@@ -10,6 +10,11 @@ import { join } from 'node:path';
  */
 
 const API_REVISION = 31;
+const HELLO = JSON.stringify({
+  type: 'hello',
+  api_revision: API_REVISION,
+  client: { kind: 'other', name: 'Bica' },
+});
 const RETRY_MS = 3000;
 const CALL_TIMEOUT_MS = 15_000;
 
@@ -49,21 +54,6 @@ function url(path: string) {
     at = link;
   }
   return `ws+unix://${at}:${path}`;
-}
-
-/** Whether Rex answers within `ms`, on a connection of its own. */
-export function probeRex(ms = 2000) {
-  if (!existsSync(rexSocket())) return Promise.resolve(false);
-  return new Promise<boolean>((resolve) => {
-    const ws = new WebSocket(url('/api/control'), ['rex.control.v1']);
-    const timer = setTimeout(() => (ws.close(), resolve(false)), ms);
-    ws.onopen = () => {
-      clearTimeout(timer);
-      ws.close();
-      resolve(true);
-    };
-    ws.onerror = () => (clearTimeout(timer), resolve(false));
-  });
 }
 
 /** An event, unwrapped: a session's events carry their session. */
@@ -111,14 +101,7 @@ export function startRex() {
     return retry();
   }
   let welcomed = false;
-  socket.onopen = () =>
-    socket.send(
-      JSON.stringify({
-        type: 'hello',
-        api_revision: API_REVISION,
-        client: { kind: 'other', name: 'Bica' },
-      }),
-    );
+  socket.onopen = () => socket.send(HELLO);
   socket.onmessage = (message) => {
     const m = JSON.parse(String(message.data));
     if (m.type === 'welcome') {
@@ -179,6 +162,34 @@ export function rexCall<T = any>(
       reject: (e) => (clearTimeout(timer), reject(e)),
     });
     socket.send(JSON.stringify({ type: 'request', id, method, payload }));
+  });
+}
+
+// How long closing waits for the programs to exit.
+export const CLOSE_MS = 2000;
+
+/**
+ * Closes a block. Rex takes it out of the session at once but answers only
+ * when its shell has exited, and on macOS one can hang for good. It gets a
+ * connection of its own, since Rex runs a connection's closes and opens in
+ * order: one that hangs would keep every workspace from opening terminals.
+ */
+export function closeBlock(session: string, block: string) {
+  return new Promise<void>((resolve) => {
+    const socket = new WebSocket(url('/api/control'), ['rex.control.v1']);
+    const timer = setTimeout(() => socket.close(), CLOSE_MS);
+    const send = (id: string, method: string, payload: object) =>
+      socket.send(JSON.stringify({ type: 'request', id, method, payload }));
+    socket.onopen = () => socket.send(HELLO);
+    socket.onmessage = (message) => {
+      const m = JSON.parse(String(message.data));
+      if (m.type === 'welcome')
+        send('attach', 'session.attach', { session_id: session });
+      else if (m.id === 'attach')
+        send('close', 'block.close', { session_id: session, block_id: block });
+      else if (m.id === 'close') socket.close();
+    };
+    socket.onclose = () => (clearTimeout(timer), resolve());
   });
 }
 

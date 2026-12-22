@@ -1,27 +1,24 @@
 # Faster on the phone
 
-Ideas to make opening Bica, switching sessions, and reconnecting faster on the phone. None is built. What's built is in [realtime-communication.md](../realtime-communication.md): the browser keeps what it saw, and a reopened session skips the messages it already has.
+Ideas to make opening Bica, switching sessions, and reconnecting faster on the phone. None is built. What's built is in [realtime-communication.md](../realtime-communication.md): the browser keeps what it saw, a reopened session skips the messages it already has, and diffs and prompt images are cached by their hash.
 
 ## Where the time goes
 
 Measured once on the dev server, so measure again before relying on it.
 
-- The phone loads the dev server's unbundled code, with Solid's slower dev build. The first visit to each kind of page waits for its code too.
+- On the dev server, the phone loads unbundled code and Solid's slower dev build. The built app has neither problem. The first visit to each kind of page waits for its code too.
 - Drawing a long session is the slowest step. The cost is building the rows, so CSS tricks like `content-visibility` don't help.
 - A reconnect resends the session list, the file tree, and git status whole, even when nothing changed. Only the conversation says what the browser already has.
-- The same diff is fetched again each time it opens, and pasted images travel inside the conversation. One session was 450 KB of one image.
 
 ## Ideas
 
 Each one works alone. Measure on the phone after each.
 
-- Serve the built app to the phone: a few bundled files and Solid's production build. The cost is a rebuild after every change.
 - Load all pages' code up front, so the first visit to a page doesn't wait.
 - Start loading a session when the finger touches its row, about 100 ms before the tap lands, and warm recent sessions while idle.
 - Draw the newest messages first and older ones after, keeping the scroll pinned to the bottom.
 - Keep the last session drawn but hidden, so switching back is instant.
-- Let every topic say what the browser already has, so a reconnect sends only changes. Git's own hashes can name versions of diffs and the file tree, so a diff that didn't change is never sent twice.
-- Send images by reference and keep them on the device.
+- Let every topic say what the browser already has, so a reconnect sends only changes. Git's own hashes can name versions of the file tree.
 - Mark data from the device's cache, such as git status, as possibly stale until fresh data arrives.
 
 ## Not taken

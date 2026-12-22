@@ -161,6 +161,9 @@ test('a long session opens with all of it, and after a compaction with the summa
     .until((c) => shows(c, 'what the steps did'));
   expect(shows(compacted, 'the very first prompt')).toBe(false);
   expect(shows(compacted, 'done with every step')).toBe(true);
+  // Nobody opened that reply, so it stays unread.
+  const list = await tab.watch('sessions', {}).until(() => true);
+  expect(list.find((s) => s.id === id)?.status).toBe('done');
 });
 
 test('a phone that reconnects and resends its request gets one session with everything in it', async () => {

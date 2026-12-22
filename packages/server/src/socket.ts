@@ -15,8 +15,12 @@ import {
   type Topics,
   type WorkspaceRef,
 } from '@bica/shared/protocol';
-import { archive, markSeen, rename } from './sessions/meta';
-import { removeProject, removeWorktree } from './projects/worktrees';
+import { archive, markSeen, rename, unarchive } from './sessions/meta';
+import {
+  emptiedWorktree,
+  removeProject,
+  removeWorktree,
+} from './projects/worktrees';
 import {
   pruneContext,
   compact,
@@ -24,10 +28,11 @@ import {
   push as pushSubmission,
   stop,
   retry,
-  submit,
+  send,
   withdraw,
 } from './sessions/prompts';
-import { createSession, fork } from './sessions/create';
+import { createSession } from './create-session';
+import { fork } from './sessions/fork';
 import { detach, unwatch } from './orchestration/notes';
 import { conversationDetail, watchConversation } from './sessions/conversation';
 import { watchSessions } from './sessions/store';
@@ -181,14 +186,13 @@ const calls: Handlers = {
     removeWorktree(args.projectId, args.cwd, args.force === true),
   'fs.dirs': async ({ path }) => listDirs(path),
   'session.submit': async (args) => {
-    await submit(
-      args.id,
-      args.prompt.trim(),
-      args.images ?? [],
-      args.requestId,
-      'user',
-      args.whenBusy,
-    );
+    await send(args.id, {
+      from: 'user',
+      text: args.prompt.trim(),
+      images: args.images,
+      requestId: args.requestId,
+      whenBusy: args.whenBusy,
+    });
   },
   'session.detach': async ({ id }) => detach(id),
   'session.unwatch': async ({ id }) => unwatch(id),
@@ -196,7 +200,10 @@ const calls: Handlers = {
   'session.push': async ({ id, submission }) => pushSubmission(id, submission),
   'session.stop': async ({ id }) => stop(id),
   'session.retry': async ({ id }) => retry(id),
-  'session.archive': async ({ id, archived }) => archive(id, archived),
+  'session.archive': async ({ id, archived }) => {
+    await (archived ? archive([id]) : unarchive(id));
+    return archived ? emptiedWorktree(id) : null;
+  },
   'session.rename': async ({ id, title }) => rename(id, title),
   'session.compact': async ({ id, instructions }) => compact(id, instructions),
   'bot.create': async (edit) => createBot(edit),

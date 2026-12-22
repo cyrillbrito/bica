@@ -2,8 +2,7 @@ import { bool, num, obj, opt, str } from '@earendil-works/pi-schema';
 import { defineExtension, defineTool } from '@earendil-works/pi-durable';
 import type { TerminalInfo } from '@bica/shared/protocol';
 import { sessionWorkspace } from '../sessions/store';
-import { tell } from '../sessions/notes';
-import { onSteer } from '../sessions/prompts';
+import { onSteer, tell } from '../sessions/prompts';
 import {
   commandDone,
   createTerminal,
@@ -88,12 +87,7 @@ async function notifyWhenDone(id: string, session: string) {
   } catch {
     return;
   }
-  // Nothing awaits this, so a throw here would take the server down.
-  try {
-    await tell(session, note);
-  } catch (error) {
-    console.error('[terminal]', error);
-  }
+  await tell(session, note);
 }
 
 function notify(fallback: string) {
@@ -175,7 +169,9 @@ const terminalRead = defineTool({
   execute: async ({ id, lines, wait, until }, api, context) => {
     if (wait) {
       const steered = new AbortController();
-      const stop = onSteer(String(api.conversationId), () => steered.abort());
+      const stop = await onSteer(String(api.conversationId), () =>
+        steered.abort(),
+      );
       try {
         await waitFor(id, seconds(wait, 0, MAX_READ_WAIT), {
           until,

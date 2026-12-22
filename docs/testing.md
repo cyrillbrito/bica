@@ -11,7 +11,7 @@ Helpers, components, data shapes, and code that is easy to see working in the ap
 - Test through the socket, as the browser does. Assert on what a user would see, such as text in the transcript or a file in the Changes tab, not on where it sits in the data.
 - Fake only the model, and PostHog for the telemetry tests. The server, SQLite, git, the disk, and the shells are real, in a scratch folder.
 - Telemetry is off in tests unless `startBica({ env })` points it at the fake in `testing/posthog.ts`.
-- Tests start Bica with no Rex unless `startBica({ rex: true })`. Terminal tests use the running Rex app, in Rex sessions labelled with their scratch folders, which they destroy at the end. They skip when Rex isn't running.
+- Tests start Bica with no Rex. The terminal tests start a Rex server of their own, never the one you use, and skip where Rex isn't installed.
 - One test per behavior. A new case is a new input to that test, not a copy.
 - Expected values come from the behavior, never computed the way the code computes them.
 - Wait for a state, never for a fixed time. Each `until` names the condition it waits for.

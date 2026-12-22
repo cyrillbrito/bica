@@ -11,8 +11,8 @@ Times are the dev machine's local time. A repeat can't fire more often than ever
 
 ## Where it goes
 
-- Back into the session that made it, as a note from Bica after the current turn ends. That's a reminder: the agent says it, out loud on a call. An archived session comes back to the list first, and a bot's schedule follows it to its next session.
-- A new session each run, as `session_start` would make it. A schedule a session made leads its runs as child sessions ([orchestration.md](./orchestration.md)); one from the composer starts sessions that are yours. The run is told nobody watches: work until done or blocked, take the choice easiest to undo, and end with a short report. A run that replies exactly "Nothing new" is archived and its parent hears nothing.
+- Back into the session that made it, as a note from Bica after the current run ends. That's a reminder: the agent says it, out loud on a call. An archived session comes back to the list first, and a bot's schedule follows it to its next session.
+- A new session each run, as `session_start` would make it. A schedule a session made leads its runs as child sessions ([orchestration.md](./orchestration.md)); one from the composer starts sessions that are yours. The run is told nobody watches: work until done or blocked, take the choice easiest to undo, and end with a short report. A run that replies exactly "Nothing new" is archived and its parent hears nothing, unless more work is queued in it.
 
 A fired prompt is not your yes: connected app calls still wait on an approval card ([connectors.md](./connectors.md#approvals)).
 

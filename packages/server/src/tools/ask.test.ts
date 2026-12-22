@@ -113,6 +113,66 @@ test('a posted form stays open through other prompts until it is answered or dis
   }
 });
 
+test('answers queued on a posted form survive Stop, and reach the agent with the next prompt', async () => {
+  const tab = await bica.connect();
+  bica.reply(
+    askFor({ questions: [{ question: 'Which name?', type: 'text' }] }),
+  );
+  const held = bica.hold();
+  const id = await start(tab, 'Name it');
+  await held.started;
+  const conversation = tab.watch('conversation', { id });
+  const card = cards(await conversation.until((v) => cards(v)[0]?.open))[0]!;
+  await tab.request('request.answer', {
+    session: id,
+    call: card.key,
+    value: JSON.stringify(['Heron']),
+  });
+  // Not a draft: the card is closed, so its answers have nowhere else to go.
+  expect(await tab.request('session.stop', { id })).toEqual([]);
+  bica.reply((context) =>
+    fauxAssistantMessage(shows(context, 'Heron') ? 'Got it' : 'No answers'),
+  );
+  await tab.request('session.submit', {
+    id,
+    prompt: 'Carry on',
+    requestId: crypto.randomUUID(),
+    whenBusy: 'steer',
+  });
+  await conversation.until((v) => shows(v, 'Got it'));
+});
+
+test('a form the agent waits on can still be answered after a compaction', async () => {
+  const tab = await bica.connect();
+  bica.reply(fauxAssistantMessage('Ready'));
+  // Long enough that a compaction has something to summarize.
+  const id = await start(tab, `Ship it ${'words '.repeat(12_000)}`);
+  await statusIs(tab, id, 'done');
+  bica.reply(
+    askFor({
+      wait: true,
+      questions: [{ question: 'Which name?', type: 'text' }],
+    }),
+  );
+  await tab.request('session.submit', {
+    id,
+    prompt: `Go on ${'words '.repeat(12_000)}`,
+    requestId: crypto.randomUUID(),
+  });
+  await statusIs(tab, id, 'waiting');
+  bica.reply(fauxAssistantMessage('<summary>shipping</summary>'));
+  await tab.request('session.compact', { id });
+  const conversation = tab.watch('conversation', { id });
+  const view = await conversation.until((v) => shows(v, 'pi.compaction'));
+  bica.reply(fauxAssistantMessage('Named'));
+  await tab.request('request.answer', {
+    session: id,
+    call: cards(view)[0]!.key,
+    value: JSON.stringify(['Heron']),
+  });
+  await conversation.until((v) => shows(v, 'Named'));
+});
+
 test("a secret typed in a form reaches the agent's commands as a variable, and never the model or the stored session", async () => {
   const tab = await bica.connect();
   const secret = 'sk-test-0123456789abcdef';

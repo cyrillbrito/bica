@@ -2,6 +2,7 @@ import { defineDoc } from '@earendil-works/pi-durable';
 
 import { isAgent } from '@bica/shared/agents';
 import type { InCharge, PullRequest } from '@bica/shared/protocol';
+import type { PostedForms } from '@bica/shared/requests';
 
 // App metadata stored next to each conversation; Pi Durable has no titles.
 // Read and changed through sessionMeta and editSession (store.ts).
@@ -38,9 +39,6 @@ export type SessionMeta = {
   bot?: string;
   // From before `parent`: started with `notify: false`, so it had none.
   quiet?: boolean;
-  // Who sent the newest prompt: "user", "bica" for a note, or the id of a
-  // session that sent a message.
-  lastFrom?: string;
   // From before `parent`: the user had taken it over, so it had none.
   userPrompted?: boolean;
   // Each time it left its parent, or went back to it. Named when leaving
@@ -49,14 +47,13 @@ export type SessionMeta = {
   // The bots' sessions that watch it (session_watch), which hear each run
   // it ends.
   watchedBy?: string[];
-  // A bot's memory index as it sees it (bots/copies.ts), '' for none. Unset:
-  // taken again on the next prompt, as after a compaction.
-  memory?: string;
-  // A bot's project list, kept like `memory`.
-  projects?: string;
-  // The connected apps line (packages/server/src/connectors/apps.ts), kept like
-  // `memory`; '' without a Composio key.
-  apps?: string;
+  // Text its prompt shows as it was when taken, by name (copiesFrom in
+  // prompts.ts), read through copiesOf. Unset: never taken, or from before
+  // the field.
+  copies?: Record<string, string>;
+  // The next prompt takes them again, as after a compaction. A run already
+  // going keeps the old ones, or it would lose a bot's memory midway.
+  copiesStale?: boolean;
   // The schedule that started it (docs/schedules.md): a reply of "Nothing
   // new" archives it without a note.
   schedule?: string;
@@ -79,6 +76,23 @@ export const SessionDoc = defineDoc<SessionMeta>({
   checkpointWhen: (_value, _ops, { deltasSinceBase }) => deltasSinceBase >= 32,
 });
 
+/** The forms posted to the user (docs/requests.md), by the call that made each. */
+export const FormsDoc = defineDoc<PostedForms>({
+  kind: 'bica.forms',
+  version: 1,
+  scope: 'conversation',
+  history: 'latest',
+  // A fork can't answer its parent's forms.
+  fork: 'initial',
+  initial: () => ({ forms: {} }),
+  checkpointWhen: (_value, _ops, { deltasSinceBase }) => deltasSinceBase >= 32,
+});
+
+/** The copies its prompt shows; each was a field of its own before `copies`. */
+export function copiesOf(meta?: SessionMeta) {
+  return (meta?.copies ?? meta ?? {}) as Record<string, string | undefined>;
+}
+
 /** The session in charge of it; null: none, so it's the user's. */
 export function parentOf(meta?: SessionMeta): string | null {
   if (!meta) return null;
@@ -86,6 +100,18 @@ export function parentOf(meta?: SessionMeta): string | null {
   return meta.startedBy && !meta.quiet && !meta.userPrompted
     ? meta.startedBy
     : null;
+}
+
+/** It has no parent from now on: it's the user's. */
+export function leaveParent(meta: SessionMeta) {
+  meta.parent = null;
+  meta.handoffs = [...(meta.handoffs ?? []), { at: Date.now(), to: 'you' }];
+}
+
+export function dropWatchers(meta: SessionMeta, ids: string[]) {
+  const rest = (meta.watchedBy ?? []).filter((w) => !ids.includes(w));
+  if (rest.length) meta.watchedBy = rest;
+  else delete meta.watchedBy;
 }
 
 /** The agent a session runs as; one this Bica doesn't know runs as Coding. */

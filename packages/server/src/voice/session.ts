@@ -17,7 +17,7 @@ import { getAgent } from '../agents/registry';
 import { getBot } from '../bots/store';
 import { context, getHarness } from '../harness';
 import { VOICE_TITLE, retitle } from '../sessions/names';
-import { submit } from '../sessions/prompts';
+import { send, stop } from '../sessions/prompts';
 import { readSession, recentMessages, textOf } from '../sessions/read';
 import { onRunEnd } from '../sessions/runs';
 import { agentIdOf } from '../sessions/session-doc';
@@ -40,11 +40,14 @@ export async function voiceSession(sessionId: string) {
   const harness = await getHarness();
   let named = false;
 
-  const ending = async (entry: EntryRecord | undefined): Promise<Ending> => ({
-    answer: entry?.id,
-    text: textOf(lastMessage(entry)?.content ?? ''),
-    waits: (await readSession(sessionId)).waits,
-  });
+  const ending = async (answer: EntryId): Promise<Ending> => {
+    const entry = await harness.commit((tx) => tx.entry(answer), context);
+    return {
+      answer,
+      text: textOf(lastMessage(entry)?.content ?? ''),
+      waits: (await readSession(sessionId)).waits,
+    };
+  };
 
   return {
     /**
@@ -62,7 +65,7 @@ export async function voiceSession(sessionId: string) {
       });
     },
     busy: async () => !!(await harness.snapshot(LiveDoc, id, context))?.run,
-    abort: () => conversation.abort(context),
+    stop: () => stop(sessionId),
 
     /**
      * The last prompts and replies, at most about `chars` long. Each is cut
@@ -74,7 +77,8 @@ export async function voiceSession(sessionId: string) {
       for (const m of (await recentMessages(sessionId, 12)).toReversed()) {
         const text = withoutCallWords(m.text).slice(0, 400);
         if ((length += text.length) > chars) break;
-        lines.unshift(`${m.from === 'prompt' ? 'User' : 'Agent'}: ${text}`);
+        const who = m.from === 'reply' ? 'Agent' : (m.sender?.label ?? 'User');
+        lines.unshift(`${who}: ${text}`);
       }
       return lines.join('\n\n');
     },
@@ -110,16 +114,9 @@ export async function voiceSession(sessionId: string) {
      * and aborts are left out: the handoff they cut short says it stopped.
      */
     onRunEnd(listener: (ending: Ending) => void) {
-      return onRunEnd(async (ended) => {
-        if (ended !== id) return;
-        const page = await conversation.entries({}, 10, undefined, context);
-        const last = page.items.find(
-          (e) => lastMessage(e)?.role === 'assistant',
-        );
-        const stop = lastMessage(last);
-        if (stop?.role !== 'assistant') return;
-        if (stop.stopReason === 'stop' || stop.stopReason === 'toolUse')
-          listener(await ending(last));
+      return onRunEnd(async (end) => {
+        if (end.id === sessionId && end.answer)
+          listener(await ending(end.answer));
       });
     },
 
@@ -138,22 +135,19 @@ export async function voiceSession(sessionId: string) {
         named = true;
         void retitle(id, title, VOICE_TITLE);
       }
-      const submission = await submit(
-        sessionId,
-        request,
+      const submission = await send(sessionId, {
+        from: 'user',
+        text: request,
         images,
-        crypto.randomUUID(),
-        'user',
-        'steer',
-      );
+        whenBusy: 'steer',
+      });
       const settled = await submission.wait(context);
       if (!settled.answer)
         return {
           text: `It stopped without an answer (${settled.reason}).`,
           waits: [],
         };
-      const answer = settled.answer;
-      return ending(await harness.commit((tx) => tx.entry(answer), context));
+      return ending(settled.answer);
     },
 
     /** What was said, in the transcript but outside the agent's context. */

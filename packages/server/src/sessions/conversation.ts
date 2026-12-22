@@ -14,9 +14,9 @@ import {
 } from '@bica/shared/projection';
 import type { PostedForms } from '@bica/shared/requests';
 import { watchModels } from '../models/models';
-import { FormsDoc } from '../tools/ask';
 import { activeView, readActive, WHOLE_HISTORY } from './active-view';
 import { saveImage } from './attachments';
+import { FormsDoc } from './session-doc';
 
 /**
  * The conversation's view now, then the ops of every commit that changes it;

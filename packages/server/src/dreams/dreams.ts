@@ -9,18 +9,18 @@ import {
 } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { ConversationId } from '@earendil-works/pi-durable';
+import { LiveDoc, type ConversationId } from '@earendil-works/pi-durable';
 
 import type { Bot, Project } from '@bica/shared/protocol';
 import { CHATS_ID, isOwnProject } from '@bica/shared/projects';
 import * as git from '../git/commands';
-import { context } from '../harness';
+import { context, getHarness } from '../harness';
 import { listBots } from '../bots/store';
 import { listProjects } from '../projects/projects';
-import { createSession, type NewSession } from '../sessions/create';
+import { createSession, type NewSession } from '../create-session';
 import { compactIfLong } from '../sessions/housekeeping';
 import { archive } from '../sessions/meta';
-import { tell } from '../sessions/notes';
+import { tell } from '../sessions/prompts';
 import { readSession } from '../sessions/read';
 import { editSession, getConversation, listSessions } from '../sessions/store';
 import { settings } from '../settings';
@@ -183,8 +183,11 @@ async function dream(key: TargetKey, night: string, start: DreamStart) {
     return null;
   }
   const s = await readSession(id);
-  const reply =
-    (s.status === 'idle' || s.status === 'done') && s.reply ? s.reply : null;
+  const live = await (
+    await getHarness()
+  ).snapshot(LiveDoc, conversation.id, context);
+  // One the user stopped has said something too, but didn't finish.
+  const reply = live?.runFailure ? null : s.reply || null;
   track('dream_end', { target_kind, outcome: reply ? 'done' : 'failed' });
   return { id, reply };
 }
@@ -260,7 +263,7 @@ async function projectDream(project: Project, now: number) {
       base,
     });
     await finished(key, now);
-    await archive(ran.id, true);
+    await archive([ran.id]);
   }
   await rm(copy, { recursive: true, force: true });
 }
@@ -350,7 +353,7 @@ async function botDream(bot: Bot, now: number) {
     if (target) {
       // The next prompt loads the new MEMORY.md, as after a compaction.
       await editSession(Number(target.id) as ConversationId, (m) => {
-        delete m.memory;
+        m.copiesStale = true;
       });
       await compactIfLong(target.id);
       await tell(
@@ -365,7 +368,7 @@ async function botDream(bot: Bot, now: number) {
       `${DREAM_NOTE} about your memory was undone: ${broken}. Its log: \`${log}\`.`,
     );
   await finished(key, now);
-  await archive(ran.id, true);
+  await archive([ran.id]);
 }
 
 /** The characters of MEMORY.md, and of every memory file in the home. */
@@ -456,7 +459,7 @@ async function userDream(now: number) {
     // The newest log read, not the night: project logs are written after
     // the night starts, and would count as new again tomorrow.
     await finished(key, Math.max(...logs.map((l) => l.written)));
-    await archive(ran.id, true);
+    await archive([ran.id]);
   }
   await rm(copy, { recursive: true, force: true });
 }

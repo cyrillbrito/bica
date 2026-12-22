@@ -4,15 +4,17 @@ import { installBundledSkills } from './agents/skills';
 import { serveBlob } from './git/blob';
 import { serveDownload } from './files/download';
 import { installAgents } from './agents/extensions';
-import { reportRunEnd } from './orchestration/notes';
-import { onRunEnd, watchRuns } from './sessions/runs';
+import { archiveIfAsked, reportRunEnd } from './orchestration/notes';
+import { onArchive } from './sessions/meta';
+import { onRunEnd } from './sessions/runs';
+import { listSessions } from './sessions/store';
 import { startWorktreeCleanup } from './projects/cleanup';
 import { emptyTrash } from './projects/trash';
 import { serveAttachment } from './sessions/attachments';
 import { startHousekeeping } from './sessions/housekeeping';
-import { startSchedules } from './schedules/schedules';
+import { archiveIfQuiet, startSchedules } from './schedules/schedules';
 import { startDreams } from './dreams/dreams';
-import { startTerminals } from './terminals/terminals';
+import { closeTerminalsLedBy, startTerminals } from './terminals/terminals';
 import { upgrade, websocket } from './socket';
 import { closeMcp } from './mcp/manager';
 import { serveHealth, setServerInfo, type BuildInfo } from './server-info';
@@ -100,10 +102,16 @@ export function serve(
   startSchedules();
   startDreams();
   startTerminals();
-  // Opens the harness, which resumes runs a restart left unfinished, and
-  // follows them at once: a parent hears when one ends, open tab or not.
-  onRunEnd(reportRunEnd);
-  void watchRuns().catch((error) => console.error('[sessions]', error));
+  // One after the other: a quiet scheduled run is archived before its parent
+  // would hear of it, and one its parent archived reports before it goes.
+  onRunEnd(async (end) => {
+    await archiveIfQuiet(end);
+    await reportRunEnd(end);
+    await archiveIfAsked(end.id);
+  });
+  onArchive(closeTerminalsLedBy);
+  // Opens the harness, which resumes runs a restart left unfinished.
+  void listSessions().catch((error) => console.error('[sessions]', error));
   void watchRunTelemetry().catch((error) =>
     console.error('[telemetry]', error),
   );

@@ -1,9 +1,9 @@
 // Worktrees: made for a session, removed once its work is merged or done.
 import { existsSync } from 'node:fs';
 
-import type { PullRequest } from '@bica/shared/protocol';
+import type { PullRequest, WorkspaceRef } from '@bica/shared/protocol';
 import * as git from '../git/commands';
-import { archive, retireSessions } from '../sessions/meta';
+import { archive } from '../sessions/meta';
 import { named } from '../sessions/read';
 import { listSessions } from '../sessions/store';
 import { closeRexSessions } from '../terminals/terminals';
@@ -112,7 +112,13 @@ export async function removeWorktree(
     const risk = await worktreeRisk(cwd, w.pr);
     if (risk) return risk;
   }
-  await retireSessions(cwd, w.branch, w.pr);
+  const here = (await listSessions()).filter((s) => s.cwd === cwd);
+  if (here.some((s) => isBusy(s.status)))
+    throw new Error('A session there is still running');
+  await archive(
+    here.map((s) => s.id),
+    { branch: w.branch, pr: w.pr },
+  );
   // Its Rex session goes too, with every terminal in it.
   await closeRexSessions(cwd);
   await git.unlockWorktree(project.path, cwd).catch(() => {});
@@ -138,9 +144,26 @@ export async function removeProject(id: string) {
   );
   if (open.some((s) => isBusy(s.status)))
     throw new Error(`A session in ${project.name} is still running`);
-  for (const s of open) await archive(s.id, true);
+  await archive(open.map((s) => s.id));
   for (const w of project.workspaces) await closeRexSessions(w.path);
   await forgetProject(id);
+}
+
+/**
+ * The worktree an archived session left with no open session, so the user
+ * can be offered to remove it; null: none.
+ */
+export async function emptiedWorktree(
+  id: string,
+): Promise<WorkspaceRef | null> {
+  const all = await listSessions();
+  const s = all.find((s) => s.id === id);
+  if (!s?.cwd || !s.projectId) return null;
+  if (all.some((o) => o.cwd === s.cwd && !o.archivedAt)) return null;
+  const project = await getProject(s.projectId).catch(() => null);
+  if (!project?.workspaces.some((w) => w.path === s.cwd && !w.main))
+    return null;
+  return { projectId: s.projectId, cwd: s.cwd };
 }
 
 /**
@@ -149,7 +172,7 @@ export async function removeProject(id: string) {
  * happened to the worktree, '' when not asked.
  */
 export async function archiveWithWorktree(id: string, worktree: boolean) {
-  await archive(id, true);
+  await archive([id]);
   const all = await listSessions();
   const s = all.find((o) => o.id === id);
   if (!worktree || !s?.cwd || !s.projectId) return '';

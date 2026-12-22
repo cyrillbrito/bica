@@ -1,13 +1,7 @@
 import type { ConversationId } from '@earendil-works/pi-durable';
 
-import type { AgentId } from '@bica/shared/agents';
-import type { PullRequest, WorkspaceRef } from '@bica/shared/protocol';
-import { isBusy } from '@bica/shared/status';
-import { context } from '../harness';
-import { getAgent, selection } from '../agents/registry';
-import { getProject } from '../projects/projects';
-import { allTerminals, removeTerminal } from '../terminals/terminals';
 import { track } from '../telemetry/telemetry';
+import { dropWatchers, leaveParent, type SessionMeta } from './session-doc';
 import {
   agentIdOf,
   editSession,
@@ -16,20 +10,6 @@ import {
   newestEntry,
   sessions,
 } from './store';
-
-/**
- * Switches the agent a session runs as: its tools now, its instructions with
- * the next prompt. Both are part of the prompt cache, so it is rebuilt once.
- */
-export async function setAgent(id: string, agent: AgentId) {
-  const conversation = await getConversation(id);
-  await editSession(conversation.id, (meta) => void (meta.profile = agent));
-  await conversation.configure(
-    { extensions: selection(getAgent(agent)) },
-    context,
-  );
-  await sessions.refresh();
-}
 
 /** A name chosen by hand; it replaces the generated one for good. */
 export async function rename(id: string, title: string) {
@@ -54,100 +34,49 @@ export async function markSeen(id: string, seen = true) {
   });
 }
 
-/**
- * Before a worktree goes: archives its sessions and notes the branch and PR
- * on each, so the archived list still says what they were for.
- */
-export async function retireSessions(
-  cwd: string,
-  branch: string | null,
-  pr: PullRequest | null,
-) {
-  const here = (await listSessions()).filter((s) => s.cwd === cwd);
-  if (here.some((s) => isBusy(s.status)))
-    throw new Error('A session there is still running');
-  for (const s of here)
-    await editSession(Number(s.id) as ConversationId, (meta) => {
-      meta.archivedAt ||= Date.now();
-      meta.cleanedUp = { branch, pr };
-      delete meta.watchedBy;
-    });
-  await releaseChildren(here.map((s) => s.id));
-  await releaseWatches(here.map((s) => s.id));
+const listeners = new Set<(ids: string[]) => Promise<void>>();
+
+/** Hears which sessions were archived; archiving waits for it. */
+export function onArchive(listener: (ids: string[]) => Promise<void>) {
+  listeners.add(listener);
 }
 
 /**
- * The open child sessions of archived `parents` become the user's, as with
- * Detach: an archived parent hears nothing, so no one would lead them. It
- * isn't told, since a note would wake it.
- */
-async function releaseChildren(parents: string[]) {
-  for (const s of await listSessions())
-    if (s.parent && parents.includes(s.parent) && !s.archivedAt)
-      await editSession(Number(s.id) as ConversationId, (meta) => {
-        meta.parent = null;
-        meta.handoffs = [
-          ...(meta.handoffs ?? []),
-          { at: Date.now(), to: 'you' },
-        ];
-      });
-}
-
-/**
- * Archived `watchers` hear nothing, so they leave every watchedBy, and a
- * "Watched by" strip never names one.
- */
-async function releaseWatches(watchers: string[]) {
-  for (const s of await listSessions())
-    if (s.watchedBy.some((w) => watchers.includes(w)))
-      await editSession(Number(s.id) as ConversationId, (meta) => {
-        const rest = (meta.watchedBy ?? []).filter(
-          (w) => !watchers.includes(w),
-        );
-        if (rest.length) meta.watchedBy = rest;
-        else delete meta.watchedBy;
-      });
-}
-
-/**
- * Hides a session from the list, or brings it back. Nothing is deleted.
- * The worktree it leaves with no open session, so the user can be offered
- * to remove it; null: none.
+ * Takes sessions out of the list. Nothing is deleted. `cleanedUp`: the branch
+ * and PR of the worktree that goes with them, so the archived list still says
+ * what they were for.
  */
 export async function archive(
-  id: string,
-  archived: boolean,
-): Promise<WorkspaceRef | null> {
-  const { id: conversationId } = await getConversation(id);
-  const newly = await editSession(conversationId, (meta) => {
-    const was = !!meta.archivedAt;
-    // Done with, so nobody watches it any more.
-    if (archived) {
+  ids: string[],
+  cleanedUp?: SessionMeta['cleanedUp'],
+) {
+  for (const id of ids) {
+    const newly = await editSession(Number(id) as ConversationId, (meta) => {
+      const was = meta.archivedAt;
       meta.archivedAt ||= Date.now();
+      if (cleanedUp) meta.cleanedUp = cleanedUp;
+      // Done with, so nobody watches it any more.
       delete meta.watchedBy;
-    } else delete meta.archivedAt;
-    return archived && !was && agentIdOf(meta);
-  });
-  if (newly) track('session_archive', { agent: newly, session: id });
-  if (!archived) return null;
-  // The dev servers and shells it leads go with it; detached ones stay.
-  await Promise.all(
-    allTerminals()
-      .filter((t) => t.parent === id)
-      .map((t) => removeTerminal(t.id)),
-  );
-  await releaseChildren([id]);
-  await releaseWatches([id]);
-  return emptiedWorktree(id);
+      return !was && agentIdOf(meta);
+    });
+    if (newly) track('session_archive', { agent: newly, session: id });
+  }
+  // They hear nothing now: the open child sessions they led become the
+  // user's, and they stop watching. Neither is told, since a note would
+  // wake it.
+  for (const s of await listSessions()) {
+    const led = !s.archivedAt && s.parent && ids.includes(s.parent);
+    if (led || s.watchedBy.some((w) => ids.includes(w)))
+      await editSession(Number(s.id) as ConversationId, (meta) => {
+        if (led) leaveParent(meta);
+        dropWatchers(meta, ids);
+      });
+  }
+  await Promise.all([...listeners].map((listener) => listener(ids)));
 }
 
-async function emptiedWorktree(id: string) {
-  const all = await listSessions();
-  const s = all.find((s) => s.id === id);
-  if (!s?.cwd || !s.projectId) return null;
-  if (all.some((o) => o.cwd === s.cwd && !o.archivedAt)) return null;
-  const project = await getProject(s.projectId).catch(() => null);
-  if (!project?.workspaces.some((w) => w.path === s.cwd && !w.main))
-    return null;
-  return { projectId: s.projectId, cwd: s.cwd };
+/** Brings a session back to the list. */
+export async function unarchive(id: string) {
+  const { id: conversationId } = await getConversation(id);
+  await editSession(conversationId, (meta) => void delete meta.archivedAt);
 }

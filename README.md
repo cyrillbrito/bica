@@ -13,7 +13,7 @@
 Bica is built for the way developers work with agents day to day:
 
 - Remote first: sessions keep running on your machine, and you can watch, steer, or join them from the phone.
-- Git at the center: a worktree per feature, so parallel agents never collide, and a Git tab to commit and push.
+- Git at the center: a worktree per feature, so parallel agents never collide, and a Changes tab to commit and push.
 - Review that works: full-size files and diffs, not a cramped side panel.
 - Many sessions at once, with streaming transcripts, shared terminals, voice calls, and a view of context and spend.
 

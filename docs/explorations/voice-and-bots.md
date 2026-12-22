@@ -16,7 +16,6 @@ The voice gives presence: full duplex, interruptions, timing. The bot gives judg
 ## Not built
 
 - An API key route for calls. GPT-Live-1.2 on `api.openai.com` sees live video, so the voice itself could watch a shared screen, and it takes `speech_eagerness` and standby. The ChatGPT route accepts a video track but its model doesn't read it, and both settings end the call there. The cost is $0.05 a minute, $0.07 with video, against a plan's included allowance. Medium: the same WebRTC call, signed with a key at `POST /v1/live/sessions`, and the setup instructions work there without the `developer` resend.
-
 - Move the call. "Let me talk to the palette session" points the call's handoffs at that session and refreshes the voice's context with its recent conversation and project names; "back to Ada" points them back to the bot, as ChatGPT Voice does for Codex tasks. Medium: `startCall` binds a call to one session, and the transcript would have to follow.
 - Open work as quiet context. Send the open work lines to the voice at the start of a bot's call, so "what waits on me" needs no bot turn. Cheap, but the list goes stale within minutes, and the bot answers fast anyway.
 - Forking a child session. Codex has `fork_thread`. A new session whose ticket carries what the first one found covers most of it.

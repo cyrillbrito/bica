@@ -5,6 +5,7 @@ import type {
   WorkspaceRef,
 } from '@bica/shared/protocol';
 import { removeEmptied } from '../projects/remove';
+import { restoreDraft } from './drafts';
 import { errorText } from '../ui/errors';
 import { toast } from '@bica/ui/toast/Toast';
 import {
@@ -144,8 +145,10 @@ export function pushQueued(id: string, submission: number) {
   return request('session.push', { id, submission });
 }
 
-export function stopSession(id: string) {
-  return request('session.stop', { id });
+/** Stops the run; your queued prompts go back into the session's composer. */
+export async function stopSession(id: string) {
+  for (const taken of await request('session.stop', { id }))
+    restoreDraft(id, taken);
 }
 
 export function retrySession(id: string) {

@@ -33,11 +33,11 @@ let script: Record<string, unknown[]> = {};
  * maps how the session's first prompt starts to its answers, in order; once
  * they run out, the session answers "Noted".
  */
-function route(context: Context) {
+function route(context: Context, options?: { signal?: AbortSignal }) {
   const key = Object.keys(script).find((k) => task(context).startsWith(k));
   const next = key ? script[key]!.shift() : undefined;
   if (next === undefined) return fauxAssistantMessage('Noted');
-  if (typeof next === 'function') return next(context);
+  if (typeof next === 'function') return next(context, options?.signal);
   return typeof next === 'string'
     ? fauxAssistantMessage(next)
     : (next as ReturnType<typeof fauxAssistantMessage>);
@@ -162,6 +162,117 @@ test('a child session that messages its parent mid-turn still reports the end of
     );
 });
 
+test('a parent hears each answer of a child session with more prompts queued, and what the user asked for it', async () => {
+  const tab = await bica.connect();
+  const { projectId } = await bica.project(tab, 'queued-child');
+  const first = Promise.withResolvers<void>();
+  const second = Promise.withResolvers<void>();
+  script = {
+    Lead: [
+      fauxAssistantMessage(
+        fauxToolCall('session_start', {
+          prompt: 'Queuework: name a colour',
+          summary: 'Start a child session',
+        }),
+        { stopReason: 'toolUse' },
+      ),
+      'Child started',
+    ],
+    Queuework: [
+      async () => {
+        await first.promise;
+        return fauxAssistantMessage('It is red');
+      },
+      async () => {
+        await second.promise;
+        return fauxAssistantMessage('It is blue');
+      },
+    ],
+  };
+  const { id: parent } = await tab.request('session.create', {
+    projectId,
+    prompt: 'Lead the queue',
+    requestId: crypto.randomUUID(),
+  });
+  const list = await sessionsOf(tab).until((l) =>
+    l.some((s) => s.parent === parent),
+  );
+  await tab.request('session.submit', {
+    id: list.find((s) => s.parent === parent)!.id,
+    prompt: 'And a cooler one',
+    requestId: crypto.randomUUID(),
+  });
+  const chat = tab.watch('conversation', { id: parent });
+  first.resolve();
+  await chat.until((c) => shows(c, 'It is red'));
+  // The user's prompt goes with the answer it got, not the one before.
+  expect(shows(chat.value, 'And a cooler one')).toBe(false);
+  second.resolve();
+  await chat.until(
+    (c) => shows(c, 'And a cooler one') && shows(c, 'It is blue'),
+  );
+});
+
+test('a parent hears the reply of a child session with a form still open, and that one was stopped', async () => {
+  const tab = await bica.connect();
+  const { projectId } = await bica.project(tab, 'form-child');
+  script = {
+    Overseer: [
+      fauxAssistantMessage(
+        fauxToolCall('session_start', {
+          prompt: 'Formwork: build the page',
+          summary: 'Start a child session',
+        }),
+        { stopReason: 'toolUse' },
+      ),
+      'Child started',
+    ],
+    Formwork: [
+      fauxAssistantMessage(
+        fauxToolCall('ask', {
+          questions: [{ question: 'Which colour?', type: 'text' }],
+          summary: 'Ask',
+        }),
+        { stopReason: 'toolUse' },
+      ),
+      'The page works, in grey for now',
+      (_context: Context, signal: AbortSignal) =>
+        new Promise((resolve) =>
+          signal.addEventListener('abort', () =>
+            resolve(fauxAssistantMessage('Too late')),
+          ),
+        ),
+    ],
+  };
+  const { id: parent } = await tab.request('session.create', {
+    projectId,
+    prompt: 'Overseer of the page',
+    requestId: crypto.randomUUID(),
+  });
+  const chat = tab.watch('conversation', { id: parent });
+  await chat.until(
+    (c) => shows(c, 'Which colour?') && shows(c, 'in grey for now'),
+  );
+
+  const list = await sessionsOf(tab).until((l) =>
+    l.some((s) => s.parent === parent && s.status === 'waiting'),
+  );
+  const child = list.find((s) => s.parent === parent)!.id;
+  await tab.request('request.dismiss', {
+    session: child,
+    call: Object.keys(
+      (await tab
+        .watch('conversation', { id: child })
+        .until((c) => c?.docs['bica.forms']))!.docs['bica.forms']!.forms,
+    )[0]!,
+  });
+  await sessionsOf(tab).until((l) =>
+    l.some((s) => s.id === child && s.status === 'running'),
+  );
+  await tab.request('session.stop', { id: child });
+  await chat.until((c) => shows(c, 'was stopped before it finished'));
+});
+
 test('archiving a parent detaches the child sessions it leaves open', async () => {
   const tab = await bica.connect();
   const { projectId } = await bica.project(tab, 'archive-parent');
@@ -225,7 +336,7 @@ return await tools.list({});`,
     .until((c) => shows(c, 'Both started'));
 });
 
-test('archiving a running child session waits for its turn to end', async () => {
+test('archiving a running child session waits for its turn, and what is queued behind it, to end', async () => {
   const tab = await bica.connect();
   const { projectId } = await bica.project(tab, 'archive-running');
   const { promise: released, resolve: release } = Promise.withResolvers();
@@ -255,6 +366,7 @@ test('archiving a running child session waits for its turn to end', async () => 
         await released;
         return fauxAssistantMessage('Work done');
       },
+      'Extra work done',
     ],
   };
   const { id: parent } = await tab.request('session.create', {
@@ -268,8 +380,17 @@ test('archiving a running child session waits for its turn to end', async () => 
   const list = await sessionsOf(tab).until((l) =>
     l.some((s) => s.parent === parent),
   );
-  expect(list.find((s) => s.parent === parent)!.archivedAt).toBeNull();
+  const child = list.find((s) => s.parent === parent)!;
+  expect(child.archivedAt).toBeNull();
+  await tab.request('session.submit', {
+    id: child.id,
+    prompt: 'One more thing',
+    requestId: crypto.randomUUID(),
+  });
   release(undefined);
+  await tab
+    .watch('conversation', { id: parent })
+    .until((c) => shows(c, 'Work done') && shows(c, 'Extra work done'));
   await sessionsOf(tab).until((l) =>
     l.some((s) => s.parent === parent && s.archivedAt),
   );

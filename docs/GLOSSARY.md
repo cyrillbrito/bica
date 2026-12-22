@@ -28,6 +28,8 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 
 **Prompt**: What a session is given to work on: what you send from the composer, a note, or a message. _Avoid_: input, submission (Pi Durable's words for it), request
 
+**Sender**: Who a prompt is from: you, Bica, or another session. It is stored with the prompt. _Avoid_: author, source
+
 **Attachment**: An image sent with a prompt, saved on the dev machine so the agent's tools can open it. The UI calls it an image. _Avoid_: upload, paste
 
 **Reply**: What the agent writes back. Its last reply in a run is what other sessions read of it. _Avoid_: answer (that is yours, to a question), response
@@ -52,7 +54,7 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 
 **Orchestration**: Sessions working with other sessions: starting, reading, messaging, and hearing of each other's runs. _Avoid_: delegation, multi-agent
 
-**Parent**: The session in charge of a child session, or of a terminal its agent started. It hears each run the child ends, and archiving it closes the terminal. A session gets one only when another starts it, and loses it for good when detached. _Avoid_: starter (the session that started it may not be its parent), owner, orchestrator
+**Parent**: The session in charge of a child session, or of a terminal its agent started. It hears each run the child ends. A session gets one only when another starts it, and loses it for good when detached. _Avoid_: starter (the session that started it may not be its parent), owner, orchestrator
 
 **Child session**: A session with a parent. "Child" for short once the context is clear. _Avoid_: worker, subagent (Bica has none hidden), helper
 

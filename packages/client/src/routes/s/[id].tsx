@@ -513,13 +513,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                   }}
                   placeholder={bot() && `Tell ${bot()!.name}…`}
                   busy={busy()}
-                  // The stop drops queued prompts; give them back to edit.
-                  onStop={() =>
-                    stopSession(props.params.id!).then((dropped) => {
-                      for (const p of dropped)
-                        composer?.restore(p.prompt, p.images);
-                    })
-                  }
+                  onStop={() => stopSession(props.params.id!)}
                   ref={(api) => (composer = api)}
                   top={
                     <Ready>

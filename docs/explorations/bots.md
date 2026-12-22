@@ -42,7 +42,6 @@ Bica asks before writes and tells the agent never to send unasked ([connectors.m
 
 - A deny list. Bica has Allow and Ask (Always approve and the approval card) but no Deny, as Muse has. OAuth scopes are coarse, so a Gmail connection that reads mail can usually delete it. Composio can [disable single tools](https://docs.composio.dev/docs/sessions/tool-access), so a per-app list in Settings could hide `GMAIL_DELETE_MESSAGE` from the agent entirely. Bica has one Composio session, so a deny covers every account of that app.
 - Drafts from background work. Grok Bot lets a routine send only when its saved prompt names the message and recipient.
-- Masked secrets. OpenClaw's `secrets` tool stores a value the user types and gives the model a reference to it.
 - A throwaway reader for inbound mail. OpenClaw passes each email to a session with no tools, told to treat it as untrusted data.
 
 The products lock tools in code only where input is untrusted or nobody watches: dots's background researchers are read-only, and Muse's polling scripts get no credentials.
@@ -65,7 +64,7 @@ Users of all six complain most about cost, then about bots claiming work they di
 
 1. Schedules: Composio triggers as a second way to fire, a script gate, quiet hours by default, a daily cap on unasked messages, backoff on failure, and a pause after days unopened.
 2. Phone notifications: push to the iPhone app for what a bot decides you should hear, opening its session. Native code acts on its own and server pages never call it ([native.md](../native.md#security)), so the app would get them from the server, not from the page.
-3. Connected apps: a deny list per app, masked secrets, and a throwaway reader for inbound mail, plus a small "about me" file every bot reads.
+3. Connected apps: a deny list per app and a throwaway reader for inbound mail, plus a small "about me" file every bot reads.
 4. Memory, as [agent-memory.md](./agent-memory.md) describes.
 5. A first run that asks for the bot's name and job in its chat.
 
@@ -84,7 +83,7 @@ Most detail comes from each product's docs and, for the closed ones, leaked prom
 - Grok Bot: [docs](https://docs.x.ai/grok-bot/overview), [skills and routines](https://docs.x.ai/grok-bot/skills-routines-and-automations), [engineering guide](https://x.ai/bot/guides/grok-bot-for-engineering), [leaked prompt](https://github.com/asgeirtj/system_prompts_leaks/blob/main/xAI/grok-bot/grok-bot.md), [reconstructed app source](https://github.com/b-nnett/grok-bot-0.18-reconstructed), [usage complaints](https://feedbackbench.com/criteria/billing.md).
 - Muse: [How We Designed Muse](https://muse.ai/blog/how-we-designed-muse), [How We Built Safety Into Muse](https://muse.ai/blog/security-and-safety-for-ai-agents-our-approach-with-muse), [leaked home folder](https://github.com/asgeirtj/system_prompts_leaks/tree/main/Meta/muse-agent), [How Muse remembers](https://lianggou.github.io/2026/11/01/how-muse-remembers.html), [reviews](https://www.saner.ai/blogs/honest-muse-ai-reviews).
 - dots: [Introducing dots](https://openai.com/index/introducing-dots/), [tasks and memory](https://learn.chatgpt.com/docs/dots/tasks-and-memory), [leaked tools, Dreamer, voice, and skills](https://github.com/asgeirtj/system_prompts_leaks/tree/main/OpenAI/dots).
-- OpenClaw: [repo](https://github.com/openclaw/openclaw), [docs](https://docs.openclaw.ai/llms.txt), [dreaming](https://docs.openclaw.ai/concepts/dreaming), [secrets tool](https://docs.openclaw.ai/tools/secrets), [idle cost](https://standardcompute.com/blog/why-does-nobody-talk-about-how-expensive-idle-openclaw-agents-are), [ClawHavoc](https://www.paloaltonetworks.com/blog/security-operations/clawhavoc-ai-agent-skills-poisoning/).
+- OpenClaw: [repo](https://github.com/openclaw/openclaw), [docs](https://docs.openclaw.ai/llms.txt), [dreaming](https://docs.openclaw.ai/concepts/dreaming), [idle cost](https://standardcompute.com/blog/why-does-nobody-talk-about-how-expensive-idle-openclaw-agents-are), [ClawHavoc](https://www.paloaltonetworks.com/blog/security-operations/clawhavoc-ai-agent-skills-poisoning/).
 - Hermes Agent: [repo](https://github.com/NousResearch/hermes-agent), [docs](https://hermes-agent.nousresearch.com/docs/), [skill bloat issue](https://github.com/NousResearch/hermes-agent/issues/67582).
 - NanoClaw: [repo](https://github.com/nanocoai/nanoclaw), [docs](https://docs.nanoclaw.dev).
 - Composio: [triggers](https://docs.composio.dev/docs/triggers), [receiving events](https://docs.composio.dev/docs/setting-up-triggers/subscribing-to-events), [restricting tool access](https://docs.composio.dev/docs/sessions/tool-access), and [How always-on bots work](https://www.youtube.com/watch?v=w2daaLZ5VzA), a vendor's short survey of what every bot shares.

@@ -6,16 +6,16 @@ Nothing waits in memory. A request lives in the session's stored state, so it su
 
 ## Posted and waiting
 
-A request either waits, ending the agent's turn, or is posted, letting the agent carry on.
+A request either waits, ending the run, or is posted, letting the agent carry on.
 
-A posted form stays open until you send or dismiss it on its card. Runs, notes, messages from other sessions, your own prompts, and compactions leave it open, so an orchestrator can post one and keep hearing from its child sessions. While any is open, a strip above the composer names it, and Show scrolls to its card, or opens it right there when the card is too far back to be loaded. Sending queues the answers behind a running turn, and dismissing tells the agent you closed it unanswered.
+A posted form stays open until you send or dismiss it on its card. Runs, notes, messages from other sessions, your own prompts, and compactions leave it open, so an orchestrator can post one and keep hearing from its child sessions. While any is open, a strip above the composer names it, and Show scrolls to its card, or opens it right there when the card is too far back to be loaded. Sending queues the answers behind the current run, and dismissing tells the agent you closed it unanswered.
 
-A waiting request ends the run, and the next thing you do answers it:
+The next thing you do answers a waiting request:
 
 - A form takes its card, or a prompt typed in the composer.
 - Other requests take only an answer on their card. The server turns your choice into what the agent reads, such as an approved call's result.
 - Notes and messages from other sessions leave it open, since only you can answer.
-- Your next prompt or answer closes it, and so does a compaction. Answering one of several open requests closes the rest.
+- Your next prompt or answer closes it, and so does a compaction that summarizes it. Recent ones stay open. Answering one of several open requests closes the rest.
 - Writing something else leaves an approval unanswered: the call doesn't run, and the agent was told so when it asked.
 
 Once answered, a card folds into one row: a check for a yes or an answer, a cross for a no or a dismissal, nothing for one nobody answered. The row opens to what was asked and answered.

@@ -30,16 +30,16 @@ export type Tab = Awaited<ReturnType<typeof connect>>;
 
 /**
  * Starts Bica on a free port. `root` holds its data and home folders; pass
- * the same one again to restart it on the same data. With `rex`, it uses
- * the Rex app's server for terminals; without, it finds no Rex, so agents'
- * bash leaves no Rex sessions behind. Telemetry is off unless `env` turns
- * it on, against a fake PostHog (`testing/posthog.ts`).
+ * the same one again to restart it on the same data. `rex` is the address of
+ * a Rex server for terminals; without, it finds no Rex, never the user's.
+ * Telemetry is off unless `env` turns it on, against a fake PostHog
+ * (`testing/posthog.ts`).
  */
 export async function startBica({
   root,
-  rex = false,
+  rex,
   env = {},
-}: { root?: string; rex?: boolean; env?: Record<string, string> } = {}) {
+}: { root?: string; rex?: string; env?: Record<string, string> } = {}) {
   const owned = !root;
   root ??= await realpath(await mkdtemp(join(tmpdir(), 'bica-test-')));
   // Before any server module loads: they read these once, on import.
@@ -54,7 +54,7 @@ export async function startBica({
     GIT_COMMITTER_EMAIL: 'test@bica.invalid',
     GIT_CONFIG_NOSYSTEM: '1',
   });
-  if (!rex) process.env.REX_SERVER = `unix://${join(root, 'no-rex.sock')}`;
+  process.env.REX_SERVER = rex ?? `unix://${join(root, 'no-rex.sock')}`;
   // Unset, sessions are named from the prompt without a model call.
   delete process.env.PI_FAST_MODEL;
   for (const name of [

@@ -65,7 +65,7 @@ const OPEN_WORK = `Open work:
 - After a compaction, call \`list\` once and reconcile the list.`;
 
 const NOTES = `Notes and reports:
-- Bica sends you a note when one of your child sessions or a session you watch finishes a turn. Notes that arrive while you work come merged into one. A child session's report through session_send counts as a note. Questions and errors from sessions further down reach you through your child session's reply.
+- Bica sends you a note when one of your child sessions or a session you watch finishes a turn. A child session's report through session_send counts as a note. Questions and errors from sessions further down reach you through your child session's reply.
 - To hear how a session you didn't start goes, such as one you messaged for the user, watch it with session_watch, and stop watching once its line leaves your open work.
 - When a session finishes, check it as Delegation says, work out what remains and pick the next step, update your open work, then tell the user what finished, what you checked, and the next step with your pick.
 - Bring a child session's question to the user with your pick. Answer it yourself only when their own words settled it, and tell them which.
@@ -170,8 +170,8 @@ export const bot: Agent = {
     // the bot's.
     project_context: () => projectContext(),
     bot: botFiles,
-    memory: (s) => s.memory,
-    projects: (s) => s.projects,
+    memory: (s) => s.copies.memory,
+    projects: (s) => s.copies.projects,
     handoffs: DELEGATION,
     long_lived: LONG_LIVED,
     role,

@@ -17,6 +17,8 @@ const HINTS: Record<string, string> = {
   GMAIL_DELETE_MESSAGE: 'destructiveHint',
 };
 const ran: string[] = [];
+// Called with each approved call, which runs once it returns.
+let onApproved: (() => Promise<void>) | undefined;
 
 type Call = {
   tool_slug: string;
@@ -66,6 +68,7 @@ const composio = Bun.serve({
         toolkit: { slug: 'gmail', name: 'gmail' },
       });
     if (path === '/tool_router/session/trs_test/execute_meta') {
+      if (body.input_responses) await onApproved?.();
       const calls = body.arguments?.tools ?? [];
       received.push(...calls);
       const gated = calls.filter((c) => HINTS[c.tool_slug] !== 'readOnlyHint');
@@ -269,6 +272,58 @@ test('a read runs at once, and a send or a delete ends the turn on a card that r
       shows(view, c.answer === 'approve' ? `ran ${c.tool}` : "didn't run"),
     ).toBe(true);
   }
+});
+
+test('a call approved as a note arrives runs once, and Stop loses neither its result nor the answer', async () => {
+  const tab = await bica.connect();
+  const { projectId } = await bica.project(tab, 'apps-stop');
+  ran.length = 0;
+  bica.reply(
+    writeApps({
+      tool_slug: 'GMAIL_SEND_EMAIL',
+      arguments: { to: 'priya@example.com' },
+      account: 'gmail_work-word',
+      description: 'Send Priya the Q3 numbers',
+    }),
+  );
+  const { id } = await tab.request('session.create', {
+    projectId,
+    prompt: 'Send it',
+    requestId: crypto.randomUUID(),
+  });
+  const conversation = tab.watch('conversation', { id });
+  const { call } = requestIn(await conversation.until((v) => !!requestIn(v)))!;
+  const approve = () =>
+    tab.request('request.answer', { session: id, call, value: 'approve' });
+
+  const running = Promise.withResolvers<void>();
+  const finish = Promise.withResolvers<void>();
+  onApproved = () => {
+    running.resolve();
+    return finish.promise;
+  };
+  const answer = approve();
+  await running.promise;
+  const held = bica.hold();
+  const { tell } = await import('../sessions/prompts');
+  await tell(id, 'The build finished.');
+  await held.started;
+  finish.resolve();
+  await answer;
+  await tab.request('session.stop', { id });
+  await expect(approve()).rejects.toThrow('You answered that');
+  expect(ran).toEqual(['GMAIL_SEND_EMAIL']);
+
+  bica.reply(fauxAssistantMessage('Sent.'));
+  await tab.request('session.submit', {
+    id,
+    prompt: 'Carry on',
+    requestId: crypto.randomUUID(),
+    whenBusy: 'steer',
+  });
+  await conversation.until(
+    (v) => shows(v, 'ran GMAIL_SEND_EMAIL') && shows(v, 'Carry on'),
+  );
 });
 
 test('a write without a description runs nothing and asks the agent for one', async () => {

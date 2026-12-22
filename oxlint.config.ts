@@ -31,6 +31,40 @@ export default defineConfig({
     },
     { files: ['packages/server/**'], rules: { 'bica/git-commands': 'error' } },
     {
+      // Sessions know no feature, so none can break them (docs/architecture.md).
+      files: ['packages/server/src/sessions/**'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                // Everything outside, then the general parts back in. Saving a
+                // form's secret takes one function, which only writes a file.
+                group: [
+                  '../**',
+                  '!../harness',
+                  '!../live',
+                  '!../settings',
+                  '!../storage',
+                  '!../models',
+                  '!../models/*',
+                  '!../telemetry',
+                  '!../telemetry/*',
+                  '!../testing',
+                  '!../testing/*',
+                  '!../secrets',
+                  '!../secrets/secrets',
+                ],
+                message:
+                  'sessions/ imports no feature. Let the feature import sessions/ and join in from serve.ts or agents/extensions.ts, as onRunEnd, onArchive, and copiesFrom do.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // PostHog's minified snippet, pasted as they ship it.
       files: ['packages/site/src/analytics/PostHog.astro'],
       rules: {

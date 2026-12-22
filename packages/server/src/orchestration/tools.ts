@@ -10,22 +10,23 @@ import {
 import { defineExtension, defineTool } from '@earendil-works/pi-durable';
 import type { ConversationId } from '@earendil-works/pi-durable';
 import type { SessionStatus } from '@bica/shared/protocol';
+import type { Sender } from '@bica/shared/transcript';
 import { isBusy } from '@bica/shared/status';
 import { CHATS_ID } from '@bica/shared/projects';
 import { listProjects } from '../projects/projects';
 import { allTerminals, rexUp } from '../terminals/terminals';
 import { terminalState } from '../terminals/tools';
-import { spawnSession } from '../sessions/create';
+import { spawnSession } from '../create-session';
 import { archiveWithWorktree } from '../projects/worktrees';
 import { archiveIfAsked, watch } from './notes';
-import { stop, submit } from '../sessions/prompts';
+import { send, stop } from '../sessions/prompts';
 import {
-  lastSender,
+  lastPrompt,
   named,
   readSession,
   recentMessages,
 } from '../sessions/read';
-import { editSession, getConversation, listSessions } from '../sessions/store';
+import { editSession, listSessions } from '../sessions/store';
 import { scheduleTool } from '../schedules/tool';
 
 function text(value: string) {
@@ -155,15 +156,20 @@ const sessionRead = defineTool({
   execute: async ({ id, messages }, api) => {
     const s = await readSession(other(id, api.conversationId));
     const count = Math.min(Math.max(Math.round(messages ?? 1), 1), 50);
-    const [recent, sender, all] = await Promise.all([
+    const [recent, last, all] = await Promise.all([
       recentMessages(s.id, count),
-      lastSender(s.id),
+      lastPrompt(s.id),
       listSessions(),
     ]);
     const me = String(api.conversationId);
     const name = (id: string) => {
       const found = all.find((o) => o.id === id);
       return found ? named(found) : `session ${id}`;
+    };
+    const who = (sender?: Sender) => {
+      if (!sender) return 'the user';
+      if (!sender.session) return 'Bica';
+      return sender.session === me ? 'you' : name(sender.session);
     };
     const whose = s.parent
       ? s.parent === me
@@ -173,12 +179,8 @@ const sessionRead = defineTool({
         ? " You started it, but it has no parent now, so it is the user's."
         : " It has no parent, so it is the user's.";
     const watched = s.watchedBy.includes(me) ? ' You watch it.' : '';
-    const last =
-      sender === undefined
-        ? ''
-        : ` Last prompt from: ${sender === 'user' ? 'the user' : sender === 'bica' ? 'a Bica note' : sender === me ? 'you' : name(sender)}.`;
     const parts = [
-      `${named(s)} in ${s.cwd}: ${s.archivedAt ? 'archived' : STATUS[s.status]}.${whose}${watched}${last}`,
+      `${named(s)} in ${s.cwd}: ${s.archivedAt ? 'archived' : STATUS[s.status]}.${whose}${watched}${last ? ` Last prompt from: ${who(last.sender)}.` : ''}`,
     ];
     if (s.waits.length)
       parts.push(
@@ -189,7 +191,8 @@ const sessionRead = defineTool({
         ? `Last reply:\n${s.reply || '(none yet)'}`
         : recent
             .map(
-              (m) => `${m.from === 'prompt' ? 'Prompt' : 'Reply'}:\n${m.text}`,
+              (m) =>
+                `${m.from === 'prompt' ? `Prompt from ${who(m.sender)}` : 'Reply'}:\n${m.text}`,
             )
             .join('\n\n') || '(no messages yet)',
     );
@@ -231,13 +234,11 @@ const sessionArchive = defineTool({
     }
     // A session that reports done with session_send is still in its turn,
     // so it waits for the end (notes.ts), and its final reply lands first.
-    const conversation = (await getConversation(id)).id;
-    await editSession(conversation, (meta) => {
+    await editSession(Number(id) as ConversationId, (meta) => {
       meta.archiveAfterRun = { worktree: !!remove_worktree };
     });
-    // Ended between the read and the flag: nothing would archive it now.
-    if (!self && !isBusy((await readSession(id)).status))
-      await archiveIfAsked(conversation);
+    // It may have ended between the read and the flag.
+    await archiveIfAsked(id);
     const worktree = remove_worktree
       ? ', and its worktree removed if nothing would be lost'
       : '';
@@ -271,14 +272,19 @@ const sessionSend = defineTool({
         `${named(target)} is archived, so nothing reads it. Say it in your reply instead, or ask the user to bring the session back.`,
       );
     checkInCharge(target, me.id, user_asked);
-    await submit(id, message, [], `session_send:${api.callId}`, me.id, 'steer');
+    await send(id, {
+      from: { session: me.id },
+      text: message,
+      requestId: `session_send:${api.callId}`,
+      whenBusy: 'steer',
+    });
     return text(`Sent to ${named(target)}.`);
   },
 });
 
 const sessionStop = defineTool({
   name: 'session_stop',
-  description: `Stop the turn another session is running, and drop its queued messages. The session stays, and a later session_send starts it again. Only stop sessions you started or the user named.`,
+  description: `Stop the turn another session is running. The session stays, and a later session_send starts it again; messages it hasn't read yet wait until then. Only stop sessions you started or the user named.`,
   parameters: obj(
     {
       id: str({ description: 'The session id' }),
@@ -290,8 +296,10 @@ const sessionStop = defineTool({
     other(id, api.conversationId);
     const s = await readSession(id);
     checkInCharge(s, String(api.conversationId), user_asked);
-    await stop(id);
-    return text(`Stopped ${named(s)}.`);
+    const dropped = await stop(id);
+    return text(
+      `Stopped ${named(s)}.${dropped.length ? ` Prompts the user had queued there were dropped, so tell them:\n${dropped.map((p) => `- ${p.prompt}`).join('\n')}` : ''}`,
+    );
   },
 });
 

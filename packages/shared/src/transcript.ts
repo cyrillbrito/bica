@@ -84,15 +84,15 @@ export type Message = { key: string } & (
   | Activity
 );
 
-/** Who sent a prompt you didn't type; `session` links to the sender. */
-export type Sender = { label: string; session?: string };
+/** Who sent a prompt you didn't type: another session, or Bica with none. */
+export type Sender = { label: string; session: string | null };
 
 /**
  * A prompt from Bica or another session (packages/server/src/sessions/prompts.ts).
  * The model reads it as a user message with a label in front, saying who
  * wrote it; the transcript reads the sender and the words from `data`.
  */
-export type Sent = { label: string; session: string | null; text: string };
+export type Sent = Sender & { text: string };
 export const SentEntry = entryKind<Sent>('bica.sent');
 
 // Sessions from before SentEntry stored these prompts as plain user
@@ -101,14 +101,17 @@ const NOTE = '[Note from Bica, not from the user] ';
 const SENT =
   /^\[Message from (?:"(.*?)" \(session (\d+)\)[^\]]*|session (\d+) "(.*?)")\] /;
 
-function senderOf(text: string): { from?: Sender; text: string } {
+export function senderOf(text: string): { sender?: Sender; text: string } {
   if (text.startsWith(NOTE))
-    return { from: { label: 'Bica' }, text: text.slice(NOTE.length) };
+    return {
+      sender: { label: 'Bica', session: null },
+      text: text.slice(NOTE.length),
+    };
   const sent = SENT.exec(text);
   if (sent) {
     const session = (sent[2] ?? sent[3])!;
     return {
-      from: { label: (sent[1] ?? sent[4]) || `Session ${session}`, session },
+      sender: { label: (sent[1] ?? sent[4]) || `Session ${session}`, session },
       text: text.slice(sent[0].length),
     };
   }
@@ -154,9 +157,9 @@ export function withoutCallWords(text: string) {
   return text.replace(CALL_WORDS, '');
 }
 
-/** From the agent or a prompt: voice lines and pruning don't set the status. */
+/** From the agent or a prompt: the others don't set the status. */
 export function isTurn(entry: EntryRecord) {
-  return !VoiceEntry.is(entry) && !PruneEntry.is(entry);
+  return ![VoiceEntry, PruneEntry, CompactionEntry].some((k) => k.is(entry));
 }
 
 /**
@@ -317,19 +320,13 @@ export function toMessages(
         typeof content === 'string'
           ? { text: content, images: [] }
           : promptOf(content);
-      const sender = sent
-        ? {
-            from: {
-              label: sent.label,
-              ...(sent.session && { session: sent.session }),
-            },
-            text: sent.text,
-          }
+      const { sender, text: words } = sent
+        ? { sender: sent, text: sent.text }
         : senderOf(withoutCallWords(text));
       // Whatever you send next answers the questions, card or composer.
       // Other requests take only an answer on their card.
-      const ask = sender.from ? undefined : asking;
-      if (!sender.from) asking = undefined;
+      const ask = sender ? undefined : asking;
+      if (!sender) asking = undefined;
       if (
         ask &&
         !images.length &&
@@ -339,7 +336,8 @@ export function toMessages(
       messages.push({
         key,
         kind: 'user',
-        ...sender,
+        text: words,
+        ...(sender && { from: sender }),
         images,
         timestamp: message.timestamp,
       });
@@ -560,14 +558,17 @@ function defined<T extends object>(value: T): T {
 }
 
 // The server reads Pi's live doc, the browser its projection: both keep these.
-type Run = Pick<LiveState, 'run' | 'generation' | 'runFailure'>;
+export type Run = Pick<LiveState, 'run' | 'generation'> & {
+  runFailure?: Failure;
+};
+type Failure = Pick<RunFailure, 'reason' | 'detail'>;
 
 /**
  * Why the last run ended without an answer, when nothing in the transcript
  * says so already: a model error leaves its own error, and a stop or a reset
  * is the user's.
  */
-function failureText(failure: RunFailure | undefined) {
+function failureText(failure: Failure | undefined) {
   if (!failure) return undefined;
   const detail = failure.detail ? `: ${failure.detail}` : '';
   switch (failure.reason) {
@@ -601,7 +602,8 @@ function retryable(failure: RunFailure | undefined) {
  * answer or dismiss it, whatever happens meanwhile. The others were made
  * since your last prompt or answer, while no run works: a note or another
  * session's message runs the agent but leaves them open, since only you can
- * answer, and a compaction closes them, as the agent no longer reads them.
+ * answer. A compaction closes the ones it summarized, not the recent ones it
+ * keeps.
  */
 export function openRequests(
   live: Run | undefined,
@@ -613,7 +615,13 @@ export function openRequests(
   for (const [call, form] of Object.entries(forms ?? {}))
     if (form.open) open.add(call);
   if (live?.run) return open;
+  let kept = 0;
   for (const entry of entries.toReversed()) {
+    if (entry.id < kept) break;
+    if (entry.head !== undefined) {
+      kept = Math.max(kept, entry.head);
+      continue;
+    }
     const model = entry.model ?? [];
     if (!SentEntry.is(entry) && model.some((m) => m.role === 'user')) break;
     for (const m of model)

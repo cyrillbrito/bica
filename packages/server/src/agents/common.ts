@@ -56,8 +56,7 @@ type ExtensionName =
 export interface SectionInput {
   tools: readonly string[];
   cwd: string;
-  memory?: string;
-  projects?: string;
+  copies: Record<string, string | undefined>;
   bot?: Bot;
 }
 
@@ -104,10 +103,10 @@ export interface Agent {
   sections: Partial<
     Record<Exclude<SectionKey, 'skills' | 'artifacts'>, Section>
   >;
-  // What its prompt shows as copies, the `memory` and `projects` sections:
+  // What its prompt shows as copies, by name, such as a bot's memory:
   // taken at the first prompt and after each compaction, so edits in
   // between don't break the prompt cache (sessions/prompts.ts).
-  copies?: (cwd: string) => Promise<{ memory: string; projects: string }>;
+  copies?: (cwd: string) => Promise<Record<string, string>>;
   // Its voice on a call (docs/voice.md).
   voice: (s: VoiceInput) => Promise<VoiceBrief>;
 }

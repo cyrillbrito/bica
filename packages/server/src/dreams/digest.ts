@@ -70,7 +70,7 @@ export async function writeDigest(
         lines.push('', `✗ ${x.text}`);
         continue;
       }
-      const who = x.from === 'reply' ? 'Agent' : (x.label ?? 'User');
+      const who = x.from === 'reply' ? 'Agent' : (x.sender?.label ?? 'User');
       lines.push('', `### ${time(x.at)} ${who}`, '', x.text);
     }
   }
@@ -83,8 +83,8 @@ export async function writeDigest(
 function withoutDreamNotes(said: Said[]) {
   let skip = false;
   return said.filter((x) => {
-    // A note has a label, and notes that pile up merge into one.
-    if (x.from === 'prompt') skip = !!x.label && x.text.includes(DREAM_NOTE);
+    // Older notes may hold several, merged.
+    if (x.from === 'prompt') skip = !!x.sender && x.text.includes(DREAM_NOTE);
     return !skip;
   });
 }

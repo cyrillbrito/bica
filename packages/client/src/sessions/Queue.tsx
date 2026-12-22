@@ -3,6 +3,7 @@ import { For, Show, createMemo, createSignal, onCleanup } from 'solid-js';
 
 import type { ProjectedView } from '@bica/shared/projection';
 import { SentEntry, type Sent } from '@bica/shared/transcript';
+import { restoreDraft } from './drafts';
 import { pushQueued, withdrawQueued } from './sessions';
 import type { ComposerApi } from './Composer';
 import { Button } from '@bica/ui/button/Button';
@@ -45,7 +46,10 @@ export default function Queue(props: {
       }
       const taken = await withdrawQueued(props.id, id);
       if (!taken) props.composer()?.problem('Already sent');
-      else props.composer()?.restore(taken.prompt, taken.images);
+      else {
+        restoreDraft(props.id, taken);
+        props.composer()?.focus();
+      }
     } catch (error) {
       props.composer()?.problem(errorText(error));
     } finally {
@@ -87,7 +91,7 @@ export default function Queue(props: {
                   ]}
                   title={
                     steer()
-                      ? 'Sending now: joins the run after the current turn'
+                      ? 'Joins the run after the current turn, or the next run'
                       : 'Queued: sends when the run ends'
                   }
                 >

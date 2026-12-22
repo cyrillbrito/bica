@@ -11,6 +11,35 @@ The home page is a composer with a model picker, and the project and workspace b
 - The fast model names the session. Renaming by hand wins.
 - Model and effort can change at any time, for that session only. Defaults live in Settings ([models.md](./models.md)).
 
+## Composer
+
+- Each session, the home page, and each workspace page keep their own draft on the device. Attached images last until a reload.
+- ↑ at the start of the box steps back through the prompts you sent, and ↓ at the end steps forward.
+- A long paste folds into a marker like `[Pasted text #1 · 40 lines]` and goes out in full.
+- A pasted, picked, or dropped image puts a marker like `[Image #1]` at the caret, matching its thumbnail, as in Claude Code. The model gets each image right after its marker. Removing the thumbnail removes the marker, and Backspace right after a marker removes both.
+- An image shows at once with a spinner while the browser shrinks it, and the send button spins while images upload.
+
+Sent images are saved as files in the data folder's `attachments/`, named by content hash, and the prompt gives the agent each path, as Codex and Claude Code do. The model sees the pixels, and its tools can hand the file to a script. The files are copies of what the session holds, so they are never cleaned up, and a deleted file is saved again when its session opens.
+
+## Steer, queue, stop
+
+While the agent works, sending steers: the prompt joins the current run after the turn in progress, as Enter does in Pi, Codex, and Cursor. A prompt sent mid-run is nearly always about the work at hand.
+
+The send spot holds one control:
+
+- With nothing typed, it starts a [voice call](./voice.md), or stops while the agent works.
+- Once you type, it turns blue and sends.
+- While the agent works, it splits into Send now plus a chevron with Queue and Stop. On a phone the chevron is the only way to queue or stop while typing.
+
+⌘Enter, or Queue, holds the prompt to start the next run. Steers and queued prompts wait on a tray above the composer, one line each, the same in every tab.
+
+- Send now on a queued line turns it into a steer.
+- Clicking a line takes the prompt back into the composer, to edit or to clear.
+- When the agent takes a prompt, it glides from its line into the transcript, after affectUI's [Agent Steering](https://www.affectui.com/components/agent-steering).
+- A failed run doesn't hold up the queue, so notes to a session nobody has open still get read.
+
+Stop ends the run, from the composer, the sidebar, or ⌘K, and so does Esc twice in the composer. The prompts you typed and that still wait come back into that session's composer. Notes from Bica, messages from other sessions, and answers you gave on a card keep waiting, and the agent reads them with your next prompt.
+
 ## The transcript
 
 The transcript shows your prompts with their images, the agent's replies, its thinking, tool calls, errors, and compactions.
@@ -45,48 +74,6 @@ A ` ```mermaid ` block renders as a diagram once its fence closes, with [Pele](h
 
 `bun packages/server/scripts/demo-session.ts` seeds a session with every kind of row.
 
-## Steer, queue, stop
-
-While the agent works, sending steers: the prompt joins the current run after the turn in progress, as Enter does in Pi, Codex, and Cursor. A prompt sent mid-run is nearly always about the work at hand.
-
-The send spot holds one control:
-
-- With nothing typed, it starts a [voice call](./voice.md), or stops while the agent works.
-- Once you type, it turns blue and sends.
-- While the agent works, it splits into Send now plus a chevron with Queue and Stop. On a phone the chevron is the only way to queue or stop while typing.
-
-⌘Enter, or Queue, holds the prompt to start the next run. Steers and queued prompts wait on a tray above the composer, one line each, the same in every tab.
-
-- Send now on a queued line turns it into a steer.
-- Clicking a line takes the prompt back into the composer, to edit or to clear.
-- When the agent takes a prompt, it glides from its line into the transcript, after affectUI's [Agent Steering](https://www.affectui.com/components/agent-steering).
-- Stop ends the run, and what waits comes back into the composer. Esc twice in the composer stops too.
-- A failed run doesn't hold up the queue, so notes to a session nobody has open still get read.
-
-## Other sessions
-
-Agents start and follow sessions of their own, which stay normal sessions you can open and write to. A session an agent started shows a "Parent in charge" strip, and one another session watches shows a "Watched by" strip. [orchestration.md](./orchestration.md) covers who leads a session and who hears of its runs.
-
-## Composer
-
-- Each session, the home page, and each workspace page keep their own draft on the device. Attached images last until a reload.
-- ↑ at the start of the box steps back through the prompts you sent, and ↓ at the end steps forward.
-- A long paste folds into a marker like `[Pasted text #1 · 40 lines]` and goes out in full.
-- A pasted, picked, or dropped image puts a marker like `[Image #1]` at the caret, matching its thumbnail, as in Claude Code. The model gets each image right after its marker. Removing the thumbnail removes the marker, and Backspace right after a marker removes both.
-- An image shows at once with a spinner while the browser shrinks it, and the send button spins while images upload.
-
-Sent images are saved as files in the data folder's `attachments/`, named by content hash, and the prompt gives the agent each path, as Codex and Claude Code do. The model sees the pixels, and its tools can hand the file to a script. The files are copies of what the session holds, so they are never cleaned up, and a deleted file is saved again when its session opens.
-
-## Forks
-
-A fork is a new session with another one's history up to a chosen reply.
-
-- It runs in the same workspace, so files are shared, not rolled back.
-- It keeps the project, agent, and voice of the original.
-- It is yours: it has no [parent](./orchestration.md).
-
-A bot's own session can't be renamed, forked, or archived; Start a new session in its menu replaces it ([bots.md](./bots.md#its-session)).
-
 ## Status
 
 Each session in the sidebar shows its status:
@@ -110,12 +97,26 @@ Needs you means Waiting for you, Unread, or Failed, in that order of urgency (`p
 
 The sidebar row menu, ⌘K's This session group, and the ⋯ menu in the top bar offer the same actions: Stop, Mark as read or unread, Rename, Fork, Archive, Open in new tab, and Copy session ID. Each place leaves out what doesn't fit it. Rename edits the title in place, and a double-click on a sidebar row does the same.
 
+## Forks
+
+A fork is a new session with another one's history up to a chosen reply.
+
+- It runs in the same workspace, so files are shared, not rolled back.
+- It keeps the project, agent, and voice of the original.
+- It is yours: it has no [parent](./orchestration.md).
+
+A bot's own session can't be renamed, forked, or archived; Start a new session in its menu replaces it ([bots.md](./bots.md#its-session)).
+
 ## Archiving
 
-Archive takes a session out of the sidebar, and ⌘K still finds it. Nothing is deleted. Unarchive, or sending it a prompt, brings it back.
+Archive takes a session out of the sidebar, closes the [terminals](./terminals.md#parent-and-detach) it leads, and ends its [watches](./orchestration.md#watching). Nothing is deleted: ⌘K still finds it, and Unarchive, or sending it a prompt, brings it back.
 
+- You can't archive a running session. An agent can, itself included: the session goes once its run and what is queued behind it end, and stays if that ends with an error or a question.
+- Archiving a [parent](./orchestration.md#parents-and-child-sessions) asks which child sessions and running terminals go with it.
 - The toast has Undo, which unarchives the sessions. Terminals closed with them stay closed, and detached child sessions stay detached.
-- You can't archive a running session, but an agent can, and it goes once its turn ends.
-- Archiving a parent asks which child sessions go with it, none by default, and detaches the rest ([orchestration](./orchestration.md)).
 - Archiving a worktree's last open session offers to remove the worktree instead of Undo ([projects](./projects.md#worktrees)).
-- Sessions picked with ⌘ or shift click archive together without asking: running ones are skipped, child sessions left out are detached, and terminals they lead close.
+- Sessions picked with ⌘ or shift click archive together without asking: running ones are skipped, and child sessions left out are detached.
+
+## Other sessions
+
+Agents start and follow sessions of their own, which stay normal sessions you can open and write to. A session an agent started shows a "Parent in charge" strip, and one another session watches shows a "Watched by" strip. [orchestration.md](./orchestration.md) covers who leads a session and who hears of its runs.

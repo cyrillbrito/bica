@@ -165,7 +165,7 @@ const TAKEN_MS = 60_000;
 /**
  * The connected apps line for the prompt, or '' without a key. Taken at a
  * session's first prompt and after each compaction, like the memory index,
- * so it never breaks the prompt cache (packages/server/src/sessions/prompts.ts).
+ * so it never breaks the prompt cache (agents/extensions.ts).
  */
 export function connectedAppsLine(): Promise<string> {
   if (taken && Date.now() - taken.at < TAKEN_MS) return taken.text;

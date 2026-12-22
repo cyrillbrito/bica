@@ -3,8 +3,12 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { $ } from 'bun';
-import type { Context } from '@earendil-works/pi-ai';
-import { fauxAssistantMessage } from '@earendil-works/pi-ai/providers/faux';
+import type { AssistantMessage, Context } from '@earendil-works/pi-ai';
+import {
+  fauxAssistantMessage,
+  fauxText,
+  fauxToolCall,
+} from '@earendil-works/pi-ai/providers/faux';
 
 import { shows, startBica, type Bica, type Tab } from '../testing/bica';
 
@@ -22,15 +26,16 @@ function firstPrompt(context: Context) {
   return typeof first === 'string' ? first : JSON.stringify(first ?? '');
 }
 
+type Reply = string | AssistantMessage;
 // Dreams by project name: what the dream does in its folder, and its reply.
 const dreams: Record<
   string,
-  (prompt: string, cwd: string) => Promise<string> | string
+  (prompt: string, cwd: string, signal?: AbortSignal) => Promise<Reply> | Reply
 > = {};
 const prompts: Record<string, string[]> = {};
 
 /** Work sessions reply "On it"; a dream answers as `dreams` says. */
-async function route(context: Context) {
+async function route(context: Context, options?: { signal?: AbortSignal }) {
   const prompt = firstPrompt(context);
   const name =
     /^Dream for (\S+), night/.exec(prompt)?.[1] ??
@@ -40,9 +45,9 @@ async function route(context: Context) {
   // A project's or the user's dream works in a copy next to its log.
   const log = /Write the dream log to `([^`]+)`/.exec(prompt)![1]!;
   const cwd = join(dirname(log), 'checkout');
-  return fauxAssistantMessage(
-    (await dreams[name]?.(prompt, cwd)) ?? 'Nothing new',
-  );
+  const reply =
+    (await dreams[name]?.(prompt, cwd, options?.signal)) ?? 'Nothing new';
+  return typeof reply === 'string' ? fauxAssistantMessage(reply) : reply;
 }
 
 /** A project with one commit. */
@@ -118,6 +123,35 @@ test('a project with sessions since its last dream gets a dream in a private cop
       .split('\n'),
   ).toHaveLength(1);
   expect(await dreamsOf(tab, idle.projectId)).toEqual([]);
+}, 20_000);
+
+test('a dream the user stops proposes nothing, and the next night goes over the same sessions', async () => {
+  const tab = await bica.connect();
+  const { projectId } = await project(tab, 'smithy');
+  await work(tab, projectId, 'Heat the iron');
+  dreams.smithy = async (_prompt, copy) => {
+    await commit(copy, 'AGENTS.md', 'Half a thought', 'docs: half');
+    dreams.smithy = async (_prompt, _copy, signal) => {
+      const [dream] = await dreamsOf(tab, projectId);
+      void tab.request('session.stop', { id: dream!.id });
+      return new Promise((resolve) =>
+        signal!.addEventListener('abort', () => resolve('Too late')),
+      );
+    };
+    return fauxAssistantMessage(
+      [
+        fauxText('Halfway there'),
+        fauxToolCall('bash', { command: 'true', summary: 'Check' }),
+      ],
+      { stopReason: 'toolUse' },
+    );
+  };
+  await runNight();
+  expect(await proposals(tab, `project:${projectId}`)).toEqual([]);
+
+  dreams.smithy = () => 'Nothing new';
+  await runNight();
+  expect(await dreamsOf(tab, projectId)).toHaveLength(2);
 }, 20_000);
 
 test("each commit of a project's dream is a proposal: Apply commits it alone in the main folder once its files are clean, and Dismiss tells the next dream it was rejected", async () => {

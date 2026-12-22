@@ -15,8 +15,9 @@ import { context, getHarness } from '../harness';
 import { getCatalog } from '../models/models';
 import { readActive } from './active-view';
 import { markSeen } from './meta';
-import { pruneContext, compact, submit } from './prompts';
-import { listSessions } from './store';
+import { pruneContext, compact, send } from './prompts';
+import { lastPrompt } from './read';
+import { getConversation, listSessions } from './store';
 
 // Housekeeping: Bica keeps long-lived sessions, the bots' sessions
 // (docs/bots.md), small while they sit idle. Pruning runs once the cache is
@@ -42,17 +43,15 @@ const retried = new Set<string>();
  * date, as after a bot's dream (dreams/dreams.ts).
  */
 export async function compactIfLong(id: string) {
-  const conversation = await (
-    await getHarness()
-  ).conversation(Number(id) as ConversationId, context);
-  if (!conversation) return;
-  const usage = contextUsage(
-    await readActive(conversation),
-    await getCatalog(),
-  );
+  const { usage } = await usageOf(id);
   if (usage.running || usage.compacting) return;
   if (usage.used - usage.prunable > LONG_LIVED_COMPACT_AT)
     await compact(id, SUMMARY_RULES);
+}
+
+async function usageOf(id: string) {
+  const view = await readActive(await getConversation(id));
+  return { view, usage: contextUsage(view, await getCatalog()) };
 }
 
 /** Checks long-lived sessions every minute. */
@@ -72,12 +71,7 @@ async function housekeepAll() {
 }
 
 async function housekeep(id: string, unread: boolean) {
-  const conversation = await (
-    await getHarness()
-  ).conversation(Number(id) as ConversationId, context);
-  if (!conversation) return;
-  const view = await readActive(conversation);
-  const usage = contextUsage(view, await getCatalog());
+  const { view, usage } = await usageOf(id);
   // No cache lifetime known (not Anthropic): no clock to plan around.
   if (usage.running || usage.compacting || !usage.cache) return;
   const idle = Date.now() - usage.cache.at;
@@ -102,12 +96,14 @@ async function housekeep(id: string, unread: boolean) {
       if (done || retried.has(String(save.id))) return;
       retried.add(String(save.id));
     } else {
-      await submit(id, SAVE_PROMPT, [], `memory:${Date.now()}`, 'bica');
-      await conversation.waitForIdle(context);
+      await send(id, { from: 'bica', text: SAVE_PROMPT });
+      await (await getConversation(id)).waitForIdle(context);
     }
     await compact(id, SUMMARY_RULES);
-    // The save is bookkeeping, not news: a read session stays read.
-    if (!unread) await markSeen(id);
+    // The save is bookkeeping, not news: a read session stays read, unless a
+    // note joined the save's run and the reply is about that.
+    const last = await lastPrompt(id);
+    if (!unread && last?.text.startsWith(SAVE_NOTE)) await markSeen(id);
   } else if (idle >= usage.cache.ttl && !pruneBlocked(usage))
     await pruneContext(id);
 }

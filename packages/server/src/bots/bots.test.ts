@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Context } from '@earendil-works/pi-ai';
 import {
@@ -173,6 +173,85 @@ test("a bot's file the bot changed since you opened it is not overwritten", asyn
   );
 });
 
+test("a bot's memory index stays as its session started until a compaction, which takes the new one", async () => {
+  const tab = await bica.connect();
+  const bot = await newBot(tab, 'Sorrel');
+  const index = join(bot.homePath, 'MEMORY.md');
+  await writeFile(index, 'Ships on Monday.');
+  const session = await tab.request('bot.open', { id: bot.id });
+  const conversation = tab.watch('conversation', { id: session });
+  /** The day the bot's prompt names, as it answers prompt `n`. */
+  const day = async (n: number) => {
+    const answer = (context: Context) =>
+      fauxAssistantMessage(
+        `Answer ${n}: ${/Ships on (\w+)\./.exec(JSON.stringify(context))?.[1]}`,
+      );
+    // Once compacted, the session starts with its summary, in a list of blocks.
+    script = { 'When does it ship': [answer], '[{': [answer] };
+    await tab.request('session.submit', {
+      id: session,
+      // Long enough that a compaction has something to summarize.
+      prompt: `When does it ship? ${'words '.repeat(12_000)}`,
+      requestId: crypto.randomUUID(),
+    });
+    const seen = await conversation.until((c) => shows(c, `Answer ${n}: `));
+    await settled(tab, session);
+    return /Answer \d: (\w+)/.exec(JSON.stringify(seen!.entries.at(-1)))?.[1];
+  };
+  expect(await day(1)).toBe('Monday');
+  await writeFile(index, 'Ships on Friday.');
+  expect(await day(2)).toBe('Monday');
+  script = {};
+  await tab.request('session.compact', { id: session });
+  await conversation.until((c) => shows(c, 'pi.compaction'));
+  expect(await day(3)).toBe('Friday');
+});
+
+test('a bot keeps its memory in a run that a compaction lands in', async () => {
+  const tab = await bica.connect();
+  const bot = await newBot(tab, 'Thyme');
+  await writeFile(join(bot.homePath, 'MEMORY.md'), 'Ships on Monday.');
+  const session = await tab.request('bot.open', { id: bot.id });
+  const conversation = tab.watch('conversation', { id: session });
+  const release = Promise.withResolvers<void>();
+  const words = 'words '.repeat(12_000);
+  const say = (prompt: string) =>
+    tab.request('session.submit', {
+      id: session,
+      prompt,
+      requestId: crypto.randomUUID(),
+    });
+  script = { 'First thing': ['Done'] };
+  await say(`First thing ${words}`);
+  await conversation.until((c) => shows(c, 'Done'));
+  await settled(tab, session);
+
+  script = {
+    'First thing': [
+      async () => {
+        await release.promise;
+        return call('bash', { command: 'true' });
+      },
+    ],
+    // The summary, then the session, which starts with it in a list.
+    '[{': [
+      'What came first',
+      (context: Context) =>
+        fauxAssistantMessage(
+          shows(context, 'Ships on Monday.') ? 'I remember' : 'I forgot',
+        ),
+    ],
+  };
+  await say(`Second thing ${words}`);
+  await conversation.until((c) => c?.docs['pi.live']?.generation);
+  await tab.request('session.compact', { id: session });
+  await conversation.until((c) => c?.docs['pi.live']?.compactions?.length);
+  await conversation.until((c) => !c?.docs['pi.live']?.compactions?.length);
+  release.resolve();
+  await conversation.until((c) => shows(c, 'I remember'));
+  expect(shows(conversation.value, 'pi.compaction')).toBe(true);
+});
+
 test('a session a bot starts outside any project runs in its workspace and lists under it', async () => {
   const tab = await bica.connect();
   const bot = await newBot(tab, 'Ada');
@@ -203,12 +282,17 @@ test('a session a bot starts outside any project runs in its workspace and lists
   });
 });
 
-test('deleting a bot archives its session and workspace sessions, and the sessions it started in projects become yours', async () => {
+test('deleting a bot archives its session and workspace sessions, drops its schedules, and the sessions it started in projects become yours', async () => {
   const tab = await bica.connect();
   const bot = await newBot(tab, 'Basil');
   const project = await bica.project(tab, 'basil-project');
   script = {
     'Split the work': [
+      call('schedule', {
+        action: 'create',
+        cron: '0 8 * * *',
+        prompt: 'Morning round',
+      }),
       call('session_start', { prompt: 'Workspace job' }),
       call('session_start', {
         prompt: 'Project job',
@@ -234,7 +318,10 @@ test('deleting a bot archives its session and workspace sessions, and the sessio
   )!.id;
   await settled(tab, session, inWorkspace, inProject);
 
+  const schedules = tab.watch('schedules', {});
+  await schedules.until((l) => l.some((s) => s.session === session));
   await tab.request('bot.delete', { id: bot.id });
+  await schedules.until((l) => !l.some((s) => s.session === session));
   const after = await tab
     .watch('sessions', {})
     .until((l) => l.some((s) => s.id === inProject && s.parent === null));

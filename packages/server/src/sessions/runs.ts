@@ -1,55 +1,54 @@
-import { LiveDoc, type ConversationId } from '@earendil-works/pi-durable';
+import {
+  GenerationTask,
+  hook,
+  type ConversationId,
+  type EntryId,
+  type RunEnd as DurableRunEnd,
+} from '@earendil-works/pi-durable';
 
-import { context, getHarness } from '../harness';
-import { listSessions } from './store';
+import type { SessionStatus } from '@bica/shared/protocol';
+import { readState } from './read';
 
-// The last run state seen of every session tells when a run ends.
-const running = new Map<ConversationId, boolean>();
-const listeners = new Set<(id: ConversationId) => void>();
-let watching: Promise<void> | undefined;
+/** How a run ended, as the session stood then: the next may be under way. */
+export interface RunEnd {
+  id: string;
+  status: SessionStatus;
+  reply: string;
+  waits: string[];
+  // The run's entries; no `first`: it had none.
+  first?: EntryId;
+  last?: EntryId;
+  // Absent when it failed or was stopped.
+  answer?: EntryId;
+}
+
+const listeners = new Set<(end: RunEnd) => Promise<void>>();
 
 /** Hears every run that ends, in any session; returns the unsubscribe. */
-export function onRunEnd(listener: (id: ConversationId) => void) {
+export function onRunEnd(listener: (end: RunEnd) => Promise<void>) {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 }
 
 /**
- * Follows every session's runs for good, from startup, so a run's end is
- * heard with no tab open, after a restart too.
+ * Pi Durable calls it once for each run, also when the next one starts at
+ * once, and in the next process for a run a restart cut off. It sits on an
+ * extension every session stores (agents/extensions.ts).
  */
-export function watchRuns() {
-  return (watching ??= (async () => {
-    const harness = await getHarness();
-    harness.observeCommits({
-      advance: ({ changes }) => {
-        for (const change of changes)
-          if (change.type === 'document' && change.record.kind === 'pi.live')
-            changed(
-              change.conversationId,
-              change.kind === 'change' && !!change.value.run,
-            );
-      },
-      end: (end) => console.error('[runs] commits ended', end),
-    });
-    // Runs a restart left unfinished resume; their end must still be heard.
-    await Promise.all(
-      (await listSessions()).map(async ({ id }) => {
-        const conversation = Number(id) as ConversationId;
-        const live = await harness.snapshot(LiveDoc, conversation, context);
-        if (live?.run && !running.has(conversation))
-          running.set(conversation, true);
-      }),
-    );
-  })().catch((error) => {
-    watching = undefined;
-    throw error;
-  }));
-}
+export const RunEndHook = hook(GenerationTask, {
+  onRunEnd: async (end, { conversationId }) => {
+    const ended = await read(conversationId, end);
+    await Promise.all([...listeners].map((listener) => listener(ended)));
+  },
+});
 
-function changed(id: ConversationId | undefined, run: boolean) {
-  if (id === undefined) return;
-  const was = running.get(id);
-  running.set(id, run);
-  if (!run && was) for (const listener of listeners) listener(id);
+async function read(id: ConversationId, end: DurableRunEnd): Promise<RunEnd> {
+  const live = end.kind === 'unanswered' ? { runFailure: end } : undefined;
+  return {
+    ...(await readState(id, live, end.last)),
+    id: String(id),
+    first: end.first,
+    last: end.last,
+    answer: end.kind === 'answered' ? end.answer : undefined,
+  };
 }

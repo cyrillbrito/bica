@@ -3,17 +3,29 @@ import {
   LiveDoc,
   type ConversationId,
   type Cursor,
+  type EntryId,
+  type EntryRecord,
 } from '@earendil-works/pi-durable';
 
-import { questionsOf, requestOf } from '@bica/shared/requests';
+import {
+  ASK,
+  questionsOf,
+  requestOf,
+  type PostedForms,
+} from '@bica/shared/requests';
 import {
   SentEntry,
   openRequests,
+  senderOf,
+  statusOf,
+  withoutCallWords,
   type Question,
+  type Run,
+  type Sender,
 } from '@bica/shared/transcript';
-import { ASK, FormsDoc } from '../tools/ask';
 import { context, getHarness } from '../harness';
-import { getConversation, listSessions, sessionMeta, summarize } from './store';
+import { FormsDoc } from './session-doc';
+import { getConversation, listSessions, summarize } from './store';
 
 /**
  * How agents and notes name a session: the title first, which the user
@@ -31,33 +43,54 @@ export async function readSession(id: string) {
   const { id: conversationId } = await getConversation(id);
   const s = await summarize(conversationId);
   if (!s) throw new Error(`No session ${id}`);
-  // A posted form waits while the session runs too.
-  const [reply, waits] = await Promise.all([
-    lastReply(conversationId),
-    waitingOn(conversationId, s.status === 'waiting'),
+  const live = await (
+    await getHarness()
+  ).snapshot(LiveDoc, conversationId, context);
+  return { ...(await readState(conversationId, live)), ...s };
+}
+
+/**
+ * The last reply and what waits on the user, with `live` as the run's state;
+ * `last`: as the session stood at that entry.
+ */
+export async function readState(
+  id: ConversationId,
+  live: Run | undefined,
+  last?: EntryId,
+) {
+  const [page, doc] = await Promise.all([
+    (await getConversation(String(id))).entries(
+      { maxEntryId: last },
+      50,
+      undefined,
+      context,
+    ),
+    (await getHarness()).snapshot(FormsDoc, id, context),
   ]);
-  return { ...s, reply, waits };
+  const entries = page.items.toReversed();
+  const reply = entries
+    .flatMap((e) => e.model ?? [])
+    .findLast((m) => m.role === 'assistant' && textOf(m.content));
+  return {
+    status: statusOf(live, entries, doc?.forms),
+    reply: reply ? textOf(reply.content) : '',
+    waits: waitsIn(live, entries, doc?.forms),
+  };
 }
 
 /**
  * Each request the session waits on, in a line: its forms' questions with
- * their options, and its approval cards (docs/requests.md). Posted forms
- * always; the rest only while it waits, since a run closes them.
+ * their options, and its approval cards (docs/requests.md).
  */
-async function waitingOn(id: ConversationId, waiting: boolean) {
-  const harness = await getHarness();
-  const conversation = await harness.conversation(id, context);
-  const [live, page, doc] = await Promise.all([
-    harness.snapshot(LiveDoc, id, context),
-    // Newest first; an open request is among the last entries.
-    waiting ? conversation?.entries({}, 20, undefined, context) : undefined,
-    harness.snapshot(FormsDoc, id, context),
-  ]);
+function waitsIn(
+  live: Run | undefined,
+  entries: EntryRecord[],
+  forms: PostedForms['forms'] = {},
+) {
   const lines: string[] = [];
-  for (const form of Object.values(doc?.forms ?? {}))
+  for (const form of Object.values(forms))
     if (form.open) lines.push(...questionsOf(form.questions).map(questionLine));
-  const entries = (page?.items ?? []).toReversed();
-  const open = openRequests(live, entries, doc?.forms);
+  const open = openRequests(live, entries, forms);
   for (const m of entries.flatMap((e) => e.model ?? [])) {
     if (m.role === 'assistant')
       for (const b of m.content)
@@ -65,7 +98,7 @@ async function waitingOn(id: ConversationId, waiting: boolean) {
           b.type === 'toolCall' &&
           b.name === ASK &&
           open.has(b.id) &&
-          !doc?.forms[b.id]
+          !forms[b.id]
         )
           for (const q of questionsOf(b.arguments.questions))
             lines.push(questionLine(q));
@@ -86,121 +119,109 @@ function questionLine(q: Question) {
   return `Question: ${q.question}${options.length ? ` (${options.join(' / ')})` : q.type && q.type !== 'choice' ? ` (${q.type})` : ''}`;
 }
 
-/**
- * A session's last `count` messages, prompts and replies, oldest first,
- * without tool calls.
- */
-export async function recentMessages(id: string, count: number) {
-  const conversation = await (
-    await getHarness()
-  ).conversation(Number(id) as ConversationId, context);
-  const messages: { from: 'prompt' | 'reply'; text: string }[] = [];
-  let cursor: Cursor | undefined;
-  // ponytail: looks back at most 1,000 entries.
-  for (let pages = 0; pages < 10 && messages.length < count; pages++) {
-    const page = await conversation?.entries({}, 100, cursor, context);
-    for (const entry of page?.items ?? [])
-      for (const m of (entry.model ?? []).toReversed()) {
-        if (m.role !== 'assistant' && m.role !== 'user') continue;
-        const text = textOf(m.content);
-        if (text && messages.length < count)
-          messages.push({
-            from: m.role === 'user' ? 'prompt' : 'reply',
-            text,
-          });
-      }
-    cursor = page?.next;
-    if (!cursor) break;
-  }
-  return messages.toReversed();
-}
-
-/**
- * One thing said in a session: a prompt, with its sender's label when it
- * wasn't the user, a reply, or a tool call that failed (its first line).
- */
-export type Said = {
-  at: number;
-  from: 'prompt' | 'reply' | 'failed';
-  label?: string;
-  text: string;
-};
-
-/**
- * What was said in a session from `since` to `until`, oldest first:
- * prompts, notes, and messages, reply text, and failed tool calls, without
- * thinking or tool output. Reads the whole history, compactions included.
- */
-export async function transcriptSince(
+/** A session's entries, newest first, read a page at a time. */
+async function* entriesOf(
   id: string,
-  since: number,
-  until = Infinity,
+  range: { minEntryId?: EntryId; maxEntryId?: EntryId } = {},
 ) {
   const conversation = await (
     await getHarness()
   ).conversation(Number(id) as ConversationId, context);
-  const said: Said[] = [];
   let cursor: Cursor | undefined;
-  pages: for (;;) {
-    // Newest first.
-    const page = await conversation?.entries({}, 100, cursor, context);
-    for (const entry of page?.items ?? []) {
-      const model = entry.model ?? [];
-      if (model[0] && model[0].timestamp < since) break pages;
-      // Past the window's end, the next window reads it.
-      if (model[0] && model[0].timestamp > until) continue;
-      // Its summary was written by the model, not said.
-      if (CompactionEntry.is(entry)) continue;
-      if (SentEntry.is(entry)) {
-        said.push({
-          at: model[0]?.timestamp ?? 0,
-          from: 'prompt',
-          label: entry.data.label,
-          text: entry.data.text,
-        });
-        continue;
-      }
-      for (const m of model.toReversed()) {
-        if (m.role === 'toolResult') {
-          if (m.isError)
-            said.push({
-              at: m.timestamp,
-              from: 'failed',
-              text: `${m.toolName}: ${textOf(m.content).split('\n')[0]}`,
-            });
-          continue;
-        }
-        const text = textOf(m.content);
-        if (text)
-          said.push({
-            at: m.timestamp,
-            from: m.role === 'user' ? 'prompt' : 'reply',
-            text,
-          });
-      }
-    }
+  do {
+    const page = await conversation?.entries(range, 100, cursor, context);
+    yield* page?.items ?? [];
     cursor = page?.next;
-    if (!cursor) break;
+  } while (cursor);
+}
+
+/**
+ * One thing said in a session: a prompt, with its sender when it wasn't the
+ * user, a reply, or a tool call that failed (its first line).
+ */
+export type Said = {
+  at: number;
+  from: 'prompt' | 'reply' | 'failed';
+  sender?: Sender;
+  text: string;
+};
+
+/**
+ * What was said in a session, newest first, without thinking or tool output.
+ * Reads the whole history, compactions included.
+ */
+async function* saidIn(
+  id: string,
+  range?: { minEntryId?: EntryId; maxEntryId?: EntryId },
+): AsyncGenerator<Said> {
+  for await (const entry of entriesOf(id, range)) {
+    // Its summary was written by the model, not said.
+    if (CompactionEntry.is(entry)) continue;
+    for (const m of (entry.model ?? []).toReversed()) {
+      const at = m.timestamp;
+      const text = textOf(m.content);
+      if (m.role === 'user')
+        yield {
+          at,
+          from: 'prompt',
+          ...(SentEntry.is(entry)
+            ? { sender: entry.data, text: entry.data.text }
+            : senderOf(text)),
+        };
+      else if (m.role === 'assistant' && text)
+        yield { at, from: 'reply', text };
+      else if (m.role === 'toolResult' && m.isError)
+        yield {
+          at,
+          from: 'failed',
+          text: `${m.toolName}: ${text.split('\n')[0]}`,
+        };
+    }
   }
-  return said.toReversed();
 }
 
-/** Who sent a session's newest prompt: "user", "bica", or a session id. */
-export async function lastSender(id: string) {
-  return (await sessionMeta(Number(id) as ConversationId))?.lastFrom;
+/** A session's last `count` prompts and replies, oldest first. */
+export async function recentMessages(id: string, count: number) {
+  const messages: Said[] = [];
+  for await (const said of saidIn(id)) {
+    if (said.from !== 'failed') messages.push(said);
+    if (messages.length === count) break;
+  }
+  return messages.toReversed();
 }
 
-async function lastReply(id: ConversationId) {
-  const conversation = await (await getHarness()).conversation(id, context);
-  // Newest first.
-  const page = await conversation?.entries({}, 50, undefined, context);
-  for (const entry of page?.items ?? [])
-    for (const m of (entry.model ?? []).toReversed())
-      if (m.role === 'assistant') {
-        const text = textOf(m.content);
-        if (text) return text;
-      }
-  return '';
+/** A session's newest prompt. */
+export async function lastPrompt(id: string) {
+  for await (const said of saidIn(id)) if (said.from === 'prompt') return said;
+}
+
+/** What the user said in a run (runs.ts), oldest first. */
+export async function userWords(run: {
+  id: string;
+  first?: EntryId;
+  last?: EntryId;
+}) {
+  if (!run.first) return '';
+  const range = { minEntryId: run.first, maxEntryId: run.last };
+  const words: string[] = [];
+  for await (const { from, sender, text } of saidIn(run.id, range))
+    if (from === 'prompt' && !sender) words.unshift(withoutCallWords(text));
+  return words.join('\n\n');
+}
+
+/** What was said in a session from `since` to `until`, oldest first. */
+export async function transcriptSince(
+  id: string,
+  since: number,
+  until: number,
+) {
+  const all: Said[] = [];
+  for await (const said of saidIn(id)) {
+    if (said.at < since) break;
+    // Past the window's end, the next window reads it.
+    if (said.at <= until) all.push(said);
+  }
+  return all.toReversed();
 }
 
 /** The text of a message's content, without images or tool calls. */

@@ -8,7 +8,7 @@ import {
   type ToolExecutionApi,
 } from '@earendil-works/pi-durable';
 
-import { SessionDoc } from '../sessions/session-doc';
+import { SessionDoc, copiesOf } from '../sessions/session-doc';
 import { hold, outcome, type Described } from './approvals';
 import { executeMeta, toolInfo } from './composio';
 import { telemetryOn, track } from '../telemetry/telemetry';
@@ -232,8 +232,8 @@ Rules:
 
 /**
  * The section names the apps connected when the session started or last
- * compacted: a copy kept in SessionDoc (packages/server/src/sessions/prompts.ts), so
- * a new connection doesn't break the prompt cache. Without a key, nothing.
+ * compacted: a copy (agents/extensions.ts), so a new connection doesn't break
+ * the prompt cache. Without a key, nothing.
  */
 const connectorsSection = section(
   'connectors',
@@ -243,7 +243,8 @@ const connectorsSection = section(
       input.conversationId,
       context,
     );
-    return meta?.apps ? `${meta.apps}\n\n${GUIDE}` : undefined;
+    const { apps } = copiesOf(meta);
+    return apps ? `${apps}\n\n${GUIDE}` : undefined;
   },
 );
 

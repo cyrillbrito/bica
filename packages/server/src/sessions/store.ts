@@ -16,8 +16,8 @@ import { isBusy } from '@bica/shared/status';
 import { isTurn, statusOf } from '@bica/shared/transcript';
 import { context, getHarness } from '../harness';
 import { live } from '../live';
-import { FormsDoc } from '../tools/ask';
 import {
+  FormsDoc,
   SessionDoc,
   type SessionMeta,
   agentIdOf,
@@ -54,17 +54,15 @@ function load() {
         for (const change of changes) {
           const id = touched(change);
           if (id !== undefined) dirty.add(id);
-          // Automatic ones too. The prompt cache starts over anyway, so the next
-          // prompt takes a fresh memory index and project list (prompts.ts).
+          // Automatic ones too. The prompt cache starts over anyway, so the
+          // next prompt takes fresh copies (prompts.ts).
           if (
             change.type === 'entry' &&
             CompactionEntry.is(change.value) &&
             !subagents.has(change.value.conversationId)
           )
             void editSession(change.value.conversationId, (meta) => {
-              delete meta.memory;
-              delete meta.projects;
-              delete meta.apps;
+              meta.copiesStale = true;
             }).catch((error) => console.error('[sessions]', error));
         }
         scheduled ??= setTimeout(() => {
@@ -245,7 +243,6 @@ export async function newestEntry(id: ConversationId) {
   return (await conversation?.entries({}, 1, undefined, context))?.items[0];
 }
 
-/** The newest entry from the agent or a prompt: voice lines don't set the status. */
 /** The newest 50 entries, oldest first. */
 async function newestEntries(id: ConversationId) {
   const conversation = await (await getHarness()).conversation(id, context);

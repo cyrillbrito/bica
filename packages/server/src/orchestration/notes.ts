@@ -1,35 +1,24 @@
 import type { ConversationId } from '@earendil-works/pi-durable';
 
+import { isBusy } from '@bica/shared/status';
 import { archiveWithWorktree } from '../projects/worktrees';
-import { archiveIfQuiet } from '../schedules/schedules';
-import { tell } from '../sessions/notes';
+import { tell } from '../sessions/prompts';
+import { named, readSession, userWords } from '../sessions/read';
+import type { RunEnd } from '../sessions/runs';
+import { dropWatchers, leaveParent } from '../sessions/session-doc';
 import {
-  lastSender,
-  named,
-  readSession,
-  recentMessages,
-} from '../sessions/read';
-import { editSession, getConversation, parentOf } from '../sessions/store';
-
-/**
- * When a run ends, its parent gets a note, and so do the sessions that watch
- * it (docs/orchestration.md). Subscribed to sessions/runs.ts at startup.
- */
-export function reportRunEnd(id: ConversationId) {
-  void archiveIfQuiet(id)
-    .then(() => runEnded(id))
-    .then(() => archiveIfAsked(id))
-    .catch((error) => console.error('[note]', error));
-}
+  editSession,
+  getConversation,
+  parentOf,
+  summarize,
+} from '../sessions/store';
 
 /** The session `watcher` starts or stops hearing each run this session ends. */
 export async function watch(id: string, watcher: string, on: boolean) {
   const conversation = await getConversation(id);
   await editSession(conversation.id, (meta) => {
-    const rest = (meta.watchedBy ?? []).filter((w) => w !== watcher);
-    if (on) meta.watchedBy = [...rest, watcher];
-    else if (rest.length) meta.watchedBy = rest;
-    else delete meta.watchedBy;
+    dropWatchers(meta, [watcher]);
+    if (on) meta.watchedBy = [...(meta.watchedBy ?? []), watcher];
   });
 }
 
@@ -51,20 +40,29 @@ export async function unwatch(id: string) {
 }
 
 /**
- * A session archived while it ran (session_archive) goes once its run ends,
+ * A session archived while it ran (session_archive) goes once its work ends,
  * after its notes, so its parent still hears the last reply. A run that fails
  * or asks keeps it open: the user has something to read there.
  */
-export async function archiveIfAsked(id: ConversationId) {
-  const asked = await editSession(id, (meta) => {
+export async function archiveIfAsked(id: string) {
+  const conversation = Number(id) as ConversationId;
+  const s = await summarize(conversation);
+  // A queued prompt started the next run, whose end comes here again.
+  if (!s || isBusy(s.status)) return;
+  const asked = await editSession(conversation, (meta) => {
     const was = meta.archiveAfterRun && { ...meta.archiveAfterRun };
     delete meta.archiveAfterRun;
     return was;
   });
-  if (!asked) return;
-  const s = await readSession(String(id));
-  if (s.status === 'error' || s.status === 'waiting') return;
-  await archiveWithWorktree(String(id), asked.worktree);
+  if (!asked || s.status === 'error' || s.status === 'waiting') return;
+  await archiveWithWorktree(id, asked.worktree);
+}
+
+function outcome({ status, waits, answer }: RunEnd) {
+  if (status === 'error') return 'stopped with an error. ';
+  if (status === 'waiting')
+    return `is waiting for the user:\n${waits.map((w) => `- ${w}`).join('\n')}\n\n`;
+  return answer ? 'finished its turn. ' : 'was stopped before it finished. ';
 }
 
 /**
@@ -72,33 +70,25 @@ export async function archiveIfAsked(id: ConversationId) {
  * nothing further up. A parent that can't settle a question or failure
  * passes it up in its own reply, which its parent hears.
  */
-async function runEnded(id: ConversationId) {
-  const s = await readSession(String(id)).catch(() => undefined);
+export async function reportRunEnd(end: RunEnd) {
+  const { id, status, reply } = end;
+  const s = await summarize(Number(id) as ConversationId);
   // Archived: done with, so it doesn't report.
   if (!s || s.archivedAt) return;
   const listeners = new Set(s.watchedBy);
   if (s.parent) listeners.add(s.parent);
-  listeners.delete(String(id));
+  listeners.delete(id);
   if (!listeners.size) return;
-  let what = `finished its turn. Its last reply:\n\n${s.reply || '(none)'}`;
-  if (s.status === 'error')
-    what = `stopped with an error. Its last reply:\n\n${s.reply || '(none)'}`;
-  if (s.status === 'waiting')
-    what = `is waiting for the user:\n${s.waits.map((w) => `- ${w}`).join('\n') || s.reply}`;
+  const what = `${outcome(end)}Its last reply:\n\n${reply || '(none)'}`;
   // Its parent may itself be a child session, so the question climbs one
   // step at a time instead of every session above hearing it.
   const passUp =
-    s.status === 'error' || s.status === 'waiting'
+    status === 'error' || status === 'waiting'
       ? '\n\nSettle it only if what you were told covers it. Otherwise say it in your reply, so it reaches the session that leads you, or the user.'
       : '';
   // A parent learns what the user told its child session along with the
   // reply, so writing to a child session costs the parent no run of its own.
-  const words =
-    (await lastSender(String(id))) === 'user'
-      ? (await recentMessages(String(id), 2)).findLast(
-          (m) => m.from === 'prompt',
-        )?.text
-      : undefined;
+  const words = await userWords(end);
   for (const w of listeners) {
     // A session with no parent is the user's, to be left alone, so the
     // watcher must know which.
@@ -125,8 +115,7 @@ export async function detach(id: string) {
   const parent = await editSession(conversation.id, (meta) => {
     const was = parentOf(meta);
     if (!was) return undefined;
-    meta.parent = null;
-    meta.handoffs = [...(meta.handoffs ?? []), { at: Date.now(), to: 'you' }];
+    leaveParent(meta);
     return was;
   });
   if (!parent) return;

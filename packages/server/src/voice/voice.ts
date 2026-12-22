@@ -180,10 +180,13 @@ export async function startCall(sessionId: string, sdp: string) {
       );
     }
     if (request === prompt.CANCEL) {
-      await session.abort();
+      const dropped = (await session.stop()).map((p) => p.prompt);
       return result(
         delegation,
-        prompt.finalMessage('I stopped the current work.', []),
+        prompt.finalMessage(
+          `I stopped the current work.${dropped.length ? ` Your queued prompts were dropped: ${dropped.join('; ')}` : ''}`,
+          [],
+        ),
       );
     }
     const images = takePhotos();

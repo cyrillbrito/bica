@@ -46,7 +46,7 @@ The other packages:
 
 Code in the client and the server is grouped by feature, with the same folder name on both sides, such as `packages/client/src/terminals` and `packages/server/src/terminals`. A feature gets a folder on a side once it has two files there. A single file joins the feature it builds on, such as housekeeping in `packages/server/src/sessions`.
 
-- `sessions/`: the transcript, the composer, prompts and the queue, notes, archive, and housekeeping ([sessions.md](./sessions.md)).
+- `sessions/`: the transcript, the composer, prompts and the queue, run ends, forks, archive, and housekeeping ([sessions.md](./sessions.md)). Every feature builds on it, and it knows none of them.
 - `orchestration/`: the session tools, parents and child sessions, Detach, watching, and the notes when a run ends ([orchestration.md](./orchestration.md)).
 - `agents/` (server): Coding, the shared prompt sections, the registry of every agent, and `extensions.ts`, which installs the extensions into Pi Durable's registry at startup ([agents.md](./agents.md), [system-prompt.md](./system-prompt.md)). `tools/` holds the general tools, and `harness.ts` opens Pi Durable ([tools.md](./tools.md)).
 - `models/`: models, keys, sign-ins, and plan accounts ([models.md](./models.md)). What Bica knows about particular providers sits in `known-providers.ts`.
@@ -64,22 +64,24 @@ Code in the client and the server is grouped by feature, with the same folder na
 Rules for placing code:
 
 - A file goes to the feature that owns it, not the one that uses it first.
-- Features import each other directly by relative path, with no `index.ts` and no layering. Lint fails on import cycles.
+- Features import each other directly by relative path, with no `index.ts`. Lint fails on import cycles.
 - Pieces every feature touches stay in one place each: `packages/shared/src/protocol.ts`, the table of calls in `packages/server/src/socket.ts`, the sidebar in `packages/client/src/app/sidebar/`, and ⌘K in `packages/client/src/app/palette/`.
 - In a client feature folder, components are `PascalCase.tsx` and stores and helpers `kebab-case.ts`. The file named after the feature, such as `sessions/sessions.ts`, holds its state and requests.
 - Only `routes/` and `App.tsx` import `app/`.
-- Nothing in `sessions/` imports `orchestration/`, since the session tools start sessions. `serve.ts` installs the tools through `agents/extensions.ts`, and sessions find them by name in Pi Durable's registry.
+- On the server, `sessions/` imports no feature, so a change to one can't break sending a prompt. It uses only general parts: the harness, storage, models, telemetry, and the function that saves a form's secret. Lint holds the list.
+- A feature that has a part in what sessions do hands them a function when Bica starts. `serve.ts` says what follows a run's end and an archive, such as closing the terminals a session led. `agents/extensions.ts` installs the tools and gives the text that prompts keep as copies until a compaction, such as the connected apps.
 
-Some folders aren't features. In the client, `app/` is the frame around pages, `ui/` the DOM helpers that know no feature, `socket/` the browser end of the socket, `fixtures/` the test data, and `routes/` one file per URL. On the server, `serve.ts` is the HTTP server and starts the background work, `socket.ts` routes each call to its feature, and `testing/` starts a real Bica for the tests.
+Some folders aren't features. In the client, `app/` is the frame around pages, `ui/` what the component library can't hold because it keeps app state, `socket/` the browser end of the socket, `fixtures/` the test data, and `routes/` one file per URL. On the server, `serve.ts` is the HTTP server and starts the background work, `socket.ts` routes each call to its feature, `create-session.ts` starts a session from a project, a worktree, and an agent, and `testing/` starts a real Bica for the tests.
 
 In development, `bun run dev` runs Vite on 3142, which forwards the socket and HTTP routes to the server one port up. `bun run start` and the `bica` binary are one server that also serves the built app ([running.md](./running.md)). The server doesn't hot-reload: it runs as it started until Bica restarts.
 
 ## How a prompt travels
 
 1. You send from the composer, and the browser sends a request with a fresh id.
-2. The server hands the prompt to the session, which queues it if a run is going.
+2. The server hands it to the session through `send` in `sessions/prompts.ts`, the one way in for notes, messages, and answers too. The sender is stored with it, and it queues if a run is going.
 3. The harness runs the agent in the workspace and saves every turn and tool call to SQLite.
 4. Each save produces a small list of changes, which the server forwards to every tab watching that session.
+5. When the run ends, `sessions/runs.ts` tells whoever listens. `serve.ts` lists what happens then, in order: a scheduled run with nothing new is archived, its parent and watchers get a note, and a session told to archive goes.
 
 A restart resumes unfinished runs, and a dropped phone reconnects to fresh data. See [realtime-communication.md](./realtime-communication.md).
 

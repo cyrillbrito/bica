@@ -7,9 +7,10 @@ import { isBusy } from '@bica/shared/status';
 import type { BotEdit, BotFiles, ModelChoice } from '@bica/shared/protocol';
 import { context, getHarness } from '../harness';
 import { agentChoice } from '../agents/choice';
-import { getAgent, selection } from '../agents/registry';
+import { getAgent } from '../agents/registry';
+import { startEmpty } from '../create-session';
 import { refreshProjects } from '../projects/projects';
-import { SessionDoc } from '../sessions/session-doc';
+import { deleteSchedules } from '../schedules/schedules';
 import { archive } from '../sessions/meta';
 import { stop } from '../sessions/prompts';
 import { allTerminals, removeTerminal } from '../terminals/terminals';
@@ -156,10 +157,7 @@ async function follow(bot: StoredBot, before: StoredBot) {
     await editSession(conversation.id, (meta) => {
       meta.title = bot.name;
       // Another home holds other memory files.
-      if (moved) {
-        delete meta.memory;
-        delete meta.projects;
-      }
+      if (moved) meta.copiesStale = true;
     });
   await sessions.refresh();
 }
@@ -193,28 +191,11 @@ export async function openBot(id: string) {
   if (open) return open.id;
   const home = homeOf(bot);
   await mkdir(home, { recursive: true });
-  const extensions = selection(getAgent('bot'));
-  const conversation = await (
-    await getHarness()
-  ).createConversation(
-    {
-      ownership: { kind: 'ownerless' },
-      agent: {
-        ...(await agentChoice(getAgent('bot'), await lastChoice(id))),
-        cwd: home,
-        ...(extensions && { extensions }),
-      },
-      init: async (tx, id) => {
-        const doc = await tx.doc(SessionDoc, id);
-        doc.title = bot.name;
-        doc.createdAt = Date.now();
-        doc.seenEntry = 0;
-        doc.profile = 'bot';
-        doc.bot = bot.id;
-      },
-    },
-    context,
-  );
+  const choice = await agentChoice(getAgent('bot'), await lastChoice(id));
+  const conversation = await startEmpty('bot', choice, home, {
+    title: bot.name,
+    bot: id,
+  });
   track('session_create', {
     agent: 'bot',
     session: conversation.id,
@@ -233,18 +214,23 @@ export async function readBotFiles(id: string) {
 
 /**
  * Archives the bot's session and every open session in its workspace, which
- * would lose their project, with their terminals. The sessions they lead in
- * projects become the user's. The home stays: its memory is the user's data.
+ * would lose their project, with their terminals and schedules. The sessions
+ * they lead in projects become the user's. The home stays: its memory is the
+ * user's data.
  */
 export async function deleteBot(id: string) {
   stored(id);
   const all = await listSessions();
-  const gone = all.filter(
-    (s) => !s.archivedAt && (s.bot === id || s.projectId === id),
+  const its = all.filter((s) => s.bot === id || s.projectId === id);
+  const gone = its.filter((s) => !s.archivedAt);
+  // One that fired would bring an archived session back.
+  await deleteSchedules(
+    ({ session, start }) =>
+      start?.projectId === id || its.some((s) => s.id === session),
   );
   // Archived before stopping: an archived session's run end sends no note,
   // so a stopped child wakes nobody.
-  for (const s of gone) await archive(s.id, true);
+  await archive(gone.map((s) => s.id));
   for (const s of gone.filter((s) => isBusy(s.status))) await stop(s.id);
   await Promise.all(
     allTerminals()

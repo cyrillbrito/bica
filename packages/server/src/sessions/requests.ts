@@ -1,5 +1,9 @@
 import type { JsonValue } from '@earendil-works/chord/json';
-import { LiveDoc, type ConversationId } from '@earendil-works/pi-durable';
+import {
+  InboxDoc,
+  LiveDoc,
+  type ConversationId,
+} from '@earendil-works/pi-durable';
 import type { ToolResultMessage } from '@earendil-works/pi-ai';
 
 import {
@@ -9,14 +13,15 @@ import {
   answerText,
   questionsOf,
   requestOf,
+  type Answer,
   type Question,
   type RequestDetails,
 } from '@bica/shared/requests';
 import { openRequests } from '@bica/shared/transcript';
 import { context, getHarness } from '../harness';
 import { saveSecret } from '../secrets/secrets';
-import { FormsDoc } from '../tools/ask';
-import { submit } from './prompts';
+import { send } from './prompts';
+import { FormsDoc } from './session-doc';
 import { getConversation } from './store';
 
 /*
@@ -86,10 +91,7 @@ export function answerRequest(
       details: (open.result.details ?? null) as JsonValue,
       value,
     });
-    await submit(session, text, [], crypto.randomUUID(), 'user', 'followUp', {
-      kind: AnswerEntry.kind,
-      data: { call, value, label },
-    });
+    await send(session, { from: 'user', text, answer: { call, value, label } });
   });
 }
 
@@ -99,18 +101,11 @@ export function dismissRequest(session: string, call: string) {
     const conversation = await getConversation(session);
     const form = await postedForm(conversation.id, call);
     if (!form) throw new Error('That is no longer open');
-    await submit(
-      session,
-      `I dismissed your form ${formName(form)} without answering it.`,
-      [],
-      crypto.randomUUID(),
-      'user',
-      'followUp',
-      {
-        kind: AnswerEntry.kind,
-        data: { call, value: DISMISSED, label: 'Dismissed' },
-      },
-    );
+    await send(session, {
+      from: 'user',
+      text: `I dismissed your form ${formName(form)} without answering it.`,
+      answer: { call, value: DISMISSED, label: 'Dismissed' },
+    });
     await closeForm(conversation.id, call);
   });
 }
@@ -147,15 +142,11 @@ async function answerForm(
   const note = saved.length
     ? `\n\n${saved.map((n) => `$${n}`).join(', ')} ${saved.length === 1 ? 'is' : 'are'} set in your bash commands. You never see the value.`
     : '';
-  await submit(
-    session,
-    `${intro}${label}${note}`,
-    [],
-    crypto.randomUUID(),
-    'user',
-    'followUp',
-    { kind: AnswerEntry.kind, data: { call, value: '', label } },
-  );
+  await send(session, {
+    from: 'user',
+    text: `${intro}${label}${note}`,
+    answer: { call, value: '', label },
+  });
 }
 
 const MAX_ANSWER = 20_000;
@@ -192,8 +183,19 @@ async function closeForm(id: ConversationId, call: string) {
 /** The call and result of a request the session still waits on. */
 async function openCall(session: string, call: string) {
   const conversation = await getConversation(session);
+  const harness = await getHarness();
+  // An answer held back by Stop: another would run an approved call twice.
+  const inbox = await harness.snapshot(InboxDoc, conversation.id, context);
+  const queued = inbox?.items.some(
+    ({ entry }) =>
+      entry?.kind === AnswerEntry.kind && (entry.data as Answer).call === call,
+  );
+  if (queued)
+    throw new Error(
+      'You answered that. The agent reads it with your next prompt',
+    );
   const [live, page] = await Promise.all([
-    (await getHarness()).snapshot(LiveDoc, conversation.id, context),
+    harness.snapshot(LiveDoc, conversation.id, context),
     // Newest first; an open request is among the last entries.
     conversation.entries({}, 50, undefined, context),
   ]);

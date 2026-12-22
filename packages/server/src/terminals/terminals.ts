@@ -11,7 +11,9 @@ import { getProject, listProjects } from '../projects/projects';
 import { jsonFile } from '../storage';
 import { track } from '../telemetry/telemetry';
 import {
+  CLOSE_MS,
   REX_MISSING,
+  closeBlock,
   onRexEvent,
   onRexState,
   openStream,
@@ -306,14 +308,15 @@ type Proc = { name: string } | null | undefined;
 
 /**
  * Whether a command runs: the foreground process is something other than
- * the shell. On macOS a login shell runs under `login`, which doesn't count.
+ * the shell. On macOS a login shell runs under `login`, which doesn't count,
+ * nor does Rex's own process, there for a moment before the shell.
  * Rex looks about once a second, so a command shorter than that may never
  * show as running.
  */
 function busyOf(foreground: Proc, ancestors: Proc[] | undefined) {
   if (!foreground) return null;
   const chain = [foreground, ...(ancestors ?? [])];
-  if (chain.at(-1)?.name === 'login') chain.pop();
+  if (['login', 'rex'].includes(chain.at(-1)?.name ?? '')) chain.pop();
   if (!chain.length) return null;
   return !(chain.length === 1 && SHELLS.has(foreground.name.replace(/^-/, '')));
 }
@@ -632,13 +635,11 @@ export async function rexSessionFor(cwd: string) {
 export async function closeRexSessions(cwd: string) {
   // Closed on purpose: no note says their commands ended.
   for (const t of terminals.values()) if (t.cwd === cwd) t.done.clear();
-  await Promise.all(
-    [...attached]
-      .filter(([, path]) => path === cwd)
-      .map(([session]) =>
-        rexCall('session.destroy', { session_id: session }).catch(() => {}),
-      ),
-  );
+  const destroyed = [...attached]
+    .filter(([, path]) => path === cwd)
+    .map(([session]) => rexCall('session.destroy', { session_id: session }));
+  // As closeBlock, it answers once every shell has exited.
+  await Promise.race([Promise.allSettled(destroyed), Bun.sleep(CLOSE_MS)]);
 }
 
 function shellName() {
@@ -800,15 +801,21 @@ export async function removeTerminal(id: string) {
   if (!t) return;
   // Closed on purpose: no note says its command ended.
   t.done.clear();
-  await rexCall('block.close', {
-    session_id: t.session,
-    block_id: t.block,
-  }).catch(() => {});
+  await closeBlock(t.session, t.block);
   drop(t);
   await facts.update((d) => {
     delete d[t.block];
   });
   announce();
+}
+
+/** Closes the terminals that archived sessions led. */
+export async function closeTerminalsLedBy(sessions: string[]) {
+  await Promise.all(
+    list()
+      .filter((t) => t.parent && sessions.includes(t.parent))
+      .map((t) => removeTerminal(t.id)),
+  );
 }
 
 /** Takes it from its session for good: archiving that session leaves it open. */

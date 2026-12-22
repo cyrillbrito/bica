@@ -17,7 +17,7 @@ A side panel tab on a session's page. The fast model read the prompts, replies, 
 
 It was removed because nobody used it:
 
-- It repeated what was already there. Replies already open with the outcome ([system-prompt.md](../system-prompt.md)), the Git tab shows changed files, and the file list missed changes made through bash.
+- It repeated what was already there. Replies already open with the outcome ([system-prompt.md](../system-prompt.md)), the Changes tab shows changed files, and the file list missed changes made through bash.
 - It was in the wrong place. With many sessions running, the question is what each one is doing, asked from the sidebar, not from a tab inside one session.
 - Its guesses at what comes next were often wrong, and it called the fast model on every status change for a view nobody opened.
 - Claude Desktop's plan box, recap box, and session rail drew the same kind of complaints: plans that never advanced, recaps that replaced the answer, and a rail that took too much width.

@@ -37,7 +37,7 @@ A terminal counts as running a command while the shell's foreground process isn'
 Agents get four tools, shaped after Codex's and Claude Code's background shells:
 
 - `terminal_start` opens a shell, maybe with a first command. Starting the same name again replaces it, so a restarted dev server leaves no dead terminal.
-- `terminal_read` returns the latest output and whether a command runs. It can wait first, so agents wait for builds here, not with `sleep`. The wait ends early when the command ends, a given text appears, or a message arrives.
+- `terminal_read` returns the latest output and whether a command runs. It can wait first, so agents wait for builds here, not with `sleep`. The wait ends early when the command ends, a given text appears, or a message is waiting.
 - `terminal_send` types into it, optionally pressing Ctrl-C first.
 - `terminal_stop` closes it.
 

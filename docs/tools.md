@@ -5,7 +5,7 @@ The agent works through tools. Every call carries a short summary of what it is 
 - Read, write, edit, and bash work in the session's workspace. Read also shows images to the model. Any image a tool returns is shrunk to fit the model's limits. Artifacts are made with write and edit ([artifacts.md](./artifacts.md)).
 - Web search and fetch go through Exa, once its key is set ([models.md](./models.md#providers)). Both take a list and run it in one call. Fetch caps the page text it returns, split between its URLs, and one failed page doesn't fail the others. A YouTube link returns the video's transcript, which Exa sometimes translates to English.
 - Terminal tools share the workspace's terminals with you ([terminals.md](./terminals.md)).
-- The session tools start, read, message, stop, and watch other sessions ([orchestration.md](./orchestration.md#the-session-tools)).
+- The session tools start, read, message, stop, archive, and watch other sessions ([orchestration.md](./orchestration.md#the-session-tools)).
 - `schedule` saves a prompt that fires later, once or on a repeat ([schedules.md](./schedules.md)).
 - Composio's tools reach your connected apps, mostly from code mode. Calls that change something wait for your approval ([connectors.md](./connectors.md)).
 - MCP tools come from the servers you enable in Settings. They run only through code mode, without approval cards ([mcp.md](./mcp.md)).
@@ -23,9 +23,8 @@ Code mode, the `codemode` tool, runs a short JavaScript script that calls the ot
 
 `ask` puts a form to you: one to eight questions, each a choice among options, free text, or a [secret](./requests.md#secrets). Its description tells the agent to align with you before building anything that isn't small and clear, mostly with choices that put its own pick first. It is a [request](./requests.md), so it can be answered hours later from another device.
 
-- By default the form is posted: it stays open on its card while the agent carries on, and your answers reach it later as a prompt. With `wait`, the agent's turn ends instead, and typing in the composer answers too. See [Posted and waiting](./requests.md#posted-and-waiting).
+- By default the form is posted: it stays open on its card while the agent carries on, and your answers reach it later as a prompt. With `wait`, the run ends instead, and typing in the composer answers too. See [Posted and waiting](./requests.md#posted-and-waiting).
 - Number keys pick options in the newest open form, and ⌘↵ sends it.
-- Once answered, the card folds into one row.
 
 ## Sources
 
