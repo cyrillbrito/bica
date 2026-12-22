@@ -25,7 +25,11 @@ import {
   requestOf,
   type Answer,
   type ApprovalRequest,
+  type PostedForms,
+  type Question,
 } from './requests';
+
+export type { Question } from './requests';
 
 // `key` stays the same while a row updates, so its DOM (and open state) survives.
 export type Message = { key: string } & (
@@ -154,18 +158,18 @@ export function isTurn(entry: EntryRecord) {
   return !VoiceEntry.is(entry) && !PruneEntry.is(entry);
 }
 
-/** What a request card shows: the agent's questions, or calls to approve. */
+/**
+ * What a request card shows: the agent's form, or calls to approve. A
+ * posted form stays open until answered on its card or dismissed.
+ */
 export type UserRequest =
-  | { kind: 'question'; questions: Question[] }
+  | {
+      kind: 'question';
+      questions: Question[];
+      title?: string;
+      posted?: boolean;
+    }
   | ApprovalRequest;
-
-/** One question of the `ask` tool (packages/server/src/tools/ask.ts). */
-export interface Question {
-  question: string;
-  header: string;
-  options: { label: string; description?: string }[];
-  multiSelect?: boolean;
-}
 
 /** Thinking and tool calls with no prose between them: one compact list. */
 export interface Activity {
@@ -212,7 +216,8 @@ export function toMessages(
     for (const m of entry.model ?? [])
       if (m.role === 'toolResult') results.set(m.toolCallId, m);
   const slots = new Map(live?.tools?.map((s) => [s.callId, s]));
-  const waitingOn = openRequests(live, view.entries);
+  const forms = formsOf(view);
+  const waitingOn = openRequests(live, view.entries, forms);
 
   const toolCall = (block: PiToolCall): ToolCall => {
     const result = results.get(block.id);
@@ -244,11 +249,18 @@ export function toMessages(
     };
   };
 
-  // The questions' arguments stream in; other requests come with the result.
   const userRequest = (block: PiToolCall): UserRequest | undefined => {
-    if (block.name === ASK)
-      return { kind: 'question', questions: questionsOf(block.arguments) };
     const result = results.get(block.id);
+    // A form becomes a card once its call is done, so it shows whole and
+    // open instead of growing field by field as its arguments stream in.
+    // One the tool turned down stays a failed call.
+    if (block.name === ASK && result && !result.isError)
+      return defined({
+        kind: 'question' as const,
+        questions: questionsOf(block.arguments),
+        title: str(block.arguments.title),
+        posted: !!forms?.[block.id] || undefined,
+      });
     const request = result && requestOf(result);
     return request === 'question' ? undefined : request;
   };
@@ -354,7 +366,8 @@ export function toMessages(
       const request =
         block.type === 'toolCall' ? userRequest(block) : undefined;
       if (request && block.type === 'toolCall') {
-        if (request.kind === 'question') asking = block.id;
+        // A posted form takes answers only on its card.
+        if (request.kind === 'question' && !request.posted) asking = block.id;
         messages.push({
           key: block.id,
           kind: 'request',
@@ -545,11 +558,29 @@ function questionsOf(args: Record<string, unknown>): Question[] {
   return list.map((q: Partial<Question> | undefined) => ({
     question: typeof q?.question === 'string' ? q.question : '',
     header: typeof q?.header === 'string' ? q.header : '',
+    type: FIELD_TYPES.includes(q?.type as never) ? q!.type : undefined,
     options: (Array.isArray(q?.options) ? q.options : []).filter(
       (o) => typeof o?.label === 'string',
     ),
     multiSelect: q?.multiSelect === true,
+    multiline: q?.multiline === true,
+    placeholder: str(q?.placeholder) || undefined,
+    name: str(q?.name) || undefined,
   }));
+}
+
+const FIELD_TYPES = ['choice', 'text', 'yesno', 'number', 'secret'];
+
+function str(value: unknown) {
+  return typeof value === 'string' ? value : '';
+}
+
+// JSON has no `undefined`, and the diff of two projections fails on one.
+function defined<T extends object>(value: T): T {
+  const record = value as Record<string, unknown>;
+  for (const key of Object.keys(record))
+    if (record[key] === undefined) delete record[key];
+  return value;
 }
 
 // The server reads Pi's live doc, the browser its projection: both keep these.
@@ -590,25 +621,34 @@ function retryable(failure: RunFailure | undefined) {
 }
 
 /**
- * The calls whose requests wait on you: made since your last prompt or
- * answer, while no run works. A note or another session's message runs the
- * agent but leaves them open, since only you can answer; a compaction
- * closes them, as the agent no longer reads them.
+ * The calls whose requests wait on you. A posted form waits until you
+ * answer or dismiss it, whatever happens meanwhile. The others were made
+ * since your last prompt or answer, while no run works: a note or another
+ * session's message runs the agent but leaves them open, since only you can
+ * answer, and a compaction closes them, as the agent no longer reads them.
  */
 export function openRequests(
   live: Run | undefined,
   // Oldest first; the newest few are enough.
   entries: readonly EntryRecord[],
+  forms?: PostedForms['forms'],
 ) {
   const open = new Set<string>();
+  for (const [call, form] of Object.entries(forms ?? {}))
+    if (form.open) open.add(call);
   if (live?.run) return open;
   for (const entry of entries.toReversed()) {
     const model = entry.model ?? [];
     if (!SentEntry.is(entry) && model.some((m) => m.role === 'user')) break;
     for (const m of model)
-      if (m.role === 'toolResult' && requestOf(m)) open.add(m.toolCallId);
+      if (m.role === 'toolResult' && requestOf(m) && !forms?.[m.toolCallId])
+        open.add(m.toolCallId);
   }
   return open;
+}
+
+function formsOf(view: ProjectedView) {
+  return view.docs['bica.forms']?.forms;
 }
 
 function textOf(content: readonly { type: string; text?: string }[]) {
@@ -622,10 +662,11 @@ export function statusOf(
   live: Run | undefined,
   // Oldest first; the newest few are enough.
   entries: readonly EntryRecord[],
+  forms?: PostedForms['forms'],
 ): SessionStatus {
   if (live?.run) return live.generation?.retry ? 'retrying' : 'running';
   if (failureText(live?.runFailure)) return 'error';
-  if (openRequests(live, entries).size) return 'waiting';
+  if (openRequests(live, entries, forms).size) return 'waiting';
   const last = entries.findLast(isTurn)?.model?.at(-1);
   return last?.role === 'assistant' && last.stopReason === 'error'
     ? 'error'
@@ -633,7 +674,7 @@ export function statusOf(
 }
 
 export function viewStatus(view: ProjectedView) {
-  return statusOf(liveOf(view), view.entries);
+  return statusOf(liveOf(view), view.entries, formsOf(view));
 }
 
 function liveOf(view: ProjectedView) {

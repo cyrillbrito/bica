@@ -21,10 +21,10 @@ Code mode, the `codemode` tool, runs a short JavaScript script that calls the ot
 
 ## Asking you
 
-`ask` puts one to four multiple-choice questions to you and ends the run. It is a [request](./requests.md), so it can be answered hours later from another device.
+`ask` puts a form to you: one to eight questions, each a choice among options, free text, yes or no, a number, or a [secret](./requests.md#secrets). It is a [request](./requests.md), so it can be answered hours later from another device.
 
-- Typing in the composer answers too, and number keys pick options.
-- A note or message that comes first doesn't answer. It runs the agent with word that your answer is still to come.
+- By default the form is posted: it stays open on its card while the agent carries on, and your answers reach it later as a prompt. With `wait`, the agent's turn ends instead, and typing in the composer answers too. See [Posted and waiting](./requests.md#posted-and-waiting).
+- Number keys pick options in the newest open form, and ⌘↵ sends it.
 - Once answered, the card folds into one row.
 
 ## Sources

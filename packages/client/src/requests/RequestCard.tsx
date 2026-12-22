@@ -13,6 +13,8 @@ import { CheckIcon, CloseIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
  */
 
 export function RequestTray(props: {
+  // For scrolling to the card, as the open forms strip does.
+  id?: string;
   open: boolean;
   label: string;
   busy?: boolean;
@@ -56,6 +58,7 @@ export function RequestTray(props: {
   return (
     <div
       ref={(el) => (root = el)}
+      id={props.id}
       role="group"
       aria-label={props.label}
       class={[
@@ -87,7 +90,9 @@ export function RequestHeader(props: {
       ]}
     >
       {props.icon}
-      <span class={['font-medium', !props.danger && 'text-fg']}>
+      <span
+        class={['min-w-0 truncate font-medium', !props.danger && 'text-fg']}
+      >
         {props.title}
       </span>
       {props.children}

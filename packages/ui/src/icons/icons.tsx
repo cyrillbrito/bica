@@ -46,6 +46,8 @@ import Image from 'lucide/dist/esm/icons/image.mjs';
 import Info from 'lucide/dist/esm/icons/info.mjs';
 import Keyboard from 'lucide/dist/esm/icons/keyboard.mjs';
 import KeyRound from 'lucide/dist/esm/icons/key-round.mjs';
+import LockKeyhole from 'lucide/dist/esm/icons/lock-keyhole.mjs';
+import ClipboardList from 'lucide/dist/esm/icons/clipboard-list.mjs';
 import Palette from 'lucide/dist/esm/icons/palette.mjs';
 import Cpu from 'lucide/dist/esm/icons/cpu.mjs';
 import Plug from 'lucide/dist/esm/icons/plug.mjs';
@@ -255,6 +257,8 @@ export const PouringIcon = icon([
 ] as IconNode);
 export const QueueIcon = icon(ListPlus);
 export const QuestionIcon = icon(MessageCircleQuestion);
+export const FormIcon = icon(ClipboardList);
+export const SecretIcon = icon(LockKeyhole);
 /** Keeping a file open in the sidebar. */
 export const KeyboardIcon = icon(Keyboard);
 export const ThemeIcon = icon(SunMoon);

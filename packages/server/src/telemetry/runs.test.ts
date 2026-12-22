@@ -58,6 +58,7 @@ test("runs reach PostHog as counts of turns, tools, errors, and repeats, without
   // A run that asks the user waits for them.
   bica.reply(
     call('ask', {
+      wait: true,
       questions: [
         {
           question: 'Which zebra?',

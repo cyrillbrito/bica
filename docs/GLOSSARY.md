@@ -88,9 +88,13 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 
 **Code mode**: The `codemode` tool, which runs a short script that calls the other tools, as in Pi Durable and Cloudflare. _Avoid_: script tool
 
-**Request**: Something a session waits on you for, shown as a card: questions or an approval. Your answer comes back as the next prompt. _Avoid_: prompt, elicitation, interrupt
+**Request**: Something a session waits on you for, shown as a card: a form or an approval. Your answer comes back as a prompt. _Avoid_: prompt, elicitation, interrupt
 
-**Question**: A multiple-choice question an agent puts to you with `ask`, one kind of request. You answer it. _Avoid_: prompt, poll
+**Form**: The card an agent puts to you with `ask`, one kind of request: one or more questions, posted to stay open while the agent carries on, or waiting with its turn ended. _Avoid_: elicitation, survey
+
+**Question**: One field of a form: a choice, text, yes or no, a number, or a secret. You answer it. _Avoid_: prompt, poll
+
+**Secret**: An API key, token, or password you type into a form's secret field. Bica saves it under an environment variable for the agent's commands, and the agent never sees its value. _Avoid_: credential, vault, env var
 
 **Session tools**: The tools that list, start, read, message, stop, and archive other sessions. _Avoid_: subagent tools
 

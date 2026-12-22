@@ -4,12 +4,77 @@ import { entryKind } from './pi-types';
 
 /*
  * Requests: what a session waits on you for, shown as a card in the
- * transcript (docs/requests.md). The tool that makes one ends the run, so
- * nothing holds it in memory: it survives a refresh and a restart. A
- * question's card reads the `ask` call's arguments, the others read
- * `request` in the tool result's details. The answer comes back as the
- * next prompt.
+ * transcript (docs/requests.md). Nothing holds one in memory, so it
+ * survives a refresh and a restart. A form's card reads the `ask` call's
+ * arguments, the others read `request` in the tool result's details. The
+ * answer comes back as a prompt.
  */
+
+/** What a field of a form takes. Absent: `choice`. */
+export type FieldType = 'choice' | 'text' | 'yesno' | 'number' | 'secret';
+
+/** One question of a form (the `ask` tool, packages/server/src/tools/ask.ts). */
+export type Question = {
+  question: string;
+  header: string;
+  type?: FieldType;
+  // A choice's options; the other types have none.
+  options: { label: string; description?: string }[];
+  multiSelect?: boolean;
+  // Text: several lines.
+  multiline?: boolean;
+  placeholder?: string;
+  // A secret: the environment variable it is saved as, such as STRIPE_API_KEY.
+  name?: string;
+};
+
+/**
+ * A form `ask` posted without waiting: it stays open, through runs, notes,
+ * and prompts, until you answer it on its card or dismiss it. Forms asked
+ * with `wait`, and the ones from before posting, aren't here.
+ */
+export type PostedForm = {
+  at: number;
+  open: boolean;
+  title?: string;
+  questions: Question[];
+};
+
+/** The `bica.forms` document: a session's posted forms, by `ask` call. */
+export type PostedForms = { forms: Record<string, PostedForm> };
+export const FORMS_DOC = 'bica.forms';
+
+export const SKIPPED = '(skipped)';
+
+/**
+ * The text a form's answers become, one per question: alone for a single
+ * question, else one `header: answer` line each.
+ */
+export function answerText(questions: Question[], answers: string[]) {
+  const answer = (i: number) => answers[i]?.trim() || SKIPPED;
+  if (questions.length === 1) return answer(0);
+  return questions
+    .map((q, i) => `${q.header || q.question}: ${answer(i)}`)
+    .join('\n');
+}
+
+/**
+ * Each question's answer, read back from answerText's lines. Undefined for
+ * a prompt typed in the composer that doesn't follow them, shown whole.
+ */
+export function answersOf(questions: Question[], text: string | undefined) {
+  if (text === undefined) return undefined;
+  if (questions.length === 1) return [text];
+  const labels = questions.map((q) => `${q.header || q.question}: `);
+  const answers: string[] = [];
+  for (const line of text.split('\n')) {
+    const next = labels[answers.length];
+    if (next && line.startsWith(next)) answers.push(line.slice(next.length));
+    else if (answers.length) answers[answers.length - 1] += `\n${line}`;
+    else return undefined;
+  }
+  return answers.length === questions.length ? answers : undefined;
+}
 
 /** One call to a connected app on an approval card. */
 export interface ApprovalItem {
@@ -47,9 +112,11 @@ export type RequestDetails = ApprovalRequest;
 
 /**
  * An answer given on a card rather than typed. The model reads the prompt's
- * text; the transcript folds this into the card it answers.
+ * text; the transcript folds this into the card it answers. A form's
+ * `value` is `dismissed` when you closed it without answering, else empty.
  */
 export type Answer = { call: string; value: string; label: string };
+export const DISMISSED = 'dismissed';
 export const AnswerEntry = entryKind<Answer>('bica.answer');
 
 // Kept in step with packages/server/src/tools/ask.ts, which the browser can't import.

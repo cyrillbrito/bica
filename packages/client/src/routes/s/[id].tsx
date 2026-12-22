@@ -33,6 +33,7 @@ import { openBotDialog } from '../../bots/BotDialog';
 import WatchingStrip from '../../bots/WatchingStrip';
 import { toast } from '@bica/ui/toast/Toast';
 import StuckStrip from '../../sessions/StuckStrip';
+import OpenForms from '../../requests/OpenForms';
 import Queue from '../../sessions/Queue';
 import StatusDot from '../../sessions/StatusDot';
 import AgentBadge from '../../sessions/AgentBadge';
@@ -473,10 +474,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                         <MessageRow
                           message={m()}
                           onFork={bot() ? undefined : forkAt}
-                          onAnswer={(text) => {
-                            stick.follow();
-                            return sendPrompt(props.params.id!, text, []);
-                          }}
+                          onAnswered={() => stick.follow()}
                           forkedFrom={forkedFrom()}
                           cwd={summary()?.cwd ?? undefined}
                         />
@@ -543,6 +541,10 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                               onStop={() => unwatchSession(props.params.id!)}
                             />
                           </Show>
+                          <OpenForms
+                            session={props.params.id!}
+                            forms={v().docs['bica.forms']?.forms}
+                          />
                           <ContextNag
                             id={props.params.id!}
                             usage={usage()!}

@@ -16,6 +16,7 @@ import { isBusy } from '@bica/shared/status';
 import { isTurn, statusOf } from '@bica/shared/transcript';
 import { context, getHarness } from '../harness';
 import { live } from '../live';
+import { FormsDoc } from '../tools/ask';
 import {
   SessionDoc,
   type SessionMeta,
@@ -138,16 +139,17 @@ export async function summarize(
   if (subagents.has(id)) return undefined;
   const harness = await getHarness();
   if (!(await harness.conversation(id, context))) return undefined;
-  const [meta, live, agent, recent, usage] = await Promise.all([
+  const [meta, live, agent, recent, usage, forms] = await Promise.all([
     sessionMeta(id),
     harness.snapshot(LiveDoc, id, context),
     harness.snapshot(AgentDoc, id, context),
     newestEntries(id),
     harness.snapshot(UsageDoc, id, context),
+    harness.snapshot(FormsDoc, id, context),
   ]);
   const newest = recent.findLast(isTurn);
   const createdAt = meta?.createdAt ?? 0;
-  let status = statusOf(live, recent);
+  let status = statusOf(live, recent, forms?.forms);
   const stuck = isStuck(id);
   // Its run would look busy for good.
   if (stuck && isBusy(status)) status = 'error';

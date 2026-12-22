@@ -74,7 +74,7 @@ import {
   setKey,
   watchConnectors,
 } from './connectors/apps';
-import { answerRequest } from './sessions/requests';
+import { answerRequest, dismissRequest } from './sessions/requests';
 import {
   addPhotos,
   heardMic,
@@ -228,8 +228,12 @@ const calls: Handlers = {
   'connector.toolkits': async ({ search }) => searchToolkits(search),
   'connector.connect': async ({ toolkit }) => connectApp(toolkit),
   'connector.disconnect': async ({ id }) => disconnectApp(id),
-  'request.answer': async ({ session, call, value }) => {
-    await answerRequest(session, call, value);
+  'request.answer': async ({ session, call, value, secrets }) => {
+    await answerRequest(session, call, value, secrets);
+    return null;
+  },
+  'request.dismiss': async ({ session, call }) => {
+    await dismissRequest(session, call);
     return null;
   },
   'git.stage': async (args) => stage(ref(args), args.paths, args.repo),

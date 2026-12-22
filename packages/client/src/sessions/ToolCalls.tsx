@@ -29,6 +29,7 @@ import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 import { CodeBlock } from '@bica/ui/code-block/CodeBlock';
 import {
   CodeIcon,
+  FormIcon,
   DrawnCheckIcon,
   FileEditIcon,
   FileReadIcon,
@@ -255,6 +256,7 @@ const ICONS: Record<string, () => JSX.Element> = {
   start_session: SessionIcon,
   session_start: SessionIcon,
   codemode: CodeIcon,
+  ask: FormIcon,
 };
 
 /** The icon for a tool, for rows and the group's stack. */

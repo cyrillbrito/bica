@@ -14,6 +14,7 @@ import {
   type ProjectedView,
 } from '@bica/shared/projection';
 import { PruneEntry } from '@bica/shared/prune';
+import type { PostedForm } from '@bica/shared/requests';
 import { VoiceEntry } from '@bica/shared/transcript';
 import type {
   ModelCatalog,
@@ -37,6 +38,8 @@ export type Block =
       details?: Json;
       // In a live answer: the call has returned, `ms` after it started.
       done?: boolean;
+      // An `ask` that posted its form, still open (packages/shared/src/requests.ts).
+      posted?: boolean;
     };
 
 /** One entry, or one answer with its tool results. */
@@ -166,6 +169,7 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
       0,
     );
 
+  const forms: Record<string, PostedForm> = {};
   entry('pi.system', [SYSTEM]);
   for (const turn of turns) {
     at += 20_000;
@@ -210,6 +214,13 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
       ]);
       turn.agent.forEach((b, i) => {
         if (!('tool' in b)) return;
+        if (b.posted)
+          forms[ids[i]!] = {
+            at,
+            open: true,
+            title: b.args.title as string | undefined,
+            questions: b.args.questions as PostedForm['questions'],
+          };
         const ms = b.ms ?? 400;
         entry(
           'pi.tool-result',
@@ -323,6 +334,7 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
         },
         tools: {},
       },
+      ...(Object.keys(forms).length && { 'bica.forms': { forms } }),
     },
   } as unknown as ConversationView;
   return {

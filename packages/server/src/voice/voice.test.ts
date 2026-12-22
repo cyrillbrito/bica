@@ -67,6 +67,7 @@ test('a handoff whose run ends on a question says it waits for the user', async 
   bica.reply(
     fauxAssistantMessage(
       fauxToolCall('ask', {
+        wait: true,
         questions: [
           {
             question: 'Which branch?',

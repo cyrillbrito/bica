@@ -11,7 +11,7 @@ import {
   openRequests,
   type Question,
 } from '@bica/shared/transcript';
-import { ASK } from '../tools/ask';
+import { ASK, FormsDoc } from '../tools/ask';
 import { context, getHarness } from '../harness';
 import { getConversation, listSessions, sessionMeta, summarize } from './store';
 
@@ -31,37 +31,48 @@ export async function readSession(id: string) {
   const { id: conversationId } = await getConversation(id);
   const s = await summarize(conversationId);
   if (!s) throw new Error(`No session ${id}`);
+  // A posted form waits while the session runs too.
   const [reply, waits] = await Promise.all([
     lastReply(conversationId),
-    s.status === 'waiting' ? waitingOn(conversationId) : [],
+    waitingOn(conversationId, s.status === 'waiting'),
   ]);
   return { ...s, reply, waits };
 }
 
 /**
- * Each request the session waits on, in a line: its questions with their
- * options, and its approval cards (docs/requests.md).
+ * Each request the session waits on, in a line: its forms' questions with
+ * their options, and its approval cards (docs/requests.md). Posted forms
+ * always; the rest only while it waits, since a run closes them.
  */
-async function waitingOn(id: ConversationId) {
+async function waitingOn(id: ConversationId, waiting: boolean) {
   const harness = await getHarness();
   const conversation = await harness.conversation(id, context);
-  const [live, page] = await Promise.all([
+  const [live, page, doc] = await Promise.all([
     harness.snapshot(LiveDoc, id, context),
     // Newest first; an open request is among the last entries.
-    conversation?.entries({}, 20, undefined, context),
+    waiting ? conversation?.entries({}, 20, undefined, context) : undefined,
+    harness.snapshot(FormsDoc, id, context),
   ]);
-  const entries = (page?.items ?? []).toReversed();
-  const open = openRequests(live, entries);
   const lines: string[] = [];
+  for (const form of Object.values(doc?.forms ?? {}))
+    if (form.open) {
+      if (form.title) lines.push(`Form: ${form.title}`);
+      lines.push(...form.questions.map(questionLine));
+    }
+  const entries = (page?.items ?? []).toReversed();
+  const open = openRequests(live, entries, doc?.forms);
   for (const m of entries.flatMap((e) => e.model ?? [])) {
     if (m.role === 'assistant')
       for (const b of m.content)
-        if (b.type === 'toolCall' && b.name === ASK && open.has(b.id))
+        if (
+          b.type === 'toolCall' &&
+          b.name === ASK &&
+          open.has(b.id) &&
+          !doc?.forms[b.id]
+        )
           for (const q of (b.arguments as { questions?: Question[] })
             .questions ?? [])
-            lines.push(
-              `Question: ${q.question} (${q.options.map((o) => (o.description ? `${o.label}: ${o.description}` : o.label)).join(' / ')})`,
-            );
+            lines.push(questionLine(q));
     const request =
       m.role === 'toolResult' && open.has(m.toolCallId) && requestOf(m);
     if (request && request !== 'question')
@@ -70,6 +81,13 @@ async function waitingOn(id: ConversationId) {
       );
   }
   return lines;
+}
+
+function questionLine(q: Question) {
+  const options = (q.options ?? []).map((o) =>
+    o.description ? `${o.label}: ${o.description}` : o.label,
+  );
+  return `Question: ${q.question}${options.length ? ` (${options.join(' / ')})` : q.type && q.type !== 'choice' ? ` (${q.type})` : ''}`;
 }
 
 /**

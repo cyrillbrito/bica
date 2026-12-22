@@ -901,11 +901,20 @@ export interface Calls {
   'connector.connect': { args: { toolkit: string }; result: string };
   // Removes a connected app and revokes its access.
   'connector.disconnect': { args: { id: string }; result: null };
-  // Answers a request on its card with one of its choices (docs/requests.md).
+  // Answers a request on its card (docs/requests.md): one of an approval's
+  // choices, or a form's answers as a JSON array of strings, one per
+  // question, with its secret fields' values apart, by variable name.
   'request.answer': {
-    args: { session: string; call: string; value: string };
+    args: {
+      session: string;
+      call: string;
+      value: string;
+      secrets?: Record<string, string>;
+    };
     result: null;
   };
+  // Closes a posted form without answering it; the agent hears so.
+  'request.dismiss': { args: { session: string; call: string }; result: null };
   // Absent paths: everything.
   // repo, on every git call: a submodule's path; absent, the workspace's own
   // repo. Paths are from the workspace; without paths, everything in repo.

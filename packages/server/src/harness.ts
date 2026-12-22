@@ -11,6 +11,7 @@ import { accountsReady, models } from './models/registry';
 import { settings } from './settings';
 import { announceRuns } from './tools/tool-ran';
 import { timeTools } from './tools/tool-time';
+import { blankSecrets } from './secrets/blank-tools';
 import { claimDataDir, dataPath } from './storage';
 import { captureError } from './telemetry/telemetry';
 
@@ -27,7 +28,7 @@ let harness: Promise<Harness> | undefined;
  */
 export function install(all: Iterable<Extension>, byDefault: Extension[]) {
   for (const extension of all)
-    registry.install(announceRuns(timeTools(extension)));
+    registry.install(announceRuns(timeTools(blankSecrets(extension))));
   defaults = byDefault;
 }
 

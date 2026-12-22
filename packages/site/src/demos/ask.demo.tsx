@@ -1,13 +1,19 @@
 import QuestionCard from '@client/sessions/QuestionCard';
 import { mount } from './mount';
 
-// Answers stay on the page: nothing is sent anywhere.
+// Answers stay on the page: nothing is sent anywhere, secrets included.
 export default (host: HTMLElement) =>
   mount(host, () => (
     <div class="max-w-xl">
       <QuestionCard
         open
-        onAnswer={async (text) => console.log('Answer:', text)}
+        posted
+        title="Checkout setup"
+        onAnswer={(answers) => {
+          console.log('Answers:', answers);
+          return Promise.resolve();
+        }}
+        onDismiss={() => Promise.resolve()}
         questions={[
           {
             header: 'Storage',
@@ -22,6 +28,14 @@ export default (host: HTMLElement) =>
                 description: 'One Markdown file per draft in the worktree.',
               },
             ],
+          },
+          {
+            header: 'Stripe key',
+            question: 'Which Stripe test key should checkout use?',
+            type: 'secret',
+            name: 'STRIPE_SECRET_KEY',
+            options: [],
+            placeholder: 'sk_test_…',
           },
         ]}
       />

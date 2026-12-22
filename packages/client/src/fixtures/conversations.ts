@@ -165,6 +165,58 @@ function asking(worst: boolean): Turn[] {
     { user: 'Write the post about the new diff view.' },
     {
       agent: [
+        { say: 'I need a few things to publish it; answer whenever.' },
+        {
+          tool: 'ask',
+          posted: true,
+          args: {
+            title: worst
+              ? 'Publishing to the blog, the newsletter, and the changelog page'
+              : 'Publishing',
+            questions: [
+              {
+                header: 'Slug',
+                question: 'What should the post’s address be?',
+                type: 'text',
+                placeholder: 'new-diff-view',
+              },
+              {
+                header: 'Newsletter',
+                question: 'Send it to the newsletter too?',
+                type: 'yesno',
+              },
+              ...(worst
+                ? [
+                    {
+                      header: 'Notes',
+                      question:
+                        'Anything the release notes must mention, such as known issues or thanks to contributors?',
+                      type: 'text',
+                      multiline: true,
+                    },
+                    {
+                      header: 'Words',
+                      question: 'About how many words?',
+                      type: 'number',
+                    },
+                  ]
+                : []),
+              {
+                header: 'CMS key',
+                question: 'Which API key should publishing use?',
+                type: 'secret',
+                name: worst
+                  ? 'GHOST_ADMIN_API_KEY_FOR_THE_BLOG'
+                  : 'GHOST_ADMIN_KEY',
+              },
+            ],
+          },
+          output: 'Posted to the user.',
+        },
+      ],
+    },
+    {
+      agent: [
         {
           think: 'Two choices the author has to make before I write.',
           ms: 2100,

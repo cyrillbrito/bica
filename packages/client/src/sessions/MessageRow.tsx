@@ -2,7 +2,12 @@ import { For, Match, Show, Switch, useContext } from 'solid-js';
 import Activity from './Activity';
 import QuestionCard from './QuestionCard';
 import ApprovalCard from '../connectors/ApprovalCard';
-import { answerRequest } from '../requests/requests';
+import {
+  answerForm,
+  answerRequest,
+  dismissForm,
+  requestCardId,
+} from '../requests/requests';
 import { SessionId } from './step-detail';
 import ErrorReply from './ErrorReply';
 import Markdown from '../markdown/Markdown';
@@ -29,7 +34,7 @@ import { clockTime } from '@bica/ui/time/time';
 import { formatTokens } from '../ui/format';
 import { contextMenu } from '@bica/ui/context-menu/ContextMenu';
 import type { ApprovalRequest } from '@bica/shared/requests';
-import { type Message, type Question } from '@bica/shared/transcript';
+import { type Message, type UserRequest } from '@bica/shared/transcript';
 import { promptArrived } from './queue-glide';
 import { retrySession } from './sessions';
 
@@ -37,7 +42,8 @@ export default function MessageRow(props: {
   message: Message;
   // Unset: no fork button, as in a bot's session.
   onFork?: (at: number) => void;
-  onAnswer: (text: string) => Promise<unknown>;
+  // A card was answered: the reply is worth following.
+  onAnswered?: () => void;
   // A fork's original, for the divider.
   forkedFrom?: { id: string; title: string };
   // Where relative paths in replies start.
@@ -192,16 +198,31 @@ export default function MessageRow(props: {
               <Match
                 when={
                   row().request.kind === 'question'
-                    ? (row().request as { questions: Question[] })
+                    ? (row().request as Extract<
+                        UserRequest,
+                        { kind: 'question' }
+                      >)
                     : undefined
                 }
               >
                 {(ask) => (
                   <QuestionCard
+                    id={requestCardId(row().key)}
                     questions={ask().questions}
+                    title={ask().title}
+                    posted={ask().posted}
                     open={row().open}
-                    answer={row().answer?.text}
-                    onAnswer={props.onAnswer}
+                    answer={row().answer}
+                    onAnswer={(answers, secrets) => {
+                      props.onAnswered?.();
+                      return answerForm(
+                        session!(),
+                        row().key,
+                        answers,
+                        secrets,
+                      );
+                    }}
+                    onDismiss={() => dismissForm(session!(), row().key)}
                   />
                 )}
               </Match>

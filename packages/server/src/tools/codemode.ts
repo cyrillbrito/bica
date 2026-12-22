@@ -5,8 +5,9 @@ import { mcpNamespaces, prepareMcp } from '../mcp/manager';
 import { getHarness } from '../harness';
 
 // Durable's codemode: scripts call the conversation's tools as nested calls
-// and survive a restart. Only `ask` sets `callers: ['model']`: it ends the
-// run, which a script can't do.
+// and survive a restart. Only `ask` sets `callers: ['model']`: its card is
+// drawn from the model's call, and with `wait` it ends the run, which a
+// script can't do.
 const core = createCodemodeExtension({
   sandbox: new CodemodeSandbox({
     // A runaway script must not grow to wasm32's 4 GiB inside the server process.

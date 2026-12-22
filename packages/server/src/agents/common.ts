@@ -192,7 +192,10 @@ const TOOL_GUIDE: { tools: string[]; line: string; rules?: string[] }[] = [
     tools: ['schedule'],
     line: 'Reminders and routines: a prompt that fires later, once or on a repeat',
   },
-  { tools: ['ask'], line: 'Put multiple-choice questions to the user' },
+  {
+    tools: ['ask'],
+    line: 'Put questions or a small form to the user, secrets included',
+  },
 ];
 
 function guide(s: SectionInput) {

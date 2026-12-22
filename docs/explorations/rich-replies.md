@@ -17,7 +17,7 @@ What they share: a fixed catalog the app draws natively, so output looks like th
 Cards and forms go through a tool, not a fenced block:
 
 - Bica checks the components against the catalog before drawing. A mistake returns as an error the agent fixes, which is how A2UI's own SDKs work.
-- A form needs your answer back as data. With a wait option, `show` ends the run like `ask` does, and submitting the form answers it. `ask` could become the simple case of it.
+- A form needs your answer back as data. `ask` already posts forms of fixed field types ([requests.md](../requests.md)); a card in a reply could reuse its answer path, posted or waiting.
 - The text before and after the call still reads around the card. pi-ai parses tool arguments while they stream, so the card can fill in live.
 
 The catalog would be A2UI's basic one drawn with `packages/client/src/ui/` parts, so it looks native in both themes, plus a few Bica components that point at data: a file slice, a diff, a session card. Pointing costs a path instead of the content, and Bica draws the real thing. Using A2UI's message shape instead of an invented one gives a written spec, nesting rules, and Express for free. Models don't know A2UI yet, so a skill teaches the catalog when the agent first needs it, as `read_me` does.
