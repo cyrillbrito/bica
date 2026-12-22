@@ -5,9 +5,8 @@ import { BranchIcon, FolderIcon } from '@bica/ui/icons/icons';
 import { useCurrentWorkspace } from '../projects/projects';
 
 /**
- * The line under the composer: where the session runs
- * on the left, how full its context is on the right. It takes the context
- * chip out of the header, next to the prompt it's about.
+ * The line under the composer: where the session runs on the left, how full
+ * its context is on the right, next to the prompt it's about.
  */
 export default function ComposerStatus(props: { context?: JSX.Element }) {
   const current = useCurrentWorkspace();

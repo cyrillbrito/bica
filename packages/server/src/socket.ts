@@ -265,9 +265,9 @@ const calls: Handlers = {
 };
 
 // A request re-sent after a reconnect (its reply was lost) gets the first
-// run's answer instead of acting twice. Only in memory: after a restart,
-// only prompts and new sessions are kept from running twice, by the id they
-// pass to Pi Durable. These calls just run again, since running one twice
+// run's answer instead of acting twice. Only in memory: after a restart, only
+// a prompt to an existing session is kept from running twice, by the id it
+// passes to Pi Durable. These calls just run again, since running one twice
 // does what running it once does: reads, cheap and with big replies, and a
 // resize to a given size.
 const REPEATABLE = new Set<Call>([

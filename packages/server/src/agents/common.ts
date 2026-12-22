@@ -7,16 +7,10 @@ import { BICA_HOME } from '../storage';
 // What every agent is made of, and the parts they share (docs/agents.md).
 // Each agent is one file next to this one, registered in registry.ts.
 
-/**
- * The prompt's sections, in the order they render. First the Pi coding
- * agent's default prompt (preamble, tools, rules, project context, skills,
- * cwd), then what makes the agent different, so switching agents keeps
- * most of the prompt cache. `replies` renders
- * last, after every tool's own section (registry.ts).
- */
-// Pi's order, with the tool sections (codemode) between the rules and the
-// rest: what every session of an agent shares first, then what the folder
-// and the agent add, and the reply rules last, where they weigh the most.
+// The prompt's sections, in the order they render: Pi's order, with the tool
+// sections (codemode) between the rules and the rest. What every session of
+// an agent shares comes first, then what the folder and the agent add, and
+// the reply rules last, where they weigh the most.
 export const HEAD_SECTIONS = ['preamble', 'tools', 'rules'] as const;
 export const TAIL_SECTIONS = [
   'project_context',

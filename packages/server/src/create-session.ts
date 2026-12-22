@@ -149,11 +149,10 @@ export async function createSession({
 /**
  * A session started by another session's agent, or by a schedule it set: a
  * normal, ownerless coding session in the parent's folder, another workspace
- * of any project, or a new
- * worktree of that project; from a bot's session, in the bot's workspace by
- * default. It takes the parent's model, except from a bot, whose model is
- * picked for talking and routing, not for the work. `effort` overrides the
- * effort; a level the model lacks is clamped.
+ * of any project, or a new worktree of that project; from a bot's session, in
+ * the bot's workspace by default. It takes the parent's model, except from a
+ * bot, whose model is picked for talking and routing, not for the work.
+ * `effort` overrides the effort; a level the model lacks is clamped.
  */
 export async function spawnSession(
   parent: ConversationId,

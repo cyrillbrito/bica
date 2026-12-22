@@ -160,7 +160,6 @@ export const CopyIcon = icon(Copy);
 export const MoreIcon = icon(Ellipsis);
 export const DownloadIcon = icon(Download);
 export const ExternalIcon = icon(ExternalLink);
-/** Keeping a file, diff, or commit in the sidebar. */
 export const PencilIcon = icon(Pencil);
 export const WrapIcon = icon(TextWrap);
 export const PreviewIcon = icon(Eye);

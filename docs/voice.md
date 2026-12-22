@@ -6,7 +6,7 @@ A voice call lets you talk to a session, and dictation lets you speak a prompt o
 
 The sound-wave button in the send spot starts a call while nothing is typed. On the home page it starts a new session with the call on it.
 
-The composer then becomes the call panel, with a level meter, the model picker, mute, and end. What is said shows in the transcript. The call goes on when you leave the page, and a pill in the top bar of every other page brings you back, mutes, or ends it.
+The composer then becomes the call panel, with a level meter, a caption of what you're saying, the model picker, mute, and end. What is said shows in the transcript. The call goes on when you leave the page, and a pill in the top bar of every other page brings you back, mutes, or ends it.
 
 There is one call at a time, since it has the mic. Call and dictate buttons elsewhere stay but are faded, and tapping one says to end the call first. That way a stray tap can't hang up a conversation.
 

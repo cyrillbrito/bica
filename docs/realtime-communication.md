@@ -20,7 +20,7 @@ Everything else, such as git status and the file list, the server reads again wh
 - Each piece of live data has one source, its topic. Nothing is loaded one way and patched another.
 - Changes are numbered. A gap means the browser subscribes again and starts from a fresh snapshot.
 - Phones cut sockets in the background. The browser reconnects on its own, subscribes to what's on screen, and resends requests that got no reply.
-- Every request has a unique id, so one that is resent runs only once. Across a server restart, that holds only for sending a prompt and creating a session, whose ids Pi Durable keeps.
+- Every request has a unique id, so one that is resent runs only once. Across a server restart, that holds only for a prompt to an existing session, whose id Pi Durable keeps.
 - The browser draws from state, never from "something happened" events.
 
 ## In the browser

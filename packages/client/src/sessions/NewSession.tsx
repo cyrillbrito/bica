@@ -3,7 +3,6 @@ import { Show } from 'solid-js';
 
 import NewSessionForm from './NewSessionForm';
 import Starters from './Starters';
-import TopBar from '../app/TopBar';
 
 const HEADINGS = [
   'What are we building?',
@@ -25,15 +24,12 @@ export default function NewSession(props: {
 }) {
   const heading = HEADINGS[Math.floor(Math.random() * HEADINGS.length)];
   return (
-    <>
-      <TopBar bare />
-      <div class="chat-column flex flex-1 flex-col justify-center gap-6 pb-[15vh]">
-        <h1 class="text-center text-display font-medium">{heading}</h1>
-        <NewSessionForm at={props.at} />
-        <Show when={props.starters}>
-          <Starters />
-        </Show>
-      </div>
-    </>
+    <div class="chat-column flex flex-1 flex-col justify-center gap-6 pb-[15vh]">
+      <h1 class="text-center text-display font-medium">{heading}</h1>
+      <NewSessionForm at={props.at} />
+      <Show when={props.starters}>
+        <Starters />
+      </Show>
+    </div>
   );
 }

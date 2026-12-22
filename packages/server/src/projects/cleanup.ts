@@ -16,10 +16,10 @@ const UNUSED_IDLE = 7 * DAY;
 
 /**
  * Removes finished worktrees on its own, every hour: one whose pull request
- * merged a day ago, or one unused for a week whose commits are all in the
- * default branch. Uncommitted files, a running session, or recent use keep
- * it. Silent: its sessions go to Archived, noting the branch and pull
- * request.
+ * merged and that sat idle for a day, or one unused for a week whose commits
+ * are all in the default branch. Uncommitted files, a running session, or
+ * recent use keep it. Silent: its sessions go to Archived, noting the branch
+ * and pull request.
  */
 export function startWorktreeCleanup() {
   // On the hour, so a restart never pushes it back, and Bun.cron never

@@ -82,8 +82,12 @@ Bica keeps everything in `~/.bica`: your own files at the top, and Bica's state 
   - data/
     - harness.sqlite every session: transcripts, queues, and spend
     - projects.json the projects you added
+    - bots.json your bots, and bots/ the homes you didn't move
+    - schedules.json prompts that run later
     - settings.json settings shared by every device
     - auth.json keys and sign-ins, readable only by you
+    - secrets.json secrets you gave the agent in a form, readable only by you
+    - mcp.json MCP servers, with their sign-ins in mcp-auth.json, readable only by you
     - accounts.json plan accounts and their order
     - plan-usage.json plan limits for the usage meters
     - telemetry.json the random id telemetry sends

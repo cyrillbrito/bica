@@ -140,7 +140,7 @@ export async function createChatFolder(title: string) {
 }
 
 /**
- * Gives a folder without git a repo, so its changes show in the Git tab.
+ * Gives a folder without git a repo, so its changes show in the Changes tab.
  * A folder inside another repo is left alone.
  */
 async function initRepo(path: string) {

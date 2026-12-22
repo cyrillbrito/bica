@@ -29,7 +29,7 @@ Git is the source of truth, so worktrees you make in a terminal show up too.
 
 Removing a worktree deletes its folder and local branch, archives its sessions, and closes its terminals. It asks first when that would lose uncommitted files or commits that exist nowhere else. A squash-merged pull request counts as merged.
 
-You can remove one from its menu, or from the toast after archiving its last session. Bica also removes finished worktrees on its own: a day after their pull request merged, or after a week without use when all their commits are in the default branch. It never removes one with uncommitted files or a running session, and touches only worktrees next to the project's folder, since other tools' worktrees can hold ignored files they need.
+You can remove one from its menu, or from the toast after archiving its last session. Bica also removes finished worktrees on its own: after a day without use once their pull request merged, or after a week when all their commits are in the default branch. It never removes one with uncommitted files or a running session, and touches only worktrees next to the project's folder, since other tools' worktrees can hold ignored files they need.
 
 ## Chats
 

@@ -2,7 +2,7 @@
 
 The setup is what a new user sees first: three steps, one at a time, that end on the home page ready for a first prompt. It opens instead of the home page while no provider is connected.
 
-- Model: Claude, OpenAI, and Google Gemini first, then a searchable list of every other [provider](./models.md#providers). Each offers a plan sign-in, an API key, or both.
+- Model: Claude, OpenAI, and Google Gemini first, then a searchable list of every other [provider](./models.md). Each offers a plan sign-in, an API key, or both.
 - Web search: recommends a free Exa key. Search works without one, up to a low limit ([tools.md](./tools.md)).
 - Project: suggests repos worked in lately, opens the folder browser, or makes a new project next to your other code. See [projects.md](./projects.md).
 

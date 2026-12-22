@@ -9,9 +9,9 @@
 # a menu, or the palette, or to scroll.
 #
 # Saves packages/site/src/assets/screens/<name>-<device>-<theme>.png at 2x.
-# Paths must carry `?data=` (test data) or be the /ui playground, so a shot
-# never shows real sessions. Test data holds back every command, so clicking
-# around while shooting can't reach the server.
+# Paths must carry `?data=` (test data), so a shot never shows real sessions.
+# Test data holds back every command, so clicking around while shooting can't
+# reach the server.
 set -euo pipefail
 
 BASE="${BICA_URL:-http://localhost:3142}"
@@ -23,7 +23,7 @@ mkdir -p "$OUT"
 shot() {
   local name="$1" path="$2" device="${3:-desktop}" theme="${4:-light}" js="${5:-}"
   case "$path" in
-    *data=* | /ui*) ;;
+    *data=*) ;;
     *) echo "refusing $path: add ?data=demo so it shows test data" >&2; return 1 ;;
   esac
   case "$device" in

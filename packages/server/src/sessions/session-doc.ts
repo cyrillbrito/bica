@@ -23,7 +23,7 @@ export type SessionMeta = {
   // `parent` says who is in charge now.
   startedBy?: string;
   // The session in charge of it, which hears each run it ends
-  // (docs/sessions.md); null or unset: none, so it's the user's.
+  // (docs/orchestration.md); null or unset: none, so it's the user's.
   parent?: string | null;
   // Its worktree was removed: the branch and PR it had then. Named when
   // removing was called clean up.
@@ -39,8 +39,7 @@ export type SessionMeta = {
   // Each time it left its parent. Named when leaving was called taking over,
   // and stored so.
   handoffs?: { at: number }[];
-  // The bots' sessions that watch it (session_watch), which hear each run
-  // it ends.
+  // The sessions that watch it (session_watch), which hear each run it ends.
   watchedBy?: string[];
   // Text its prompt shows as it was when taken, by name (copiesFrom in
   // prompts.ts), read through copiesOf. Unset: never taken, or from before

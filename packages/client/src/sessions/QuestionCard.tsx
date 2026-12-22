@@ -33,9 +33,10 @@ const openCards: { open: () => boolean }[] = [];
 
 /**
  * The agent's form (the `ask` tool), a request card after affectUI's
- * Decision Inbox: choices with number keys, text, and secrets, ⌘↵ to send. Any question can be skipped. A secret goes to the
- * server apart from the answers and never into the transcript. A posted
- * form stays open, whatever else happens, until it is sent or dismissed.
+ * Decision Inbox: choices with number keys, text, and secrets, ⌘↵ to send.
+ * Any question can be skipped. A secret goes to the server apart from the
+ * answers and never into the transcript. A posted form stays open, whatever
+ * else happens, until it is sent or dismissed.
  * Once answered, the card glides down into one row, which opens to the
  * questions and the answers.
  */

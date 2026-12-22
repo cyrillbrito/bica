@@ -39,11 +39,11 @@ export interface SessionSummary {
   // The session whose agent started it; null: started by the user.
   startedBy: string | null;
   // The session in charge of it, which hears each run it ends; null: none,
-  // so it's yours (docs/sessions.md).
+  // so it's yours (docs/orchestration.md).
   parent: string | null;
   // Each time it left its parent.
   handoffs: { at: number }[];
-  // The bots' sessions that watch it and hear each run it ends.
+  // The sessions that watch it and hear each run it ends.
   watchedBy: string[];
   // Its worktree was removed: the branch and PR it had then; null: not. Named
   // when removing was called clean up, and stored so.
@@ -140,8 +140,8 @@ export interface Settings extends ModelChoice {
   // nothing without `telemetry`.
   replays: boolean;
   voice: VoiceSettings;
-  // Which defaults still come from the server's env (PI_MODEL, PI_FAST_MODEL)
-  // because nothing was picked in Settings.
+  // Nothing was picked in Settings: the default model is PI_MODEL or Bica's
+  // own, and the fast model PI_FAST_MODEL.
   fromEnv: { model: boolean; fastModel: boolean };
 }
 
@@ -543,7 +543,7 @@ export interface Schedule {
 }
 
 export interface ScheduleStart {
-  // Where a session made from the composer starts.
+  // The project, for one made from the composer.
   projectId?: string;
   // A project folder or worktree; absent: the parent's folder.
   folder?: string;
@@ -575,9 +575,9 @@ export interface PlanWindow {
 
 /** The limits of one signed-in plan account, from its last reply. */
 export interface ProviderUsage {
-  // The account's provider id: anthropic, or anthropic:work.
+  // The account's provider id: anthropic, or anthropic:2.
   id: string;
-  // The provider whose models it serves: anthropic for anthropic:work.
+  // The provider whose models it serves: anthropic for anthropic:2.
   family: string;
   name: string;
   // With more than one account, the one the next request takes.
@@ -738,7 +738,7 @@ export interface Calls {
   };
   // Takes a session from its parent: it's yours from now on.
   'session.detach': { args: { id: string }; result: null };
-  // Ends every bot's watch on a session.
+  // Ends every watch on a session.
   'session.unwatch': { args: { id: string }; result: null };
   // Takes a queued prompt back; null: it was already sent.
   'session.withdraw': {
@@ -836,9 +836,8 @@ export interface Calls {
     };
     result: null;
   };
-  // Closes a posted form without answering it; the agent hears so.
+  // Closes a form without answering it; the agent hears so.
   'request.dismiss': { args: { session: string; call: string }; result: null };
-  // Absent paths: everything.
   // repo, on every git call: a submodule's path; absent, the workspace's own
   // repo. Paths are from the workspace; without paths, everything in repo.
   'git.stage': {

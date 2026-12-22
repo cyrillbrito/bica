@@ -64,6 +64,7 @@ export default function WorkspacePage(_props: RouteProps<'/p/:id'>) {
             fallback={
               <>
                 <Title>{name()}</Title>
+                <TopBar bare />
                 <NewSession at={c().ref} />
               </>
             }

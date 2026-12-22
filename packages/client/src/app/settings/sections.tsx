@@ -197,8 +197,10 @@ function Models() {
               The model and effort a session starts with.
               <Show when={settings().fromEnv.model}>
                 {' '}
-                Not picked yet: using <code>PI_MODEL</code> from the
-                environment.
+                Not picked yet: this is Bica's default, or <code>
+                  PI_MODEL
+                </code>{' '}
+                if that's set.
               </Show>
             </>
           }
@@ -319,8 +321,8 @@ export interface SettingsSection {
   content: () => JSX.Element;
 }
 
-// In the order a new install needs them: a provider before a model. The ids are the
-// URL's last segment: /settings/models.
+// In the order a new install needs them: a provider before a model. The ids
+// are the URL's last segment: /settings/models.
 export const SECTIONS: SettingsSection[] = [
   {
     id: 'general',

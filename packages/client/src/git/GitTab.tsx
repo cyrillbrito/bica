@@ -29,7 +29,7 @@ function GitTab(props: { workspace: WorkspaceRef; open: Open | undefined }) {
   );
 }
 
-// In the panel's header while the Git tab is picked.
+// In the panel's header while the Changes tab is picked.
 function GitTabActions() {
   return (
     <Button
