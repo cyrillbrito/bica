@@ -2,61 +2,42 @@
 
 A release is a GitHub Release with the signed Mac app and the `bica` server binaries. You start it by hand, it comes out as a draft, and nothing reaches anyone until you publish it.
 
-```mermaid
-flowchart TD
-  Run["Actions → release → Run workflow (patch, minor, major)"] --> Build["build: bica and Bica.app, no secrets"]
-  Build --> Sign["sign: Developer ID, notarization, updater signature"]
-  Sign --> Publish["publish: provenance, tag, draft"]
-  Publish --> Draft["Draft release vX.Y.Z"]
-  Draft -->|"you click Publish"| Latest["latest release"]
-  Latest --> App["Mac apps: update offer at launch"]
-  Latest --> Script["bica.sh/install downloads bica"]
-```
+## Making one
 
-## Cutting one
+1. Run the `release` workflow from the Actions tab on `main`, and pick which part of the version to raise.
+2. Check the draft and edit its notes, which list the commits since the last release.
+3. Publish it.
 
-- Run the `release` workflow from the Actions tab on `main` and pick which part of the version to raise. It counts up from the newest `v*` tag.
-- Check the draft, edit its notes (the commits since the last tag), and publish it.
-- Untick Apple signing to release without the Apple secrets. The app then gets no notarization, so macOS blocks a downloaded copy until `xattr -dr com.apple.quarantine /Applications/Bica.app` clears it. The release notes say so, and the updater still works.
+Untick Apple signing to release without the Apple secrets. macOS then blocks the downloaded app until `xattr -dr com.apple.quarantine /Applications/Bica.app` clears it, and the release notes say so.
 
-The version lives only in the tag; the repo stays at `0.0.0`. A build from source keeps that version and never updates itself, so a release can't replace your own build.
+The version lives only in the git tag, and the repo stays at `0.0.0`. A build from source never updates itself, so a release can't replace your own build.
 
-## What a release holds
+## What it holds
 
-| File | For |
-| --- | --- |
-| `Bica-arm64.dmg` | Installing the Mac app |
-| `Bica-arm64.app.tar.gz` | The Mac app's updater |
-| `latest.json` | What the updater reads: the version, the file, and its signature |
-| `bica-linux-x64.tar.gz`, `bica-linux-arm64.tar.gz`, `bica-darwin-arm64.tar.gz` | Running the server without the Mac app |
-| `SHA256SUMS` | Checksums of the rest, which the install script checks |
-
-The Mac app is Apple silicon only, and bundles `bica` without putting it on the `PATH`. Windows has no build, since the server relies on a Unix shell and Unix sockets.
+- `Bica-arm64.dmg` installs the Mac app, for Apple silicon only.
+- `Bica-arm64.app.tar.gz` and `latest.json` are for the app's updater.
+- `bica-<system>.tar.gz` is the server alone, for Linux and Apple silicon Macs. There is no Windows build, since the server relies on Unix shells and sockets.
+- `SHA256SUMS` has the checksums, which the install script checks.
 
 ## Updates
 
-- The Mac app checks the latest published release at launch and from Bica → Check for Updates…. It asks before installing, then restarts the launchd server ([native.md](native.md#mac)) and itself.
-- A server installed with `curl -fsSL https://bica.sh/install | sh` updates by running the script again ([running.md](running.md#the-bica-binary)).
+The Mac app looks for a new release at launch and from its menu. It asks before installing, then restarts itself and its background server. A server installed with the script updates by running the script again ([running.md](./running.md#the-bica-binary)).
 
 ## Security
 
-The workflow follows [GitHub's secure use guide](https://docs.github.com/en/actions/reference/security/secure-use), and [zizmor](https://docs.zizmor.sh) reports nothing on it.
+The workflow follows [GitHub's secure use guide](https://docs.github.com/en/actions/reference/security/secure-use). Its three jobs keep secrets away from the repo's code:
 
-- `build` runs the repo's code with no secrets. Its one credential is an OIDC token that can only upload source maps to PostHog ([Telemetry](#telemetry)).
-- `sign` holds the signing keys and runs only Apple's tools and the pinned Tauri CLI.
-- `publish` holds the one token that can write, and runs no build.
-- Every action is pinned to a commit, and Dependabot proposes updates a week after release. No checkout keeps its credentials, and no job caches.
-- `publish` attests provenance, so `gh attestation verify <file> --repo cyrillbrito/bica` checks a download came from this workflow.
+- `build` runs the repo's code and has no secrets, only a token that can upload source maps.
+- `sign` has the signing keys, and runs only Apple's tools and the pinned Tauri CLI.
+- `publish` has the one token that can write, and builds nothing.
 
-Repo settings to keep:
+Every action is pinned to a commit. `gh attestation verify <file> --repo cyrillbrito/bica` checks that a download came from this workflow.
 
-- Limit the `release` environment, which holds the secrets, to `main` in Settings → Environments.
-- Turn on immutable releases.
-- Keep the workflow token's default read-only.
+Keep three settings on the repo: the `release` environment limited to `main`, immutable releases on, and the workflow token read-only by default.
 
 ## Secrets
 
-These live in the `release` environment. A run without Apple signing needs only `TAURI_SIGNING_PRIVATE_KEY`.
+These live in the `release` environment. Without Apple signing, only the last one is needed.
 
 | Secret | What it is |
 | --- | --- |
@@ -67,7 +48,7 @@ These live in the `release` environment. A run without Apple signing needs only 
 | `APPLE_API_KEY_P8` | That key's `.p8` file, as text |
 | `TAURI_SIGNING_PRIVATE_KEY` | The updater's private key, from `bunx tauri signer generate` without a password |
 
-The updater's public key is in `packages/native/src-tauri/tauri.conf.json`. Losing the private key means installed apps can't update anymore, so keep a copy off the machine. The workflow is `.github/workflows/release.yml`.
+Keep a copy of the updater's private key off the machine. If it's lost, installed apps can't update anymore. Its public half is in `packages/native/src-tauri/tauri.conf.json`.
 
 ## Telemetry
 
@@ -81,7 +62,6 @@ The build uploads the client's source maps with [hog](https://posthog.com/docs/c
 
 ## Sources
 
-- [opencode's release pipeline](https://deepwiki.com/sst/opencode/9.2-release-pipeline-and-distribution): a manual trigger, release notes from commits, and an install script.
-- [Ghostty's release workflow](https://github.com/ghostty-org/ghostty/blob/main/.github/workflows/release-tag.yml): signing in a temporary keychain, then notarizing and stapling the disk image.
+- [Ghostty's release workflow](https://github.com/ghostty-org/ghostty/blob/main/.github/workflows/release-tag.yml): signing in a temporary keychain, then notarizing the disk image.
 - [Baalda's Tauri release](https://github.com/naveedharri/baalda/blob/main/.github/workflows/release.yml) and [Tauri's updater](https://v2.tauri.app/plugin/updater/): `latest.json` on GitHub Releases.
-- [Ollama](https://ollama.com/download) and [Rex](https://www.superlogical.com/rex/docs/linux/installation): one Mac app that carries the server, and a script for the server alone on Linux.
+- [Ollama](https://ollama.com/download): one Mac app that carries the server, and a script for the server alone.

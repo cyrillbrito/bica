@@ -1,58 +1,32 @@
 # Files and diffs
 
-Every workspace ([projects.md](./projects.md)) has a workspace page for reviewing the agent's work: one file, diff, or commit full size in the centre, with the [side panel](./layout.md)'s Files and Changes ([git.md](./git.md)) tabs on the right.
+Every workspace ([projects.md](./projects.md)) has a page for reviewing the agent's work: one file, diff, or commit at full size, with the side panel's Changes ([git.md](./git.md)) and Files tabs beside it. With nothing open, it is the new session page for that workspace.
 
-Files, diffs, and commits belong to the workspace, not a session, since several sessions can share a worktree. So they always open on the workspace page, and Back returns to the session.
-
-The files stay on the dev machine. The browser asks the server for them and never reads the disk.
-
-## With nothing open
-
-With nothing open, the workspace page is the new session page ([sessions.md](./sessions.md)) with this workspace picked. Picking another workspace moves to its page. New worktree and a new chat move to home, since they have no folder yet.
+What you open belongs to the workspace and not to a session, since several sessions can share a folder. It lives in the URL, so reload, back, and links all work.
 
 ## Opening a file
 
-What's open lives in the URL, so reload, back, and links all work.
+- A switch jumps between a file and its diff. Diffs are side by side or unified, and always unified on a phone. Changes in whitespace alone are left out.
+- Images, PDFs, audio, and video show as themselves.
+- Markdown, HTML, and Mermaid files open rendered, and the eye button shows the source.
+- Download saves the file to the device you are on. Open in editor, in the menus, opens it on the dev machine.
 
-- A switch jumps between a file and its diff. Diffs are side by side or unified, and always unified on a phone. Whitespace-only changes are left out.
-- Images, PDFs, audio, and video show as themselves, before and after side by side in a diff.
-- Markdown, HTML, and Mermaid files open rendered, and the eye button shows the source. HTML runs in a sandbox with no access to Bica.
-- A Markdown file's YAML frontmatter shows at the top as properties, like Obsidian's. Replies don't get this, since a leading `---` there is usually a rule.
-- Obsidian's `[[wikilinks]]` read as links but don't open, since Obsidian resolves them by name across the vault.
-- Open in editor starts your editor on the dev machine, from `VISUAL` or `EDITOR`.
-- Download saves the file through the browser, so it reaches a phone or another computer.
+The lists in Files and Changes work the same way: ⌘ click and shift click pick several files, and the menu acts on all of them.
 
-Paths in replies are links that open in Bica:
+## Links in replies
 
-- A file opens on its workspace page, and a folder opens its workspace.
-- A file outside every workspace, such as a report in a temp folder, opens over the chat, with a button for a new tab. Away from a session page it opens in a new tab.
-- ⌘ click opens it in the editor, and Alt click shows it in Finder.
-
-## File lists
-
-The Files tab shows the whole tree with git colors and a name search. Each workspace keeps its open folders and scroll, and each file and diff its scroll, while the tab is open.
-
-Every file list, in Files and in Changes, works the same way: ⌘ click and shift click select several files, and the menu acts on all of them. Changed files show as a tree or a flat list.
+A path in a reply is a link. A file opens on its workspace page, and one outside every workspace, such as a report in a temp folder, opens over the chat. ⌘ click opens it in your editor, and Alt click shows it in Finder.
 
 ## Staying live
 
-There is no file watcher. While someone looks at a workspace, the server checks git status and the file list now and then, and after each of an agent's tool calls there. It sends only real changes. An open diff refreshes when its file changes.
+There is no file watcher. While someone looks at a workspace, the server checks it every few seconds and after each of an agent's tool calls there, and sends what changed. An open diff refreshes when its file does.
 
-## Loading diffs
-
-Git status carries each changed file's blob hash for both sides. A diff reads each side over HTTP at `/blob/<hash>`, and the browser caches it for good, since a hash always means the same bytes. Reopening a diff, or staging what you saw, loads nothing.
-
-A diff waits for the server's fresh status, never a copy saved on the device, so it never shows an old version first. A file that changed again before the browser asked comes back as it is now, marked not to cache. Very large files, submodules, conflicts, and huge change sets load through the socket instead.
+Diffs load by the hash of their content, which git status already carries. The same hash always means the same bytes, so the browser keeps them for good, and reopening a diff loads nothing. A diff waits for the server's fresh status instead of a saved copy, so it never shows an old version first.
 
 ## Safety
 
-Every request names a workspace, and paths that lead outside it are refused. Large or binary files aren't shown as text.
-
-- Blobs need no token: anyone who reaches them already reaches the socket, which has no login either ([self-hosted-auth.md](./explorations/self-hosted-auth.md)).
-- Downloads and files outside every workspace go over `/download/<token>/<name>`. The socket hands out each link with a random token that lasts an hour, so another website can't guess one, even through DNS rebinding.
-- HTML and SVG render under `Content-Security-Policy: sandbox` without `allow-same-origin`, on an opaque origin. The socket refuses their `Origin: null`, and Bica's other routes are cross-origin to them.
+Every request names a workspace, and paths that lead outside it are refused. Files reach the browser through links that another website can't guess. An HTML or SVG file runs in a sandbox, where its scripts work but can't reach Bica.
 
 ## Sources
 
-- [Cache-Control: immutable](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control#immutable), for responses that never change under their URL.
-- [git status --porcelain=v2](https://git-scm.com/docs/git-status#_porcelain_format_version_2), which gives the HEAD and index hashes of every change.
+- [Immutable responses](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control#immutable), and [`git status --porcelain=v2`](https://git-scm.com/docs/git-status#_porcelain_format_version_2), which gives the hashes.

@@ -1,55 +1,31 @@
 # Context usage
 
-Bica shows what fills a session's context window, what it cost, and whether the prompt cache is warm. It nudges you to shrink a session before it gets slow and forgetful.
+The context is everything the model reads on a request. As it fills up, a session gets slower, pricier, and more forgetful. Bica shows how full it is, what it cost, and when it's a good moment to shrink it.
 
 ## What you see
 
-The context chip, at the end of the line under the composer, shows how full the window is.
+The context chip, under the composer, shows how full the window is. It turns yellow and then red as the session grows. It also counts down the last minutes of the prompt cache, and shows a snowflake once it has expired. Its menu has Compact, Prune, and the details: what fills the window, the biggest items, and the spend per model. Spend is at API prices, even on a subscription.
 
-- While idle, it counts down the prompt cache's last minutes, and shows a snowflake once the cache has expired.
-- It turns yellow, then red, as the window fills or the session grows past the size where models get slower, pricier, and more forgetful.
-- Its menu offers Compact, Prune, and the details.
-
-A line above the composer speaks up only when something is worth doing, and × hides it until things change:
-
-- The cache has expired on a big session: it offers Prune, since the next prompt resends everything anyway, and Compact when pruning alone wouldn't be enough.
-- The cache is warm and the session is very big: it offers Compact, and says when the cache is about to expire, the cheapest moment to compact.
-- Pi Durable is about to compact on its own: it says when, so you can pick the moment instead.
-
-The details show the window as a field of cells, filled by the system prompt, tools, the conversation, and tool output. Pointing at a part lights its cells. Below are the biggest prompts, replies, and tool results, the cache hit rate, and the spend per model.
-
-Every Compact and Prune button shares one busy state and one rule for when it can run. Progress and results show as lines in the transcript, with a sound when they land.
-
-## Where the numbers come from
-
-- The total is measured as Pi Durable measures it before compacting on its own, so the chip and auto-compaction agree. The parts are rough counts, scaled to add up to it.
-- The server works it out on each change and sends it with the conversation. The rules for the color, the countdown, the nag, and [housekeeping](./bots.md#housekeeping) live in `packages/shared/src/context-usage.ts`.
-- Spend comes from Pi Durable's usage tracking, at API prices even on a subscription.
-- Before the first reply or right after a compaction, nothing is measured yet, and the details say "estimated".
+A line above the composer speaks up only when something is worth doing, such as pruning a big session whose cache has expired. × hides it until things change.
 
 ## The prompt cache
 
-Rereading a cached prompt costs about a tenth of sending it fresh. Anthropic keeps a cache for 5 minutes, or for 1 hour at a higher price for writing it. Bica asks for 1 hour, like Claude Code on a subscription, since replaying past sessions showed it cost about 15% less. Settings → Models switches back. The countdown shows only for models whose cache lifetime is known, which means Anthropic's.
+A provider keeps a copy of the conversation for a while, and rereading it costs about a tenth of sending it fresh. Once it expires, the next prompt pays full price for everything.
 
-## Compaction and pruning
+Anthropic keeps a cache for 5 minutes, or for an hour if you pay more to write it. Bica asks for the hour, as Claude Code does on a subscription. Replaying past sessions showed it cost about 15% less, and Settings → Models switches it off. Bica only shows a countdown for Anthropic's models, whose cache lifetime is known.
 
-Compaction summarizes the older part of the context. Pi Durable does it on its own when the window is nearly full, and Compact does it on demand, where you can say what to keep. Compact says how much recent context it keeps as it is. The transcript marks it, and the marker opens to the summary.
+## Two ways to shrink a session
 
-Pruning clears old tool output from what the model reads, with no model call, as opencode's prune does. The transcript still shows everything.
+- Pruning clears old tool output and images from what the model reads. It calls no model and takes a moment. Prompts, replies, and the latest steps stay whole. It frees about three quarters of an old session.
+- Compaction replaces the older part of the conversation with a summary, written by the model. You can say what to keep. Pi Durable also does it on its own when the window is nearly full.
 
-- Long tool results and images become a short note with their first and last lines, and long tool arguments a note with their first line.
-- Images in older prompts become a note, and the path after each lets the agent open the file again.
-- Prompts, replies, thinking, the latest turns, and tasks sent to other sessions stay whole, since an agent rereads what it delegated.
-- Old sessions lose about three quarters of their size.
-- Pruning can run while the agent works, but not during a compaction, whose summary would hide what it clears.
-- Pruning is best on a cold cache, where compacting would first reread the whole session at full price.
+The transcript keeps everything either way, and marks the spot with a line. Its fork button starts a new session from the context as it is after that.
 
-Both transcript lines have a fork button, which starts a new session from the context as it is after them.
+The cache decides which one fits. Pruning breaks the cache, so it is best once the cache has expired anyway. Compacting has to reread the whole session first, so it is best while the cache is warm. [Housekeeping](./bots.md#housekeeping) does both on its own for bots. The rules they all share are in `packages/shared/src/context-usage.ts`.
 
 ## Sources
 
-- affectUI's [Context Window](https://www.affectui.com/components/context-window) and [Compact Breakdown](https://www.affectui.com/components/compact-breakdown) for the field of cells and the spend per model.
-- Pi's context extensions ([`pi-context-usage`](https://pi.dev/packages/pi-context-usage), `@that-yolanda/pi-context`, `pi-context-breakup`) for the breakdown method.
-- Claude Code's `/context` for the categories, and OpenCode's `/context` for marking estimates.
 - [tool-output-pruning-lab](https://github.com/Dymyt-ry/tool-output-pruning-lab): on about 1,000 real tool calls, nothing beat keeping the start and end of each output.
-- Claude Code's [prompt caching docs](https://code.claude.com/docs/en/prompt-caching): compacting after the cache expired rereads the whole history uncached.
+- OpenCode's prune, and Claude Code's `/context` and [prompt caching docs](https://code.claude.com/docs/en/prompt-caching).
+- affectUI's [Context Window](https://www.affectui.com/components/context-window), for the details.
+- [`pi-context-usage`](https://pi.dev/packages/pi-context-usage), for how the parts are counted.

@@ -35,4 +35,4 @@ The lab's stories suite runs axe on every story and lists these pairs once, by t
 
 ## States
 
-Every component shows each state it has in a `States` story, forced on with `<Force>` (see [AGENTS.md](../AGENTS.md#tests-and-screenshots)), and its BoardUI twin shows the same. Focus is BoardUI's 2px accent ring with a 2px offset on `:focus-visible` only. Disabled is BoardUI's per component: often half opacity on the control while its label keeps its color.
+Every component shows each state it has in a `States` story, forced on with `<Force>` (see [the lab's AGENTS.md](../../ui-lab/AGENTS.md#stories)), and its BoardUI twin shows the same. Focus is BoardUI's 2px accent ring with a 2px offset on `:focus-visible` only. Disabled is BoardUI's per component: often half opacity on the control while its label keeps its color.

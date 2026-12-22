@@ -6,7 +6,8 @@ import { dataPath } from '../storage';
 
 // A prompt's images, saved once by their content's hash: the agent's tools
 // get a path, and the browser loads each over HTTP and keeps it for good,
-// instead of as base64 inside every transcript snapshot.
+// instead of as base64 inside every transcript snapshot. Never cleaned up:
+// the session holds the original, so a deleted file is saved again.
 const EXTENSIONS: Record<string, string> = {
   'image/png': 'png',
   'image/jpeg': 'jpg',

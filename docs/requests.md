@@ -1,51 +1,40 @@
 # Requests
 
-A request is something a session waits on you for, shown as a card in the transcript: the agent's [form](./tools.md#asking-you), or an [approval](./connectors.md#approvals) for a call to a connected app. Every kind works the same way, so a new kind only adds its card and what its answer does.
+A request is something a session waits on you for, shown as a card in the transcript. There are two kinds: a form with the agent's questions, and an approval for a call to a [connected app](./connectors.md#approvals).
 
-Nothing waits in memory. A request lives in the session's stored state, so it survives a refresh, a restart, and switching devices, and the agent costs nothing while it waits. The session shows Waiting for you while it is idle with a request open ([sessions.md](./sessions.md#status)). Your answer comes back as a prompt, and the agent picks up from there.
+Nothing waits in memory. A request is stored with the session, so it survives a restart, and you can answer it hours later from another device. The agent costs nothing meanwhile. Your answer comes back as a prompt, and the agent picks up from there.
 
-## Posted and waiting
+## Forms
 
-A request either waits, ending the run, or is posted, letting the agent carry on.
+The agent puts a form to you with its `ask` tool. Each question is a choice among a few options, free text, or a secret. The agent is told to ask before it builds anything that isn't small and clear, and to put its own pick first.
 
-A posted form stays open until you send or dismiss it on its card. Runs, notes, messages from other sessions, your own prompts, and compactions leave it open, so an orchestrator can post one and keep hearing from its child sessions. While any is open, a strip above the composer names it, and Show scrolls to its card, or opens it right there when the card is too far back to be loaded. Sending queues the answers behind the current run, and dismissing tells the agent you closed it unanswered.
+A form is posted or waiting:
 
-The next thing you do answers a waiting request:
+- A posted form stays open while the agent carries on with what doesn't need it. Other prompts, notes, and runs leave it open, until you send it or dismiss it. A strip above the composer reminds you of it.
+- A waiting form ends the run. You answer on the card, or by typing in the composer.
 
-- A form takes its card, or a prompt typed in the composer.
-- Other requests take only an answer on their card. The server turns your choice into what the agent reads, such as an approved call's result.
-- Notes and messages from other sessions leave it open, since only you can answer.
-- Your next prompt or answer closes it, and so does a compaction that summarizes it. Recent ones stay open. Answering one of several open requests closes the rest.
-- Writing something else leaves an approval unanswered: the call doesn't run, and the agent was told so when it asked.
+## Approvals
 
-Once answered, a card folds into one row: a check for a yes or an answer, a cross for a no or a dismissal, nothing for one nobody answered. The row opens to what was asked and answered.
+An approval always ends the run, and takes an answer only on its card. If you write something else instead, the call doesn't run. The code around a tool makes the approval, never the model, so an agent can't skip it.
 
-Only you answer. Requests the agent can't make itself, such as approvals, come from the code around a tool, never from a tool the model calls.
+Only you can answer a request. Notes and messages from other sessions leave it open. Once answered, the card folds into one row.
 
 ## Secrets
 
-A form's secret field takes an API key, a token, or a password that the agent must never see. It is masked, and password managers are kept away from it. The value goes from the card to the server apart from the other answers, and is saved under the environment variable the agent named, in the data folder's `secrets.json`, readable only by your user. The agent reads "Saved as $NAME", and the transcript keeps the same.
+A form can ask for an API key, a token, or a password that the agent must never see. The value goes from the card straight to the server, which saves it under the name of an environment variable. The agent only reads "Saved as $NAME".
 
-- Every `bash` command the agent runs gets each saved secret as its variable. Terminals don't, since Rex starts their shells, so the agent writes a secret into a project's `.env` from `bash`, through the variable.
-- Before any tool's output reaches the model, each saved value is replaced by `[secret $NAME]`, so printing one by accident hands the agent only its name. A value split across two chunks of streamed output slips through.
-- Saving a name again replaces its value.
+- Every `bash` command the agent runs gets your saved secrets as variables. Terminals don't, since [Rex](./terminals.md) starts their shells.
+- If a tool prints a saved value, the model sees its name in place of the value.
 
-This keeps secrets out of the transcript and the model's context, which is where pasted keys usually leak. It is not a wall: an agent that runs commands can still find a way to send a value somewhere.
+This keeps secrets out of the transcript and the model's context, where pasted keys usually leak. It is not a wall: an agent that runs commands can still find a way to send a value somewhere.
 
 ## Adding a kind
 
-- A tool keeps its request in its result's details under `request`, with a `kind`, and ends the run with `control: { terminate: true }`. Its result tells the model the answer comes in the next message.
-- The browser draws the card. The frame every card shares is `packages/client/src/requests/RequestCard.tsx`.
-- A kind whose answer needs the server registers an `onAnswer` handler in `packages/server/src/sessions/requests.ts`, which returns the text the model reads.
-- Posted forms are the one kind that doesn't end the run. They are kept in the `bica.forms` document, which decides whether they are open, instead of their place in the transcript.
+A tool keeps its request in its result and ends the run. The browser draws the card in the shared frame, `packages/client/src/requests/RequestCard.tsx`. If the answer needs work on the server, such as running an approved call, the feature registers a handler in `packages/server/src/sessions/requests.ts` that returns what the model reads.
 
 ## Sources
 
-- Claude Code's `AskUserQuestion`: mostly 2 to 4 options with a trade-off each, the recommendation first, an own answer always possible, and questions that stand on their own: https://code.claude.com/docs/en/agent-sdk/user-input
-- Anthropic's prompting guidance for current Claude models: plain "use this tool when" wording instead of CRITICAL or MUST, which now overtriggers: https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/claude-4-best-practices
-- Claude Code's `defer` permission decision: a headless session stops at a tool call, keeps its transcript, and resumes once the caller has the answer.
-- The AI SDK's tool approvals and OpenAI's Agents SDK interruptions: the run ends with the request, and the answer is added to the history before the next one.
-- MCP's elicitation and its multi round-trip requests, which Composio's approvals follow: accept, decline, or cancel, and a held call is repeated with the answer. Its form fields (text, number, yes or no, single and multiple choice) shaped the first field types, later cut to choice, text, and secret, and its rule that secrets never go through a form shaped their separate path: https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation
-- Grok Bot's approval cards, question widgets, and secure secret card, where a saved value is never shown to the bot or read back: https://docs.grok.com/grok-bot/vault
-- OpenClaw's `secrets` tool, which asks for a credential by name and gives the agent only a reference to it: https://docs.openclaw.ai/tools/secrets
-- T3 Code's `request_secret` card and hushbox's `request_secret`: the agent learns where a secret went, never its value, and typing near the card never reaches the composer: https://github.com/pingdotgg/t3code/pull/15907, https://github.com/division-software/hushbox
+- Claude Code's [`AskUserQuestion`](https://code.claude.com/docs/en/agent-sdk/user-input): a few options with a trade-off each, the recommendation first, and always room for your own answer.
+- The AI SDK's tool approvals and OpenAI's Agents SDK: the run ends with the request, and the answer joins the history before the next one.
+- [MCP's elicitation](https://modelcontextprotocol.io/specification/2025-11-25/client/elicitation): the rule that secrets never go through an ordinary form.
+- [Grok Bot](https://docs.grok.com/grok-bot/vault), [OpenClaw](https://docs.openclaw.ai/tools/secrets), and [T3 Code](https://github.com/pingdotgg/t3code/pull/15907): the agent learns where a secret went, never its value.

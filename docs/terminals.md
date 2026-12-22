@@ -1,67 +1,42 @@
 # Terminals
 
-A terminal is a shell in a workspace that you and the agents share, for commands and long-running processes such as dev servers. [Rex](https://www.superlogical.com/rex), a terminal multiplexer, runs every terminal. Bica shows them and lets agents drive them. Rex's server owns the shells, so they keep running when Bica restarts.
+A terminal is a shell in a workspace that you and the agents share, for commands and for things that keep running, such as dev servers. [Rex](https://www.superlogical.com/rex), a terminal multiplexer, runs them all. Because Rex owns the shells, they keep running when Bica restarts.
 
 ```mermaid
 flowchart TD
   B["Browser and phone"] -- "Bica's socket" --> S["Bica server"]
-  S -- "calls, events, output" --> R["Rex server"]
+  S --> R["Rex server"]
   A["Rex app, rex CLI"] --> R
   R --> P["Shells"]
 ```
 
-## Rex
+Bica never installs or starts Rex. Without it, everything but terminals works, and once Rex starts, Bica finds it within seconds.
 
-Rex has to run on the dev machine, and Bica never installs or starts it ([running.md](./running.md#rex-for-terminals)). Without Rex the rest of Bica works: New terminal hides, and terminal pages and tools say Rex isn't running. Once Rex starts, Bica finds it within seconds.
+Each workspace has one Rex session, labelled with the workspace's path. Every terminal in it belongs to that workspace, whoever opened it: Bica, an agent, or you in the Rex app. So a terminal opened in one place shows in the others.
 
-- Each workspace ([projects.md](./projects.md)) has one Rex session, labelled with the workspace's path. Bica finds terminals by that label and stores no mapping.
-- So every terminal in that Rex session belongs to the workspace, whoever opened it: Bica, an agent's `rex run`, or you in the Rex app. Every Bica server on the machine sees the same terminals.
-- Removing a worktree destroys its Rex session.
-- Bica stores only what Rex doesn't know, in `terminals.json`: the first command, the session that started a terminal, and its parent.
-- Browsers never talk to Rex. The Bica server streams output to the tabs that show a terminal, screen so far first.
+## Using one
 
-## What you see
+A terminal is a normal login shell, and can start with a first command, such as `bun run dev`. You can press Ctrl-C and run something else at any time.
 
-- The sidebar lists a workspace's terminals above its sessions.
-- A terminal is a normal login shell. It can type a first command, such as `bun run dev`, and anyone can press Ctrl-C and run something else.
-- Restart, in the page's ⋯ menu, opens a fresh shell and types the first command again. Close ends the shell and what runs in it.
-- When the shell exits, a terminal Bica opened keeps its output and exit code until you close it.
-- The top bar shows the workspace, a tag once it has exited, and the ports its programs listen on. Each port opens on the host you reached Bica on.
+- Restart opens a fresh shell and runs the first command again. Close ends the shell and what runs in it.
+- The top bar links the ports its programs listen on.
 - On a phone, a key bar adds Esc, Tab, Ctrl-C, and the arrows.
-- Any number of tabs can show one terminal. They share one size, set by the last tab that resized. They draw with [ghostty-web](https://github.com/coder/ghostty-web) and a Nerd Font for prompt icons.
 
-A terminal counts as running a command while the shell's foreground process isn't the shell. Rex checks about once a second, so a very short command may never show as running.
+## How agents use them
 
-## Agents
+Agents have four tools: `terminal_start`, `terminal_read`, `terminal_send`, and `terminal_stop`. They start anything that keeps running here instead of in the background of a `bash` call, so you can see it and type into it.
 
-Agents get four tools, shaped after Codex's and Claude Code's background shells:
+- Starting the same name again replaces the terminal, so a restarted dev server leaves no dead one behind.
+- Reading can wait for a command to end or for some text to appear. A message to the session ends the wait.
+- An agent can ask for a note when a command finishes. These notes live in memory, so a Bica restart drops them.
 
-- `terminal_start` opens a shell, maybe with a first command. Starting the same name again replaces it, so a restarted dev server leaves no dead terminal.
-- `terminal_read` returns the latest output and whether a command runs. It can wait first, so agents wait for builds here, not with `sleep`. The wait ends early when the command ends, a given text appears, or a message is waiting.
-- `terminal_send` types into it, optionally pressing Ctrl-C first.
-- `terminal_stop` closes it.
-
-With `notify`, the agent gets a note when the command finishes, even if idle. Stopping on purpose sends no note. Notes live in memory, so a Bica restart drops them.
-
-An agent's bash has `REX_SESSION` set to its workspace's Rex session and the `rex` CLI on its PATH, so a `rex run` shows in the sidebar with no parent. `REX_BLOCK` is empty, since that bash runs in no Rex pane. The prompt sends the rest of Rex, such as splits and port forwards, to the CLI.
-
-Bica ships no Rex skill. `rex skill setup` installs one in your home, and Bica lists it like any other ([system-prompt.md](./system-prompt.md#skills)).
-
-A [bot](./bots.md) has the same tools, but its prompt has it only read terminals, since anything that keeps running belongs in a session.
+An agent's `bash` can also use the `rex` CLI, for splits and other things the tools don't cover. It acts on the workspace's own Rex session. A [bot](./bots.md) only reads terminals, since anything that keeps running belongs in a session.
 
 ## Parent and Detach
 
-A terminal an agent starts has that session as its parent, as a [child session](./orchestration.md) does:
-
-- A "Parent in charge" strip under the top bar links to the parent. Detach there makes the terminal yours for good.
-- Archiving the parent closes the terminals it leads. The archive dialog lists the ones still running a command, checked; unchecking one detaches it. Idle or exited terminals close without asking.
-- Once detached, the agent can't type into it or close it unless you tell it to (`user_asked`), and hears nothing more from it.
-
-Terminals you open, and ones opened outside Bica's tools, have no parent. A terminal is closed, never archived, since its process is gone.
+A terminal an agent starts has that session as its parent, like a [child session](./orchestration.md). Archiving the parent closes it, and asks first if it still runs a command. Detach makes it yours: it then stays open, and the agent can't type into it or close it unless you tell it to. Terminals you open have no parent.
 
 ## Sources
 
-- Rex's API, served at `GET /llms.txt` on its socket.
-- Zed's [tasks](https://zed.dev/docs/tasks): rerunning a task reuses its place.
-- Conductor's [run script](https://docs.conductor.build/core/scripts) kills the old run before starting the new one.
-- [Nerd Fonts](https://www.nerdfonts.com/) for the icon glyphs.
+- Codex's and Claude Code's background shells, for the shape of the tools.
+- Zed's [tasks](https://zed.dev/docs/tasks) and Conductor's [run script](https://docs.conductor.build/core/scripts): running something again takes the place of the last run.
