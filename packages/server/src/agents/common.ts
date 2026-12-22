@@ -91,8 +91,6 @@ export interface Agent {
   model?: ModelChoice['model'];
   // Its effort. Absent: the default model's.
   effort?: ThinkingLevel;
-  // The least effort it runs at, also on a model picked for it.
-  minEffort?: ThinkingLevel;
   // Its tools. registry.ts puts the prompt before them and the reply rules
   // after. Coding's own list is the host default.
   extensions: ExtensionName[];

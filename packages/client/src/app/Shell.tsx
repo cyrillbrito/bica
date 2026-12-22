@@ -30,8 +30,8 @@ import Sidebar from './sidebar/Sidebar';
 
 /**
  * Whether the page is in a workspace, so it has files and changes to show.
- * A bot's session and a dream's belong to no workspace of yours, and pages
- * such as Schedules, Artifacts, and Settings to none at all.
+ * A bot's session belongs to no workspace of yours, and pages such as
+ * Schedules, Artifacts, and Settings to none at all.
  */
 export function useInWorkspace() {
   const current = useCurrentWorkspace();
@@ -43,7 +43,7 @@ export function useInWorkspace() {
     const page = pageOf(location);
     if (page.kind !== 's') return true;
     const s = sessions().find((s) => s.id === page.id);
-    return !!s && !s.bot && s.agent !== 'dream';
+    return !!s && !s.bot;
   };
 }
 

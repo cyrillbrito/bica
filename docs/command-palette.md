@@ -9,7 +9,7 @@ Opened empty, it answers "what needs me?" first:
 - Needs you: sessions waiting for you, then unread, then failed, newest first in each ([sessions.md](./sessions.md#status)).
 - Recent: the other sessions, by last activity.
 - This session: the open session's actions, like Rename, Fork, Stop, and Archive.
-- Go to: Schedules, Artifacts, Dreams, and Settings.
+- Go to: Schedules, Artifacts, and Settings.
 - Bots: one entry per [bot](./bots.md) that opens its session, and New bot. A bot's session adds Edit bot under This bot.
 - Actions: everything else Bica can do from anywhere.
 

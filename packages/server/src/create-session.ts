@@ -8,7 +8,7 @@ import type {
 } from '@bica/shared/protocol';
 import { isOwnProject } from '@bica/shared/projects';
 import { context, getHarness } from './harness';
-import { agentChoice, atLeast } from './agents/choice';
+import { agentChoice } from './agents/choice';
 import { getAgent, selection } from './agents/registry';
 import {
   CHATS_ID,
@@ -49,10 +49,6 @@ export interface NewSession {
   detached?: boolean;
   // The schedule whose run it is (docs/schedules.md).
   schedule?: string;
-  // A dream's session: what it dreams about (session-doc.ts).
-  dream?: SessionMeta['dream'];
-  // Its title, instead of one named from the prompt.
-  title?: string;
 }
 
 /** A session with nothing sent yet, running as `agentId` in `cwd`. */
@@ -92,8 +88,6 @@ export async function createSession({
   agent: agentId = 'coding',
   detached,
   schedule,
-  dream,
-  title,
 }: NewSession) {
   const agent = getAgent(agentId);
   // A chat gets a fresh folder; its name needn't wait for the fast model.
@@ -114,20 +108,16 @@ export async function createSession({
       projectId,
       named || promptTitle(prompt),
     ));
-  // A dream may run outside any workspace: in a bot's home, or ~/.bica.
-  else if (cwd && !dream && !project.workspaces.some((w) => w.path === cwd))
+  else if (cwd && !project.workspaces.some((w) => w.path === cwd))
     throw new Error(`${cwd} is not a workspace of ${project.name}`);
   const conversation = await startEmpty(
     agentId,
-    choice
-      ? await checkChoice(atLeast(agent, choice))
-      : await agentChoice(agent),
+    choice ? await checkChoice(choice) : await agentChoice(agent),
     cwd ?? project.path,
     {
       // With a fast model the title stays empty until its name arrives, so
       // the row never shows a stand-in that then switches.
       title:
-        title ||
         named ||
         (prompt && fastModelId() && !worktree
           ? ''
@@ -136,7 +126,6 @@ export async function createSession({
       parent: (!detached && startedBy) || null,
       ...(startedBy && { startedBy }),
       ...(schedule && { schedule }),
-      ...(dream && { dream }),
     },
   );
   // Only telemetry asks who started it.
@@ -148,15 +137,13 @@ export async function createSession({
     agent: agentId,
     session: conversation.id,
     is_child: !detached && !!startedBy,
-    origin: dream
-      ? 'dream'
-      : schedule
-        ? 'schedule'
-        : starter === 'bot'
-          ? 'bot'
-          : starter
-            ? 'session'
-            : 'user',
+    origin: schedule
+      ? 'schedule'
+      : starter === 'bot'
+        ? 'bot'
+        : starter
+          ? 'session'
+          : 'user',
     is_worktree: !!worktree,
   });
   // Nothing to send: started for a voice call, whose first handoff names it.
@@ -168,7 +155,7 @@ export async function createSession({
       requestId,
     });
   // Not awaited: the session opens now and the title swaps in when ready.
-  if (prompt && !worktree && !title) void retitle(conversation.id, prompt);
+  if (prompt && !worktree) void retitle(conversation.id, prompt);
   return { id: String(conversation.id), warning };
 }
 

@@ -13,22 +13,21 @@ The one list of work still to do on Bica. Release is what ships before the next 
 - Opening pull requests, and comparing a worktree against its branch base. See [work-lifecycle.md](docs/explorations/work-lifecycle.md).
 - A file mode in the command palette: `/` searches the workspace's files, and ⌘P opens straight into it.
 - A file watcher instead of polling.
-- A per-project switch for dreaming.
 - Push notifications in the native apps.
-- Live data in artifacts, and clicks inside one that send a prompt. See [artifacts.md](docs/explorations/artifacts.md).
 
 ## Ideas
 
 - What `packages/ui` still lacks: the complex components (combobox, command palette, date pickers, tables, trees) and some BoardUI basics (avatar, skeleton, button group, link button, status dot, meter).
 - What the sidebar had before its rework and lacks now: dragging projects to reorder them (the server's `project.reorder` still exists), and a branch's leading ticket key as a tag that opens the ticket.
 - A script for the home page's screenshots in `packages/site/src/assets/home/`, like `screens.sh` for the docs' ones: the review shot is 1280×600 with the sidebar hidden, and the sidebar shot a crop of the hero.
-- Opening, switching, and reconnecting faster on the phone. See [fast-loading.md](docs/explorations/fast-loading.md).
-- Cards and forms in the middle of a reply. See [rich-replies.md](docs/explorations/rich-replies.md).
-- Bot memory: search over past sessions, and a capped core with a fill gauge. See [agent-memory.md](docs/explorations/agent-memory.md).
-- Bots that wake on events, send notifications, and get finer limits on connected apps. See [bots.md](docs/explorations/bots.md).
+- Opening, switching, and reconnecting faster on the phone: draw the newest messages first, and send only what changed on a reconnect.
+- Bot memory: search over past sessions, and a fill gauge on the memory files. See [agent-memory.md](docs/explorations/agent-memory.md).
+- Bots that wake on events in connected apps, and a deny list for single tools of an app.
 - A token for the socket, so the network isn't the only lock. See [self-hosted-auth.md](docs/explorations/self-hosted-auth.md).
-- Showing a session's progress, such as agent to-do lists. See [session-progress.md](docs/explorations/session-progress.md).
-- Editor color themes. See [themes.md](docs/explorations/themes.md).
-- What the side panel next to a session belongs to. See [ui-hierarchy.md](docs/explorations/ui-hierarchy.md).
-- What's left from OpenAI's GPT-Live and Codex voice for calls and bots. See [voice-and-bots.md](docs/explorations/voice-and-bots.md).
-- A bot viewer: a canvas of widgets the bot arranges, tying its voice call, its own work, and the sessions it started together. See [agent-ui.md](docs/explorations/agent-ui.md).
+- A line in the sidebar row saying what a running session does now, from its latest tool call.
+- Editor color themes, from the VS Code themes that ship with Pierre.
+- The side panel's header naming the workspace it shows, since several sessions can share one.
+- Moving a voice call from one session to another.
+- One view of everything a bot runs, waits on, and made, next to its voice call.
+- Live data in artifacts, so a dashboard shows the numbers as they are when you open it.
+- Cards for a comparison or a choice in the middle of a reply.

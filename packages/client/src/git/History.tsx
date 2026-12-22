@@ -16,14 +16,8 @@ import type {
 } from '@bica/shared/protocol';
 import { copyText } from '@bica/ui/clipboard/clipboard';
 import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
-import {
-  ArrowUpIcon,
-  CopyIcon,
-  ExternalIcon,
-  PinIcon,
-} from '@bica/ui/icons/icons';
+import { ArrowUpIcon, CopyIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../ui/layout';
-import { pin } from '../pins/pins';
 import { timeAgo } from '@bica/ui/time/time';
 import { openRemote, remotePage } from './CommitView';
 import { commitFromSearch, commitHref, readLog } from './git';
@@ -115,19 +109,7 @@ export default function History(props: {
   // Built when the menu opens, from the row's commit at that moment.
   const menu = (c: GitCommit, commitUrl: string | null): MenuEntry[] => {
     const page = remotePage({ ...c, commitUrl });
-    const open = { hash: c.hash, repo: props.repo || undefined };
     return [
-      {
-        label: 'Pin to the sidebar',
-        icon: <PinIcon />,
-        onSelect: () =>
-          void pin({
-            ...props.workspace,
-            kind: 'commit',
-            ...open,
-            title: c.subject,
-          }),
-      },
       ...(page
         ? [
             {

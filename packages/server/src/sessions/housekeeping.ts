@@ -28,7 +28,7 @@ const MINUTE = 60_000;
 const WARM_MARGIN = 5 * MINUTE;
 
 const SAVE_NOTE = 'Memory save:';
-const SAVE_PROMPT = `${SAVE_NOTE} this session is about to be compacted, and older turns will shrink to a summary. Save what should outlast it to the memory files, as your memory rules and the project's instructions say. Look for what was said but never written down. Then reply with one line. Start nothing else.`;
+const SAVE_PROMPT = `${SAVE_NOTE} this session is about to be compacted, and older turns will shrink to a summary. Save what should outlast it to the memory files, as your memory rules and the project's instructions say. Look for what was said but never written down. Tidy those files too: merge duplicates and delete what is stale. Then reply with one line. Start nothing else.`;
 
 // Taelin's compaction rules (OptChat), trimmed.
 const SUMMARY_RULES = `This is a long-lived session. Keep the user's words close to verbatim: orders, decisions, corrections, preferences, and their reasons. Then what has lasting effect, and what failed and why. Copy names, numbers, ids, paths, and errors exactly. Name a minor item in a few words rather than drop it. Never make work look further along than it was. The memory files hold the long-term record: name the ones that matter instead of repeating them.`;
@@ -36,18 +36,6 @@ const SUMMARY_RULES = `This is a long-lived session. Keep the user's words close
 const busy = new Set<string>();
 // Memory saves whose compaction was tried again, so a failing one can't loop.
 const retried = new Set<string>();
-
-/**
- * Compacts an idle long-lived session that is over the threshold, without a
- * memory save first: for when its memory files were just brought up to
- * date, as after a bot's dream (dreams/dreams.ts).
- */
-export async function compactIfLong(id: string) {
-  const { usage } = await usageOf(id);
-  if (usage.running || usage.compacting) return;
-  if (usage.used - usage.prunable > LONG_LIVED_COMPACT_AT)
-    await compact(id, SUMMARY_RULES);
-}
 
 async function usageOf(id: string) {
   const view = await readActive(await getConversation(id));

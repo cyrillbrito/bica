@@ -17,9 +17,6 @@ import {
 } from '@bica/ui/icons/icons';
 import { Badge } from '@bica/ui/badge/Badge';
 import { commitHref, showCommit, type OpenCommit } from './git';
-import PinButton from '../pins/PinButton';
-import { nameCommit } from '../pins/pins';
-import type { WorkspaceItem } from '@bica/shared/protocol';
 
 function shortHash(hash: string) {
   return hash.slice(0, 7);
@@ -83,29 +80,7 @@ export default function CommitView(props: {
     },
     { name: 'openCommitFile' },
   );
-  const item = (): WorkspaceItem => ({
-    ...props.workspace,
-    kind: 'commit',
-    ...props.open,
-    title: detail()?.subject,
-  });
-  // The sidebar's preview row names the commit by its subject.
-  createEffect(
-    () => {
-      const subject = detail()?.subject;
-      return subject ? { item: item(), subject } : undefined;
-    },
-    (named) => {
-      if (named) nameCommit(named.item, named.subject);
-    },
-    { name: 'nameCommit' },
-  );
   const short = () => shortHash(props.open.hash);
-  const actions = () => (
-    <>
-      <PinButton item={item()} />
-    </>
-  );
   const page = () => {
     const d = detail();
     return d && remotePage(d);
@@ -141,7 +116,6 @@ export default function CommitView(props: {
               title="Copy hash"
               text={() => detail()?.hash ?? props.open.hash}
             />
-            {actions()}
           </header>
         }
       >
@@ -174,7 +148,6 @@ export default function CommitView(props: {
             </span>
             <SplitSwitch />
             <WrapButton />
-            {actions()}
           </header>
         )}
       </Show>

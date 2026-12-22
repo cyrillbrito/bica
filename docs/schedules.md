@@ -32,5 +32,5 @@ Schedules are kept in `schedules.json` in the data folder.
 
 - Claude Code's [scheduled tasks](https://code.claude.com/docs/en/routines), formerly routines: one-off and recurring in one concept, and a fired prompt that "can't act as approval or consent". Its [in-session schedules](https://code.claude.com/docs/en/scheduled-tasks) fire between turns.
 - ChatGPT and Codex [scheduled tasks](https://learn.chatgpt.com/docs/automations): a task returns to the chat that made it or starts a new chat each run, and runs with nothing to report are archived.
-- Grok Bot's routines, a labelled "standing order firing on schedule", and the silent replies of Hermes and NanoClaw ([bots exploration](./explorations/bots.md#coming-to-you)).
+- Grok Bot's routines, a labelled "standing order firing on schedule", and the silent replies of Hermes and NanoClaw.
 - [Bun's cron](https://bun.com/docs/runtime/cron): local time, `Bun.cron.parse` for the next fire, and in-process timers that stop with the process.

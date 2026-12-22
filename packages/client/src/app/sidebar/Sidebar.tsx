@@ -9,7 +9,7 @@ import {
   createSignal,
 } from 'solid-js';
 
-import type { Bot, SessionSummary, WorkspaceItem } from '@bica/shared/protocol';
+import type { Bot, SessionSummary } from '@bica/shared/protocol';
 import { isBusy, needsYou, urgency } from '@bica/shared/status';
 import BotMark from '../../bots/BotMark';
 import { openBotDialog } from '../../bots/BotDialog';
@@ -18,17 +18,7 @@ import PullRequestBadge from '../../projects/PullRequestBadge';
 import { openProjectPicker } from '../../projects/ProjectPicker';
 import { isRemoving } from '../../projects/remove';
 import { useProjects, whereOf, type Target } from '../../projects/projects';
-import { pageOf, paths } from '../../router';
-import {
-  itemHref,
-  itemKey,
-  itemOfPage,
-  pin,
-  commitTitle,
-  unpin,
-  usePinsWhenReady,
-} from '../../pins/pins';
-import { copyText } from '@bica/ui/clipboard/clipboard';
+import { isWorkspacePage, paths } from '../../router';
 import { closeDrawer, inMacApp, toggleSidebar } from '../../ui/layout';
 import { useChimes } from '../../sessions/alerts';
 import { useSessions } from '../../sessions/sessions';
@@ -36,7 +26,6 @@ import StatusDot, { StatusTag } from '../../sessions/StatusDot';
 import TitleInput from '../../sessions/TitleInput';
 import { useSchedules } from '../../schedules/schedules';
 import { useArtifacts } from '../../artifacts/artifacts';
-import { useProposals } from '../../dreams/dreams';
 import { useTerminals } from '../../terminals/terminals';
 import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { HistoryButtons, dragRegion } from '../WindowBar';
@@ -60,17 +49,10 @@ import {
   TerminalIcon,
   ClockIcon,
   ChevronIcon,
-  MoonIcon,
   DeleteIcon,
   ArchiveIcon,
   CloseIcon,
   RestoreIcon,
-  CommitIcon,
-  CopyIcon,
-  DiffIcon,
-  FilesIcon,
-  PinIcon,
-  UnpinIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
 import { Button } from '@bica/ui/button/Button';
@@ -93,9 +75,7 @@ function createSidebarData() {
   const statusOf = (s: SessionSummary) =>
     s.status === 'done' && isOpen(s) ? 'idle' : s.status;
   const live = createMemo(
-    // A dream's session is read from the Dreams page, not worked in.
-    () =>
-      sessions().filter((s) => !s.archivedAt && !s.bot && s.agent !== 'dream'),
+    () => sessions().filter((s) => !s.archivedAt && !s.bot),
     { name: 'sidebarLive' },
   );
   const attention = createMemo(
@@ -112,30 +92,8 @@ function createSidebarData() {
   const running = createMemo(() => live().filter((s) => isBusy(s.status)), {
     name: 'sidebarRunning',
   });
-  const pins = usePinsWhenReady();
-  // The file, diff, or commit the page shows: the preview, unless pinned.
-  const openItem = createMemo(
-    () => {
-      const page = pageOf(location);
-      if (page.kind !== 'p' || !page.cwd) return undefined;
-      const item = itemOfPage(
-        { projectId: page.projectId, cwd: page.cwd },
-        location.search,
-      );
-      if (item?.kind !== 'commit') return item;
-      return { ...item, title: commitTitle(item) };
-    },
-    { name: 'sidebarOpenItem' },
-  );
   const groups = createMemo(
-    () =>
-      workspaceGroups(
-        projects(),
-        terminals(),
-        live(),
-        pins() ?? [],
-        openItem(),
-      ),
+    () => workspaceGroups(projects(), terminals(), live()),
     { name: 'sidebarGroups' },
   );
   const sections = createMemo(() => bySection(groups().filter((g) => !g.bot)), {
@@ -148,7 +106,7 @@ function createSidebarData() {
     () => {
       const by = new Map<string, SessionSummary[]>();
       for (const s of sessions())
-        if (s.archivedAt && !s.bot && s.agent !== 'dream' && s.projectId)
+        if (s.archivedAt && !s.bot && s.projectId)
           by.set(s.projectId, [...(by.get(s.projectId) ?? []), s]);
       for (const list of by.values())
         list.sort((a, b) => b.archivedAt! - a.archivedAt!);
@@ -168,7 +126,7 @@ function createSidebarData() {
       (g) =>
         g.bot &&
         g.projectKey === b.id &&
-        (g.sessions.length || g.terminals.length || g.items.length),
+        (g.sessions.length || g.terminals.length),
     );
   return {
     sessions,
@@ -180,10 +138,9 @@ function createSidebarData() {
     sections,
     statusOf,
     isOpen,
-    isOpenItem: (i: WorkspaceItem) => {
-      const open = openItem();
-      return !!open && itemKey(open) === itemKey(i);
-    },
+    // On its workspace page, whatever file, diff, or commit is open there.
+    isOpenWorkspace: (g: Group) =>
+      !!g.path && isWorkspacePage(location, g.projectKey, g.path),
     botSession,
     botWorkspace,
     botGroups,
@@ -304,14 +261,12 @@ function NavItem(props: {
   );
 }
 
-// Schedules and Artifacts join the nav once there's one of them, and Dreams
-// while a proposal waits for review, so a new install starts with less to
-// read; ⌘K's Go to reaches all three before that.
+// Schedules and Artifacts join the nav once there's one of them, so a new
+// install starts with less to read; ⌘K's Go to reaches both before that.
 function MainNav() {
   const location = useLocation();
   const schedules = useSchedules();
   const artifacts = useArtifacts();
-  const dreams = useProposals();
   const on = (path: string) => location.pathname.startsWith(path);
   return (
     <div class="flex flex-col gap-0.5">
@@ -338,18 +293,6 @@ function MainNav() {
             icon={ArtifactIcon}
             label="Artifacts"
             current={on('/artifacts')}
-          />
-        </Show>
-      </Loading>
-      <Loading>
-        <Show when={dreams().length || on('/dreams')}>
-          <NavItem
-            href={String(paths.dreams())}
-            icon={MoonIcon}
-            label="Dreams"
-            count={dreams().length}
-            countLabel={`${dreams().length} to review`}
-            current={on('/dreams')}
           />
         </Show>
       </Loading>
@@ -523,89 +466,6 @@ function TreeSession(props: {
   );
 }
 
-function itemIcon(i: WorkspaceItem): Icon {
-  if (i.kind === 'commit') return CommitIcon;
-  return i.view === 'file' ? FilesIcon : DiffIcon;
-}
-
-function itemLabel(i: WorkspaceItem) {
-  if (i.kind === 'file') return i.path.slice(i.path.lastIndexOf('/') + 1);
-  return i.title || i.hash.slice(0, 7);
-}
-
-function itemTooltip(i: WorkspaceItem) {
-  if (i.kind === 'file') return i.path;
-  return [i.hash.slice(0, 7), i.title].filter(Boolean).join(' ');
-}
-
-/**
- * A pinned file, diff, or commit, or the preview: the one open on the page
- * and not pinned, in italics, gone once the page moves on. Double-click or
- * the pin at its end keeps it.
- */
-function ItemRow(props: {
-  data: Data;
-  item: WorkspaceItem;
-  pinned: boolean;
-  depth: Depth;
-}) {
-  const i = () => props.item;
-  const current = () => props.data.isOpenItem(i());
-  const menu = (): MenuEntry[] => [
-    props.pinned
-      ? {
-          label: 'Unpin',
-          icon: <UnpinIcon />,
-          onSelect: () => void unpin(i()),
-        }
-      : { label: 'Pin', icon: <PinIcon />, onSelect: () => void pin(i()) },
-    {
-      label: i().kind === 'file' ? 'Copy path' : 'Copy hash',
-      icon: <CopyIcon />,
-      onSelect: () => {
-        const x = i();
-        void copyText(x.kind === 'file' ? x.path : x.hash);
-      },
-    },
-  ];
-  return (
-    <div
-      class={[
-        'group context-target flex items-center rounded-lg pr-1 transition-colors hover:bg-hover',
-        current() && 'bg-active',
-      ]}
-      {...contextMenu(menu)}
-    >
-      <a
-        href={itemHref(i())}
-        aria-current={current() ? 'page' : undefined}
-        class={[
-          LEAF_ROW,
-          INDENT[props.depth],
-          'flex-1 hover:bg-transparent aria-[current=page]:bg-transparent',
-        ]}
-        title={itemTooltip(i())}
-        onClick={closeDrawer}
-        onDblClick={() => !props.pinned && void pin(i())}
-      >
-        <Slot>{itemIcon(i())({ class: 'text-muted' })}</Slot>
-        <span
-          dir="auto"
-          class={['flex-1 truncate', !props.pinned && 'text-muted italic']}
-        >
-          {itemLabel(i())}
-        </span>
-      </a>
-      <ToolButton
-        icon={props.pinned ? UnpinIcon : PinIcon}
-        label={props.pinned ? 'Unpin' : 'Pin to the sidebar'}
-        class="size-6! opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 touch:opacity-100"
-        onClick={() => void (props.pinned ? unpin(i()) : pin(i()))}
-      />
-    </div>
-  );
-}
-
 function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
   const menus = createSidebarMenus({ rename: setRenaming });
   const location = useLocation();
@@ -633,16 +493,6 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
           </a>
         )}
       </For>
-      <For each={g().items} keyed={(i) => itemKey(i.item)}>
-        {(i) => (
-          <ItemRow
-            data={props.data}
-            item={i().item}
-            pinned={i().pinned}
-            depth={depth}
-          />
-        )}
-      </For>
       <For each={g().sessions} keyed={(s) => s.id}>
         {(s) => <TreeSession data={props.data} session={s()} depth={depth} />}
       </For>
@@ -659,11 +509,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
         <a
           href={href()}
           class={[BRANCH_ROW, INDENT[1], 'context-target']}
-          aria-current={
-            href() && location.pathname + location.search === href()
-              ? 'page'
-              : undefined
-          }
+          aria-current={props.data.isOpenWorkspace(g()) ? 'page' : undefined}
           title={[g().path, g().note].filter(Boolean).join('\n') || undefined}
           onClick={closeDrawer}
           {...contextMenu(() => menus.workspaceMenu(g()))}
@@ -713,13 +559,13 @@ function ProjectTree(props: {
         ? 'bg-running'
         : undefined;
   // Closed by default, so a long list stays short; the one you're in, by a
-  // session or a terminal, opens itself.
+  // session, a terminal, or a workspace page, opens itself.
   const open = () =>
     openProjects().includes(props.section.key) ||
     props.section.groups.some(
       (g) =>
         g.sessions.some(props.data.isOpen) ||
-        g.items.some((i) => props.data.isOpenItem(i.item)) ||
+        props.data.isOpenWorkspace(g) ||
         g.terminals.some((t) => location.pathname === paths.t(t.id)()),
     );
   const main = () => props.section.groups.find((g) => !g.worktree);

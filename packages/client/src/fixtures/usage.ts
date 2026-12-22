@@ -574,8 +574,6 @@ export function fixtureSettings(): Settings {
     enabled: [],
     fastModel: { provider: 'anthropic', modelId: 'claude-haiku-4-5' },
     longCache: true,
-    dreams: false,
-    dreamTime: '02:00',
     telemetry: true,
     replays: false,
     voice: { enabled: true, instructions: '' },

@@ -6,28 +6,27 @@ Every page has three parts: the sidebar on the left, the page itself in the cent
 
 - It starts with search and New session, then your [bots](./bots.md), then your projects with their workspaces and sessions ([projects.md](./projects.md)). The Bica menu sits at its foot.
 - Bots fold under their heading, as a project does, each with its workspace's sessions and terminals below it. It lists at most five bots, the ones that need you first, then the ones that ran last; "N more" lists the rest.
-- Dreams joins them while a dream's proposal waits for review ([dreams.md](./dreams.md)).
 - Schedules and Artifacts join New session once you have one, so a new install starts with less to read. ⌘K always reaches both ([command-palette.md](./command-palette.md)).
 - The Bica menu names the server the page talks to and the plan account in use, and holds Settings, Providers, and Server.
 - A ring beside it shows that account's tightest limit: grey, then warn from 80%, and danger at the limit. Its panel lists every limit of every plan account and when each resets.
 
 ## The centre and the side panel
 
-The centre shows what you opened: a new session, a session, a workspace page with a file, diff, or commit ([files.md](./files.md)), an artifact ([artifacts.md](./artifacts.md)), a terminal, a dream's proposal, or Settings. Home is a new session.
+The centre shows what you opened: a new session, a session, a workspace page with a file, diff, or commit ([files.md](./files.md)), an artifact ([artifacts.md](./artifacts.md)), a terminal, or Settings. Home is a new session.
 
-The side panel shows the open workspace in two tabs, Changes ([git.md](./git.md)) and Files. Pages that belong to no workspace have no side panel and no toggle for it: a bot's or dream's session, artifacts, schedules, and Settings.
+The side panel shows the open workspace in two tabs, Changes ([git.md](./git.md)) and Files. Pages that belong to no workspace have no side panel and no toggle for it: a bot's session, artifacts, schedules, and Settings.
 
 ## Settings
 
 Settings takes over the sidebar with its sections, and Back to app on top. They come in the order a new install needs them:
 
-- General: appearance, voice calls, dreams, and telemetry.
+- General: appearance, voice calls, and telemetry.
 - Providers: plans and API keys.
 - Models: the default and fast models, and the model picker's list.
 - Tools: web access, connected apps, and MCP servers.
 - Server: which server the page talks to.
 
-Each section has its own address, such as `/settings/models`. `/settings/connections`, `/settings/dreams`, and `/settings#providers` still open the right section. On the phone, `/settings` lists the sections and each opens on its own page.
+Each section has its own address, such as `/settings/models`. `/settings/connections` and `/settings#providers` still open the right section. On the phone, `/settings` lists the sections and each opens on its own page.
 
 ## On each screen
 

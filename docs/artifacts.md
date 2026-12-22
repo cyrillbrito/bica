@@ -1,6 +1,6 @@
 # Artifacts
 
-An artifact is one self-contained HTML page an agent builds as a report: a dashboard, an explainer, a comparison, anything easier to see than to read. Bica keeps it, lists it, and shows it full page in a theme you pick. Cards inside a reply are a different idea ([rich-replies.md](./explorations/rich-replies.md)), and what artifacts can't do yet is in [explorations/artifacts.md](./explorations/artifacts.md).
+An artifact is one self-contained HTML page an agent builds as a report: a dashboard, an explainer, a comparison, anything easier to see than to read. Bica keeps it, lists it, and shows it full page in a theme you pick.
 
 ## Where they live
 

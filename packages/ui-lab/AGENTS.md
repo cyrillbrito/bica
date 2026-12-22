@@ -11,7 +11,7 @@ The lab where [`@bica/ui`](../ui/AGENTS.md) is judged. It holds every component'
   - `<slug>.parity.txt`: what still differs from BoardUI, written by the parity suite.
 - `visual/<slug>/<theme>-<size>-<platform>.png`: the committed screenshots of stories without a BoardUI twin.
 - `playground/`: the Solid page that shows the stories (`index.html`), one story alone (`frame.html`), `Force`, and the stylesheet.
-- `reference/`: the React page that draws a BoardUI story (`reference/?theme=dark#<slug>`), its `Force`, BoardUI's stylesheet, and `fetch.ts`. BoardUI's own sources aren't committed: `bun run reference` fetches them from its registry into `reference/boardui/`, which git ignores. Run it once after cloning, and again to pick up BoardUI's changes.
+- `reference/`: the React page that draws a BoardUI story (`reference/?theme=dark#<slug>`), its `Force`, BoardUI's stylesheet, and `fetch.ts`. BoardUI's own sources aren't committed: `bun run reference` fetches them from its registry into `reference/boardui/`, which git ignores. Run it once in each new clone or worktree, and again to pick up BoardUI's changes.
 - `compare/`: the comparison. `measure.ts` runs in each page; `compare.ts`, `diff.ts`, and `commands.ts` run in Node, inside Vitest. `accept.ts` lists differences every story has.
 - `tests/`: the three suites.
 

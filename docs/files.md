@@ -28,13 +28,6 @@ Paths in replies are links that open in Bica:
 - A file outside every workspace, such as a report in a temp folder, opens over the chat, with a button for a new tab. Away from a session page it opens in a new tab.
 - ⌘ click opens it in the editor, and Alt click shows it in Finder.
 
-## Pins and the preview
-
-- What's open shows in the sidebar under its workspace as the preview, in italics, like VS Code's preview tab. It goes once you leave the page.
-- Pin it to keep it: the pin at the row's end, the one in the view's header, a double-click, or a file's or commit's menu. The pin on a pinned row removes it.
-- A file and its diff are one row.
-- Pins live on the server, so every device lists the same ones. A removed worktree's pins go with it.
-
 ## File lists
 
 The Files tab shows the whole tree with git colors and a name search. Each workspace keeps its open folders and scroll, and each file and diff its scroll, while the tab is open.
@@ -61,7 +54,5 @@ Every request names a workspace, and paths that lead outside it are refused. Lar
 
 ## Sources
 
-- VS Code's [preview mode](https://code.visualstudio.com/docs/editing/getting-started/userinterface#_preview-mode) and Zed's [preview tabs](https://zed.dev/docs/reference/all-settings#preview-tabs): one tab in italics for what you're looking at, kept by a double-click.
-- Arc's sidebar, with pinned tabs above the ones that come and go: https://start.arc.net/cure-tab-overload
 - [Cache-Control: immutable](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control#immutable), for responses that never change under their URL.
 - [git status --porcelain=v2](https://git-scm.com/docs/git-status#_porcelain_format_version_2), which gives the HEAD and index hashes of every change.

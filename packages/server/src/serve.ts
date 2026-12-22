@@ -13,7 +13,6 @@ import { emptyTrash } from './projects/trash';
 import { serveAttachment } from './sessions/attachments';
 import { startHousekeeping } from './sessions/housekeeping';
 import { archiveIfQuiet, startSchedules } from './schedules/schedules';
-import { startDreams } from './dreams/dreams';
 import { closeTerminalsLedBy, startTerminals } from './terminals/terminals';
 import { upgrade, websocket } from './socket';
 import { closeMcp } from './mcp/manager';
@@ -100,7 +99,6 @@ export function serve(
   startWorktreeCleanup();
   void emptyTrash();
   startSchedules();
-  startDreams();
   startTerminals();
   // One after the other: a quiet scheduled run is archived before its parent
   // would hear of it, and one its parent archived reports before it goes.

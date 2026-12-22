@@ -96,10 +96,9 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [orchestration.md](docs/orchestration.md): sessions working with other sessions: parents and child sessions, Detach, watching, notes, and the session tools. Read before changing how sessions start, message, or hear of each other.
 - [system-prompt.md](docs/system-prompt.md): the system prompt's sections, project instructions, skills, and reply rules. Read before changing what the agent is told.
 - [context-usage.md](docs/context-usage.md): the context chip, prompt cache, spend, compaction, pruning.
-- [agents.md](docs/agents.md): the Coding, Bot, and Dream agents, what an agent holds, and what Bica does around it. Read before changing what a kind of session gets.
+- [agents.md](docs/agents.md): the Coding and Bot agents, what an agent holds, and what Bica does around it. Read before changing what a kind of session gets.
 - [schedules.md](docs/schedules.md): reminders and routines, prompts that fire later, once or on a repeat, back into a session or as a new one; the Schedules page. Read before changing them.
 - [bots.md](docs/bots.md): the long-lived agents you make, each with a home, a workspace, and one session that gets work done through others; their Watching strip, memory files, and housekeeping. Read before changing bots or long-lived sessions.
-- [dreams.md](docs/dreams.md): the nightly dreams over recent sessions, the Dream agent, proposals and the Dreams page, bot memory edits committed in the home, your own dream, the digest, and dream logs. Read before changing dreams or what they read.
 - [voice.md](docs/voice.md): voice calls, handoffs, and dictation.
 - [projects.md](docs/projects.md): projects, worktrees, chats, pull requests, the sidebar.
 - [layout.md](docs/layout.md): the sidebar, the centre, and the side panel on each screen size, and the side panel's tabs. Read before adding a side panel tab.
@@ -125,17 +124,8 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 
 `docs/explorations/` holds research and plans for what isn't built. Read the matching one before building in its area, and delete or trim it once the feature's doc takes over. Write one only when the user asks for it, and link it from its item in [TODO.md](TODO.md).
 
-- [fast-loading.md](docs/explorations/fast-loading.md): opening, switching, and reconnecting faster on the phone.
-- [artifacts.md](docs/explorations/artifacts.md): live data in artifacts, and clicks inside one that send a prompt.
-- [rich-replies.md](docs/explorations/rich-replies.md): cards and forms in the middle of a reply.
-- [agent-memory.md](docs/explorations/agent-memory.md): how bots remember: what other bots do, search over past sessions, and a capped core with a fill gauge. Read before changing bot memory.
-- [bots.md](docs/explorations/bots.md): what other bot products do that Bica's bots don't yet: waking on events, notifications, and finer limits on connected apps.
-- [session-progress.md](docs/explorations/session-progress.md): agent to-do lists, the removed Recap tab, and what could show a session's progress instead.
+- [agent-memory.md](docs/explorations/agent-memory.md): how bots could remember better: search over past sessions, and a fill gauge on the memory files. Read before changing bot memory.
 - [self-hosted-auth.md](docs/explorations/self-hosted-auth.md): a token for the socket, so the network isn't the only lock.
-- [themes.md](docs/explorations/themes.md): editor color themes.
-- [ui-hierarchy.md](docs/explorations/ui-hierarchy.md): what the side panel next to a session belongs to.
-- [voice-and-bots.md](docs/explorations/voice-and-bots.md): what's left from OpenAI's GPT-Live and Codex voice for calls and bots.
-- [agent-ui.md](docs/explorations/agent-ui.md): a bot viewer, a canvas of widgets the bot arranges over its voice call, its own work, and its sessions, and json-render for Solid 2.
 - [work-lifecycle.md](docs/explorations/work-lifecycle.md): from a first question to a merged pull request.
 
 `docs/inspiration/` holds screenshots of other agent UIs, as ideas, not specs.

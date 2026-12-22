@@ -5,7 +5,6 @@
 // (step details, files and diffs). `?data=live` shows the switch with
 // real data. The mode is per tab and survives navigation and reloads.
 import { fixtureArtifacts } from './artifacts';
-import { fixtureProposals } from './dreams';
 import { fixtureSchedules } from './schedules';
 import { createSignal, untrack } from 'solid-js';
 
@@ -264,10 +263,6 @@ export function fixture(topic: Topic, params: unknown) {
       return { value: cached(m, 'artifacts', () => fixtureArtifacts(m)) };
     case 'schedules':
       return { value: cached(m, 'schedules', () => fixtureSchedules(m)) };
-    case 'dreams':
-      return { value: cached(m, 'dreams', () => fixtureProposals(m)) };
-    case 'pins':
-      return { value: [] };
     // Terminal output isn't test data: an empty screen.
     case 'terminal':
       return { value: null };

@@ -43,7 +43,7 @@ A replay still shows each masked text's length and where the pointer goes, so a 
 ## What is never sent
 
 - Prompt, reply, thinking, or note text; tool arguments or output; terminal content.
-- File paths or names; project, worktree, folder, or branch names; session, bot, schedule, or artifact titles; commit messages, PR titles, dream proposals.
+- File paths or names; project, worktree, folder, or branch names; session, bot, schedule, or artifact titles; commit messages, PR titles.
 - The Bica URL's host, page titles, and URLs with ids or paths in them.
 - Account names, emails, keys, environment values, skill names, custom instructions, MCP server names and their tools' names.
 - Raw error messages from tools, git, providers, Composio, MCP servers, or the shell.
@@ -80,7 +80,7 @@ The server's [events.ts](../packages/server/src/telemetry/events.ts) and the bro
 | `voice_call_*`, `bot_*`, `mcp_server_*` | How many people use voice, bots, and MCP servers? |
 | `provider_connect`, `connected_app_use` | Which providers and connected apps get used? |
 | `palette_open`, `command_run`, `shortcut_use`, `side_panel_tab_open`, `file_open`, `diff_open`, `setting_change`, `dictation_start` | How do people get around the app, from the browser? |
-| `schedule_*`, `dream_*` | Do schedules fire on time, and do dreams' proposals get applied? |
+| `schedule_*` | Do schedules fire on time? |
 | `$exception` | Which of Bica's own bugs do people hit? |
 
 Runs also go to [AI observability](https://posthog.com/docs/ai-observability/basics), shaped as PostHog's [Pi extension](https://posthog.com/docs/ai-observability/installation/pi) sends them: a trace per run, a generation per model call, and a span per tool call. They always go in its privacy mode, with no prompt, output, tool input or output, or error text.

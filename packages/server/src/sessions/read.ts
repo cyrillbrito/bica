@@ -209,21 +209,6 @@ export async function userWords(run: {
   return words.join('\n\n');
 }
 
-/** What was said in a session from `since` to `until`, oldest first. */
-export async function transcriptSince(
-  id: string,
-  since: number,
-  until: number,
-) {
-  const all: Said[] = [];
-  for await (const said of saidIn(id)) {
-    if (said.at < since) break;
-    // Past the window's end, the next window reads it.
-    if (said.at <= until) all.push(said);
-  }
-  return all.toReversed();
-}
-
 /** The text of a message's content, without images or tool calls. */
 export function textOf(
   content: string | readonly { type: string; text?: string }[],

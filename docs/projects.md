@@ -55,12 +55,12 @@ Each branch shows its pull request's number and state, and a click opens it on G
 
 ## The sidebar
 
-The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace. Each workspace lists its terminals, pins, and preview ([files.md](./files.md#pins-and-the-preview)) above its sessions. How it shows on each screen is in [layout.md](./layout.md).
+The sidebar starts with your [bots](./bots.md), then groups sessions by project and workspace. Each workspace lists its terminals above its sessions. How it shows on each screen is in [layout.md](./layout.md).
 
-- A workspace's header opens its workspace page: a new session there, with its changes and files in the side panel ([files.md](./files.md)).
+- A workspace's header opens its workspace page: a new session there, with its changes and files in the side panel ([files.md](./files.md)). It stays highlighted while a file, diff, or commit is open there.
 - A project with only its main folder lists sessions right under its name, as Chats do. Otherwise each branch gets its own line, with its terminals and sessions below.
 - Levels differ by type more than indent: the project name is semibold, a branch small and muted, and sessions and terminals in full colour, each session with its status ring.
-- A project starts folded and opens while you're in one of its sessions, terminals, or pins. Folded, a dot shows a session that needs you (blue) or runs (green).
+- A project starts folded and opens while you're in one of its sessions, terminals, or workspace pages. Folded, a dot shows a session that needs you (blue) or runs (green).
 - A branch says "detached" when its HEAD is, and "folder removed" when its folder is gone but sessions remain.
 - Archived sessions leave the tree. An open project ends in an Archived row with their count, which unfolds them newest first, ten at a time. Each has Unarchive in its menu, and ⌘K finds them too.
 - ⌘ click picks several sessions and shift click a range, open or archived but not both. A bar above the account card then counts them, with Archive and Unarchive ([archiving](./sessions.md#archiving)). Esc or a plain click clears the pick.

@@ -13,7 +13,6 @@ import {
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
 import { stored } from '../ui/stored';
-import PinButton from '../pins/PinButton';
 
 // Side by side by default; remembered for the tab's lifetime, and shared
 // with commit diffs (git/CommitView).
@@ -128,7 +127,6 @@ export default function OpenFile(props: {
         >
           <DownloadIcon />
         </Button>
-        <PinButton item={{ ...ref(), kind: 'file', ...o() }} />
       </header>
       <CodeView
         workspace={ref()}

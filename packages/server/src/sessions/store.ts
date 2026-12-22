@@ -130,7 +130,7 @@ async function allConversations() {
   return ids;
 }
 
-/** One session's row; undefined for subagents and missing conversations. */
+/** One session's row; undefined for subagents, old dreams, and missing conversations. */
 export async function summarize(
   id: ConversationId,
 ): Promise<SessionSummary | undefined> {
@@ -145,6 +145,9 @@ export async function summarize(
     harness.snapshot(UsageDoc, id, context),
     harness.snapshot(FormsDoc, id, context),
   ]);
+  // The Dream agent is gone. Its old sessions stay stored but unlisted, or
+  // they would read as Coding ones.
+  if (meta?.profile === 'dream') return undefined;
   const newest = recent.findLast(isTurn);
   const createdAt = meta?.createdAt ?? 0;
   let status = statusOf(live, recent, forms?.forms);

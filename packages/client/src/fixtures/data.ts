@@ -63,8 +63,6 @@ const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 const now = Date.now();
 const HOME = '/Users/aleksandra';
-// Where a dream's private copy of the project ran, removed after the night.
-const DREAM_COPY = `${HOME}/.bica/data/dreams/project:bica/checkout`;
 
 function pr(
   number: number,
@@ -405,12 +403,6 @@ function demo(): Dataset {
         DAY,
         { id: 'demo-sourdough' },
       ),
-      // Last night's dream, read from the Dreams page.
-      session('bica', DREAM_COPY, 'Dream: bica', 'done', 7 * HOUR, {
-        id: 'demo-dream',
-        agent: 'dream',
-        archivedAt: now - 7 * HOUR,
-      }),
       session('bica', bica, 'Old idea', 'idle', 2 * DAY, {
         archivedAt: now - DAY,
       }),
@@ -682,15 +674,6 @@ function worst(): Dataset {
         'Spike: virtualize the list',
         'idle',
         40 * DAY,
-      ),
-      // A dream that still runs: hidden from the sidebar all the same.
-      session(
-        'nw',
-        DREAM_COPY,
-        'Dream: northwind-industries-customer-onboarding-platform',
-        'running',
-        5 * HOUR,
-        { id: 'worst-dream', agent: 'dream' },
       ),
       // From before projects.
       session(null, `${HOME}/somewhere`, 'hi', 'idle', 900 * DAY),

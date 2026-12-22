@@ -15,7 +15,6 @@ import {
   unstage,
 } from './git';
 import { workspaceHref, type View } from '../files/files';
-import { pin } from '../pins/pins';
 import ChangeList from '../files/ChangeList';
 import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
@@ -31,7 +30,6 @@ import {
   CopyIcon,
   FilesIcon,
   MinusIcon,
-  PinIcon,
   PlusIcon,
   DeleteIcon,
   DiscardIcon,
@@ -384,17 +382,6 @@ function Repo(props: {
                     }),
                   );
                 },
-              },
-              {
-                label: 'Pin to the sidebar',
-                icon: <PinIcon />,
-                onSelect: () =>
-                  void pin({
-                    ...props.workspace,
-                    kind: 'file',
-                    path: one.path,
-                    view: p.view,
-                  }),
               },
             ]
           : []),

@@ -118,9 +118,6 @@ function General() {
       <Anchor id="voice">
         <VoiceSettings />
       </Anchor>
-      <Anchor id="dreams">
-        <Dreams />
-      </Anchor>
       <Anchor id="telemetry">
         <Telemetry />
       </Anchor>
@@ -256,37 +253,6 @@ function Models() {
   );
 }
 
-function Dreams() {
-  const settings = useSettings();
-  return (
-    <SettingsCard title="Dreams">
-      <SettingsToggle
-        label="Dream every night"
-        hint="An agent reads the day's sessions, proposes small changes to project instructions and your own for the Dreams page, and updates bots' memory."
-        checked={settings().dreams}
-        onChange={(on) => void updateSettings({ dreams: on })}
-      />
-      <Show when={settings().dreams}>
-        <SettingsRow
-          label="Time"
-          hint="On the server's clock. If the machine sleeps then, dreams start when it wakes."
-        >
-          <Input
-            type="time"
-            size="small"
-            value={settings().dreamTime}
-            onValueChange={(time: string) => {
-              if (time) void updateSettings({ dreamTime: time });
-            }}
-            aria-label="Dream time"
-            required
-          />
-        </SettingsRow>
-      </Show>
-    </SettingsCard>
-  );
-}
-
 function Server() {
   return (
     <>
@@ -337,7 +303,7 @@ export const SECTIONS: SettingsSection[] = [
   {
     id: 'general',
     label: 'General',
-    hint: 'Theme, sounds, voice calls, dreams, and telemetry.',
+    hint: 'Theme, sounds, voice calls, and telemetry.',
     icon: AppearanceIcon,
     content: General,
   },
@@ -384,7 +350,7 @@ export const SECTIONS: SettingsSection[] = [
 ];
 
 /**
- * A card with its own address, such as /settings/general#dreams, which the
+ * A card with its own address, such as /settings/general#voice, which the
  * page scrolls to. Its id is the old single page's anchor.
  */
 function Anchor(props: { id: string; children: JSX.Element }) {
@@ -401,10 +367,9 @@ function Anchor(props: { id: string; children: JSX.Element }) {
 }
 
 // The section each anchored card sits in. Links into the old single page
-// used these anchors, and Dreams was a section of its own for a while.
+// used these anchors.
 const CARDS: Record<string, string> = {
   voice: 'general',
-  dreams: 'general',
   telemetry: 'general',
   web: 'tools',
   connectors: 'tools',

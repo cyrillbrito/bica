@@ -82,7 +82,6 @@ export default defineConfig({
             'docs/features/orchestration',
             'docs/features/schedules',
             'docs/features/bots',
-            'docs/features/dreams',
             'docs/features/voice',
           ],
         },

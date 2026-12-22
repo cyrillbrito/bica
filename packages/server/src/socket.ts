@@ -49,11 +49,6 @@ import {
   deleteSchedule,
   watchSchedules,
 } from './schedules/schedules';
-import {
-  applyProposal,
-  dismissProposal,
-  watchProposals,
-} from './dreams/proposals';
 import { watchModels } from './models/models';
 import { updateSettings, watchSettings } from './settings';
 import {
@@ -122,7 +117,6 @@ import {
 } from './git/workspace';
 import { readText, watchFiles } from './files/files';
 import { watchArtifacts } from './artifacts/artifacts';
-import { addPin, removePin, watchPins } from './pins/pins';
 import {
   enableMcp,
   listMcp,
@@ -166,8 +160,6 @@ const calls: Handlers = {
     createSession({ ...args, prompt: args.prompt.trim() }),
   'schedule.create': async (args) => createFromComposer(args),
   'schedule.delete': async ({ id }) => deleteSchedule(id),
-  'dream.apply': async ({ id }) => applyProposal(id),
-  'dream.dismiss': async ({ id }) => dismissProposal(id),
   'session.configure': async ({ id, ...choice }) => configure(id, choice),
   // Here because telemetry reads settings, so settings can't call it.
   'settings.update': async (change) => {
@@ -180,8 +172,6 @@ const calls: Handlers = {
   'project.reorder': async ({ ids }) => reorderProjects(ids),
   'project.update': async ({ id, ...edit }) => updateProject(id, edit),
   'project.remove': async ({ id }) => removeProject(id).then(() => null),
-  'pin.add': async (item) => addPin(item).then(() => null),
-  'pin.remove': async (item) => removePin(item).then(() => null),
   'worktree.cleanUp': async (args) =>
     removeWorktree(args.projectId, args.cwd, args.force === true),
   'fs.dirs': async ({ path }) => listDirs(path),
@@ -340,8 +330,6 @@ const topics: {
   terminal: ({ id }, sink) => watchTerminal(id, sink),
   artifacts: (_params, sink) => watchArtifacts(sink.snapshot),
   schedules: (_params, sink) => watchSchedules(sink.snapshot),
-  dreams: (_params, sink) => watchProposals(sink.snapshot),
-  pins: (_params, sink) => watchPins(sink.snapshot),
 };
 
 // Just the workspace: a call's other args stay out of caches keyed on it.

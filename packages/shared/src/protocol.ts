@@ -133,7 +133,7 @@ export interface ModelChoice {
 
 /**
  * Bica's settings, the same on every device: the models new sessions and side
- * jobs use, the prompt cache, dreams, and voice calls.
+ * jobs use, the prompt cache, and voice calls.
  */
 export interface Settings extends ModelChoice {
   // `provider/modelId`s; empty: every available model.
@@ -143,11 +143,6 @@ export interface Settings extends ModelChoice {
   // Ask for the long prompt cache: 1 hour on Claude, 24 hours on some OpenAI
   // models. False: the 5-minute default.
   longCache: boolean;
-  // Every night, a dream goes over the day's sessions for each project and
-  // bot (packages/server/src/dreams/).
-  dreams: boolean;
-  // When the night's dreams start, `HH:MM` in the machine's local time.
-  dreamTime: string;
   // Usage data and Bica's own errors go to PostHog (docs/telemetry.md).
   telemetry: boolean;
   // Screen recordings of the app with all text hidden, off until turned on;
@@ -427,25 +422,6 @@ export interface WorkspaceRef {
 }
 
 /**
- * A file, diff, or commit of a workspace, as the sidebar lists it under that
- * workspace: pinned, or the one preview. A file and its diff are one item.
- */
-export type WorkspaceItem = WorkspaceRef &
-  (
-    | { kind: 'file'; path: string; view: 'file' | 'staged' | 'changes' }
-    | {
-        kind: 'commit';
-        hash: string;
-        // The submodule it is in, if any.
-        repo?: string;
-        // A file of the commit open in it.
-        path?: string;
-        // Its subject, once known.
-        title?: string;
-      }
-  );
-
-/**
  * One changed file. M modified, A added, D deleted, R renamed,
  * U untracked, ! conflicted.
  */
@@ -566,32 +542,6 @@ export interface Schedule {
   createdAt: number;
   // When it fires next; null: never again.
   next: number | null;
-}
-
-/**
- * A change a dream proposes, one patch on a project's default branch or on
- * ~/.bica, waiting on the Dreams page (docs/dreams.md).
- */
-export interface DreamProposal {
-  id: string;
-  // `project:<id>`, or `user` for ~/.bica.
-  target: string;
-  // The dream's night, `YYYY-MM-DD`.
-  night: string;
-  // A title of a few words, in commit style.
-  message: string;
-  // A sentence or two of why, citing session ids.
-  why: string;
-  // A unified diff, as `git diff` prints it.
-  patch: string;
-  // The branch a project's proposal applies to; absent for ~/.bica.
-  base?: string;
-  // Conflicting: it no longer applies, and can only be dismissed.
-  status: 'pending' | 'applied' | 'dismissed' | 'conflicting';
-  // The dream's session, and the path of its log.
-  session: string;
-  log: string;
-  decidedAt?: number;
 }
 
 export interface ScheduleStart {
@@ -761,8 +711,6 @@ export interface Calls {
     result: Schedule;
   };
   'schedule.delete': { args: { id: string }; result: null };
-  'dream.apply': { args: { id: string }; result: null };
-  'dream.dismiss': { args: { id: string }; result: null };
   // The app showed the first-run telemetry notice.
   'telemetry.noticeSeen': { args: Record<string, never>; result: null };
   'session.configure': { args: { id: string } & ModelChoice; result: null };
@@ -773,9 +721,6 @@ export interface Calls {
   'project.update': { args: { id: string } & ProjectEdit; result: null };
   // Archives its open sessions and closes its terminals; the folder stays.
   'project.remove': { args: { id: string }; result: null };
-  // Pins replace the pin of the same item, so a pin keeps its latest view.
-  'pin.add': { args: WorkspaceItem; result: null };
-  'pin.remove': { args: WorkspaceItem; result: null };
   // Removes a worktree and its local branch, archives its sessions, closes its
   // terminals. Returns what would be lost and removes nothing, unless force.
   // Named when removing was called clean up.
@@ -1026,10 +971,6 @@ export interface Topics {
   artifacts: { params: Record<string, never>; value: Artifacts };
   // Soonest first.
   schedules: { params: Record<string, never>; value: Schedule[] };
-  // The proposals still waiting, pending or conflicting, oldest first.
-  dreams: { params: Record<string, never>; value: DreamProposal[] };
-  // In the order they were pinned.
-  pins: { params: Record<string, never>; value: WorkspaceItem[] };
   // null: no such terminal (closed, or Rex isn't running).
   terminal: { params: { id: string }; value: TerminalOutput | null };
 }

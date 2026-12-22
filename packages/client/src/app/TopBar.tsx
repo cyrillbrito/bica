@@ -28,7 +28,6 @@ function useAttention() {
       (s) =>
         !s.archivedAt &&
         !s.bot &&
-        s.agent !== 'dream' &&
         needsYou(s.status) &&
         !(s.status === 'done' && location.pathname === paths.s(s.id)()),
     ).length;

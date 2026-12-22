@@ -1,4 +1,4 @@
-// A list of rows on a page, such as schedules, artifacts, or proposals, in
+// A list of rows on a page, such as schedules or artifacts, in
 // BoardUI's look: the grey tray that holds a white card, as Settings groups
 // its rows (SettingsCard), with an optional title and a grey note on the
 // tray. The rows are plain classes, since a row can be a link, a button, or

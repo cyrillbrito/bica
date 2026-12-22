@@ -33,8 +33,8 @@ export interface Events {
     // Has a parent session that hears of it.
     is_child: boolean;
     // Who started it: the user, another session (`bot` when that is a bot's
-    // session), a schedule's run, a dream, or the user's fork.
-    origin: 'user' | 'session' | 'bot' | 'schedule' | 'dream' | 'fork';
+    // session), a schedule's run, or the user's fork.
+    origin: 'user' | 'session' | 'bot' | 'schedule' | 'fork';
     is_worktree: boolean;
   };
   session_archive: { agent: AgentId; session: SessionRef };
@@ -119,15 +119,6 @@ export interface Events {
     is_new_session: boolean;
     // Due while Bica was off or asleep.
     is_late: boolean;
-  };
-  // One per dream: what it dreamed about, and how it ended.
-  dream_end: {
-    target_kind: 'project' | 'bot' | 'user';
-    outcome: 'done' | 'failed' | 'timed_out';
-  };
-  dream_proposal_review: {
-    target_kind: 'project' | 'user';
-    decision: 'apply' | 'dismiss';
   };
   // One per toolkit in a call that runs connected apps' tools. The toolkit
   // is Composio's public slug, such as `gmail`; arguments never leave.

@@ -51,14 +51,13 @@ Code in the client and the server is grouped by feature, with the same folder na
 - `agents/` (server): Coding, the shared prompt sections, the registry of every agent, and `extensions.ts`, which installs the extensions into Pi Durable's registry at startup ([agents.md](./agents.md), [system-prompt.md](./system-prompt.md)). `tools/` holds the general tools, and `harness.ts` opens Pi Durable ([tools.md](./tools.md)).
 - `models/`: models, keys, sign-ins, and plan accounts ([models.md](./models.md)). What Bica knows about particular providers sits in `known-providers.ts`.
 - `projects/`: projects, worktrees, chats, and pull requests ([projects.md](./projects.md)). `workspace.ts` checks a workspace ref before file or git code touches its folder.
-- `files/` and `git/`: file and diff views, the file list, status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read files through `files/files.ts`, so what counts as text, media, or too large is decided once. `pins/` keeps the sidebar's pins.
+- `files/` and `git/`: file and diff views, the file list, status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read files through `files/files.ts`, so what counts as text, media, or too large is decided once.
 - `markdown/` (client): rendered Markdown for replies, notes, and file previews ([sessions.md](./sessions.md#the-transcript)).
 - `connectors/`: connected apps through Composio, and approvals ([connectors.md](./connectors.md)).
 - `mcp/`: native MCP servers, their configuration and OAuth, and Settings ([mcp.md](./mcp.md)). MCP tools join the existing code mode extension.
 - `artifacts/`: the report pages agents build, with the kit, themes, and skill on the server, and the viewer in the client ([artifacts.md](./artifacts.md)). The kit runs in the artifact's page, so it is plain JavaScript served as text.
 - `requests/` (client): the frame of request cards; the server answers them from `sessions/requests.ts` ([requests.md](./requests.md)).
 - `bots/`: bots, their store, the Bot agent, the Watching strip, and sidebar rows ([bots.md](./bots.md)). `projects/` lists each bot's workspace from the store.
-- `dreams/`: the nightly dreams, the Dream agent, the digest, the proposals, and the Dreams page ([dreams.md](./dreams.md)).
 - `terminals/`, `voice/`, `schedules/`, `context-usage/`, `telemetry/`: one feature each, with its doc.
 
 Rules for placing code:
@@ -99,7 +98,6 @@ Bica's data sits in a data folder: `~/.bica/data` for the Mac app, `bica`, and `
 | Bots' homes, unless one picked another folder | `bots/<id>/` |
 | Settings | `settings.json` |
 | Install id and telemetry notice ([telemetry.md](./telemetry.md)) | `telemetry.json` |
-| Dreams: state, proposals, digests, and logs ([dreams.md](./dreams.md)) | `dreams/` |
 | Keys and sign-ins, readable only by you | `auth.json` |
 | Plan accounts' emails and order | `accounts.json` |
 | Plan limits for the meters | `plan-usage.json` |

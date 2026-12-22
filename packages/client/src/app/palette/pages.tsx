@@ -27,7 +27,6 @@ import StatusDot from '../../sessions/StatusDot';
 import {
   ArrowDownIcon,
   ArtifactIcon,
-  MoonIcon,
   BranchIcon,
   CheckIcon,
   ClockIcon,
@@ -92,9 +91,7 @@ export function useCommands() {
   // The open one is skipped, so pressing again moves on.
   const needsYou = () =>
     sessions()
-      .filter(
-        (s) => !s.archivedAt && s.agent !== 'dream' && needsYouNow(s.status),
-      )
+      .filter((s) => !s.archivedAt && needsYouNow(s.status))
       .sort(
         (a, b) =>
           urgency(a.status) - urgency(b.status) || b.updatedAt - a.updatedAt,
@@ -263,7 +260,7 @@ export function useCommands() {
   };
 
   // Pages outside any workspace. The sidebar hides Schedules and Artifacts
-  // until one exists, and has no Dreams row, so these are the sure way in.
+  // until one exists, so these are the sure way in.
   const placeItems = (): Command[] => {
     const group = 'Go to';
     return [
@@ -282,14 +279,6 @@ export function useCommands() {
         icon: ArtifactIcon,
         group,
         run: () => navigate(paths.artifacts()),
-      },
-      {
-        id: 'a:dreams',
-        label: 'Dreams',
-        words: 'proposals nightly review instructions',
-        icon: MoonIcon,
-        group,
-        run: () => navigate(String(paths.dreams())),
       },
       {
         id: 'a:settings',
@@ -416,9 +405,7 @@ export function useCommands() {
   const root: Page = {
     placeholder: 'Search sessions, projects, and actions…',
     items: (q) => {
-      const open = sessions().filter(
-        (s) => s.id !== sessionId() && s.agent !== 'dream',
-      );
+      const open = sessions().filter((s) => s.id !== sessionId());
       if (q)
         return [
           // Live sessions before archived ones, newest first in each.

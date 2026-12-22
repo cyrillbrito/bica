@@ -48,7 +48,6 @@ export async function fork(id: string, at?: number) {
           'cleanedUp',
           'watchedBy',
           'schedule',
-          'dream',
           'archiveAfterRun',
         ] as const)
           delete doc[field];

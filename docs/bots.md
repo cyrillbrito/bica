@@ -44,14 +44,12 @@ Your own `~/.bica/AGENTS.md` loads too, but not the instructions of folders abov
 
 The memory index goes into the bot's system prompt. Bica copies it when the session starts and refreshes it only after a compaction, so the prompt cache holds. A long index is cut, and the agent is told so. Other sessions get no memory index.
 
-With dreaming on, a nightly [dream](./dreams.md#a-bots-dream) checks these files against the day's sessions, tidies them, and commits the result in the home.
-
 ## Housekeeping
 
 A bot's session lasts months. The conversation is short-term memory, trimmed regularly; the files in its home are long-term memory. Housekeeping runs only while the session is idle, so it never interrupts you.
 
 - Once the prompt cache has expired, Bica prunes old tool output. Your prompts and its replies stay.
-- If the session is still big, a memory save asks the bot to write what's worth keeping to its files, then Bica compacts the older context, just before the cache expires.
+- If the session is still big, a memory save asks the bot to write what's worth keeping to its files and tidy them, then Bica compacts the older context, just before the cache expires.
 - If the session gets very big during heavy use, the same happens at the first idle minute.
 
 Each change to old context breaks the prompt cache once, so Bica changes it rarely, in large steps, when the cache is cold or about to be ([context-usage.md](./context-usage.md)). Pruning tool output keeps nearly all the value of a summary for free, so it comes first. Saving to files before compacting means a summary never has to carry what matters most.

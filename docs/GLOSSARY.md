@@ -72,7 +72,7 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 
 [agents.md](./agents.md), [system-prompt.md](./system-prompt.md)
 
-**Agent**: What a session runs as: its system prompt, model, effort, extensions, and skills, as in Pi Durable. Coding, Bot, or Dream. _Avoid_: profile, persona, mode
+**Agent**: What a session runs as: its system prompt, model, effort, extensions, and skills, as in Pi Durable. Coding or Bot. _Avoid_: profile, persona, mode
 
 **System prompt**: Everything the agent is told before the transcript, built from prompt sections. _Avoid_: instructions (that is the `AGENTS.md` files), prompt (that is what a session works on)
 
@@ -150,20 +150,6 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 
 **Memory save**: A run before housekeeping compacts, where the agent writes to its memory files. OpenClaw calls it a memory flush. _Avoid_: memory dump
 
-## Dreams
-
-[dreams.md](./dreams.md)
-
-**Dream**: Bica's nightly pass over the recent sessions of a project, a bot, or you, to improve what agents are given. Dreaming is having them on. _Avoid_: reflection, consolidation, retro, night run
-
-**Digest**: The Markdown file of what was said in a dream's sessions, its main evidence. _Avoid_: summary, transcript dump
-
-**Dream log**: The short file each dream writes: its changes, verdicts on earlier ones, and what it held back. _Avoid_: diary, journal, report (that is its reply)
-
-**Proposal**: One change a project's dream or your dream suggests, which you apply or dismiss on the Dreams page. _Avoid_: suggestion, dream commit, dream branch
-
-**Verdict**: What a dream log says became of an earlier change: worked, failed, too far, or unknown. _Avoid_: score, grade
-
 ## Schedules
 
 [schedules.md](./schedules.md)
@@ -199,10 +185,6 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 **Side panel**: The column on the right, with the open workspace's Changes and Files tabs. _Avoid_: right panel, inspector
 
 **Sidebar**: The column on the left, listing bots, projects, workspaces, and what's in them. _Avoid_: left panel, nav
-
-**Preview**: The file, diff, or commit open and not pinned, in italics in the sidebar until the page moves on. Not the rendered view of a Markdown file. _Avoid_: temporary tab, recent file
-
-**Pin**: A file, diff, or commit kept in the sidebar under its workspace, on every device. _Avoid_: kept file, bookmark, tab
 
 **Not pushed**: A commit no remote branch has yet. _Avoid_: local commit, unpublished
 

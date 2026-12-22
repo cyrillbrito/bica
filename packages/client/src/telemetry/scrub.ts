@@ -10,17 +10,15 @@ const ORIGIN = `http://${HOST}`;
 // The pages named by their first segment (routes/), so anything else is the
 // not-found page and its path stays home. A list, not the router's, on
 // purpose: a new page reports as `not_found` until it's added here. Artifacts
-// and dreams have a page per item too, whose name or id goes.
+// have a page per item too, whose name goes.
 const NAMED = {
   '': 'home',
   settings: 'settings',
   schedules: 'schedules',
   artifacts: 'artifacts',
-  dreams: 'dreams',
 } as const;
 const ITEMS: Partial<Record<string, PageKind>> = {
   artifacts: 'artifact',
-  dreams: 'dream',
 };
 const BY_ID = {
   s: 'session',
@@ -33,7 +31,6 @@ export type PageKind =
   | (typeof BY_ID)[keyof typeof BY_ID]
   | (typeof NAMED)[keyof typeof NAMED]
   | 'artifact'
-  | 'dream'
   | 'not_found';
 
 /** A page's kind and its route pattern, such as `/s/:id`, with no ids or query. */
