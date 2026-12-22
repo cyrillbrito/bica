@@ -1,3 +1,15 @@
 [install]
 # Skip versions younger than a day.
 minimumReleaseAge = 86400
+# Pi ships its packages together with exact pins between them, and new models
+# arrive through them, so they install on release day.
+minimumReleaseAgeExcludes = [
+  "@earendil-works/chord",
+  "@earendil-works/pi-ai",
+  "@earendil-works/pi-codemode",
+  "@earendil-works/pi-durable",
+  "@earendil-works/pi-images",
+  "@earendil-works/pi-mcp",
+  "@earendil-works/pi-schema",
+  "@earendil-works/pi-telemetry",
+]

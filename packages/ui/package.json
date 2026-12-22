@@ -15,7 +15,7 @@
     "@solidjs/web": "catalog:",
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",
-    "lucide": "^1.88.0",
+    "lucide": "^1.94.0",
     "solid-js": "catalog:"
   },
   "devDependencies": {

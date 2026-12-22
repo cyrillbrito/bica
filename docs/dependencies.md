@@ -8,7 +8,7 @@ Few packages, each version written once, updates that a check can verify.
 
 ## Updating
 
-`bunfig.toml` skips releases younger than a day.
+`bunfig.toml` skips releases younger than a day, except the Pi family: new models arrive through `pi-ai`, and its packages pin each other exactly, so they all install on release day.
 
 1. Run `bun outdated --recursive`, raise the ranges, and `bun install`.
 2. Read the changelogs of Pi, Solid, Pierre, and any major jump.

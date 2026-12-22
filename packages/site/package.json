@@ -11,20 +11,20 @@
     "deploy": "astro build && bun scripts/check-links.mjs && wrangler deploy --var POSTHOG_HOST:$PUBLIC_POSTHOG_HOST"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/starlight": "^0.43.3",
     "@bica/shared": "workspace:*",
     "@solidjs/vite-plugin": "catalog:",
     "@solidjs/web": "catalog:",
     "@tailwindcss/vite": "catalog:",
-    "astro": "^7.4.14",
+    "astro": "^7.5.2",
     "astro-d2": "^0.15.0",
-    "satteri": "^0.11.7",
+    "satteri": "^0.12.0",
     "solid-js": "catalog:"
   },
   "devDependencies": {
     "@types/bun": "catalog:",
     "pdf-lib": "^1.17.1",
     "playwright": "catalog:",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.176.0"
   }
 }
