@@ -195,12 +195,15 @@ function answered(run: Run, message: AssistantMessage) {
   run.last = { stopReason: message.stopReason };
   const generation = crypto.randomUUID();
   for (const block of message.content ?? [])
-    if (block.type === 'toolCall')
+    if (block.type === 'toolCall') {
+      // The same call with its summary reworded is still a repeat.
+      const { summary: _summary, ...args } = block.arguments ?? {};
       run.calls.set(block.id, {
         name: block.name,
-        repeat: repeatKey(block.name, JSON.stringify(block.arguments ?? {})),
+        repeat: repeatKey(block.name, JSON.stringify(args)),
         generation,
       });
+    }
   const model = publicModel(message.provider, message.model);
   sendAi(run, '$ai_generation', {
     $ai_span_id: generation,

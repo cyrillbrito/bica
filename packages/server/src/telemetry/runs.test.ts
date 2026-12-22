@@ -24,7 +24,7 @@ afterAll(() => posthog?.stop());
 
 function call(name: string, args: Record<string, unknown>) {
   return fauxAssistantMessage(
-    fauxToolCall(name, { ...args, summary: 'Look around' }),
+    fauxToolCall(name, { summary: 'Look around', ...args }),
     { stopReason: 'toolUse' },
   );
 }
@@ -46,7 +46,7 @@ test("runs reach PostHog as counts of turns, tools, errors, and repeats, without
   const failing = { command: 'echo zebra-argument; exit 3' };
   bica.reply(
     call('bash', failing),
-    call('bash', failing),
+    call('bash', { ...failing, summary: 'Look around again' }),
     // Pi Durable answers a tool that doesn't exist with an error itself.
     call('zebra_tool', {}),
     call('codemode', {

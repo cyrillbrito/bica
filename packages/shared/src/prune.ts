@@ -12,6 +12,7 @@ import { estimateMessageTokens } from '@earendil-works/pi-ai/utils/estimate';
 import type { ContextEdit, ContextView } from '@earendil-works/pi-durable';
 
 import { entryKind } from './pi-types';
+import { firstLine } from './tool-calls';
 
 export const PRUNE_HINT =
   'Clears old tool output and images from what the model reads, so the next prompt sends less. The text of your prompts, the replies and the reasoning stay, and the transcript keeps everything.';
@@ -181,20 +182,11 @@ function slim(args: ToolCall['arguments'], keep?: string) {
       continue;
     }
     changed = true;
-    if (key === 'code') {
-      // A codemode script: the summaries of the calls it made say enough.
-      const calls = [
-        ...text.matchAll(/summary\s*:\s*(["'`])((?:(?!\1)[^\n]){1,120})\1/g),
-      ].map((m) => m[2]);
-      out[key] = calls.length
-        ? `[Script cleared. Its calls: ${calls.join('; ')}]`
-        : '[Script cleared]';
-    } else if (typeof value === 'string') {
-      // A note, not a cut string: a cut string reads like something to copy.
-      const first = whole(value.trim().split('\n')[0]!.slice(0, 80));
-      out[key] =
-        `[Cleared to save context, ${value.length} characters. It began: ${first}]`;
-    } else out[key] = '[Cleared to save context]';
+    // A note, not a cut string: a cut string reads like something to copy.
+    out[key] =
+      typeof value === 'string'
+        ? `[Cleared to save context, ${value.length} characters. It began: ${whole(firstLine(value, 80))}]`
+        : '[Cleared to save context]';
   }
   return changed ? out : undefined;
 }

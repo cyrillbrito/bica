@@ -23,6 +23,7 @@ import {
   formatLive,
 } from '@bica/ui/time/time';
 import { paths } from '../router';
+import { callSummary } from '@bica/shared/tool-calls';
 import type { ToolCall, ToolStatus } from '@bica/shared/transcript';
 import DiffBlock, { type DiffSource } from '../files/DiffBlock';
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
@@ -67,10 +68,7 @@ function ToolRow(props: { call: ToolCall }) {
       ? args.path
       : undefined;
   };
-  const summary = () => {
-    const s = props.call.args.summary;
-    return typeof s === 'string' && s.trim() ? s : undefined;
-  };
+  const summary = () => callSummary(props.call.args);
   // The body mounts on first open: Pierre diffs are too heavy to build for
   // every row in a long transcript. Its input and output load then too, and
   // again when the call's status moves on.

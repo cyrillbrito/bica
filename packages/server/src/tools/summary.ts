@@ -1,11 +1,11 @@
 import {
-  AgentDoc,
   defineExtension,
   GenerationTask,
   hook,
   ToolTask,
 } from '@earendil-works/pi-durable';
 import type { JsonObject } from '@earendil-works/pi-durable';
+import { CODEMODE_TOOL_NAME } from '@earendil-works/pi-durable/codemode';
 import type { Message } from '@earendil-works/pi-ai';
 
 // The transcript shows `summary` next to the tool name, so a call reads at a
@@ -16,24 +16,16 @@ import type { Message } from '@earendil-works/pi-ai';
 // validates against the registered tool.
 const summary = {
   type: 'string',
-  description:
-    'What this call does and why, in plain words, shown to the user next to the tool name. At most ~10 words, no trailing period. E.g. "Find where sessions are created", "Run the type checker", "Add summary param to tools".',
+  description: 'What this does and why, in up to 10 plain words',
 };
 
-function withSummary(message: Message, grammar: boolean): Message {
+function withSummary(message: Message): Message {
   if (message.role !== 'system' || !message.toolsAdded) return message;
   return {
     ...message,
     toolsAdded: message.toolsAdded.map((tool) => {
-      // A model that takes grammar tools, such as GPT-5, writes codemode's
-      // script as one raw string, and pi-ai rejects a second required field.
-      // Other models get the tool as plain JSON, so it takes a summary too.
-      if (
-        grammar &&
-        tool.constrainedSampling &&
-        tool.constrainedSampling.type === 'grammar'
-      )
-        return tool;
+      // A script starts with a comment instead (codemode.ts).
+      if (tool.name === CODEMODE_TOOL_NAME) return tool;
       const { properties, required = [] } = tool.parameters as {
         properties?: object;
         required?: string[];
@@ -43,8 +35,7 @@ function withSummary(message: Message, grammar: boolean): Message {
         parameters: {
           ...tool.parameters,
           properties: { summary, ...properties },
-          // Sessions from before 0dd7e60 stored the field already.
-          required: ['summary', ...required.filter((r) => r !== 'summary')],
+          required: ['summary', ...required],
         },
       };
     }),
@@ -57,19 +48,9 @@ export const ToolSummary = defineExtension({
     // Tool declarations travel in the transcript's system messages, so adding
     // the field per request keeps the stored ones as Durable made them.
     hook(GenerationTask, {
-      beforeRequest: async ({ messages }, api, context) => {
-        const ref = (await api.snapshot(AgentDoc, api.conversationId, context))
-          ?.model;
-        const model = ref && api.models.getModel(ref.provider, ref.modelId);
-        // Unknown model: skip grammar tools, since a request without a
-        // summary still works and one pi-ai rejects doesn't.
-        const grammar = model
-          ? !!model.compat &&
-            'supportsOpenAIGrammarTools' in model.compat &&
-            model.compat.supportsOpenAIGrammarTools === true
-          : true;
-        return { messages: messages.map((m) => withSummary(m, grammar)) };
-      },
+      beforeRequest: ({ messages }) => ({
+        messages: messages.map(withSummary),
+      }),
     }),
     hook(ToolTask, {
       beforeTool: ({ arguments: args }) => {

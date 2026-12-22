@@ -1,6 +1,9 @@
 import { CodemodeSandbox, loadQuickJSWasm } from '@earendil-works/pi-codemode';
-import { createCodemodeExtension } from '@earendil-works/pi-durable/codemode';
-import type { Extension } from '@earendil-works/pi-durable';
+import {
+  CODEMODE_TOOL_NAME,
+  createCodemodeExtension,
+} from '@earendil-works/pi-durable/codemode';
+import type { Extension, ToolRegistration } from '@earendil-works/pi-durable';
 
 // Durable's codemode: scripts call the conversation's tools as nested calls
 // and survive a restart. Only `ask` sets `callers: ['model']`: its card is
@@ -18,6 +21,17 @@ const core = createCodemodeExtension({
   }),
 });
 
+// The comment is the call's summary (packages/shared/src/tool-calls.ts). A
+// field for it won't do: GPT models write the script as raw text, and pi-ai
+// rejects a second required field on such a tool.
+function withComment(tool: ToolRegistration): ToolRegistration {
+  if (tool.name !== CODEMODE_TOOL_NAME) return tool;
+  return {
+    ...tool,
+    description: `Start every script with a \`//\` comment that says what it does and why, in up to 10 plain words. An \`@options\` line goes before it.\n\n${tool.description}`,
+  };
+}
+
 /**
  * Code mode with the MCP servers' tools. They share its extension, since old
  * sessions already select it by name.
@@ -30,7 +44,7 @@ export function codemodeWith({
   return {
     ...core,
     namespaces,
-    tools: [...(core.tools ?? []), ...tools],
+    tools: [...core.tools!.map(withComment), ...tools],
     hooks: [...(core.hooks ?? []), ...hooks],
   };
 }

@@ -122,8 +122,7 @@ function finished(): Turn[] {
         {
           tool: 'codemode',
           args: {
-            code: 'const r = await tools.bash({ command: "bun run check" });\nreturn r.exit_code;',
-            summary: 'Check types and lint together',
+            code: '// Check types and lint together\nconst r = await tools.bash({ command: "bun run check" });\nreturn r.exit_code;',
           },
           output: 'Script completed\nWall time 3.1 seconds\nOutput:\n0',
           details: {

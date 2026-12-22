@@ -7,6 +7,7 @@ import { calculateContextTokens } from '@earendil-works/pi-ai/utils/estimate';
 
 import type { ModelContext } from './context-usage';
 import { CompactionEntry } from './pi-types';
+import { callSummary, firstLine } from './tool-calls';
 
 export type Group = 'system' | 'tools' | 'conversation';
 
@@ -201,15 +202,10 @@ function textLength(
     : content.reduce((n, b) => n + (b.text?.length ?? 0), 0);
 }
 
-function firstLine(text: string) {
-  return text.trim().split('\n')[0]!.slice(0, 120);
-}
-
-// The coding tools' summary, or the argument that names the target.
+// What the call is for, or the argument that names the target.
 function describe(args: Record<string, unknown>) {
-  for (const key of ['summary', 'path', 'command', 'url', 'query']) {
-    const value = args[key];
+  const { path, command, url, query, code } = args;
+  for (const value of [callSummary(args), path, command, url, query, code])
     if (typeof value === 'string' && value.trim()) return firstLine(value);
-  }
   return '';
 }

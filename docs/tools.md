@@ -1,6 +1,6 @@
 # Agent tools
 
-The agent works through tools. Every call carries a short summary of what it is for, so the transcript reads as a list of intentions. The one exception is `codemode` on models that write its script as raw text, such as GPT-5. What the agent is told about using tools is in [system-prompt.md](./system-prompt.md).
+The agent works through tools. The model gives every call a short summary of what it is for, so the transcript reads as a list of intentions. A script's summary is the comment it starts with. A call without one shows its path, command, or first line instead. What the agent is told about using tools is in [system-prompt.md](./system-prompt.md).
 
 - Read, write, edit, and bash work in the session's workspace. Read also shows images to the model. Any image a tool returns is shrunk to fit the model's limits. Artifacts are made with write and edit ([artifacts.md](./artifacts.md)).
 - Web search and fetch go through Exa, once its key is set ([models.md](./models.md#providers)). Both take a list and run it in one call. Fetch caps the page text it returns, split between its URLs, and one failed page doesn't fail the others. A YouTube link returns the video's transcript, which Exa sometimes translates to English.

@@ -18,6 +18,7 @@ import { contextOf, contextUsage, type ContextUsage } from './context-usage';
 import { piDocs } from './pi-types';
 import type { ModelCatalog, StepDetail } from './protocol';
 import { ASK, type PostedForms } from './requests';
+import { firstLine } from './tool-calls';
 
 type Json = Record<string, unknown>;
 
@@ -193,8 +194,7 @@ function slimMessage(
 function slimArgs(args: Json) {
   const slim: Json = {};
   for (const [k, v] of Object.entries(args ?? {}))
-    if (typeof v === 'string')
-      slim[k] = v.split('\n', 1)[0]!.slice(0, ARG_CHARS);
+    if (typeof v === 'string') slim[k] = firstLine(v, ARG_CHARS);
     else if (typeof v === 'number' || typeof v === 'boolean') slim[k] = v;
   return slim;
 }
