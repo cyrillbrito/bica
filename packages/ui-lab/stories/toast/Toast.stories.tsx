@@ -21,19 +21,15 @@ function story(fill: () => void) {
 
 const STAY = { duration: Infinity };
 
-/** BoardUI's four, in Bica's stack: newest in front, the others peeking. */
+/** BoardUI's three statuses. The parity suite fans the stack open. */
 export function States() {
   return story(() => {
-    toast("Couldn't reach the server", {
+    toast.error("Couldn't reach the server", {
       ...STAY,
       description: 'Check the connection and try again.',
     });
-    toast.info('A new version is ready', {
-      ...STAY,
-      description: 'Restart Bica to update.',
-    });
-    toast.success('Pull request merged', STAY);
-    toast('Session archived', {
+    toast.info('A new version is ready', STAY);
+    toast.success('Session archived', {
       ...STAY,
       description: 'Bring it back from the archive.',
       action: { label: 'Undo', onClick: () => {} },

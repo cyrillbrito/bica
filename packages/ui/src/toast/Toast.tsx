@@ -353,7 +353,8 @@ function Card(props: {
       requestAnimationFrame(() => setEntered(true)),
     );
     const ro = new ResizeObserver(() => {
-      const h = body.offsetHeight;
+      // With the card's border, 1px on each side.
+      const h = body.offsetHeight + 2;
       setState((s) => {
         const t = s.items.find((x) => x.id === props.item.id);
         if (t && t.height !== h) t.height = h;
@@ -516,10 +517,17 @@ function Card(props: {
               type="button"
               title="Dismiss"
               aria-label="Dismiss notification"
-              class={[closeButtonClass('sm'), NOTIFICATION.close]}
+              class={[
+                closeButtonClass('xs'),
+                NOTIFICATION.close,
+                // Level with a title that stands alone.
+                !props.item.description &&
+                  !props.item.action &&
+                  'top-1/2! -translate-y-1/2',
+              ]}
               onClick={() => dismiss(props.item.id)}
             >
-              <CloseGlyph size="sm" />
+              <CloseGlyph size="xs" />
             </button>
           </Show>
         </div>
@@ -532,7 +540,7 @@ function Card(props: {
 const CIRCLE: Record<ToastKind, string> = {
   default: '',
   loading: 'bg-field text-muted',
-  info: 'bg-field text-fg',
+  info: 'bg-notice-info text-notice-info-ink',
   success: 'bg-notice-success text-notice-success-ink',
   error: 'bg-notice-error text-notice-error-ink',
 };

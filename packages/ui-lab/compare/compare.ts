@@ -141,6 +141,15 @@ export async function compareStory({
     deviceScaleFactor: 2,
     reducedMotion: 'reduce',
   });
+  // Vitest's server sends every dynamic import through its test runner,
+  // which these pages don't have, and Motion crashes on one without it.
+  await context.addInitScript(() =>
+    Object.assign(globalThis, {
+      __vitest_browser_runner__: {
+        wrapDynamicImport: (load: () => unknown) => load(),
+      },
+    }),
+  );
   try {
     const [r, o] = await Promise.all([
       shoot(

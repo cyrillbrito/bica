@@ -1,53 +1,40 @@
-// Ours lists the newest toast first and shows it last, BoardUI lists and
-// shows it last, so the k-th card on screen is nth-child(k) there and
-// nth-child(5 - k) here.
-const parts: Record<string, { ref: string; ours: string }> = {};
-for (let k = 1; k <= 4; k++) {
-  const ref = `[role=region] > :nth-child(${k}) > [role]`;
-  const ours = `[data-slot=toast]:nth-child(${5 - k})`;
-  parts[`card${k}`] = { ref, ours };
-  parts[`visual${k}`] = { ref: `${ref} > span`, ours: `${ours} > span` };
-  parts[`icon${k}`] = { ref: `${ref} > span svg`, ours: `${ours} > span svg` };
-  parts[`content${k}`] = { ref: `${ref} > div`, ours: `${ours} > div` };
-  parts[`title${k}`] = {
-    ref: `${ref} > div > div > :first-child`,
-    ours: `${ours} > div > div > :first-child`,
-  };
-  parts[`description${k}`] = {
-    ref: `${ref} > div > p`,
-    ours: `${ours} > div > :nth-child(2):not(:has(button))`,
-  };
-  parts[`action${k}`] = {
-    ref: `${ref} > div button`,
-    ours: `${ours} > div button`,
-  };
-  parts[`close${k}`] = { ref: `${ref} > button`, ours: `${ours} > button` };
-}
+import type { Page } from 'playwright';
+
+import type { Side } from '../../compare/types.ts';
+
+// Each card of the stack, fanned open, against BoardUI's column of them.
 export default {
   toast: {
     item: {
-      ref: '[role=region][aria-label=Notifications]',
-      ours: '[data-slot=toast-region]',
+      ref: '[role=region] > * > [role]',
+      ours: '[aria-label=Notifications] li > div > div',
     },
     scope: { ref: 'body', ours: 'body' },
-    parts,
-    typed: [
-      'title1',
-      'title2',
-      'title3',
-      'title4',
-      'description1',
-      'description3',
-      'description4',
-      'action1',
-    ],
+    parts: {
+      visual: { ref: ':scope > span', ours: 'span:has(> svg)' },
+      icon: { ref: ':scope > span svg', ours: 'span > svg' },
+      content: { ref: ':scope > div', ours: 'span + div' },
+      title: { ref: 'p', ours: 'span + div > :first-child' },
+      description: {
+        ref: ':scope > div > p',
+        ours: 'span + div > :nth-child(2)',
+      },
+      action: { ref: ':scope > div button', ours: 'span + div button' },
+      close: { ref: ':scope > button', ours: ':scope > button' },
+      closeGlyph: { ref: ':scope > button svg', ours: ':scope > button svg' },
+    },
+    typed: ['title', 'description', 'action'],
     accept: {
+      'item.padding':
+        'Ours pads a box inside the card, so the ones behind can fade their content; every part is measured in the same place.',
+      'item.gap': 'The same inner box holds the gap.',
+      'title.w':
+        "Ours fills the line, since it has no timestamp beside it as BoardUI's can.",
       'aria *':
-        "UI SDK lists toasts as list items and announces them through its own status and alert regions; React Aria makes each toast a status or alert. Both say every toast's text and name every button.",
-      'item.gap':
-        'Ours spaces the cards inside its list rather than on the region; each card is measured on its own above, in the same place.',
-      'text.*':
-        "Ours keeps the newest toast first in the DOM, so the region's first line of text belongs to another card.",
+        "Ours lists the toasts and announces the newest through one status and one alert region; BoardUI makes each toast a status or alert. Both say every toast's text and name every button.",
+    },
+    act: async (page: Page, side: Side) => {
+      if (side === 'ours') await page.locator('li').first().hover();
     },
   },
 };
