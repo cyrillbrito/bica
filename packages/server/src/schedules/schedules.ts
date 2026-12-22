@@ -1,6 +1,11 @@
 import type { ConversationId } from '@earendil-works/pi-durable';
 
-import type { Calls, Schedule, ScheduleStart } from '@bica/shared/protocol';
+import type {
+  Calls,
+  Project,
+  Schedule,
+  ScheduleStart,
+} from '@bica/shared/protocol';
 import { momentWords } from '@bica/shared/schedules';
 import { isBusy } from '@bica/shared/status';
 import { context } from '../harness';
@@ -138,6 +143,23 @@ export async function deleteSchedules(which: (s: Stored) => boolean) {
   });
   await changed();
   return deleted;
+}
+
+/**
+ * Deletes the schedules that start sessions in a removed project. One that
+ * comes back to a session there stays, as it does when that is archived.
+ */
+export async function deleteSchedulesIn(project: Project) {
+  const sessions = await listSessions();
+  await deleteSchedules(({ session, start }) => {
+    if (!start) return false;
+    if (start.projectId) return start.projectId === project.id;
+    // As spawnSession picks the place: the folder, else its session's project.
+    const folder = start.folder?.replace(/\/+$/, '');
+    return folder
+      ? project.workspaces.some((w) => w.path === folder)
+      : sessions.some((s) => s.id === session && s.projectId === project.id);
+  });
 }
 
 async function changed() {

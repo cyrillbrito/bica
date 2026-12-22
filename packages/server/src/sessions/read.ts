@@ -225,30 +225,25 @@ const MAX_PROMPTS = 4;
 const MAX_PROMPT_CHARS = 600;
 const MAX_SESSIONS = 6;
 
-/** What the user asked agents in this workspace since `since`, for commit messages. */
+/**
+ * What sessions in this workspace were asked since `since`, by the user or by
+ * another session, for commit messages. Notes from Bica ask for nothing.
+ */
 export async function recentPrompts(cwd: string, since: number) {
-  const harness = await getHarness();
   const found = await Promise.all(
     (await listSessions())
       .filter((s) => s.cwd === cwd && !s.archivedAt)
       .slice(0, MAX_SESSIONS * 2)
       .map(async (s) => {
-        const conversation = await harness.conversation(
-          Number(s.id) as ConversationId,
-          context,
-        );
-        // Newest first.
-        const page = await conversation?.entries({}, 60, undefined, context);
         const prompts: string[] = [];
-        for (const entry of page?.items ?? []) {
-          for (const m of entry.model ?? []) {
-            if (m.role !== 'user' || m.timestamp < since) continue;
-            const text = textOf(m.content);
-            if (text) prompts.push(text.slice(0, MAX_PROMPT_CHARS));
-          }
-          if (prompts.length >= MAX_PROMPTS) break;
+        for await (const { at, from, sender, text } of saidIn(s.id)) {
+          if (at < since) break;
+          // Only Bica sends without a session.
+          if (from !== 'prompt' || !text || sender?.session === null) continue;
+          prompts.unshift(text.slice(0, MAX_PROMPT_CHARS));
+          if (prompts.length === MAX_PROMPTS) break;
         }
-        return { title: s.title, prompts: prompts.reverse() };
+        return { title: s.title, prompts };
       }),
   );
   return found.filter((s) => s.prompts.length).slice(0, MAX_SESSIONS);

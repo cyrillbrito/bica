@@ -74,7 +74,6 @@ export type PostedForm = {
 
 /** The `bica.forms` document: a session's posted forms, by `ask` call. */
 export type PostedForms = { forms: Record<string, PostedForm> };
-export const FORMS_DOC = 'bica.forms';
 
 export const SKIPPED = '(skipped)';
 

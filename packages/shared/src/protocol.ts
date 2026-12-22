@@ -339,9 +339,6 @@ export interface Project {
   name: string;
   path: string;
   git: boolean;
-  // Set by hand in projects.json: a link with `{key}` for ticket tags in
-  // branch names. Nothing shows the tags now, so it is read and unused.
-  tickets?: string;
   // A bot's workspace, which Bica lists as a project under the bot's id and
   // name, so its sessions get terminals and panels like any other.
   bot?: true;
@@ -722,15 +719,13 @@ export interface Calls {
   };
   // A new empty folder named `name` in `folder`, added as a project.
   'project.create': { args: { folder: string; name: string }; result: string };
-  // Project ids in their new sidebar order; ids left out keep their place after.
-  'project.reorder': { args: { ids: string[] }; result: null };
   'project.update': { args: { id: string } & ProjectEdit; result: null };
-  // Archives its open sessions and closes its terminals; the folder stays.
+  // Archives its open sessions, closes its terminals, and deletes the
+  // schedules that start sessions in it; the folder stays.
   'project.remove': { args: { id: string }; result: null };
   // Removes a worktree and its local branch, archives its sessions, closes its
   // terminals. Returns what would be lost and removes nothing, unless force.
-  // Named when removing was called clean up.
-  'worktree.cleanUp': {
+  'worktree.remove': {
     args: WorkspaceRef & { force?: boolean };
     result: string | null;
   };
@@ -777,8 +772,7 @@ export interface Calls {
     result: null;
   };
   // Prunes old tool output from the model context (packages/shared/src/prune.ts).
-  // Named when pruning was called clean up.
-  'session.cleanup': { args: { id: string }; result: null };
+  'session.prune': { args: { id: string }; result: null };
   // A new bot's id.
   'bot.create': { args: BotEdit; result: string };
   'bot.update': { args: { id: string } & Partial<BotEdit>; result: null };
@@ -790,7 +784,6 @@ export interface Calls {
   'bot.open': { args: { id: string }; result: string };
   // Its files' current text, '' for a missing one.
   'bot.files': { args: { id: string }; result: BotFiles };
-  // Applies from the next call.
   // A new session with the history up to entry `at` (absent: all); its id.
   'session.fork': { args: { id: string; at?: number }; result: string };
   // Opened in a browser: its answers so far are read.

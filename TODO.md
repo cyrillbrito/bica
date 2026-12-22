@@ -18,7 +18,8 @@ The one list of work still to do on Bica. Release is what ships before the next 
 ## Ideas
 
 - What `packages/ui` still lacks: the complex components (combobox, command palette, date pickers, tables, trees) and some BoardUI basics (avatar, skeleton, button group, link button, status dot, meter).
-- What the sidebar had before its rework and lacks now: dragging projects to reorder them (the server's `project.reorder` still exists), and a branch's leading ticket key as a tag that opens the ticket.
+- What the sidebar had before its rework and lacks now: a branch's leading ticket key as a tag that opens the ticket.
+- Dragging projects in the sidebar to reorder them.
 - A script for the home page's screenshots in `packages/site/src/assets/home/`, like `screens.sh` for the docs' ones: the review shot is 1280×600 with the sidebar hidden, and the sidebar shot a crop of the hero.
 - Opening, switching, and reconnecting faster on the phone: draw the newest messages first, and send only what changed on a reconnect.
 - Bot memory: search over past sessions, and a fill gauge on the memory files. See [agent-memory.md](docs/explorations/agent-memory.md).

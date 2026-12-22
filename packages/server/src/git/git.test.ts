@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, setDefaultTimeout, test } from 'bun:test';
+import type { Context } from '@earendil-works/pi-ai';
 import {
   fauxAssistantMessage,
   fauxToolCall,
@@ -89,4 +90,50 @@ test("a diff's sides load by hash, and a file changed since is never kept under 
   expect((await read(blobs.new!)).status).toBe(404);
   const other = await read(blobs.new!, { disk: true, path: '../poem.txt' });
   expect(other.status).toBe(404);
+});
+
+test("a suggested commit message is drawn from what sessions were asked, not from Bica's notes", async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'suggest');
+  // The parent, its child, and the parent again once the child reports.
+  const answer = (context: Context) => {
+    const said = JSON.stringify(context.messages);
+    if (said.includes('zebra report')) return fauxAssistantMessage('All done');
+    if (said.includes('Message from'))
+      return fauxAssistantMessage('zebra report');
+    return context.messages.at(-1)?.role === 'toolResult'
+      ? fauxAssistantMessage('Started it')
+      : fauxAssistantMessage(
+          fauxToolCall('session_start', {
+            prompt: 'Paint the fence',
+            summary: 'Start a child session',
+          }),
+          { stopReason: 'toolUse' },
+        );
+  };
+  bica.reply(answer, answer, answer, answer);
+  const { id } = await tab.request('session.create', {
+    ...ref,
+    prompt: 'Tidy the garden',
+    requestId: crypto.randomUUID(),
+  });
+  await tab
+    .watch('conversation', { id })
+    .until((c) => shows(c, 'All done'), 10_000);
+  await writeFile(join(ref.cwd, 'fence.txt'), 'white\n');
+
+  await tab.request('settings.update', {
+    fastModel: { provider: 'faux', modelId: 'faux-1' },
+  });
+  let asked = '';
+  bica.reply((context) => {
+    asked = JSON.stringify(context.messages);
+    return fauxAssistantMessage('Paint fence');
+  });
+  expect(await tab.request('git.suggest', { ...ref, all: true })).toBe(
+    'Paint fence',
+  );
+  expect(asked).toContain('Tidy the garden');
+  expect(asked).toContain('Paint the fence');
+  expect(asked).not.toContain('zebra report');
 });

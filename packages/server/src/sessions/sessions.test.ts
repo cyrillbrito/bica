@@ -266,7 +266,7 @@ test("Prune takes old prompts' images out of what the model reads, and keeps the
     await conversation(id).until((c) => shows(c, `answer ${n}`));
   }
 
-  await tab.request('session.cleanup', { id });
+  await tab.request('session.prune', { id });
   let seen: unknown;
   bica.reply((context) => {
     seen = context.messages.find((m) => m.role === 'user')?.content;

@@ -9,7 +9,7 @@ Project  shop
 └─ worktree: checkout ← sessions: "checkout form"
 ```
 
-Add project, in the sidebar or ⌘K, picks a folder on the dev machine. The [setup](./setup.md) also suggests recent repos and can make a new one. Removing one archives its sessions and closes its terminals, but leaves its folder and worktrees on disk.
+Add project, in the sidebar or ⌘K, picks a folder on the dev machine. The [setup](./setup.md) also suggests recent repos and can make a new one. Removing one archives its sessions, closes its terminals, and deletes the schedules that start sessions in it, but leaves its folder and worktrees on disk.
 
 ## Where a session starts
 

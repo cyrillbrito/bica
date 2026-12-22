@@ -532,46 +532,41 @@ function worst(): Dataset {
   return {
     bots,
     projects: [
-      project(
-        'nw',
-        'northwind-industries-customer-onboarding-platform',
-        [
-          ws(nw, 'main', true),
-          ws(
-            `${nw}-restore-export-of-archived-sessions-wit`,
-            'aleksandra/NW-69095-restore-export-of-archived-sessions-with-unicode-titles',
-            false,
-            pr(
-              128473,
-              'open',
-              'Restore export of archived sessions with unicode titles and emoji in their names',
-            ),
+      project('nw', 'northwind-industries-customer-onboarding-platform', [
+        ws(nw, 'main', true),
+        ws(
+          `${nw}-restore-export-of-archived-sessions-wit`,
+          'aleksandra/NW-69095-restore-export-of-archived-sessions-with-unicode-titles',
+          false,
+          pr(
+            128473,
+            'open',
+            'Restore export of archived sessions with unicode titles and emoji in their names',
           ),
-          ws(
-            `${nw}-renovate`,
-            'renovate/major-typescript-eslint-monorepo',
-            false,
-            pr(7, 'draft'),
-          ),
-          ws(`${nw}-bisect-flaky-checkout-e2e`, null),
-          ws(`${nw}-NW-123456789`, 'NW-123456789', false, pr(9999, 'closed')),
-          // Parked: nothing open, PR merged or closed.
-          ws(
-            `${nw}-benachrichtigungseinstellungen`,
-            'Benachrichtigungseinstellungen-Überarbeitung',
-            false,
-            pr(100234, 'merged'),
-          ),
-          ws(
-            `${nw}-paramètres-de-confidentialité`,
-            'feature/paramètres-de-confidentialité-et-de-sécurité',
-            false,
-            pr(100235, 'closed'),
-          ),
-          ws(`${nw}-wip`, 'wip', false),
-        ],
-        { tickets: 'https://example.atlassian.net/browse/{key}' },
-      ),
+        ),
+        ws(
+          `${nw}-renovate`,
+          'renovate/major-typescript-eslint-monorepo',
+          false,
+          pr(7, 'draft'),
+        ),
+        ws(`${nw}-bisect-flaky-checkout-e2e`, null),
+        ws(`${nw}-NW-123456789`, 'NW-123456789', false, pr(9999, 'closed')),
+        // Parked: nothing open, PR merged or closed.
+        ws(
+          `${nw}-benachrichtigungseinstellungen`,
+          'Benachrichtigungseinstellungen-Überarbeitung',
+          false,
+          pr(100234, 'merged'),
+        ),
+        ws(
+          `${nw}-paramètres-de-confidentialité`,
+          'feature/paramètres-de-confidentialité-et-de-sécurité',
+          false,
+          pr(100235, 'closed'),
+        ),
+        ws(`${nw}-wip`, 'wip', false),
+      ]),
       project('x', 'x', [ws(x, null, true)], { git: false }),
       project('shop', 'shop', [ws(shop, 'main', true)]),
       project('cjk', '王秀英的毕业设计', [ws(cjk, '修复侧边栏溢出', true)]),

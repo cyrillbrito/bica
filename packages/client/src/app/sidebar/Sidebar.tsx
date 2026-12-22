@@ -61,8 +61,8 @@ import { Kbd } from '@bica/ui/kbd/Kbd';
 import { age } from '@bica/ui/time/time';
 import { SECTIONS } from '../settings/sections';
 
-// The data both sidebar shapes read: every live session, what needs you,
-// what runs, and the projects with their workspaces.
+// The data both sidebar shapes read: the sessions, what needs you,
+// and the projects with their workspaces.
 function createSidebarData() {
   const sessions = useSessions();
   useChimes(sessions);
@@ -89,9 +89,6 @@ function createSidebarData() {
         ),
     { name: 'sidebarAttention' },
   );
-  const running = createMemo(() => live().filter((s) => isBusy(s.status)), {
-    name: 'sidebarRunning',
-  });
   const groups = createMemo(
     () => workspaceGroups(projects(), terminals(), live()),
     { name: 'sidebarGroups' },
@@ -132,9 +129,7 @@ function createSidebarData() {
     sessions,
     projects,
     bots,
-    live,
     attention,
-    running,
     sections,
     statusOf,
     isOpen,

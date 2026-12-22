@@ -41,15 +41,15 @@ export function piDocs(view: ConversationView) {
   return view.docs as PiDocs;
 }
 
-/**
- * An entry kind and the shape of its data, like Pi Durable's `defineEntry`,
- * which the browser can't import without the whole harness.
- */
 /** Pi Durable's own compaction entry, as its `CompactionEntry` defines it. */
 export const CompactionEntry = entryKind<{ reason: CompactionReason }>(
   'pi.compaction',
 );
 
+/**
+ * An entry kind and the shape of its data, like Pi Durable's `defineEntry`,
+ * which the browser can't import without the whole harness.
+ */
 export function entryKind<D extends JsonValue = never>(kind: string): Entry<D> {
   return {
     kind,

@@ -64,7 +64,7 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
       !(await confirmAction({
         title: `Remove ${name}?`,
         message:
-          'Its open sessions are archived and its terminals closed. Its folder and worktrees stay on disk, and adding the folder again brings it back.',
+          'Its open sessions are archived, its terminals closed, and the schedules that start sessions in it deleted. Its folder and worktrees stay on disk, and adding the folder again brings it back.',
         action: 'Remove',
       }))
     )
@@ -172,5 +172,5 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
       : []),
   ];
 
-  return { sessionMenu, workspaceMenu, newSession, removeWorkspace };
+  return { sessionMenu, workspaceMenu, newSession };
 }

@@ -142,7 +142,6 @@ export default function CommitBox(props: {
     if (busy() === 'write') return 'Writing message…';
     if (busy() === 'commit') return 'Committing…';
     if (busy() === 'push') return 'Pushing…';
-    if (busy() === 'land') return 'Landing…';
     return props.label || 'Commit';
   };
 

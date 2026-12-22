@@ -326,7 +326,7 @@ export function testAnswer<C extends Call>(
   const play =
     call === 'session.compact'
       ? talk?.compact
-      : call === 'session.cleanup'
+      : call === 'session.prune'
         ? talk?.prune
         : undefined;
   if (play) return play().then(() => null as never);

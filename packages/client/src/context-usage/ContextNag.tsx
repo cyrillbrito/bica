@@ -63,15 +63,15 @@ type Hint = {
 // Per session, until the key changes.
 const dismissed = new Map<string, string>();
 
+function fail(e: unknown) {
+  return toast.error(e);
+}
+
 /**
  * Above the composer, one calm line about the context when there is
  * something worth doing: Prune once the cache is cold, Compact while it is
  * warm and the session is big. Cheers when it shrinks.
  */
-function fail(e: unknown) {
-  return toast.error(e);
-}
-
 export default function ContextNag(props: {
   id: string;
   usage: ContextUsage;

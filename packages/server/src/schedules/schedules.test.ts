@@ -131,3 +131,50 @@ test('a repeat from the composer is listed with its next time until deleted, and
     );
   expect(refused).toContain('has passed');
 });
+
+test('removing a project deletes the schedules that would start sessions in it, and no others', async () => {
+  const tab = await bica.connect();
+  const gone = await bica.project(tab, 'Gone');
+  const kept = await bica.project(tab, 'Kept');
+  const later = { in_minutes: 60, new_session: true };
+  script = {
+    'Gone plans': [
+      fauxAssistantMessage(
+        [
+          { ...later, prompt: 'start beside me' },
+          { ...later, prompt: 'start elsewhere', folder: kept.cwd },
+          { in_minutes: 60, prompt: 'come back to me' },
+        ].map((args) =>
+          fauxToolCall('schedule', { action: 'create', ...args }),
+        ),
+        { stopReason: 'toolUse' },
+      ),
+    ],
+    'Kept plans': [
+      scheduleCall({ ...later, prompt: 'start over there', folder: gone.cwd }),
+    ],
+  };
+  for (const ref of [gone, kept])
+    await tab.request('schedule.create', {
+      prompt: `composed in ${ref === gone ? 'Gone' : 'Kept'}`,
+      time: { cron: '0 9 * * *' },
+      ...ref,
+    });
+  const ids = [await start(tab, 'Gone plans'), await start(tab, 'Kept plans')];
+  const schedules = tab.watch('schedules', {});
+  await schedules.until((l) => l.length === 6);
+  await tab
+    .watch('sessions', {})
+    .until((l) =>
+      ids.every((id) => l.some((s) => s.id === id && s.status !== 'running')),
+    );
+
+  await tab.request('project.remove', { id: gone.projectId });
+
+  const left = await tab.watch('schedules', {}).until(() => true);
+  expect(left.map((s) => s.prompt).sort()).toEqual([
+    'come back to me',
+    'composed in Kept',
+    'start elsewhere',
+  ]);
+});

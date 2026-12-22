@@ -47,6 +47,7 @@ import { watchBots } from './bots/store';
 import {
   createFromComposer,
   deleteSchedule,
+  deleteSchedulesIn,
   watchSchedules,
 } from './schedules/schedules';
 import { watchModels } from './models/models';
@@ -88,7 +89,6 @@ import {
   addProject,
   createProject,
   listDirs,
-  reorderProjects,
   updateProject,
   watchProjects,
 } from './projects/projects';
@@ -170,10 +170,11 @@ const calls: Handlers = {
   'project.add': async ({ path }) => addProject(path),
   'project.suggest': async () => suggestProjects(),
   'project.create': async ({ folder, name }) => createProject(folder, name),
-  'project.reorder': async ({ ids }) => reorderProjects(ids),
   'project.update': async ({ id, ...edit }) => updateProject(id, edit),
-  'project.remove': async ({ id }) => removeProject(id).then(() => null),
-  'worktree.cleanUp': async (args) =>
+  // Here because schedules import projects, so projects can't call them.
+  'project.remove': async ({ id }) =>
+    deleteSchedulesIn(await removeProject(id)),
+  'worktree.remove': async (args) =>
     removeWorktree(args.projectId, args.cwd, args.force === true),
   'fs.dirs': async ({ path }) => listDirs(path),
   'session.submit': async (args) => {
@@ -202,7 +203,7 @@ const calls: Handlers = {
   'bot.delete': async ({ id }) => deleteBot(id),
   'bot.open': async ({ id }) => openBot(id),
   'bot.files': async ({ id }) => readBotFiles(id),
-  'session.cleanup': async ({ id }) => {
+  'session.prune': async ({ id }) => {
     await pruneContext(id);
   },
   'session.fork': async ({ id, at }) => fork(id, at),

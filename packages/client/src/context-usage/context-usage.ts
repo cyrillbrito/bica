@@ -63,5 +63,5 @@ export function compactSession(id: string, instructions?: string) {
 }
 
 export function pruneSession(id: string) {
-  return once(`prune:${id}`, () => request('session.cleanup', { id }));
+  return once(`prune:${id}`, () => request('session.prune', { id }));
 }

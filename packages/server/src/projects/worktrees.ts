@@ -130,7 +130,7 @@ export async function removeWorktree(
 /**
  * Takes a project out of Bica: archives its open sessions and closes its
  * terminals. Its folder and worktrees stay on disk, so adding the folder
- * again brings it back.
+ * again brings it back. Returns what it was.
  */
 export async function removeProject(id: string) {
   const project = await getProject(id);
@@ -144,6 +144,7 @@ export async function removeProject(id: string) {
   await archive(open.map((s) => s.id));
   for (const w of project.workspaces) await closeRexSessions(w.path);
   await forgetProject(id);
+  return project;
 }
 
 /**

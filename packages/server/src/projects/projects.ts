@@ -26,7 +26,8 @@ const CHATS: Stored = {
 // Worktrees made in a terminal show up within this long.
 const POLL_MS = 5000;
 
-// Older files may hold `pinned: true`, from the removed Pin project; it is ignored.
+// Older files may hold `pinned` or `tickets`, from removed features; both are
+// ignored.
 type Stored = Omit<Project, 'git' | 'workspaces'>;
 
 // Read every time, so a hand edit applies without a restart.
@@ -201,16 +202,6 @@ export async function createProject(folder: string, name: string) {
   if (existsSync(path)) throw new Error(`${path} already exists`);
   await mkdir(path, { recursive: true });
   return addProject(path);
-}
-
-/** The sidebar's order is the file's order. */
-export async function reorderProjects(ids: string[]) {
-  const rank = (p: Stored) => {
-    const i = ids.indexOf(p.id);
-    return i < 0 ? ids.length : i;
-  };
-  await file.update((list) => void list.sort((a, b) => rank(a) - rank(b)));
-  await projects.refresh();
 }
 
 /** Edits from the Edit project dialog. */

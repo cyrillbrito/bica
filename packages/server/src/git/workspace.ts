@@ -359,7 +359,6 @@ export async function pull(ref: WorkspaceRef, repo?: string) {
   await poke(cwd);
 }
 
-/** Git explains itself on stdout ("nothing to commit") or stderr (hooks). */
 // Lockfiles and the like: big, generated, and say nothing about intent.
 const NOISE =
   /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|Cargo\.lock|go\.sum|poetry\.lock|composer\.lock|Gemfile\.lock)$|\.(min\.js|map|snap)$/;

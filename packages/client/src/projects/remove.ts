@@ -25,7 +25,7 @@ function mark(cwd: string, on: boolean) {
 
 /** Removes a worktree; without force, what that would lose instead. */
 function removeWorktree(projectId: string, cwd: string, force = false) {
-  return request('worktree.cleanUp', { projectId, cwd, force });
+  return request('worktree.remove', { projectId, cwd, force });
 }
 
 /**

@@ -56,7 +56,7 @@ const UNSET = Symbol('unset');
 // back shows it at once while the live value loads. This many at most.
 const KEEP = 12;
 // A terminal's output is gone once its shell is, so it isn't saved.
-// Presence carries nothing. Telemetry's switch is read fresh, so a copy from before it was turned off
+// Telemetry's switch is read fresh, so a copy from before it was turned off
 // can't start sending. An MCP server's error can quote a key its program printed.
 const UNSAVED: ReadonlySet<Topic> = new Set(['terminal', 'telemetry', 'mcp']);
 
@@ -349,7 +349,7 @@ function useEntry(topic: Topic, params: () => unknown) {
   return createMemo(
     (): Pick<Entry, 'value' | 'first' | 'live' | 'ready'> => {
       const p = params();
-      // Dev only: test data stands in without subscribing (lib/fixtures).
+      // Dev only: test data stands in without subscribing (fixtures/).
       const test = fixture(topic, p);
       if (test) {
         const first = Promise.withResolvers<unknown>();
