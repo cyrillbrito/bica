@@ -129,6 +129,11 @@ function Telemetry() {
   const settings = useSettings();
   const telemetry = useTelemetry();
   const forcedOff = () => FORCED_OFF[telemetry()?.off ?? 'setting'];
+  // Functions, since Solid makes a memo of an `&&` written in a prop. The
+  // switch would make a new one on each try while the settings load, and
+  // Solid refuses that.
+  const usage = () => settings().telemetry && !forcedOff();
+  const replays = () => settings().replays && usage();
   return (
     <>
       <SettingsCard
@@ -150,15 +155,15 @@ function Telemetry() {
         <SettingsToggle
           label="Usage data and errors"
           hint="Counts of what you use, and Bica's own errors, to see what to fix next. Never your prompts, code, file names, or paths."
-          checked={settings().telemetry && !forcedOff()}
+          checked={usage()}
           disabled={!!forcedOff()}
           onChange={(on) => void updateSettings({ telemetry: on })}
         />
         <SettingsToggle
           label="Screen recordings"
           hint="Recordings of the app with all text, inputs, and images hidden, to see where it gets in the way. Needs usage data on."
-          checked={settings().replays && settings().telemetry && !forcedOff()}
-          disabled={!!forcedOff() || !settings().telemetry}
+          checked={replays()}
+          disabled={!usage()}
           onChange={(on) => void updateSettings({ replays: on })}
         />
       </SettingsCard>

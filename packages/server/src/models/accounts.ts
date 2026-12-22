@@ -16,6 +16,7 @@ import {
   useFirst as preferAccount,
 } from './account-info';
 import { EXA, exaAccount, exaSignIn } from './exa';
+import { refusesKey } from './key-check';
 import { FIRST_MODEL, GUIDES } from './known-providers';
 import {
   accountsOf,
@@ -253,12 +254,31 @@ export async function signIn(id: string, type: AuthType) {
       }),
   };
 
+  // A key is checked as it's entered, before anything saves it.
+  const keyInteraction: AuthInteraction = {
+    ...interaction,
+    async prompt(prompt) {
+      const value = await interaction.prompt(prompt);
+      if (prompt.type !== 'secret') return value;
+      state.progress = 'Checking the key…';
+      update();
+      const refused = await refusesKey(id, value, abort.signal);
+      abort.signal.throwIfAborted();
+      if (refused)
+        throw new Error(
+          `${id === EXA ? 'Exa' : nameOf(id)} doesn't recognize this key, so it wasn't saved. Copy it again and check that nothing is missing.`,
+        );
+      return value;
+    },
+  };
+
   const device = await deviceId();
   void (async () => {
     try {
-      if (id === EXA) await exaSignIn(interaction);
+      const asking = type === 'api_key' ? keyInteraction : interaction;
+      if (id === EXA) await exaSignIn(asking);
       else
-        await models.login(id, type, interaction, {
+        await models.login(id, type, asking, {
           getDeviceId: () => device,
         });
       if (type === 'oauth') {

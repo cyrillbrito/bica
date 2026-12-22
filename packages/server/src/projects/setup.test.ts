@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, test } from 'bun:test';
+import { afterAll, beforeAll, expect, spyOn, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -48,6 +48,8 @@ test('a new project gets its own folder with git, and never takes one that exist
 });
 
 test('connecting a provider without the default model makes one of its models the default', async () => {
+  // The key is checked with Google, which a test must not reach.
+  using _ = spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'));
   const tab = await bica.connect();
   const settings = tab.watch('settings', {});
   await settings.until((s) => s.model.provider === 'anthropic');

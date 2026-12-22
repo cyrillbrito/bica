@@ -2,6 +2,8 @@
 
 A provider is where models come from. You connect one in Settings → Providers, with a plan such as Claude Max or ChatGPT Plus, or with an API key. Bica uses only what you connect there, never environment variables or other apps' logins, so it can't use an account you don't see listed. Until one is connected, a new user starts in the [setup](./setup.md).
 
+A new key is checked with its provider before it's saved, for free, mostly by listing models. Only a clear refusal stops it. Some providers show that list to anyone or have none, so a mistyped key for those, such as Hugging Face or Azure, still fails on the first prompt.
+
 Plans are meant for the provider's own apps, so a provider may refuse Bica at any time. A ChatGPT plan can sign in two ways, and [voice](./voice.md#what-it-needs) needs the older one, OpenAI Codex (legacy).
 
 Keys for tools are in Settings → Tools instead: Exa's for the web, and Composio's for [connected apps](./connectors.md).
