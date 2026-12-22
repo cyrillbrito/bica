@@ -40,7 +40,7 @@ import { isTouch } from '../ui/layout';
 type Method = Account['methods'][number]['type'];
 type Choice = { account: Account; type: Method };
 
-function useAttempt() {
+export function useAttempt() {
   const [failed, setFailed] = createSignal<string | null>(null, {
     name: 'accountError',
   });
@@ -122,7 +122,7 @@ export function WebAccess() {
   return (
     <SettingsCard
       title="Web access"
-      description="Web search and page reading go through Exa. Without a key, both are off. Exa's free plan is enough."
+      description="Web search and page reading go through Exa. They work without a key, up to a low limit. A key on Exa's free plan raises it."
       footer={
         <>
           Usage and credits are on{' '}
@@ -271,7 +271,7 @@ function Tile(props: { id: string; name: string; on: boolean }) {
 }
 
 /** The provider's logo in the text color, or `fallback` where there's none. */
-function ProviderLogo(props: {
+export function ProviderLogo(props: {
   id: string;
   fallback: JSX.Element;
   class?: string;

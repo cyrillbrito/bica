@@ -12,6 +12,7 @@ Project  bica
 ## Managing projects
 
 - Add project, the + beside the sidebar's Projects heading or in ⌘K, opens a folder browser on the dev machine, with git repos marked.
+- The [setup](./setup.md) also suggests recent repos and can make a new project.
 - Edit project, in a project's menu or on its name, renames it. The folder stays where it is.
 - Remove project, in the same menu, asks first, then archives its open sessions and closes its terminals. Its folder and worktrees stay on disk. It refuses while a session runs. Adding the folder again makes a new project.
 - Chats and bot workspaces can't be removed.

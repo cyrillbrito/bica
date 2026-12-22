@@ -50,6 +50,7 @@ Code in the client and the server is grouped by feature, with the same folder na
 - `orchestration/`: the session tools, parents and child sessions, Detach, watching, and the notes when a run ends ([orchestration.md](./orchestration.md)).
 - `agents/` (server): Coding, the shared prompt sections, the registry of every agent, and `extensions.ts`, which installs the extensions into Pi Durable's registry at startup ([agents.md](./agents.md), [system-prompt.md](./system-prompt.md)). `tools/` holds the general tools, and `harness.ts` opens Pi Durable ([tools.md](./tools.md)).
 - `models/`: models, keys, sign-ins, and plan accounts ([models.md](./models.md)). What Bica knows about particular providers sits in `known-providers.ts`.
+- `setup/` (client): the first run's steps, built from parts of `models/` and `projects/` ([setup.md](./setup.md)).
 - `projects/`: projects, worktrees, chats, and pull requests ([projects.md](./projects.md)). `workspace.ts` checks a workspace ref before file or git code touches its folder.
 - `files/` and `git/`: file and diff views, the file list, status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read files through `files/files.ts`, so what counts as text, media, or too large is decided once.
 - `markdown/` (client): rendered Markdown for replies, notes, and file previews ([sessions.md](./sessions.md#the-transcript)).

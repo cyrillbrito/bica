@@ -86,11 +86,13 @@ import {
 import { watchPlanUsage } from './models/usage';
 import {
   addProject,
+  createProject,
   listDirs,
   reorderProjects,
   updateProject,
   watchProjects,
 } from './projects/projects';
+import { suggestProjects } from './projects/suggest';
 import { suggestCommitMessage } from './git/commit-message';
 import { log, show } from './git/history';
 import { findPath, openInEditor, openPath } from './files/editor';
@@ -166,6 +168,8 @@ const calls: Handlers = {
   },
   'telemetry.noticeSeen': async () => noticeSeen(),
   'project.add': async ({ path }) => addProject(path),
+  'project.suggest': async () => suggestProjects(),
+  'project.create': async ({ folder, name }) => createProject(folder, name),
   'project.reorder': async ({ ids }) => reorderProjects(ids),
   'project.update': async ({ id, ...edit }) => updateProject(id, edit),
   'project.remove': async ({ id }) => removeProject(id).then(() => null),
@@ -277,6 +281,7 @@ const calls: Handlers = {
 // resize to a given size.
 const REPEATABLE = new Set<Call>([
   'fs.dirs',
+  'project.suggest',
   'bot.files',
   'file.read',
   'file.link',

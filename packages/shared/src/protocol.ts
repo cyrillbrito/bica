@@ -423,6 +423,14 @@ export interface DirListing {
   dirs: { name: string; path: string; git: boolean }[];
 }
 
+/** Repos a new user may want as projects, and where a new one would go. */
+export interface ProjectSuggestions {
+  // Last worked in first; `usedAt` is the last commit or checkout.
+  repos: { name: string; path: string; usedAt: number }[];
+  // The folder their code is in, for new projects.
+  codeFolder: string;
+}
+
 /** A workspace, as the browser names it. */
 export interface WorkspaceRef {
   projectId: string;
@@ -714,6 +722,12 @@ export interface Calls {
   'session.configure': { args: { id: string } & ModelChoice; result: null };
   'settings.update': { args: SettingsChange; result: null };
   'project.add': { args: { path: string }; result: string };
+  'project.suggest': {
+    args: Record<string, never>;
+    result: ProjectSuggestions;
+  };
+  // A new empty folder named `name` in `folder`, added as a project.
+  'project.create': { args: { folder: string; name: string }; result: string };
   // Project ids in their new sidebar order; ids left out keep their place after.
   'project.reorder': { args: { ids: string[] }; result: null };
   'project.update': { args: { id: string } & ProjectEdit; result: null };

@@ -3,7 +3,7 @@
 The agent works through tools. The model gives every call a short summary of what it is for, so the transcript reads as a list of intentions. A script's summary is the comment it starts with. A call without one shows its path, command, or first line instead. What the agent is told about using tools is in [system-prompt.md](./system-prompt.md).
 
 - Read, write, edit, and bash work in the session's workspace. Read also shows images to the model. Any image a tool returns is shrunk to fit the model's limits. Artifacts are made with write and edit ([artifacts.md](./artifacts.md)).
-- Web search and fetch go through Exa, once its key is set ([models.md](./models.md#providers)). Both take a list and run it in one call. Fetch caps the page text it returns, split between its URLs, and one failed page doesn't fail the others. A YouTube link returns the video's transcript, which Exa sometimes translates to English.
+- Web search and fetch go through Exa. Without a key ([models.md](./models.md#providers)) they use its public MCP server, which has a low limit, and fetch returns whole cached pages. At the limit, the agent is told to point you to the free key. Both take a list and run it in one call. Fetch caps the page text it returns, split between its URLs, and one failed page doesn't fail the others. A YouTube link returns the video's transcript, which Exa sometimes translates to English.
 - Terminal tools share the workspace's terminals with you ([terminals.md](./terminals.md)).
 - The session tools start, read, message, stop, archive, and watch other sessions ([orchestration.md](./orchestration.md#the-session-tools)).
 - `schedule` saves a prompt that fires later, once or on a repeat ([schedules.md](./schedules.md)).
@@ -28,6 +28,7 @@ Code mode, the `codemode` tool, runs a short JavaScript script that calls the ot
 
 ## Sources
 
+- Exa's [keyless access](https://exa.ai/docs/reference/exa-mcp), for the web without a key.
 - Pi Durable's [`codemode`](https://github.com/earendil-works/pi/tree/main/packages/durable).
 - Exa's [`web_fetch_exa`](https://github.com/exa-labs/exa-mcp-server/blob/main/src/tools/webFetch.ts) and Parallel's [Search MCP](https://docs.parallel.ai/integrations/mcp/search-mcp), which take lists of URLs and queries.
 - The [web search benchmark for coding agents](https://github.com/openbenchmarks-labs/web-search-for-coding-agents), where Exa leads search and fetch.

@@ -15,6 +15,7 @@ const NAMED = {
   '': 'home',
   settings: 'settings',
   schedules: 'schedules',
+  setup: 'setup',
   artifacts: 'artifacts',
 } as const;
 const ITEMS: Partial<Record<string, PageKind>> = {

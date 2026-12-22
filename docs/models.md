@@ -4,7 +4,7 @@ Providers are where models come from. Settings → Providers connects any provid
 
 ## Providers
 
-Connect a provider with a plan sign-in, such as Claude Max or ChatGPT Plus, or with an API key. Plans are meant for the provider's own apps, so they may refuse Bica at any time. Keys and sign-ins come only from Settings, never from environment variables or other apps' logins, so Bica never uses an account it doesn't list. Until one is connected, the new session page links to Settings → Providers.
+Connect a provider with a plan sign-in, such as Claude Max or ChatGPT Plus, or with an API key. Plans are meant for the provider's own apps, so they may refuse Bica at any time. Keys and sign-ins come only from Settings, never from environment variables or other apps' logins, so Bica never uses an account it doesn't list. Until one is connected, a new user starts in the [setup](./setup.md).
 
 When a plan's sign-in expires or is revoked and no other account can take the request, the transcript asks you to sign in again:
 
@@ -16,7 +16,7 @@ When a plan's sign-in expires or is revoked and no other account can take the re
 
 A ChatGPT plan can sign in two ways: Sign in with ChatGPT under OpenAI, or the older OpenAI Codex (legacy). [Voice calls and dictation](./voice.md) need the legacy one.
 
-Exa isn't a model provider, so its card, Web access, sits in Settings → Tools, shown whether or not it's set up. Its key turns on the agent's web search and fetch ([tools.md](./tools.md)), and the free plan is enough. Composio's key isn't here either: it goes in Connected apps, also in Settings → Tools ([connectors.md](./connectors.md)).
+Exa isn't a model provider, so its card, Web access, sits in Settings → Tools, shown whether or not it's set up. Its key raises the limit on the agent's web search and fetch, which work without one ([tools.md](./tools.md)), and the free plan is enough. Composio's key isn't here either: it goes in Connected apps, also in Settings → Tools ([connectors.md](./connectors.md)).
 
 ## More than one account
 
@@ -24,7 +24,7 @@ Add provider offers a signed-in plan again as Another account. Each request goes
 
 ## Which model does what
 
-- The default model starts new sessions. `PI_MODEL` fills in until one is picked.
+- The default model starts new sessions. `PI_MODEL` fills in until one is picked. When you connect a provider and none so far reaches that model, one of the new provider's models becomes the default.
 - The fast model writes session titles and [commit messages](./git.md#commit-messages). `PI_FAST_MODEL` fills in. Without one, titles are the prompt's first words.
 
 ## The picker

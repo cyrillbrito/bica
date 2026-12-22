@@ -4,10 +4,8 @@ description: Open the Bica app, connect a model provider, add a project, and sen
 ---
 
 import { Steps } from '@astrojs/starlight/components';
-import { Image } from 'astro:assets';
-import start from '../../../../assets/screens/start-empty-desktop-light.png';
 
-Once Bica is [installed](/docs/start/install/), your first prompt takes a few minutes: start the server, connect a model provider, and pick a repo.
+Once Bica is [installed](/docs/start/install/), your first prompt takes a few minutes: start the server, then answer three short questions.
 
 <Steps>
 
@@ -20,24 +18,21 @@ Once Bica is [installed](/docs/start/install/), your first prompt takes a few mi
 
    Press Start and connect. Tick Always connect to this server to skip the picker next time. File → Switch Server… (⇧⌘S) brings it back.
 
-   The start screen is a composer under a greeting, with a project menu below it:
+2. Connect a model. The setup opens on its own and shows Claude, OpenAI, and Google Gemini first. Pick one, then sign in with your plan or paste an API key. Use another provider… lists the rest. See [Providers and models](/docs/setup/providers/).
 
-   <Image
-     src={start}
-     alt="Bica's start screen: the greeting What needs fixing?, the composer with Start a new session in it, and the No project menu below it"
-   />
+3. Add an Exa key for web search, or press Skip. Search works without a key up to a low limit, and [Exa's free plan](/docs/setup/providers/#a-free-exa-key-for-more-web-searches) raises it.
 
-2. Connect a model provider. Open the Bica menu at the foot of the sidebar, pick Providers, and press Add provider. Choose Sign in with a plan for a Claude or ChatGPT subscription, or Add an API key. See [Providers and models](/docs/setup/providers/).
+4. Pick what to work on. The setup suggests repos from your usual code folders, such as `~/code`. Choose another folder… opens a folder browser, and New project… makes an empty one. Then press Open Bica.
 
-3. Add your repo. Open the project menu under the composer, which says No project, and pick Add project…. Browse to your repo and press Add this folder.
+   You land on the home page, with your project picked under the composer. The workspace picker next to it says where the session works: Main folder, the repo as it is, or New worktree, a branch and folder of its own. Leave it on Main folder for now.
 
-   The workspace picker next to it says where the session works: Main folder, the repo as it is, or New worktree, a branch and folder of its own. Leave it on Main folder for now.
-
-4. Type something small, such as _What does this project do?_, and press Enter.
+5. Click one of the suggested prompts or type something small, such as _What does this project do?_, and press Enter.
 
    The session appears in the sidebar under your project, and the reply streams in. A chime plays when it's done.
 
 </Steps>
+
+You can skip any step. Finish setup on the home page opens it again until a provider is connected, and so does Settings → Server → Open setup at any time.
 
 For a question that isn't about a repo, pick New chat, no project in the project menu. See [Projects and worktrees](/docs/basics/projects/) and [Sessions](/docs/basics/sessions/).
 

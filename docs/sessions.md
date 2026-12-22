@@ -6,7 +6,7 @@ Sessions run on Pi Durable, which saves every turn and tool call before anyone s
 
 ## Starting one
 
-The home page is a composer with a model picker, and the project and workspace below it ([projects.md](./projects.md)). Your first prompt starts the session. Schedule…, under the send button's chevron, starts it later or on a repeat instead ([schedules.md](./schedules.md)).
+The home page is a composer with a model picker, and the project and workspace below it ([projects.md](./projects.md)). Your first prompt starts the session. Schedule…, under the send button's chevron, starts it later or on a repeat instead ([schedules.md](./schedules.md)). Until there is a session, a few prompts to try sit under the composer.
 
 - The fast model names the session. Renaming by hand wins.
 - Model and effort can change at any time, for that session only. Defaults live in Settings ([models.md](./models.md)).

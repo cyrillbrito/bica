@@ -281,6 +281,7 @@ export function testing() {
 // everything else is refused on test data.
 const READS: ReadonlySet<Call> = new Set([
   'fs.dirs',
+  'project.suggest',
   'file.read',
   'git.diff',
   'server.info',

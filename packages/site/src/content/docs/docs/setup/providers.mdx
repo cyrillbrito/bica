@@ -8,7 +8,7 @@ sidebar:
 import { Image } from 'astro:assets';
 import providers from '../../../../assets/screens/providers-phone-light.png';
 
-A provider is where models come from, such as Anthropic or OpenAI. Bica needs at least one before a session can start. Connect them in Settings → Providers, then pick in Settings → Models which model does what.
+A provider is where models come from, such as Anthropic or OpenAI. Bica needs at least one before a session can start. Connect them in the [setup](/docs/start/first-run/) or in Settings → Providers, then pick in Settings → Models which model does what.
 
 ## Connect a provider
 
@@ -41,15 +41,15 @@ Once a plan is signed in, Add provider offers it again as Another account, say a
 - Accounts don't share a prompt cache, so a switch resends the conversation once.
 - The ring beside the Bica menu, at the foot of the sidebar, shows how much of your plan you've used. Click it for each account's limits.
 
-## Exa turns on web search
+## A free Exa key for more web searches
 
-Exa isn't a model provider, so its card, Web access, is in Settings → Tools. Press Add key and paste your key, and the agent's web search and fetch [tools](/docs/features/tools/) start working. Exa's free plan is enough.
+The agent's web search and fetch [tools](/docs/features/tools/) go through Exa. They work without a key, up to a low limit. To raise it, press Add key on the Web access card in Settings → Tools and paste a key. Exa's free plan is enough.
 
 ## The default and fast models
 
 Settings → Models picks two models:
 
-- Default model is the model and effort new sessions start with. Change it for one session in its [model picker](/docs/basics/composer/#the-model-picker).
+- Default model is the model and effort new sessions start with. It starts as one your first provider offers. Change it for one session in its [model picker](/docs/basics/composer/#the-model-picker).
 - Fast model is a small, cheap model that titles sessions and writes [commit messages](/docs/basics/git/). Without one, a title is the prompt's first words and you write commit messages yourself.
 
 When you run `bica` yourself, `PI_MODEL` and `PI_FAST_MODEL` fill in until you pick in Settings ([The server](/docs/reference/server/#environment-variables)).

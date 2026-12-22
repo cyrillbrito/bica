@@ -95,6 +95,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/setup";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/setup"), Extract<"default", keyof typeof import("./src/routes/setup")>>>;
+      $$route?: undefined;
+    },
+    {
       path: "/t/:id";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/t/[id]"), Extract<"default", keyof typeof import("./src/routes/t/[id]")>>>;
@@ -142,6 +148,14 @@ declare module "virtual:file-routes" {
       id: "/s/:id";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/s/[id]"), Extract<"default", keyof typeof import("./src/routes/s/[id]")>>>;
+      $$route?: undefined;
+      children?: undefined;
+    },
+    {
+      path: "/setup";
+      id: "/setup";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/setup"), Extract<"default", keyof typeof import("./src/routes/setup")>>>;
       $$route?: undefined;
       children?: undefined;
     },

@@ -80,9 +80,9 @@ export default function NewSessionForm(props: { at?: WorkspaceRef }) {
                 action={
                   <a
                     class="text-meta text-accent-ink hover:underline"
-                    href={paths.settings('providers')()}
+                    href={paths.setup()}
                   >
-                    Settings → Providers
+                    Finish setup
                   </a>
                 }
               />

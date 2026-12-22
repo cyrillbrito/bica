@@ -11,7 +11,7 @@ import {
   SettingsToggle,
 } from '@bica/ui/settings-card/SettingsCard';
 import Alert from '../../ui/Alert';
-import { Button } from '@bica/ui/button/Button';
+import { Button, buttonClass } from '@bica/ui/button/Button';
 import { Input } from '@bica/ui/input/Input';
 import ModelFavorites from '../../models/ModelFavorites';
 import ModelPicker from '../../models/ModelPicker';
@@ -257,6 +257,23 @@ function Server() {
   return (
     <>
       <ServerCard />
+      <SettingsCard>
+        <SettingsRow
+          label="Setup"
+          hint="The first run's steps: a provider, web search, and a project."
+        >
+          <a
+            class={buttonClass({
+              plain: true,
+              variant: 'secondary',
+              size: 'xs',
+            })}
+            href={paths.setup()}
+          >
+            Open setup
+          </a>
+        </SettingsRow>
+      </SettingsCard>
       <Show when={import.meta.env.DEV}>
         <SettingsCard
           title="Test data"

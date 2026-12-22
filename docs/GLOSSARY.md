@@ -224,6 +224,12 @@ One name per concept, for docs, code, comments, and UI labels. Avoid the words u
 
 **Default model**, **fast model**: The model that starts new sessions, and the one that writes titles and commit messages. _Avoid_: small model, title model
 
+## Setup
+
+[setup.md](./setup.md)
+
+**Setup**: The three steps a new user starts in: a provider, web search, and a project. _Avoid_: onboarding, wizard, welcome (in the UI)
+
 ## Command palette
 
 [command-palette.md](./command-palette.md)

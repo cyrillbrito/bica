@@ -17,4 +17,3 @@ project-menu    /?data=demo                       desktop  light  document.query
 model-picker    /?data=demo                       desktop  light  document.querySelector('[popovertarget^=model-picker]').click()
 send-menu       /s/demo-terminals?data=demo       desktop  light  (()=>{const el=document.querySelector('main textarea, main [contenteditable=true]'); el.focus(); document.execCommand('insertText', false, 'Also cover the restart case'); setTimeout(()=>document.querySelector('[title="More ways to send"]').click(), 300)})()
 hero            /s/demo-shortcuts?data=demo       desktop  light
-start-empty     /?data=empty                      desktop  light

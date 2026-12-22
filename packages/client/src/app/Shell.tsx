@@ -53,6 +53,12 @@ export function useInWorkspace() {
 // phone the page fills the screen, and both panels come in as drawers.
 export default function Shell(props: { children: JSX.Element }) {
   const inWorkspace = useInWorkspace();
+  const location = useLocation();
+  // The setup fills the window: there is nothing to go to yet.
+  const bare = () => {
+    const page = pageOf(location);
+    return page.kind === 'other' && page.name === 'setup';
+  };
   // From xl the side column holds the gap to the page, so its resize line
   // sits on the card's edge, as the sidebar's does.
   const sideColumn = () => !noPanels() && inWorkspace() && !sidePanelHidden();
@@ -64,7 +70,8 @@ export default function Shell(props: { children: JSX.Element }) {
           sliding() &&
             'motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-out',
         ]}
-        style={{ width: sidebarHidden() ? '0px' : `${sidebarW()}px` }}
+        inert={bare()}
+        style={{ width: bare() || sidebarHidden() ? '0px' : `${sidebarW()}px` }}
       >
         <Resizer
           side="right"
@@ -90,7 +97,7 @@ export default function Shell(props: { children: JSX.Element }) {
         class={[
           'relative flex min-w-0 flex-1 flex-col overflow-hidden bg-bg',
           'md:my-2 md:mr-2 md:rounded-card md:border md:border-frame md:pt-1 md:shadow-raised',
-          sidebarHidden() && 'md:ml-2',
+          (bare() || sidebarHidden()) && 'md:ml-2',
           sideColumn() && 'xl:mr-0',
           sliding() &&
             'motion-safe:transition-[margin] motion-safe:duration-200 motion-safe:ease-out',

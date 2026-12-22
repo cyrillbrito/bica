@@ -2,8 +2,9 @@ import type { AuthInteraction, AuthType } from '@earendil-works/pi-ai';
 
 import type { Account, Accounts, SignIn } from '@bica/shared/protocol';
 import { credentials, deviceId } from './credentials';
-import { addExtraAccount, models } from './registry';
+import { addExtraAccount, models, reachable } from './registry';
 import { live } from '../live';
+import { settings, updateSettings } from '../settings';
 import { refreshModels } from './models';
 import {
   emailOf,
@@ -15,7 +16,7 @@ import {
   useFirst as preferAccount,
 } from './account-info';
 import { EXA, exaAccount, exaSignIn } from './exa';
-import { GUIDES } from './known-providers';
+import { FIRST_MODEL, GUIDES } from './known-providers';
 import {
   accountsOf,
   baseOf,
@@ -160,6 +161,20 @@ async function refuseTwin(id: string) {
   throw new Error(`${email} is already signed in.`);
 }
 
+/**
+ * With no default model picked and the built-in one out of reach, new
+ * sessions start with one of the provider just connected.
+ */
+async function pickFirstModel(provider: string) {
+  const { model, fromEnv } = settings();
+  if (!fromEnv.model || (await reachable(model))) return;
+  const own = (await models.getAvailable()).filter(
+    (m) => m.provider === provider,
+  );
+  const first = own.find((m) => m.id === FIRST_MODEL[provider]) ?? own[0];
+  if (first) await updateSettings({ model: { provider, modelId: first.id } });
+}
+
 /** Runs a provider's sign-in; its steps show on `accounts`. */
 export async function signIn(id: string, type: AuthType) {
   if (id !== EXA && !models.getProvider(id))
@@ -257,6 +272,7 @@ export async function signIn(id: string, type: AuthType) {
         provider: id === EXA ? EXA : publicModel(id, '').provider,
         method: type === 'oauth' ? 'sign_in' : 'key',
       });
+      if (id !== EXA) await pickFirstModel(id);
       if (current === run) current = undefined;
       await dropUnsigned();
     } catch (error) {

@@ -26,6 +26,31 @@ export const GUIDES: Record<string, Pick<Account, 'about' | 'link'>> = {
       'Sign in with a ChatGPT Plus or Pro plan, or add an API key (billed per use). Voice calls and dictation need OpenAI Codex (legacy) instead.',
     link: { label: 'API keys', url: 'https://platform.openai.com/api-keys' },
   },
+  // No sign-in: Google forbids Antigravity's in other apps and suspends
+  // accounts for it. https://antigravity.google/docs/faq
+  google: {
+    about:
+      "Add a Gemini API key. Google doesn't allow Antigravity sign-ins in other apps.",
+    link: {
+      label: 'Google AI Studio',
+      url: 'https://aistudio.google.com/apikey',
+    },
+  },
+};
+
+// What new sessions start with when the first provider connected can't run
+// the usual default, as in Pi's own defaults. Others get their first model.
+// https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/model-resolver.ts
+export const FIRST_MODEL: Record<string, string> = {
+  openai: 'gpt-6.2-sol',
+  'openai-codex': 'gpt-6.2-sol',
+  google: 'gemini-4-argon',
+  'github-copilot': 'gpt-6.1-sol',
+  openrouter: 'moonshotai/kimi-k2.7-code',
+  xai: 'grok-4.7',
+  'kimi-coding': 'kimi-for-coding',
+  mistral: 'mistral-medium-latest',
+  deepseek: 'deepseek-v4-pro',
 };
 
 export interface Identity {

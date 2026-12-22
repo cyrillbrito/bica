@@ -9,6 +9,8 @@ import {
 } from '@earendil-works/pi-schema';
 import { defineExtension, defineTool } from '@earendil-works/pi-durable';
 
+import { fetchFree, searchFree } from './exa-free';
+
 // Exa does both jobs: search, and fetching a page as clean text.
 // https://exa.ai/docs/reference/search · https://exa.ai/docs/reference/get-contents
 
@@ -21,7 +23,7 @@ type ExaResult = {
   highlights?: string[];
 };
 
-type ExaResponse = {
+export type ExaResponse = {
   results?: ExaResult[];
   statuses?: {
     id: string;
@@ -37,16 +39,11 @@ const DAYS = { day: 1, week: 7, month: 30, year: 365 } as const;
 const FETCH_BUDGET = 50_000;
 
 async function exa(
-  apiKey: () => Promise<string | undefined>,
+  key: string,
   path: string,
   body: object,
   signal: AbortSignal | undefined,
 ): Promise<ExaResponse> {
-  const key = await apiKey();
-  if (!key)
-    throw new Error(
-      'No Exa key: the user can add one in Bica under Settings → Tools → Web access',
-    );
   const timeout = AbortSignal.timeout(60_000);
   const response = await fetch(`https://api.exa.ai${path}`, {
     method: 'POST',
@@ -107,26 +104,28 @@ export function createWebTools(apiKey: () => Promise<string | undefined>) {
       const exclude = domains
         ?.filter((d) => d.startsWith('-'))
         .map((d) => d.slice(1));
+      const key = await apiKey();
       const search = async (query: string) => {
-        const data = await exa(
-          apiKey,
-          '/search',
-          {
-            query,
-            type: 'auto',
-            numResults: 5,
-            ...(include?.length && { includeDomains: include }),
-            ...(exclude?.length && { excludeDomains: exclude }),
-            ...(recency && {
-              startPublishedDate: new Date(
-                Date.now() - DAYS[recency] * 86_400_000,
-              ).toISOString(),
-            }),
-            // Exa sizes each excerpt by its relevance, as its docs recommend.
-            contents: { highlights: true },
-          },
-          context.abortSignal,
-        );
+        const body = {
+          query,
+          numResults: 5,
+          ...(include?.length && { includeDomains: include }),
+          ...(exclude?.length && { excludeDomains: exclude }),
+          ...(recency && {
+            startPublishedDate: new Date(
+              Date.now() - DAYS[recency] * 86_400_000,
+            ).toISOString(),
+          }),
+        };
+        const data = key
+          ? await exa(
+              key,
+              '/search',
+              // Exa sizes each excerpt by its relevance, as its docs recommend.
+              { ...body, type: 'auto', contents: { highlights: true } },
+              context.abortSignal,
+            )
+          : await searchFree(body, context.abortSignal);
         const results = data.results ?? [];
         if (!results.length) return 'No results.';
         return results
@@ -135,9 +134,12 @@ export function createWebTools(apiKey: () => Promise<string | undefined>) {
       };
       // Exa answers 429 to most of 25 searches started at once.
       const settled: PromiseSettledResult<string>[] = [];
-      for (let i = 0; i < queries.length; i += 5)
+      const atOnce = key ? 5 : 3;
+      for (let i = 0; i < queries.length; i += atOnce)
         settled.push(
-          ...(await Promise.allSettled(queries.slice(i, i + 5).map(search))),
+          ...(await Promise.allSettled(
+            queries.slice(i, i + atOnce).map(search),
+          )),
         );
       if (settled.every((s) => s.status === 'rejected'))
         throw (settled[0] as PromiseRejectedResult).reason;
@@ -177,8 +179,17 @@ export function createWebTools(apiKey: () => Promise<string | undefined>) {
     ),
     replay: 'safe',
     async execute({ urls, query, fresh }, _api, context) {
+      const key = await apiKey();
+      if (!key) {
+        // Without a key there are only whole pages, from Exa's cache.
+        const pages = await fetchFree(urls, context.abortSignal);
+        const note = fresh
+          ? 'These may be cached copies: live pages need an Exa key.\n\n'
+          : '';
+        return { output: [{ type: 'text', text: note + pages }] };
+      }
       const data = await exa(
-        apiKey,
+        key,
         '/contents',
         {
           urls,

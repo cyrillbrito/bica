@@ -22,6 +22,14 @@ export function addProject(path: string) {
   return request('project.add', { path });
 }
 
+export function createProject(folder: string, name: string) {
+  return request('project.create', { folder, name });
+}
+
+export function suggestProjects() {
+  return request('project.suggest', {});
+}
+
 export function updateProject(id: string, edit: ProjectEdit) {
   return request('project.update', { id, ...edit });
 }

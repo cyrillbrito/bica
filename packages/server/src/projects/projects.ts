@@ -191,6 +191,18 @@ export async function addProject(path: string) {
   return project.id;
 }
 
+/** Makes a new folder in `folder` and adds it as a project. */
+export async function createProject(folder: string, name: string) {
+  const clean = name.trim();
+  if (!clean) throw new Error('A project needs a name');
+  if (/[/\\]/.test(clean) || clean.startsWith('.'))
+    throw new Error("A name can't start with a dot or have slashes in it");
+  const path = join(folder, clean);
+  if (existsSync(path)) throw new Error(`${path} already exists`);
+  await mkdir(path, { recursive: true });
+  return addProject(path);
+}
+
 /** The sidebar's order is the file's order. */
 export async function reorderProjects(ids: string[]) {
   const rank = (p: Stored) => {
