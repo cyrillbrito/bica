@@ -1,5 +1,5 @@
 import type { VoiceBrief } from '../agents/common';
-import type { ShareSource, VoiceSettings } from '@bica/shared/protocol';
+import type { VoiceSettings } from '@bica/shared/protocol';
 
 /*
  * Everything GPT-Live is told, laid out as OpenAI's GPT-Live prompting guide
@@ -92,39 +92,6 @@ export function status(busy: boolean, step: string | undefined) {
     ? `Still working.${step ? ` Latest step: ${step}` : ''}`
     : 'Nothing is running.';
 }
-
-export function photosAdded(count: number) {
-  return `The user added ${count === 1 ? 'a photo' : `${count} photos`}. You can't see photos: they go with the next request, or on their own in a few seconds. Say briefly that you got it, unless the user is talking, and don't guess what they show.`;
-}
-
-const SHARED: Record<ShareSource, string> = {
-  screen: 'their screen',
-  camera: 'their camera',
-};
-
-/*
- * The ChatGPT route takes a video track but its model doesn't see it, so
- * frames go to the agent with each handoff instead. Quiet, on `developer`:
- * the call panel already shows that sharing started.
- */
-export function sharing(source: ShareSource | null, was: ShareSource | null) {
-  return source
-    ? `The user is sharing ${SHARED[source]}. You can't see it, but whoever does the work you hand off sees it as they spoke. Hand off anything about what it shows, and never guess. Don't mention this.`
-    : `The user stopped sharing ${SHARED[was ?? 'screen']}. Don't mention this.`;
-}
-
-/** For the agent: what the image with a handoff is. */
-export function frameNote(source: ShareSource, attached: boolean) {
-  return attached
-    ? `The attached image is ${SHARED[source]}, shared live in the call, as it looked while the user said this.`
-    : `The user still shares ${SHARED[source]} in the call, unchanged since the last image of it.`;
-}
-
-// For the agent, when photos go without a request.
-export const PHOTOS_ALONE =
-  'The user added these photos during the voice call, without saying anything about them yet.';
-export const PHOTOS_AFTER_CALL =
-  'The user added these photos during the voice call, and it ended before a request took them.';
 
 export function lastWords(lines: string[]) {
   return `The voice call ended. Said in it after the last request, transcribed from speech, so expect misheard words:\n\n${lines.join('\n')}\n\nNo one waits for a reply. Keep it in mind for the next request.`;

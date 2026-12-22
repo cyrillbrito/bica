@@ -1,28 +1,13 @@
 import type { JSX } from '@solidjs/web';
 import { For, Show, createEffect, onSettled } from 'solid-js';
 
-import {
-  addPhotos,
-  call,
-  callOver,
-  endCall,
-  level,
-  shareSource,
-  startShare,
-  stopShare,
-  toggleMute,
-} from './voice';
+import { call, callOver, endCall, level, toggleMute } from './voice';
 import { Button } from '@bica/ui/button/Button';
 import {
-  CameraIcon,
-  CameraOffIcon,
   CloseIcon,
   HangUpIcon,
-  ImageIcon,
   MicIcon,
   MicOffIcon,
-  ScreenShareIcon,
-  ScreenShareOffIcon,
 } from '@bica/ui/icons/icons';
 import { trayClass } from '@bica/ui/settings-card/SettingsCard';
 
@@ -127,12 +112,10 @@ export default function CallBar(props: {
   return (
     <Show when={call()?.sessionId === props.id ? call() : undefined}>
       {(c) => {
-        const source = shareSource();
         const state = () => {
           const now = c();
           if (callOver(now)) return now.error ?? 'Call failed';
           if (now.phase === 'connecting') return 'Connecting…';
-          if (now.photoNote) return now.photoNote.text;
           if (now.muted) return 'Muted';
           if (now.micSilent) return 'No sound from your mic';
           if (now.talking === 'voice') return 'Speaking';
@@ -140,7 +123,6 @@ export default function CallBar(props: {
         };
         const working = () =>
           props.busy && c().phase === 'live' && !c().talking;
-        let picker!: HTMLInputElement;
         return (
           // The composer's tray and box: the panel takes its place during a call.
           <div class={[trayClass, 'appear shadow-float']}>
@@ -161,9 +143,7 @@ export default function CallBar(props: {
                     <span
                       class={[
                         'text-read',
-                        c().phase === 'error' ||
-                        c().micSilent ||
-                        c().photoNote?.failed
+                        c().phase === 'error' || c().micSilent
                           ? 'text-danger-ink'
                           : props.busy &&
                               c().phase === 'live' &&
@@ -179,79 +159,8 @@ export default function CallBar(props: {
                 >
                   {(caption) => <Caption text={caption()} />}
                 </Show>
-                {/* What is shared, so it's never a surprise; the agent gets a
-                  frame of it with each request. */}
-                <Show when={c().sharing} keyed>
-                  {(stream) => (
-                    <video
-                      ref={(el) => {
-                        el.muted = true;
-                        el.srcObject = stream;
-                      }}
-                      autoplay
-                      playsinline
-                      title={`The agent sees your ${source} with each request`}
-                      class="appear ml-auto h-8 w-14 shrink-0 rounded-sm border border-line bg-active object-cover"
-                    />
-                  )}
-                </Show>
               </div>
               <div class="-ml-1.5 flex items-center gap-0.5">
-                {/* Where the composer has it. Shown while connecting too, so the
-                  model picker doesn't move once the call is live. On a phone,
-                  the picker offers the camera. */}
-                <Button
-                  square
-                  variant="ghost"
-                  size="compact"
-                  title="Add a photo"
-                  disabled={c().phase !== 'live'}
-                  onClick={() => picker.click()}
-                >
-                  <ImageIcon />
-                </Button>
-                <input
-                  ref={(el) => (picker = el)}
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  hidden
-                  onChange={(e) => {
-                    const files = [...(e.currentTarget.files ?? [])];
-                    // Cleared so picking the same file again still fires.
-                    e.currentTarget.value = '';
-                    void addPhotos(files);
-                  }}
-                />
-                <Button
-                  square
-                  variant="ghost"
-                  size="compact"
-                  title={
-                    c().sharing
-                      ? `Stop sharing your ${source}`
-                      : `Share your ${source}`
-                  }
-                  aria-pressed={c().sharing ? 'true' : 'false'}
-                  class={c().sharing ? 'bg-active' : undefined}
-                  disabled={c().phase !== 'live'}
-                  onClick={() =>
-                    c().sharing ? stopShare() : void startShare(source)
-                  }
-                >
-                  <Show
-                    when={c().sharing}
-                    fallback={
-                      source === 'screen' ? <ScreenShareIcon /> : <CameraIcon />
-                    }
-                  >
-                    {source === 'screen' ? (
-                      <ScreenShareOffIcon />
-                    ) : (
-                      <CameraOffIcon />
-                    )}
-                  </Show>
-                </Button>
                 {props.controls}
                 <div class="ml-auto" />
                 <Show when={c().phase === 'live'}>

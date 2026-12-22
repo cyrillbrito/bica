@@ -1,6 +1,5 @@
 import type { EntryId } from '@earendil-works/pi-durable';
 
-import type { PromptImage, ShareSource } from '@bica/shared/protocol';
 import { withCallWords } from '@bica/shared/transcript';
 import { settings } from '../settings';
 import { heard } from './heard';
@@ -30,10 +29,6 @@ export function transcribe(audio: string, mimeType: string) {
  * ended. The wire is openai.ts, the words prompt.ts, the session session.ts.
  */
 
-// Photos no handoff took go on their own: after this long without the user
-// talking, or when the call ends. A photo followed by "log this" still goes
-// with those words, and one sent in silence isn't left waiting.
-const PHOTOS_ALONE_MS = 5000;
 // A handoff claims its run's end within this; an end still unclaimed after
 // it came from a run the call didn't start.
 const CLAIM_MS = 2000;
@@ -59,9 +54,6 @@ const LIMIT = 'Calls end after 2 hours. Start another to go on';
 type Call = {
   stop: (reason?: Reason) => void;
   heardMic: () => void;
-  // Resolves once the photos go to the agent.
-  photos: (images: PromptImage[]) => Promise<void>;
-  share: (source: ShareSource | null, frame?: PromptImage) => void;
 };
 const calls = new Map<string, Call>();
 // Ended calls' reasons, kept a minute for the browser to ask.
@@ -135,40 +127,6 @@ export async function startCall(sessionId: string, sdp: string) {
     }, CLAIM_MS),
   );
 
-  // Photos the user added since the last handoff: the voice can't see them,
-  // so they ride along with the next one, or go alone.
-  const photos: PromptImage[] = [];
-  const photosSent: (() => void)[] = [];
-  let photosTimer: ReturnType<typeof setTimeout> | undefined;
-  const takePhotos = () => {
-    clearTimeout(photosTimer);
-    for (const sent of photosSent.splice(0)) sent();
-    return photos.splice(0);
-  };
-  const sendPhotos = (why: string) => {
-    const images = takePhotos();
-    if (!images.length) return;
-    // The reply comes back as a run the call didn't start.
-    session
-      .ask(withCallWords(why, said.take()), 'Photos from a call', images)
-      .catch((error: unknown) => console.error('[voice] photos alone', error));
-  };
-  const photosLater = () => {
-    clearTimeout(photosTimer);
-    photosTimer = setTimeout(() => {
-      if (!open()) return;
-      // Talking: the voice may be about to hand them off with the words.
-      if (said.talking()) return photosLater();
-      sendPhotos(prompt.PHOTOS_ALONE);
-    }, PHOTOS_ALONE_MS);
-  };
-
-  // The screen or camera the user shares, and its newest frame that no
-  // handoff took yet. Frames never go alone: they show what a request is
-  // about.
-  let shared: ShareSource | null = null;
-  let frame: PromptImage | undefined;
-
   async function delegate(delegation: string, request: string) {
     if (request === prompt.STATUS) {
       const busy = await session.busy();
@@ -189,16 +147,11 @@ export async function startCall(sessionId: string, sdp: string) {
         ),
       );
     }
-    const images = takePhotos();
-    const note = shared ? prompt.frameNote(shared, !!frame) : undefined;
-    if (frame) images.push(frame);
-    frame = undefined;
     waiting.push(delegation);
     try {
       const ending = await session.ask(
-        withCallWords(request, said.take(request), note),
+        withCallWords(request, said.take(request)),
         request,
-        images,
       );
       const covered = !!ending.answer && answered.has(ending.answer);
       if (ending.answer) answered.add(ending.answer);
@@ -282,24 +235,9 @@ export async function startCall(sessionId: string, sdp: string) {
     if (Date.now() - active >= IDLE_MS) call.stop('idle');
   }, IDLE_CHECK_MS);
   const call: Call = {
-    photos: (images) => {
-      touch();
-      photos.push(...images);
-      append(prompt.photosAdded(images.length), null);
-      photosLater();
-      return new Promise<void>((resolve) => photosSent.push(resolve));
-    },
     heardMic: () => {
       touch();
       said.heardMic();
-    },
-    share: (source, image) => {
-      touch();
-      if (source !== shared) {
-        append(prompt.sharing(source, shared), null, 'developer');
-        shared = source;
-      }
-      frame = source ? (image ?? frame) : undefined;
     },
     stop: (reason) => {
       if (!calls.delete(callId)) return;
@@ -318,13 +256,8 @@ export async function startCall(sessionId: string, sdp: string) {
       stopProgress();
       stopRuns();
       line.close();
-      // What no handoff took still reaches the agent: photos ask it to look,
-      // so they start a run, and words wait in its context.
-      if (photos.length) sendPhotos(prompt.PHOTOS_AFTER_CALL);
-      else {
-        const lines = said.take();
-        if (lines.length) session.saveLastWords(prompt.lastWords(lines));
-      }
+      const lines = said.take();
+      if (lines.length) session.saveLastWords(prompt.lastWords(lines));
       track('voice_call_end', {
         duration_ms: Date.now() - connected,
         reason: reason ?? 'user',
@@ -344,27 +277,9 @@ export function stopCall(callId: string, dropped = false) {
   return ended.get(callId) ?? null;
 }
 
-/** Starts, stops, or updates what the call shares. */
-export function share(
-  callId: string,
-  source: ShareSource | null,
-  frame?: PromptImage,
-) {
-  const call = calls.get(callId);
-  if (!call) throw new Error('The call has ended');
-  call.share(source, frame);
-}
-
 /** The browser's mic hears the user, ahead of their transcript. */
 export function heardMic(callId: string) {
   calls.get(callId)?.heardMic();
-}
-
-/** Adds photos to a call; resolves once they go to the agent. */
-export function addPhotos(callId: string, images: PromptImage[]) {
-  const call = calls.get(callId);
-  if (!call) throw new Error('The call has ended');
-  return call.photos(images);
 }
 
 function ago(at: number) {

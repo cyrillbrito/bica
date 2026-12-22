@@ -120,14 +120,10 @@ const SPOKEN = `From a voice call: your reply is spoken to the user. Lead with t
 
 const HEARD = `Said in the call since the last request, transcribed from speech, so expect misheard words and corrections: go by the latest, and ask when a detail is unclear. Voice lines are the voice answering alone: correct any that are wrong.`;
 
-/**
- * A handoff from a call, with the call's lines since the last one, and a
- * note on what an attached image is, such as a frame of the shared screen.
- */
-export function withCallWords(request: string, lines: string[], note?: string) {
+/** A handoff from a call, with the call's lines since the last one. */
+export function withCallWords(request: string, lines: string[]) {
   const heard = lines.length ? `\n\n${HEARD}\n\n${lines.join('\n')}` : '';
-  const seen = note ? `\n\n${note}` : '';
-  return `${request}\n\n<voice_call>\n${SPOKEN}${heard}${seen}\n</voice_call>`;
+  return `${request}\n\n<voice_call>\n${SPOKEN}${heard}\n</voice_call>`;
 }
 
 export function withoutCallWords(text: string) {

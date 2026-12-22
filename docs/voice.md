@@ -6,7 +6,7 @@ A voice call lets you talk to a session, and dictation lets you speak a prompt o
 
 The sound-wave button in the send spot starts a call while nothing is typed. On the home page it starts a new session with the call on it.
 
-The composer then becomes the call panel, with a level meter, photo and share buttons, mute, and end. What is said shows in the transcript. The call goes on when you leave the page, and a pill in the top bar of every other page brings you back, mutes, or ends it.
+The composer then becomes the call panel, with a level meter, the model picker, mute, and end. What is said shows in the transcript. The call goes on when you leave the page, and a pill in the top bar of every other page brings you back, mutes, or ends it.
 
 There is one call at a time, since it has the mic. Call and dictate buttons elsewhere stay but are faded, and tapping one says to end the call first. That way a stray tap can't hang up a conversation.
 
@@ -25,10 +25,6 @@ GPT-Live is only the voice. It listens, talks, and decides when something needs 
 - The voice speaks the final reply. If the run ended on a question or an approval card, it says what it waits for.
 - It also tells you about runs the call didn't start, such as a [bot](./bots.md) hearing that a session finished.
 - Results wait until you have been quiet for a moment, so the voice doesn't talk over you.
-
-## Photos and sharing
-
-You can add photos, or share your screen, or the camera on a phone. The voice can't see any of it, so the images go to the agent with your next handoff: take a picture, then ask "what's wrong with this?". Photos you say nothing about go on their own after a few seconds. Shared frames never do, since they only show what a question is about.
 
 ## When a call ends
 
@@ -61,5 +57,4 @@ Voice needs a ChatGPT plan, signed in as OpenAI Codex (legacy) in Settings → P
 - OpenClaw, on the ChatGPT route: [it ignores setup instructions](https://github.com/openclaw/openclaw/pull/199052), and [takes them on the `developer` channel](https://github.com/openclaw/openclaw/issues/194114).
 - [Timbal](https://docs.timbal.ai/voice/tools): news waits for a quiet line and is spoken together.
 - [Hermes Agent](https://github.com/NousResearch/hermes-agent/pull/111102): a forgotten call hangs up, but not while work runs.
-- [Wifedive](https://github.com/portpowered/Wifedive/pull/83): a picture of the screen goes with every handoff.
 - [How I make apps feel premium](https://youtu.be/MXLF8b15GhQ): giving the transcriber the names it should expect.

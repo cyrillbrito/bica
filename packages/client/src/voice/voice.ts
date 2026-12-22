@@ -1,11 +1,9 @@
 import { createSignal } from 'solid-js';
 
 import { request, useTopicWhenReady } from '../socket/socket';
-import { base64, toPromptImage } from '../sessions/images';
 import { errorText } from '../ui/errors';
 import { toast } from '@bica/ui/toast/Toast';
 import type { Message } from '@bica/shared/transcript';
-import type { ShareSource } from '@bica/shared/protocol';
 
 /**
  * Whether calls and dictation can work: they need the OpenAI Codex (legacy)
@@ -43,11 +41,6 @@ export type CallState = {
   // The mic gives pure silence, not even room noise: the browser or the
   // system isn't passing it through.
   micSilent?: boolean;
-  // On photos being added: shown until they reach the agent, then for a
-  // moment.
-  photoNote?: { text: string; failed?: boolean };
-  // The screen or camera shared, for its preview.
-  sharing?: MediaStream;
 };
 
 /** Over and showing why, until closed: failed, or hung up by the server. */
@@ -64,12 +57,6 @@ const DEAD_MS = 4000;
 const TALK_RMS = 0.03;
 const ECHO_RATIO = 0.65;
 const TALK_EVERY_MS = 1000;
-// Frames of a shared screen go to the agent with handoffs: big enough to
-// read its text, taken at most this often while the user talks, and only
-// when the picture changed.
-const FRAME_SIDE = 1600;
-const FRAME_EVERY_MS = 3000;
-const SAME_PICTURE = 3;
 
 const [call, setCall] = createSignal<CallState | undefined>(undefined, {
   name: 'voiceCall',
@@ -109,22 +96,11 @@ export function withLiveVoice(sessionId: string, list: Message[]): Message[] {
   return [...list.slice(0, -1), { ...last, live }];
 }
 
-type Shared = {
-  source: ShareSource;
-  stream: MediaStream;
-  video: HTMLVideoElement;
-  // When the last frame was taken, and a tiny copy of the last one sent.
-  at: number;
-  sent?: Uint8ClampedArray;
-};
-
 let current:
   | {
       end: () => void;
       mic?: MediaStream;
-      callId?: string;
       level: (who: Who) => number;
-      shared?: Shared;
     }
   | undefined;
 
@@ -177,7 +153,6 @@ export async function startCall(session: string | Promise<string>) {
     level: (who) => Math.min(1, rms(who) * 6),
   };
   current = self;
-  photosOut = 0;
   const end = (error?: string, phase: 'error' | 'ended' = 'error') => {
     if (current !== self) return;
     current = undefined;
@@ -185,15 +160,10 @@ export async function startCall(session: string | Promise<string>) {
     clearInterval(listen);
     pc.close();
     self.mic?.getTracks().forEach((t) => t.stop());
-    self.shared?.stream.getTracks().forEach((t) => t.stop());
     audio.srcObject = null;
     void meters.close();
     if (callId) void request('voice.stop', { callId });
-    setCall(
-      error
-        ? (c) => c && { ...c, phase, error, sharing: undefined }
-        : undefined,
-    );
+    setCall(error ? (c) => c && { ...c, phase, error } : undefined);
   };
 
   try {
@@ -240,9 +210,6 @@ export async function startCall(session: string | Promise<string>) {
       if (rms('you') < Math.max(TALK_RMS, rms('voice') * ECHO_RATIO)) return;
       toldTalking = Date.now();
       void request('voice.talking', { callId }).catch(() => {});
-      // What the user talks about is on screen now.
-      if (self.shared && Date.now() - self.shared.at > FRAME_EVERY_MS)
-        void sendFrame(self.shared, callId);
     }, 150);
     pc.ontrack = (e) => {
       const stream = e.streams[0];
@@ -303,163 +270,12 @@ export async function startCall(session: string | Promise<string>) {
       id: sessionId,
       sdp: offer.sdp!,
     });
-    callId = self.callId = answer.callId;
+    callId = answer.callId;
     if (current !== self) return void request('voice.stop', { callId });
     await pc.setRemoteDescription({ type: 'answer', sdp: answer.sdp });
   } catch (error) {
     end(errorText(error));
   }
-}
-
-/**
- * Adds photos to the call, such as one just taken. The voice can't see them,
- * so the server holds them for the next handoff, or sends them alone after a
- * few quiet seconds. The note stays until they reach the agent, so a photo
- * never looks handled while it still waits.
- */
-export async function addPhotos(files: File[]) {
-  const callId = current?.callId;
-  if (!callId || !files.length) return;
-  clearTimeout(noteTimer);
-  photosOut += files.length;
-  update({ photoNote: { text: sending() } });
-  let note: CallState['photoNote'];
-  try {
-    const images = await Promise.all(files.map(toPromptImage));
-    await request('voice.photos', { callId, images });
-    note = {
-      text: `${files.length === 1 ? 'Photo' : 'Photos'} sent to the agent`,
-    };
-  } catch (error) {
-    note = {
-      text: errorText(error),
-      failed: true,
-    };
-  }
-  // A call that ended has its photos sent by the server.
-  if (current?.callId !== callId) return;
-  photosOut -= files.length;
-  // Another add still waits: its note stays.
-  if (photosOut && !note.failed) note = { text: sending() };
-  update({ photoNote: note });
-  if (!photosOut)
-    noteTimer = setTimeout(() => update({ photoNote: undefined }), 4000);
-}
-let noteTimer: ReturnType<typeof setTimeout> | undefined;
-// Photos added to this call that haven't reached the agent yet.
-let photosOut = 0;
-function sending() {
-  return `Sending ${photosOut === 1 ? 'the photo' : `${photosOut} photos`} to the agent…`;
-}
-
-/**
- * Shares the screen, or on a phone the camera. The voice can't see it on
- * the ChatGPT route, so frames go to the agent with each handoff.
- */
-export async function startShare(source: ShareSource) {
-  const self = current;
-  if (!self?.callId) return;
-  let stream: MediaStream;
-  try {
-    stream =
-      source === 'screen'
-        ? await navigator.mediaDevices.getDisplayMedia({
-            video: { frameRate: 5 },
-            audio: false,
-          })
-        : await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'environment' },
-          });
-  } catch (error) {
-    // Cancelled in the browser's picker.
-    if (error instanceof DOMException && error.name === 'NotAllowedError')
-      return;
-    return void toast.error(errorText(error));
-  }
-  const callId = self.callId;
-  if (current !== self || !callId)
-    return stream.getTracks().forEach((t) => t.stop());
-  self.shared?.stream.getTracks().forEach((t) => t.stop());
-  const video = document.createElement('video');
-  video.muted = true;
-  video.playsInline = true;
-  video.srcObject = stream;
-  const shared: Shared = { source, stream, video, at: 0 };
-  self.shared = shared;
-  // Stopped from the browser's own bar, or the camera went away.
-  stream.getVideoTracks()[0]?.addEventListener('ended', () => {
-    if (self.shared === shared) stopShare();
-  });
-  update({ sharing: stream });
-  void request('voice.share', { callId, source }).catch(() => {});
-  await video.play().catch(() => {});
-  void sendFrame(shared, callId);
-}
-
-export function stopShare() {
-  const self = current;
-  const shared = self?.shared;
-  if (!self || !shared) return;
-  self.shared = undefined;
-  shared.stream.getTracks().forEach((t) => t.stop());
-  shared.video.srcObject = null;
-  update({ sharing: undefined });
-  if (self.callId)
-    void request('voice.share', { callId: self.callId, source: null }).catch(
-      () => {},
-    );
-}
-
-/**
- * The screen where a browser can share one; on a phone, the camera, since
- * its browsers can't share the screen and it's what's in front of you.
- */
-export function shareSource(): ShareSource {
-  const screen =
-    !!navigator.mediaDevices?.getDisplayMedia &&
-    !matchMedia('(pointer: coarse)').matches;
-  return screen ? 'screen' : 'camera';
-}
-
-async function sendFrame(shared: Shared, callId: string) {
-  shared.at = Date.now();
-  const { video } = shared;
-  const w = video.videoWidth;
-  const h = video.videoHeight;
-  if (!w || !h) return;
-  // A copy small enough to compare says whether the picture changed.
-  const tiny = new OffscreenCanvas(32, 18).getContext('2d', {
-    willReadFrequently: true,
-  })!;
-  tiny.drawImage(video, 0, 0, 32, 18);
-  const pixels = tiny.getImageData(0, 0, 32, 18).data;
-  if (shared.sent && difference(shared.sent, pixels) < SAME_PICTURE) return;
-  shared.sent = pixels;
-  const scale = Math.min(1, FRAME_SIDE / Math.max(w, h));
-  const canvas = new OffscreenCanvas(
-    Math.round(w * scale),
-    Math.round(h * scale),
-  );
-  canvas.getContext('2d')!.drawImage(video, 0, 0, canvas.width, canvas.height);
-  const blob = await canvas.convertToBlob({
-    type: 'image/jpeg',
-    quality: 0.8,
-  });
-  const frame = { mimeType: 'image/jpeg', data: await base64(blob) };
-  // Stopped meanwhile: a frame now would start sharing again on the server.
-  if (current?.shared !== shared) return;
-  void request('voice.share', {
-    callId,
-    source: shared.source,
-    frame,
-  }).catch(() => {});
-}
-
-// Mean difference per channel, 0 to 255.
-function difference(a: Uint8ClampedArray, b: Uint8ClampedArray) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i]! - b[i]!);
-  return sum / a.length;
 }
 
 /** Hangs up, or dismisses a failed call. */

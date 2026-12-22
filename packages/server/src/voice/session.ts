@@ -6,7 +6,6 @@ import {
   type EntryRecord,
 } from '@earendil-works/pi-durable';
 
-import type { PromptImage } from '@bica/shared/protocol';
 import {
   LastWordsEntry,
   VoiceEntry,
@@ -126,11 +125,7 @@ export async function voiceSession(sessionId: string) {
      * lands before the outdated work is done. A session started for the
      * call is named after what was first asked.
      */
-    async ask(
-      request: string,
-      title = request,
-      images: PromptImage[] = [],
-    ): Promise<Ending> {
+    async ask(request: string, title = request): Promise<Ending> {
       if (!named) {
         named = true;
         void retitle(id, title, VOICE_TITLE);
@@ -138,7 +133,6 @@ export async function voiceSession(sessionId: string) {
       const submission = await send(sessionId, {
         from: 'user',
         text: request,
-        images,
         whenBusy: 'steer',
       });
       const settled = await submission.wait(context);

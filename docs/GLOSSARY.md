@@ -114,8 +114,6 @@ One name per concept, for docs, code, comments, and the UI. It lists the terms s
 
 **Handoff**: Passing work on to an agent, mostly the voice passing your words to the session. _Avoid_: request, delegation
 
-**Sharing**: Showing your screen or phone camera in a call. _Avoid_: video, stream
-
 **Dictation**: Speaking a prompt into the composer on the phone. _Avoid_: voice input, transcription
 
 ## Artifacts

@@ -76,14 +76,7 @@ import {
   watchConnectors,
 } from './connectors/apps';
 import { answerRequest, dismissRequest } from './sessions/requests';
-import {
-  addPhotos,
-  heardMic,
-  share,
-  startCall,
-  stopCall,
-  transcribe,
-} from './voice/voice';
+import { heardMic, startCall, stopCall, transcribe } from './voice/voice';
 import { watchPlanUsage } from './models/usage';
 import {
   addProject,
@@ -214,9 +207,6 @@ const calls: Handlers = {
     transcribe(audio, mimeType),
   'voice.stop': async ({ callId, dropped }) => stopCall(callId, dropped),
   'voice.talking': async ({ callId }) => heardMic(callId),
-  'voice.photos': async ({ callId, images }) => addPhotos(callId, images),
-  'voice.share': async ({ callId, source, frame }) =>
-    share(callId, source, frame),
   'account.signIn': async ({ id, type }) => signIn(id, type),
   'account.answer': async ({ prompt, value }) => answer(prompt, value),
   'account.cancel': async () => cancel(),

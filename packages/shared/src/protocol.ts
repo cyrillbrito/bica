@@ -92,9 +92,6 @@ export const VOICES = [
 ] as const;
 export type Voice = (typeof VOICES)[number];
 
-/** What a call shares besides speech: the screen, or the camera on a phone. */
-export type ShareSource = 'screen' | 'camera';
-
 /** Calls and dictation, in every session (docs/voice.md). */
 export type VoiceSettings = {
   // Off hides every call and dictate button.
@@ -801,18 +798,6 @@ export interface Calls {
   };
   // The mic hears the user talking, a second ahead of their transcript.
   'voice.talking': { args: { callId: string }; result: null };
-  // Photos added during a call; they go with its next handoff, or alone after
-  // a few quiet seconds. Answers once they have gone to the agent.
-  'voice.photos': {
-    args: { callId: string; images: PromptImage[] };
-    result: null;
-  };
-  // The screen or camera shared in a call (null: stopped), with a frame of it
-  // as the user talks. The newest frame goes with the next handoff.
-  'voice.share': {
-    args: { callId: string; source: ShareSource | null; frame?: PromptImage };
-    result: null;
-  };
   // Dictation: a recording in, its text out. `audio` is base64.
   'voice.transcribe': {
     args: { audio: string; mimeType: string };

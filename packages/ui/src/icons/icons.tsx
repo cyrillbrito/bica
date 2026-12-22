@@ -3,10 +3,6 @@ import { Dynamic, type JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 // One module per icon: the `lucide` barrel ships every icon in dev.
 import Archive from 'lucide/dist/esm/icons/archive.mjs';
-import Camera from 'lucide/dist/esm/icons/camera.mjs';
-import CameraOff from 'lucide/dist/esm/icons/camera-off.mjs';
-import ScreenShare from 'lucide/dist/esm/icons/screen-share.mjs';
-import ScreenShareOff from 'lucide/dist/esm/icons/screen-share-off.mjs';
 import BotShape from 'lucide/dist/esm/icons/bot.mjs';
 import AudioLines from 'lucide/dist/esm/icons/audio-lines.mjs';
 import ArrowDown from 'lucide/dist/esm/icons/arrow-down.mjs';
@@ -148,10 +144,6 @@ export const ListIcon = icon(List);
 export const TreeIcon = icon(ListTree);
 export const SettingsIcon = icon(SlidersHorizontal);
 export const ImageIcon = icon(Image);
-export const CameraIcon = icon(Camera);
-export const CameraOffIcon = icon(CameraOff);
-export const ScreenShareIcon = icon(ScreenShare);
-export const ScreenShareOffIcon = icon(ScreenShareOff);
 export const CloseIcon = icon(X);
 export const CheckIcon = icon(Check);
 /** A check that draws itself in each time it mounts (`draw`). */

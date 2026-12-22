@@ -30,8 +30,6 @@ export function heard(save: (line: VoiceLine) => void) {
     Date.now() - turns.you.heard < (turns.you.text ? OPEN_TURN_MS : QUIET_MS);
 
   return {
-    talking,
-
     /** Resolves once the user isn't talking, so a result isn't spoken over them. */
     async quiet(open: () => boolean) {
       const until = Date.now() + HOLD_MS;
