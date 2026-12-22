@@ -6,7 +6,7 @@ The sections that change least come first, so a change keeps most of the prompt 
 
 1. What Bica is and what this session does.
 2. The tools the session has, one line each, with their rules, such as git staying read-only unless asked. A session without a tool gets neither.
-3. The connected apps and how to reach them ([connectors.md](./connectors.md)), then the tools code mode scripts can call. Enabled [MCP servers](./mcp.md) appear as short namespace descriptions, never their schemas, configuration, or credentials.
+3. The connected apps and how to reach them ([connectors.md](./connectors.md)), then the tools code mode scripts can call. Each [MCP server](./mcp.md) that's on takes one line, never its tools' schemas, configuration, or credentials.
 4. Project instructions: your `~/.bica/AGENTS.md`, then the `AGENTS.md` or `CLAUDE.md` of each folder down to the workspace, then a bot's memory index and project list, the skills, where [artifacts](./artifacts.md) live, and the workspace's path. In place of folder instructions, a [bot](./bots.md) gets its own `AGENTS.md`, `SOUL.md`, and `USER.md`, read live from its home.
 5. Rules shared by kind, such as a bot's rules for delegating and for keeping memory.
 6. The agent's own role.

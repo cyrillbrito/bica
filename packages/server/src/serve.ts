@@ -15,7 +15,7 @@ import { startHousekeeping } from './sessions/housekeeping';
 import { archiveIfQuiet, startSchedules } from './schedules/schedules';
 import { closeTerminalsLedBy, startTerminals } from './terminals/terminals';
 import { upgrade, websocket } from './socket';
-import { closeMcp } from './mcp/manager';
+import { closeMcp } from './mcp/servers';
 import { serveHealth, setServerInfo, type BuildInfo } from './server-info';
 import { startHeartbeat } from './telemetry/heartbeat';
 import { relay } from './telemetry/relay';

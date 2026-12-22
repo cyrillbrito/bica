@@ -301,6 +301,14 @@ export interface Accounts {
   signIn: SignIn | null;
 }
 
+/** An MCP server in Settings (docs/mcp.md). */
+export interface McpServerInfo {
+  name: string;
+  status: 'off' | 'connecting' | 'connected' | 'signIn' | 'failed';
+  tools: number;
+  error: string | null;
+}
+
 /** An app connected through Composio (docs/connectors.md). */
 export interface ConnectedApp {
   // Composio's connected account id.
@@ -651,19 +659,9 @@ export interface QueuedPrompt {
 
 /** One-off requests: args in, one reply out. */
 export interface Calls {
-  'mcp.list': {
-    args: Record<string, never>;
-    result: {
-      servers: Array<{
-        name: string;
-        enabled: boolean;
-        config: Record<string, unknown>;
-        status: string;
-        toolCount: number;
-        error?: string;
-      }>;
-    };
-  };
+  // The entry of `mcp.json`, secrets included, so only when it's edited.
+  'mcp.config': { args: { name: string }; result: Record<string, unknown> };
+  // Saves the entry and turns the server on.
   'mcp.save': {
     args: { name: string; config: Record<string, unknown> };
     result: null;
@@ -671,13 +669,13 @@ export interface Calls {
   'mcp.enable': { args: { name: string; enabled: boolean }; result: null };
   'mcp.remove': { args: { name: string }; result: null };
   'mcp.reconnect': { args: { name: string }; result: null };
+  // The sign-in page, or null when none was needed.
   'mcp.signIn': {
     args: { name: string; redirectUrl: string };
-    result:
-      | { kind: 'authorized' }
-      | { kind: 'redirect'; authorizationUrl: string };
+    result: string | null;
   };
-  'mcp.completeSignIn': { args: { name: string; url: string }; result: null };
+  // The address the sign-in page came back to.
+  'mcp.finishSignIn': { args: { url: string }; result: null };
   'session.create': {
     args: {
       projectId: string;
@@ -960,6 +958,7 @@ export interface Topics {
   telemetry: { params: Record<string, never>; value: TelemetryConfig };
   accounts: { params: Record<string, never>; value: Accounts };
   connectors: { params: Record<string, never>; value: Connectors };
+  mcp: { params: Record<string, never>; value: McpServerInfo[] };
   // null: no such conversation.
   conversation: { params: { id: string }; value: ProjectedView | null };
   // null: not a git repository.

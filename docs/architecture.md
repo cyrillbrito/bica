@@ -54,7 +54,7 @@ Code in the client and the server is grouped by feature, with the same folder na
 - `files/` and `git/`: file and diff views, the file list, status, staging, and commits ([files.md](./files.md), [git.md](./git.md)). Git's diffs read files through `files/files.ts`, so what counts as text, media, or too large is decided once.
 - `markdown/` (client): rendered Markdown for replies, notes, and file previews ([sessions.md](./sessions.md#the-transcript)).
 - `connectors/`: connected apps through Composio, and approvals ([connectors.md](./connectors.md)).
-- `mcp/`: native MCP servers, their configuration and OAuth, and Settings ([mcp.md](./mcp.md)). MCP tools join the existing code mode extension.
+- `mcp/`: MCP servers: their configuration, connections, and sign-ins ([mcp.md](./mcp.md)). Their tools join the code mode extension.
 - `artifacts/`: the report pages agents build, with the kit, themes, and skill on the server, and the viewer in the client ([artifacts.md](./artifacts.md)). The kit runs in the artifact's page, so it is plain JavaScript served as text.
 - `requests/` (client): the frame of request cards; the server answers them from `sessions/requests.ts` ([requests.md](./requests.md)).
 - `bots/`: bots, their store, the Bot agent, the Watching strip, and sidebar rows ([bots.md](./bots.md)). `projects/` lists each bot's workspace from the store.
@@ -102,7 +102,7 @@ Bica's data sits in a data folder: `~/.bica/data` for the Mac app, `bica`, and `
 | Plan accounts' emails and order | `accounts.json` |
 | Plan limits for the meters | `plan-usage.json` |
 | Composio's user and session ids | `composio.json` |
-| MCP configuration, tool schemas, and OAuth, readable only by you | `mcp.json`, `mcp-catalog.json`, `mcp-auth.json` |
+| MCP servers and their sign-ins, readable only by you | `mcp.json`, `mcp-auth.json` |
 | Images sent with prompts, copies of what `harness.sqlite` holds | `attachments/` |
 | Artifacts ([artifacts.md](./artifacts.md)) | `artifacts/` |
 | Skills that ship with Bica, written at each start | `bundled-skills/` |

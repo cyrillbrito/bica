@@ -1,114 +1,87 @@
-import type { Tool } from '@earendil-works/pi-mcp';
-
-export function httpFixture(
-  options: {
-    hold?: 'initialize' | 'tools/list';
-    tools?: Tool[];
-    notifications?: boolean;
-  } = {},
-) {
-  const started = Promise.withResolvers<void>();
-  const released = Promise.withResolvers<void>();
-  const blocked = Promise.withResolvers<void>();
-  const resumed = Promise.withResolvers<void>();
-  const subscribed = Promise.withResolvers<void>();
-  const streams = new Set<ReadableStreamDefaultController<Uint8Array>>();
-  let tools = options.tools ?? [
-    { name: 'remote', inputSchema: { type: 'object' } },
-  ];
-  let deletes = 0;
-  const headers: string[] = [];
+/**
+ * An MCP server over HTTP with one tool, `whoami`, which answers with the
+ * `Authorization` header it got. With `oauth` it is its own OAuth provider
+ * too, and takes only the token it gave last.
+ */
+export function httpFixture({ oauth = false } = {}) {
+  let session = 1;
+  let token = 0;
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: 0,
     async fetch(request) {
-      headers.push(request.headers.get('authorization') ?? '');
-      if (request.method === 'DELETE') {
-        deletes++;
-        return new Response(null, { status: 204 });
-      }
-      if (request.method === 'GET' && options.notifications) {
-        let own: ReadableStreamDefaultController<Uint8Array>;
-        const body = new ReadableStream<Uint8Array>({
-          start(controller) {
-            own = controller;
-            streams.add(controller);
-            controller.enqueue(new TextEncoder().encode(': connected\n\n'));
-            subscribed.resolve();
-          },
-          cancel() {
-            streams.delete(own);
-          },
+      const { pathname, origin } = new URL(request.url);
+      if (oauth && pathname.startsWith('/.well-known/oauth-protected-resource'))
+        return Response.json({
+          resource: `${origin}/mcp`,
+          authorization_servers: [origin],
         });
-        return new Response(body, {
-          headers: { 'Content-Type': 'text/event-stream' },
+      if (oauth && pathname.startsWith('/.well-known/'))
+        return Response.json({
+          issuer: origin,
+          authorization_endpoint: `${origin}/authorize`,
+          token_endpoint: `${origin}/token`,
+          registration_endpoint: `${origin}/register`,
+          response_types_supported: ['code'],
+          code_challenge_methods_supported: ['S256'],
+          token_endpoint_auth_methods_supported: ['none'],
         });
-      }
-      if (request.method !== 'POST') return new Response(null, { status: 405 });
-      const message = (await request.json()) as {
+      if (pathname === '/register')
+        return Response.json(
+          { ...((await request.json()) as object), client_id: 'fixture' },
+          { status: 201 },
+        );
+      if (pathname === '/token')
+        return Response.json({
+          access_token: `private-access-${++token}`,
+          refresh_token: `private-refresh-${token}`,
+          token_type: 'Bearer',
+          expires_in: 3600,
+        });
+      const auth = request.headers.get('authorization');
+      if (pathname !== '/mcp' || request.method !== 'POST')
+        return new Response(null, { status: 405 });
+      if (oauth && (!token || auth !== `Bearer private-access-${token}`))
+        return new Response(null, {
+          status: 401,
+          headers: { 'WWW-Authenticate': 'Bearer' },
+        });
+      const { id, method } = (await request.json()) as {
         id?: number;
         method: string;
-        params?: { arguments?: Record<string, unknown> };
       };
-      if (message.id === undefined) return new Response(null, { status: 202 });
-      if (message.method === options.hold) {
-        blocked.resolve();
-        await resumed.promise;
-      }
-      let result: unknown;
-      if (message.method === 'initialize')
-        result = {
-          protocolVersion: '2025-11-25',
-          serverInfo: { name: 'remote-fixture', version: '1' },
-          capabilities: { tools: { listChanged: true } },
-        };
-      else if (message.method === 'tools/list') result = { tools };
-      else {
-        if (message.params?.arguments?.wait) {
-          started.resolve();
-          await released.promise;
-        }
-        result = {
-          content: [],
-          structuredContent: { received: message.params?.arguments },
-        };
-      }
+      if (id === undefined) return new Response(null, { status: 202 });
+      const held = request.headers.get('mcp-session-id');
+      if (held && held !== String(session))
+        return new Response(null, { status: 404 });
+      const result =
+        method === 'initialize'
+          ? {
+              protocolVersion: '2025-11-25',
+              serverInfo: { name: 'http', version: '1' },
+              capabilities: { tools: {} },
+            }
+          : method === 'tools/list'
+            ? {
+                tools: [{ name: 'whoami', inputSchema: { type: 'object' } }],
+              }
+            : { content: [{ type: 'text', text: `called with ${auth}` }] };
       return Response.json(
-        { jsonrpc: '2.0', id: message.id, result },
-        {
-          headers: { 'Mcp-Session-Id': 'fixture-session' },
-        },
+        { jsonrpc: '2.0', id, result },
+        { headers: { 'Mcp-Session-Id': String(session) } },
       );
     },
   });
   return {
     url: `${server.url.origin}/mcp`,
-    headers,
-    get deletes() {
-      return deletes;
+    /** Forgets its sessions, as a restart does. */
+    restart() {
+      session++;
     },
-    started: started.promise,
-    blocked: blocked.promise,
-    subscribed: subscribed.promise,
-    resume: () => resumed.resolve(),
-    release: () => released.resolve(),
-    changeTools(next: Tool[]) {
-      tools = next;
-      const event = new TextEncoder().encode(
-        `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' })}\n\n`,
-      );
-      for (const stream of streams) stream.enqueue(event);
+    /** Takes no token given so far, but still refreshes. */
+    expire() {
+      token++;
     },
-    async stop() {
-      released.resolve();
-      resumed.resolve();
-      for (const stream of streams) {
-        try {
-          stream.close();
-        } catch {}
-      }
-      streams.clear();
-      await server.stop(true);
-    },
+    stop: () => server.stop(true),
   };
 }

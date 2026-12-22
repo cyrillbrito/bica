@@ -42,6 +42,7 @@ export async function startBica({
 }: { root?: string; rex?: string; env?: Record<string, string> } = {}) {
   const owned = !root;
   root ??= await realpath(await mkdtemp(join(tmpdir(), 'bica-test-')));
+  await mkdir(join(root, 'home'), { recursive: true });
   // Before any server module loads: they read these once, on import.
   Object.assign(process.env, {
     BICA_DATA_DIR: join(root, 'data'),

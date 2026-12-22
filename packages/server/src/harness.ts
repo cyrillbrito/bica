@@ -27,9 +27,13 @@ let harness: Promise<Harness> | undefined;
  * its own. Before the harness opens: it resumes runs that need their tools.
  */
 export function install(all: Iterable<Extension>, byDefault: Extension[]) {
-  for (const extension of all)
-    registry.install(announceRuns(timeTools(blankSecrets(extension))));
+  for (const extension of all) installExtension(extension);
   defaults = byDefault;
+}
+
+/** Installs an extension, or replaces the one with its name. */
+export function installExtension(extension: Extension) {
+  registry.install(announceRuns(timeTools(blankSecrets(extension))));
 }
 
 async function open(): Promise<Harness> {

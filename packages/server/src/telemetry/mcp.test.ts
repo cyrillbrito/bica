@@ -26,14 +26,12 @@ test("an MCP server's tool calls count as mcp, without the server's or its tools
     config: {
       command: process.execPath,
       args: [join(import.meta.dir, '../mcp/testing/stdio.ts')],
-      env: { MCP_FIXTURE_NAMES: JSON.stringify(['zebra_echo']) },
     },
   });
-  await tab.request('mcp.enable', { name: 'zebra', enabled: true });
   bica.reply(
     fauxAssistantMessage(
       fauxToolCall('codemode', {
-        code: `await searchTools('echo'); text(await tools.mcp__zebra__zebra_echo({ value: 'hi' }));`,
+        code: `text(await tools.mcp__zebra__echo({ value: 'hi' }));`,
         summary: 'Call the server',
       }),
       { stopReason: 'toolUse' },
@@ -53,9 +51,6 @@ test("an MCP server's tool calls count as mcp, without the server's or its tools
 
   const events = posthog.events();
   expect(events.find((e) => e.event === 'mcp_server_add')).toMatchObject({
-    properties: { transport: 'local' },
-  });
-  expect(events.find((e) => e.event === 'mcp_server_enable')).toMatchObject({
     properties: { transport: 'local' },
   });
   const tools = events

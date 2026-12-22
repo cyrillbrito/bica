@@ -108,7 +108,7 @@ Pi Durable, Solid 2, and Pierre are new and change often, and the web may descri
 - [command-palette.md](docs/command-palette.md): ⌘K and every keyboard shortcut. Read before adding a shortcut.
 - [terminals.md](docs/terminals.md): shared shells run by Rex, how Bica maps workspaces to Rex sessions, and the agent's terminal tools. Read before changing terminals.
 - [requests.md](docs/requests.md): requests, the cards a session waits on you with: forms and approvals, posted or waiting, secrets kept out of the transcript, and how an answer comes back. Read before adding a kind or changing how one is answered.
-- [mcp.md](docs/mcp.md): native MCP servers, trust, configuration, and HTTP OAuth. Read before changing MCP settings or tools.
+- [mcp.md](docs/mcp.md): MCP servers: adding one, trust, signing in, and how sessions use their tools. Read before changing MCP settings or tools.
 - [connectors.md](docs/connectors.md): connected apps through Composio, their tools in code mode, the apps line in the prompt, and approval cards. Read before changing them.
 - [models.md](docs/models.md): providers and sign-ins, more than one plan account, Exa, the default and fast models, and the model picker.
 - [telemetry.md](docs/telemetry.md): usage data, errors, and replays sent to PostHog, how they turn off, and what is never sent. Read before adding an event or anything that could send data.

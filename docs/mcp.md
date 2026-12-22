@@ -1,10 +1,10 @@
 # MCP servers
 
-MCP servers give the agent tools from local programs or remote services, configured under Settings → Tools → MCP servers. They are separate from [connected apps](./connectors.md), which use Composio. Bica is an MCP client built on `@earendil-works/pi-mcp`, and follows the Pi coding agent's MCP extension unless it has a reason to differ.
+An MCP server gives the agent tools from a program on the dev machine or from a service over HTTP, such as Figma. You add them in Settings → Tools → MCP servers. [Connected apps](./connectors.md) are separate: they go through Composio, and ask before they change anything.
 
-## Configure and enable
+## Add a server
 
-Add server takes a name and one entry of the `mcpServers` shape other MCP clients share, so an entry from a server's README pastes as is. A local server uses `command`, `args`, `env`, and `cwd`; an HTTP server uses `url` and `headers`. Entries also take `description` and `timeout` (seconds per request). Other fields are kept and ignored. The configuration lives in `mcp.json` in the data folder, readable only by you.
+Give it a name and paste its entry from the server's README, the `mcpServers` shape every MCP client shares:
 
 ```json
 {
@@ -21,41 +21,33 @@ Add server takes a name and one entry of the `mcpServers` shape other MCP client
 }
 ```
 
-`$NAME` and `${NAME}` in `env`, `headers`, and `oauth.clientSecret` read Bica's environment when the server connects, so secrets can stay out of the file. `$$` is a literal `$`, and a missing variable fails the connection. `~` in `command`, `args`, and `cwd` is the home folder.
+- `$NAME` and `${NAME}` in `env`, `headers`, and `oauth.clientSecret` read Bica's environment, so a key can stay out of the file. `$$` is a literal `$`.
+- A program starts in your home folder, or in its `cwd`. `~` is home there, in `command`, and in `args`.
+- `description` tells the agent what the server is for, and `timeout` is how many seconds one call may take, 60 by default.
 
-A saved server starts off. Turn on shows a trust warning first:
+Save turns the server on, and its row shows live whether it is connecting, connected with how many tools, waiting for you to sign in, or not connected and why. The switch turns it off and on, Reconnect starts it over, and Edit shows the entry as saved, keys included.
 
-- Local programs get the host access of Bica's process.
-- Servers receive the credentials you configure.
-- Their tools run without approval cards, writes and deletes included.
+## Trust
 
-Settings shows secrets and URLs with credentials as `<redacted>`, and `${NAME}` references as written. Saving a `<redacted>` marker keeps the stored value.
+A program runs as you, with Bica's access to the machine. Its tools run without approval cards, writes and deletes included. So only you add servers, in Settings: Bica never reads one from a project's files, and a cloned repo can't start a program.
 
-## Sessions and tools
+Keys stay out of transcripts. The agent hears only that a server isn't connected, since the reason can quote what the program printed. The entries and sign-ins are files in the data folder that only you can read.
 
-Coding and Bot sessions reach enabled servers through code mode, including sessions started before the server was enabled. The tools are script-only, so their schemas stay out of the prompt. The prompt lists each server's description, and the agent finds tools with `searchTools`, `describeTool`, and `describeNamespace("mcp")`, which also returns each server's own instructions. Tool names are `mcp__<server>__<tool>`.
+## Sign in
 
-Each server connects once per workspace, and a local one starts in that workspace or in its `cwd` resolved against it. Connections open in the background, so a prompt never waits on a server. Settings shows Connecting, Connected with its tool count, or Failed with the error and the end of a local program's stderr.
+A service that wants an OAuth sign-in shows Sign in on its row. It opens the service's page, which sends the browser back to Settings, and the server connects. Tokens refresh on their own. Editing or removing the server forgets the sign-in.
 
-A dropped connection opens again on the next tool call. Turn off, Remove, a saved edit, and shutdown close the server's connections and processes.
+Services accept a return address over HTTPS or on localhost, so sign in from the Mac or over Tailscale HTTPS. One that needs a client you registered takes `clientId`, `clientSecret`, and `scope` inside `oauth`, and must allow `<Bica's address>/settings/tools`.
 
-Scripts receive `{ content, structuredContent?, isError? }` and must check `isError`. Long text is cut in the middle, with the full text saved to a temporary file. Interrupted MCP calls are never replayed, since their effects are unknown.
+## In sessions
 
-## HTTP OAuth
+Every session and bot has the tools of the servers that are on, also when it started before they were added. Scripts in code mode call them, and the prompt has one line per server, so a server with a hundred tools costs no context until it's used.
 
-An HTTP server without an `Authorization` header signs in with OAuth when it answers 401. Its status then asks for sign-in:
+A server has one connection, which all sessions share, so a program runs once however many worktrees are open, and doesn't know which one a call comes from. One that works on a project takes the folder in its `cwd` or in the call.
 
-1. Sign in opens the provider's page.
-2. After signing in, paste the whole URL you land on.
-3. Choose Complete sign-in.
-
-The callback is the Settings page's own URL, so it works from a phone over Tailscale. A registered client must allow that URL. Tokens refresh on their own and live in `mcp-auth.json`.
-
-`oauth` takes `clientId`, `clientSecret`, `scope`, `clientRegistration`, and `authServerMetadataUrl` for services that need them. `callbackUrl` and `callbackPort` are ignored.
-
-The code is in `packages/server/src/mcp/` and `packages/client/src/mcp/`.
+Servers connect in the background when Bica starts, and a script that needs one waits up to a minute. A dropped connection opens again at the next call. One that never connected is tried again while an agent works, once a minute at most.
 
 ## Sources
 
-- The Pi coding agent's MCP extension ([`config.ts`](https://github.com/earendil-works/pi/blob/v1.5.2/packages/coding-agent/src/extensions/mcp/config.ts), [`runtime.ts`](https://github.com/earendil-works/pi/blob/v1.5.2/packages/coding-agent/src/extensions/mcp/runtime.ts), [`tools.ts`](https://github.com/earendil-works/pi/blob/v1.5.2/packages/coding-agent/src/extensions/mcp/tools.ts)): the config shape, `${VAR}` values, OAuth on 401, reconnecting, server instructions, and the result scripts get.
-- [`@earendil-works/pi-mcp`](https://github.com/earendil-works/pi/tree/v1.5.2/packages/mcp): the client, transports, naming, content limits, and the two-step OAuth sign-in.
+- [`@earendil-works/pi-mcp`](https://github.com/earendil-works/pi/tree/main/packages/mcp): the client, the sign-in, and the names of tools.
+- [Pi Roam's MCP plugin](https://github.com/earendil-works/pi/tree/main/apps/roam/plugins/mcp): one shared connection per server, a namespace each, and servers still connecting.

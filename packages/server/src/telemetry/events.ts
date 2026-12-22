@@ -129,7 +129,6 @@ export interface Events {
     outcome: 'done' | 'held' | 'failed';
   };
   mcp_server_add: { transport: 'local' | 'http' };
-  mcp_server_enable: { transport: 'local' | 'http' };
 }
 
 export type EventName = keyof Events;

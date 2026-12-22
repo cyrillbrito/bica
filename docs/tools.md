@@ -8,14 +8,14 @@ The agent works through tools. Every call carries a short summary of what it is 
 - The session tools start, read, message, stop, archive, and watch other sessions ([orchestration.md](./orchestration.md#the-session-tools)).
 - `schedule` saves a prompt that fires later, once or on a repeat ([schedules.md](./schedules.md)).
 - Composio's tools reach your connected apps, mostly from code mode. Calls that change something wait for your approval ([connectors.md](./connectors.md)).
-- MCP tools come from the servers you enable in Settings. They run only through code mode, without approval cards ([mcp.md](./mcp.md)).
+- MCP tools come from the servers you add in Settings. They run only through code mode, without approval cards ([mcp.md](./mcp.md)).
 
 ## Code mode
 
 Code mode, the `codemode` tool, runs a short JavaScript script that calls the other tools, so the model can run them in parallel, chain them, and filter big output. Only what the script prints reaches the model. It is Pi Durable's code mode: each call in a script is a tool call of its own, and a script survives a restart.
 
 - Scripts can call every tool but `ask`, which ends the run.
-- Some tools are only for scripts and stay out of the prompt, such as Composio's search, which the `connectors` prompt section explains. MCP tools are found with `searchTools`, `describeTool`, and `describeNamespace`.
+- Some tools are only for scripts and stay out of the prompt, such as Composio's search, which the `connectors` prompt section explains. Each MCP server is a namespace, which scripts look up with `api`.
 - MCP results come back with an error flag that scripts must check. An interrupted MCP call is not replayed, since its effects are unknown.
 - Scripts can call classifier models, which answer typed yes/no, choice, or score questions fast and cheaply. That makes it cheap to label many items and read only the flagged ones.
 

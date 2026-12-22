@@ -7,10 +7,8 @@ import {
 } from '@earendil-works/pi-durable';
 import { createFitImagesExtension } from '@earendil-works/pi-durable/images/fit';
 import { AskTool } from '../tools/ask';
-import { Codemode, codemodeWithMcp } from '../tools/codemode';
-import { installMcp } from '../mcp/manager';
-import { announceRuns } from '../tools/tool-ran';
-import { timeTools } from '../tools/tool-time';
+import { codemodeWith } from '../tools/codemode';
+import { startMcp } from '../mcp/servers';
 import { CodingTools } from '../tools/coding';
 import { bunImages } from '../tools/fit-image';
 import { ToolSummary } from '../tools/summary';
@@ -18,7 +16,7 @@ import { createWebTools } from '../tools/web';
 import { exaKey } from '../models/exa';
 import { connectedAppsLine } from '../connectors/apps';
 import { Connectors } from '../connectors/tools';
-import { install, registry } from '../harness';
+import { install, installExtension } from '../harness';
 import { copiesFrom } from '../sessions/prompts';
 import { RunEndHook } from '../sessions/runs';
 import { SessionDoc, agentIdOf, copiesOf } from '../sessions/session-doc';
@@ -110,7 +108,7 @@ const BY_NAME: Record<string, Extension> = {
   ask: AskTool,
   // Composio's tools read the key per call, like the web tools.
   connectors: Connectors,
-  codemode: Codemode,
+  codemode: codemodeWith({}),
   'bica-replies': BicaContext,
   'bica-tool-summary': ToolSummary,
   // Shrinks images any tool returns, such as code mode's image(), as read does.
@@ -136,7 +134,5 @@ export function installAgents() {
     ]);
     return { ...copies, apps };
   });
-  installMcp((tools) =>
-    registry.install(announceRuns(timeTools(codemodeWithMcp(tools)))),
-  );
+  startMcp((mcp) => installExtension(codemodeWith(mcp)));
 }

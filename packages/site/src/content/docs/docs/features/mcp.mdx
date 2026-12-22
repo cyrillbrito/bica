@@ -17,7 +17,7 @@ Choose Add server, enter a name, and paste the server's `mcpServers` entry from 
 }
 ```
 
-A local program runs on the machine hosting Bica, in the session's workspace. A `cwd` moves it: relative to the workspace, or `~` for your home folder. A remote server uses `url` and, if needed, `headers`:
+A program runs on the machine hosting Bica, in your home folder, or in the folder you name in `cwd`. A remote server uses `url` and, if needed, `headers`:
 
 ```json
 {
@@ -28,28 +28,19 @@ A local program runs on the machine hosting Bica, in the session's workspace. A 
 
 `${NAME}` reads a variable from Bica's environment, so the token stays out of the saved settings. Plain values work too.
 
-## Turn it on
+Choose Save and turn on. Add only servers you trust:
 
-A saved server starts off. Choose Turn on and read the trust warning first:
+- A program gets the same access to the machine as Bica.
+- Its tool calls, writes and deletes included, run without asking you. Connected apps' approvals don't apply.
 
-- Local programs get the same access to the machine as Bica.
-- Servers receive the credentials you configure.
-- Their tool calls, writes and deletes included, run without asking you. Connected apps' approvals don't apply.
+Every session can use the tools, including open ones.
 
-Tools from servers that are on reach Coding and Bot sessions, including open ones. Turning a server off stops further calls but can't undo what it did.
+## Sign in
 
-## Sign in with OAuth
+When a service needs a sign-in, its row shows Sign in. Choose it and sign in on the page that opens. The browser comes back to Settings and the server connects. This works when you open Bica over HTTPS or on localhost.
 
-An HTTP server without an `Authorization` header signs in with OAuth when it asks for it.
-
-1. Choose Turn on, then Sign in, and open the sign-in page.
-2. After signing in, copy the full URL you land on. Keep it private: it can hold an authorization code.
-3. Paste it into the server's field and choose Complete sign-in.
-
-A service that needs your own registered client takes `clientId` and `clientSecret` inside `oauth`. Its allowed callback must be the Settings page's URL.
+A service that needs your own registered client takes `clientId` and `clientSecret` inside `oauth`. Its allowed callback must be the Tools settings page's URL, without anything after `/settings/tools`.
 
 ## Check a connection
 
-Refresh shows each server's status (Connecting, Connected, or Failed), its tool count, and any error with what the program printed. Reconnect starts it again, Turn off stops using it, and Remove deletes it.
-
-Edit shows saved secrets as `<redacted>` and `${NAME}` references as written. Leave the markers as they are to keep the saved values.
+Each row shows whether the server is connected, its number of tools, and what went wrong if it isn't. Reconnect starts it again, the switch turns it off, and Remove deletes it with its sign-in.

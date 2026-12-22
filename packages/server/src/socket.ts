@@ -119,13 +119,14 @@ import { readText, watchFiles } from './files/files';
 import { watchArtifacts } from './artifacts/artifacts';
 import {
   enableMcp,
-  listMcp,
+  finishMcpSignIn,
+  mcpConfig,
   reconnectMcp,
   removeMcp,
   saveMcp,
   signInMcp,
-  completeMcpSignIn,
-} from './mcp/manager';
+  watchMcp,
+} from './mcp/servers';
 
 import { serverInfo } from './server-info';
 
@@ -145,17 +146,13 @@ type Handlers = {
 
 // The browser is our own typed client, so args arrive as protocol.ts says.
 const calls: Handlers = {
-  'mcp.list': async () => listMcp(),
+  'mcp.config': async ({ name }) => mcpConfig(name),
   'mcp.save': async ({ name, config }) => saveMcp(name, config),
-  'mcp.enable': async ({ name, enabled }) => {
-    if (typeof enabled !== 'boolean')
-      throw new Error('enabled must be a boolean');
-    await enableMcp(name, enabled);
-  },
+  'mcp.enable': async ({ name, enabled }) => enableMcp(name, enabled),
   'mcp.remove': async ({ name }) => removeMcp(name),
   'mcp.reconnect': async ({ name }) => reconnectMcp(name),
   'mcp.signIn': async ({ name, redirectUrl }) => signInMcp(name, redirectUrl),
-  'mcp.completeSignIn': async ({ name, url }) => completeMcpSignIn(name, url),
+  'mcp.finishSignIn': async ({ url }) => finishMcpSignIn(url),
   'session.create': async (args) =>
     createSession({ ...args, prompt: args.prompt.trim() }),
   'schedule.create': async (args) => createFromComposer(args),
@@ -322,6 +319,7 @@ const topics: {
   telemetry: (_params, sink) => watchTelemetry(sink.snapshot),
   accounts: (_params, sink) => watchAccounts(sink.snapshot),
   connectors: (_params, sink) => watchConnectors(sink.snapshot),
+  mcp: (_params, sink) => watchMcp(sink.snapshot),
   'plan.usage': (_params, sink) => watchPlanUsage(sink.snapshot),
   conversation: ({ id }, sink, have) => watchConversation(id, sink, have),
   'git.status': (params, sink) => watchStatus(ref(params), sink.snapshot),
@@ -341,7 +339,7 @@ function ref({ projectId, cwd }: WorkspaceRef): WorkspaceRef {
 }
 
 type Connection = ReturnType<typeof connect>;
-type Socket = ServerWebSocket<{ connection?: Connection; origin?: string }>;
+type Socket = ServerWebSocket<{ connection?: Connection }>;
 
 /** Turns a request for the socket's URL into the socket. */
 export function upgrade(req: Request, server: Server<Socket['data']>) {
@@ -350,7 +348,7 @@ export function upgrade(req: Request, server: Server<Socket['data']>) {
   const origin = req.headers.get('origin');
   if (origin && hostOf(origin) !== req.headers.get('host'))
     return new Response('Forbidden', { status: 403 });
-  if (server.upgrade(req, { data: { origin: origin ?? undefined } })) return;
+  if (server.upgrade(req, { data: {} })) return;
   return new Response('Expected a WebSocket', { status: 426 });
 }
 
@@ -382,16 +380,6 @@ function connect(ws: Socket) {
     args,
   }: Extract<ClientMessage, { type: 'request' }>) {
     try {
-      if (call === 'mcp.signIn') {
-        const redirectUrl = (args as Calls['mcp.signIn']['args']).redirectUrl;
-        if (
-          !ws.data.origin ||
-          new URL(redirectUrl).origin !== new URL(ws.data.origin).origin
-        )
-          throw new Error(
-            'MCP sign-in callback must use this browser’s Bica origin',
-          );
-      }
       const value = (await run(String(id), call, args ?? {})) ?? null;
       send({ type: 'reply', id, ok: true, value });
     } catch (error) {
