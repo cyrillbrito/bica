@@ -1,6 +1,6 @@
 import { Title } from '@solidjs/meta';
-import { useLocation, useNavigate } from '@solidjs/router';
-import { For, Show, createEffect, onSettled } from 'solid-js';
+import { useNavigate } from '@solidjs/router';
+import { For, Show, onSettled } from 'solid-js';
 
 import { paths } from '../../router';
 import { ChevronIcon, ChevronLeftIcon } from '@bica/ui/icons/icons';
@@ -9,12 +9,7 @@ import { rowClass } from '@bica/ui/list/List';
 import { trayCardClass, trayClass } from '@bica/ui/settings-card/SettingsCard';
 import PageHeader from '@bica/ui/page/PageHeader';
 import TopBar from '../TopBar';
-import {
-  SECTIONS,
-  movedSection,
-  sectionById,
-  sectionFromAnchor,
-} from './sections';
+import { SECTIONS, sectionById } from './sections';
 
 // The phone's first settings screen: a list of sections, each opening its
 // own page, as iOS Settings does. Desktop goes straight to General, since
@@ -46,23 +41,11 @@ function SectionList() {
 }
 
 export default function SettingsPage(props: { section?: string }) {
-  const location = useLocation();
   const navigate = useNavigate();
   const section = () => sectionById(props.section);
 
-  createEffect(
-    () => props.section && movedSection(props.section),
-    (moved) => {
-      if (moved) navigate(moved, { replace: true });
-    },
-    { name: 'redirectMovedSection' },
-  );
-
   onSettled(() => {
-    if (props.section) return;
-    const fromAnchor = sectionFromAnchor(location.hash);
-    if (fromAnchor) navigate(fromAnchor, { replace: true });
-    else if (matchMedia('(min-width: 768px)').matches)
+    if (!props.section && matchMedia('(min-width: 768px)').matches)
       navigate(paths.settings('general')(), { replace: true });
   });
 

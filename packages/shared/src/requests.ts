@@ -22,14 +22,11 @@ export type Question = {
   multiSelect?: boolean;
   // A secret: the environment variable it is saved as, such as STRIPE_API_KEY.
   name?: string;
-  // A short label the tool once took; kept to read old forms' answers back.
-  header?: string;
 };
 
 /**
  * The questions of an `ask` call's arguments or a stored form, any field
- * possibly missing while they stream. Forms from before the tool shrank
- * read as today's: yes or no as a choice, a number as text.
+ * possibly missing while they stream.
  */
 export function questionsOf(value: unknown): Question[] {
   const list = Array.isArray(value) ? value : [];
@@ -44,18 +41,12 @@ export function questionsOf(value: unknown): Question[] {
       Object.entries({
         question: str(q.question) ?? '',
         type:
-          type === 'yesno'
-            ? 'choice'
-            : type === 'number'
-              ? 'text'
-              : type === 'text' || type === 'secret' || type === 'choice'
-                ? type
-                : undefined,
-        options:
-          type === 'yesno' ? [{ label: 'Yes' }, { label: 'No' }] : options,
+          type === 'text' || type === 'secret' || type === 'choice'
+            ? type
+            : undefined,
+        options,
         multiSelect: q.multiSelect === true || undefined,
         name: str(q.name),
-        header: str(q.header) || undefined,
       }).filter(([, v]) => v !== undefined),
     ) as Question;
   });
@@ -64,7 +55,7 @@ export function questionsOf(value: unknown): Question[] {
 /**
  * A form `ask` posted without waiting: it stays open, through runs, notes,
  * and prompts, until you answer it on its card or dismiss it. Forms asked
- * with `wait`, and the ones from before posting, aren't here.
+ * with `wait` aren't here.
  */
 export type PostedForm = {
   at: number;
@@ -87,10 +78,9 @@ export function answerText(questions: Question[], answers: string[]) {
   return questions.map((q, i) => `${labelOf(q)}${answer(i)}`).join('\n');
 }
 
-// "Which branch? main", or an old form's "Branch: main".
-function labelOf(q: Question) {
-  const label = q.header || q.question;
-  return /[?:]$/.test(label) ? `${label} ` : `${label}: `;
+// "Which branch? main".
+function labelOf({ question }: Question) {
+  return /[?:]$/.test(question) ? `${question} ` : `${question}: `;
 }
 
 /**

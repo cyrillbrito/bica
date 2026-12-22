@@ -104,8 +104,6 @@ for (const [sender, { from, send }] of Object.entries(senders))
       await send(tab, id);
       const inbox = (c: typeof chat.value) => c?.docs['pi.inbox']?.items ?? [];
       const held = await chat.until((c) => inbox(c).length);
-      // Read from what is stored: the transcript would also find a sender in
-      // the label the agent reads.
       const landed = () =>
         chat
           .value!.entries.filter(

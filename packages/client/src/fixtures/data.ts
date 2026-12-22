@@ -365,7 +365,7 @@ function demo(): Dataset {
         startedBy: 'demo-shortcuts',
         // You detached it before your follow-up, the fourth turn (20s apart).
         parent: null,
-        handoffs: [{ at: now - 26 * MIN + 70_000, to: 'you' }],
+        handoffs: [{ at: now - 26 * MIN + 70_000 }],
       }),
       session(
         'blog',

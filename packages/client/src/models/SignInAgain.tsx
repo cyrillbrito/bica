@@ -79,7 +79,7 @@ export default function SignInAgain(props: {
           when={account()}
           fallback={
             <a
-              href={`${paths.settings()}#providers`}
+              href={paths.settings('providers')()}
               class={buttonClass({
                 plain: true,
                 variant: 'secondary',

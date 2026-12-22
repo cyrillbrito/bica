@@ -22,8 +22,8 @@ import { firstLine } from './tool-calls';
 
 type Json = Record<string, unknown>;
 
-/** When a tool started and how long it took: all a running row shows. */
-export type ToolTiming = { startedAt?: number; durationMs?: number };
+/** When a tool started: all a running row shows. */
+export type ToolTiming = { startedAt?: number };
 
 /** `pi.live` without tool output or nested calls; an opened row loads them. */
 export type ProjectedLive = Omit<LiveState, 'tools' | 'nestedTools'> & {
@@ -208,7 +208,7 @@ function shown(n: number) {
 // Stamped by packages/server/src/tools/tool-time.ts.
 function timing(details: unknown): ToolTiming {
   const d = (details ?? {}) as ToolTiming;
-  return defined({ startedAt: d.startedAt, durationMs: d.durationMs });
+  return defined({ startedAt: d.startedAt });
 }
 
 // JSON has no `undefined`, and the diff of two projections fails on one.

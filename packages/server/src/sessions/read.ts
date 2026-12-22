@@ -16,7 +16,6 @@ import {
 import {
   SentEntry,
   openRequests,
-  senderOf,
   statusOf,
   withoutCallWords,
   type Question,
@@ -166,7 +165,7 @@ async function* saidIn(
           from: 'prompt',
           ...(SentEntry.is(entry)
             ? { sender: entry.data, text: entry.data.text }
-            : senderOf(text)),
+            : { text }),
         };
       else if (m.role === 'assistant' && text)
         yield { at, from: 'reply', text };

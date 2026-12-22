@@ -236,7 +236,6 @@ export const LABEL = 'w-14 shrink-0 truncate';
 const NAMES: Record<string, string> = {
   web_search: 'search',
   web_fetch: 'fetch',
-  start_session: 'session',
   session_start: 'session',
   codemode: 'code',
   composio_multi_execute_tool: 'apps',
@@ -251,7 +250,6 @@ const ICONS: Record<string, () => JSX.Element> = {
   edit: FileEditIcon,
   web_search: SearchIcon,
   web_fetch: GlobeIcon,
-  start_session: SessionIcon,
   session_start: SessionIcon,
   codemode: CodeIcon,
   ask: FormIcon,
@@ -371,7 +369,7 @@ function ToolBody(props: { call: ToolCall }) {
           </Section>
           <Show when={failed()}>{result()}</Show>
         </Match>
-        <Match when={startsSession(props.call.name)}>
+        <Match when={props.call.name === 'session_start'}>
           <StartedSession call={props.call} />
           {/* A started session's link says what its output does. */}
           <Show when={failed()}>{result()}</Show>
@@ -423,11 +421,6 @@ function Section(props: {
 }
 
 /** The prompt it was given, and a way into the session it started. */
-// start_session is the old name, still in older transcripts.
-function startsSession(name: string) {
-  return name === 'session_start' || name === 'start_session';
-}
-
 function StartedSession(props: { call: ToolCall }) {
   const sessions = useSessions();
   const id = () => {

@@ -21,11 +21,10 @@ import {
   SessionDoc,
   type SessionMeta,
   agentIdOf,
-  parentOf,
 } from './session-doc';
 import { isStuck, watchStuck } from './stuck';
 
-export { SessionDoc, agentIdOf, parentOf };
+export { SessionDoc, agentIdOf };
 
 // Summaries by conversation, kept between reads. Every commit marks the
 // conversations it touched; a read re-summarizes only those.
@@ -175,7 +174,7 @@ export async function summarize(
     forkedFrom: meta?.forkedFrom ?? null,
     forkedAt: meta?.forkedAt ?? null,
     startedBy: meta?.startedBy || null,
-    parent: parentOf(meta),
+    parent: meta?.parent ?? null,
     handoffs: meta?.handoffs ?? [],
     watchedBy: meta?.watchedBy ?? [],
     cleanedUp: meta?.cleanedUp ?? null,

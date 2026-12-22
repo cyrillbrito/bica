@@ -41,8 +41,8 @@ export interface SessionSummary {
   // The session in charge of it, which hears each run it ends; null: none,
   // so it's yours (docs/sessions.md).
   parent: string | null;
-  // Each time it left its parent, or went back to it.
-  handoffs: InCharge[];
+  // Each time it left its parent.
+  handoffs: { at: number }[];
   // The bots' sessions that watch it and hear each run it ends.
   watchedBy: string[];
   // Its worktree was removed: the branch and PR it had then; null: not. Named
@@ -59,12 +59,6 @@ export interface SessionSummary {
   // the sessions it started.
   cost: number;
 }
-
-/**
- * Who is in charge of a child session from `at` on: you detached it, or (before
- * detaching was final) handed it back. `you` was called taking over.
- */
-export type InCharge = { at: number; to: 'you' | 'parent' };
 
 /**
  * The voices GPT-Live speaks with on the ChatGPT sign-in. There is no call

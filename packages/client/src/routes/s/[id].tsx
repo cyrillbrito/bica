@@ -20,7 +20,6 @@ import { isPruning } from '../../context-usage/context-usage';
 import MessageRow from '../../sessions/MessageRow';
 import ModelPicker from '../../models/ModelPicker';
 import OutsideFile from '../../files/OutsideFile';
-import { commitFromSearch, commitHref } from '../../git/git';
 import {
   detachSession,
   unwatchSession,
@@ -52,12 +51,7 @@ import {
   SessionIcon,
 } from '@bica/ui/icons/icons';
 import { drawer, setNoPanels } from '../../ui/layout';
-import {
-  openFromSearch,
-  outsideFromSearch,
-  workspaceHref,
-} from '../../files/files';
-import { useCurrentWorkspace } from '../../projects/projects';
+import { outsideFromSearch } from '../../files/files';
 import { paths } from '../../router';
 import { sessionChoice, setOpenModel } from '../../models/models';
 import {
@@ -129,25 +123,9 @@ export default function Session(props: RouteProps<'/s/:id'>) {
   // A file outside every workspace shows over the chat, which stays
   // mounted underneath: closing it is back to the same draft and scroll.
   const location = useLocation();
-  const workspace = useCurrentWorkspace();
   const outside = createMemo(() => outsideFromSearch(location.search), {
     name: 'outsideFileOverChat',
   });
-  // Links from before files and commits moved to the workspace page.
-  createEffect(
-    () => {
-      const ref = workspace()?.ref;
-      if (!ref) return undefined;
-      const commit = commitFromSearch(location.search);
-      if (commit) return commitHref(ref, commit);
-      const open = openFromSearch(location.search);
-      return open && workspaceHref(ref, open);
-    },
-    (href) => {
-      if (href) navigate(href, { replace: true });
-    },
-    { name: 'oldFileLink' },
-  );
   const closeFile = () => navigate(paths.s(props.params.id!)());
   onSettled(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -207,7 +185,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
     const v = view();
     return v ? toMessages(v, forkedAt(), { thinking: !hideThinking() }) : [];
   });
-  // Each change of who is in charge as a line, before the first prompt sent after it.
+  // Each time it left its parent as a line, before the first prompt sent after it.
   const rows = createMemo(
     () => {
       const list = messages();
@@ -219,9 +197,8 @@ export default function Session(props: RouteProps<'/s/:id'>) {
       for (const h of changes.toSorted((a, b) => b.at - a.at)) {
         const i = out.findIndex((m) => (promptAt(m) ?? -1) >= h.at);
         out.splice(i === -1 ? out.length : i, 0, {
-          key: `in-charge:${h.at}`,
-          kind: 'in-charge',
-          to: h.to,
+          key: `detached:${h.at}`,
+          kind: 'detached',
         });
       }
       if (pruning)

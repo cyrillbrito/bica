@@ -367,8 +367,8 @@ export const SECTIONS: SettingsSection[] = [
 ];
 
 /**
- * A card with its own address, such as /settings/general#voice, which the
- * page scrolls to. Its id is the old single page's anchor.
+ * A card with its own address, such as /settings/general#telemetry, which
+ * the page scrolls to.
  */
 function Anchor(props: { id: string; children: JSX.Element }) {
   const location = useLocation();
@@ -381,38 +381,6 @@ function Anchor(props: { id: string; children: JSX.Element }) {
       {props.children}
     </div>
   );
-}
-
-// The section each anchored card sits in. Links into the old single page
-// used these anchors.
-const CARDS: Record<string, string> = {
-  voice: 'general',
-  telemetry: 'general',
-  web: 'tools',
-  connectors: 'tools',
-  mcp: 'tools',
-};
-
-// Sections that were renamed keep their old address.
-const MOVED: Record<string, string> = {
-  connections: 'tools',
-};
-
-function cardHref(card: string) {
-  const section = CARDS[card];
-  return section && `${paths.settings(section)()}#${card}`;
-}
-
-/** Where an old section's address goes now, if it moved. */
-export function movedSection(id: string) {
-  return MOVED[id] ? paths.settings(MOVED[id])() : cardHref(id);
-}
-
-/** Where an anchor into the old single page goes now. */
-export function sectionFromAnchor(hash: string) {
-  const anchor = hash.slice(1);
-  const section = sectionById(anchor);
-  return cardHref(anchor) ?? (section && paths.settings(section.id)());
 }
 
 export function sectionById(id: string | undefined) {

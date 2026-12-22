@@ -155,7 +155,7 @@ function showNotice(navigate: (to: string) => void) {
       duration: Infinity,
       action: {
         label: 'Settings',
-        onClick: () => navigate('/settings#telemetry'),
+        onClick: () => navigate('/settings/general#telemetry'),
       },
     },
   );

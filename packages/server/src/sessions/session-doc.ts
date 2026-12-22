@@ -1,7 +1,7 @@
 import { defineDoc } from '@earendil-works/pi-durable';
 
 import { isAgent } from '@bica/shared/agents';
-import type { InCharge, PullRequest } from '@bica/shared/protocol';
+import type { PullRequest } from '@bica/shared/protocol';
 import type { PostedForms } from '@bica/shared/requests';
 
 // App metadata stored next to each conversation; Pi Durable has no titles.
@@ -23,8 +23,7 @@ export type SessionMeta = {
   // `parent` says who is in charge now.
   startedBy?: string;
   // The session in charge of it, which hears each run it ends
-  // (docs/sessions.md); null: none, so it's the user's. Unset: from before
-  // the field, read through parentOf.
+  // (docs/sessions.md); null or unset: none, so it's the user's.
   parent?: string | null;
   // Its worktree was removed: the branch and PR it had then. Named when
   // removing was called clean up.
@@ -37,13 +36,9 @@ export type SessionMeta = {
   // Set only on a bot's own session, at creation: the bot's id
   // (docs/bots.md).
   bot?: string;
-  // From before `parent`: started with `notify: false`, so it had none.
-  quiet?: boolean;
-  // From before `parent`: the user had taken it over, so it had none.
-  userPrompted?: boolean;
-  // Each time it left its parent, or went back to it. Named when leaving
-  // was called taking over, and stored so.
-  handoffs?: InCharge[];
+  // Each time it left its parent. Named when leaving was called taking over,
+  // and stored so.
+  handoffs?: { at: number }[];
   // The bots' sessions that watch it (session_watch), which hear each run
   // it ends.
   watchedBy?: string[];
@@ -85,24 +80,18 @@ export const FormsDoc = defineDoc<PostedForms>({
   checkpointWhen: (_value, _ops, { deltasSinceBase }) => deltasSinceBase >= 32,
 });
 
-/** The copies its prompt shows; each was a field of its own before `copies`. */
+/**
+ * The copies its prompt shows. Each was a field of its own up to v0.2.0, which
+ * a run that goes on after the update still needs.
+ */
 export function copiesOf(meta?: SessionMeta) {
   return (meta?.copies ?? meta ?? {}) as Record<string, string | undefined>;
-}
-
-/** The session in charge of it; null: none, so it's the user's. */
-export function parentOf(meta?: SessionMeta): string | null {
-  if (!meta) return null;
-  if (meta.parent !== undefined) return meta.parent;
-  return meta.startedBy && !meta.quiet && !meta.userPrompted
-    ? meta.startedBy
-    : null;
 }
 
 /** It has no parent from now on: it's the user's. */
 export function leaveParent(meta: SessionMeta) {
   meta.parent = null;
-  meta.handoffs = [...(meta.handoffs ?? []), { at: Date.now(), to: 'you' }];
+  meta.handoffs = [...(meta.handoffs ?? []), { at: Date.now() }];
 }
 
 export function dropWatchers(meta: SessionMeta, ids: string[]) {

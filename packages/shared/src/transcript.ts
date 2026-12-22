@@ -46,8 +46,8 @@ export type Message = { key: string } & (
   | { kind: 'end'; at: number; text?: string }
   // Where a forked session's own messages start.
   | { kind: 'forked' }
-  // Who is in charge of a child session changed here.
-  | { kind: 'in-charge'; to: 'you' | 'parent' }
+  // A child session left its parent here.
+  | { kind: 'detached' }
   // Everything above was swapped for this summary.
   // `before`: the last measured request size; `after`: the summary's estimate.
   // `at`: the entry, so a fork from here starts with the summary.
@@ -61,7 +61,7 @@ export type Message = { key: string } & (
     }
   // A summary is being written; `retry` after a failed attempt.
   | { kind: 'compacting'; auto: boolean; retry?: string }
-  // Old tool output was cleared from here back; `freed` is missing on older ones.
+  // Old tool output was cleared from here back.
   | { kind: 'prune'; at: number; freed?: number }
   // Pruning asked for in this tab, until it lands.
   | { kind: 'pruning'; running: boolean }
@@ -94,29 +94,6 @@ export type Sender = { label: string; session: string | null };
  */
 export type Sent = Sender & { text: string };
 export const SentEntry = entryKind<Sent>('bica.sent');
-
-// Sessions from before SentEntry stored these prompts as plain user
-// messages, so their label is read back from the text.
-const NOTE = '[Note from Bica, not from the user] ';
-const SENT =
-  /^\[Message from (?:"(.*?)" \(session (\d+)\)[^\]]*|session (\d+) "(.*?)")\] /;
-
-export function senderOf(text: string): { sender?: Sender; text: string } {
-  if (text.startsWith(NOTE))
-    return {
-      sender: { label: 'Bica', session: null },
-      text: text.slice(NOTE.length),
-    };
-  const sent = SENT.exec(text);
-  if (sent) {
-    const session = (sent[2] ?? sent[3])!;
-    return {
-      sender: { label: (sent[1] ?? sent[4]) || `Session ${session}`, session },
-      text: text.slice(sent[0].length),
-    };
-  }
-  return { text };
-}
 
 /**
  * One thing said in a voice call (packages/server/src/voice/voice.ts). Stored as an entry
@@ -228,7 +205,6 @@ export function toMessages(
     const details = result?.details ?? slot?.details;
     const time = (details ?? {}) as {
       startedAt?: unknown;
-      durationMs?: unknown;
       stats?: ToolCall['stats'];
     };
     return {
@@ -245,8 +221,7 @@ export function toMessages(
       output: result ? textOf(result.content) : undefined,
       details,
       startedAt: num(time.startedAt),
-      // Durable times results; older ones carry it in their details.
-      durationMs: num(result?.durationMs ?? time.durationMs),
+      durationMs: result?.durationMs,
       stats: time.stats ?? block.stats,
       streaming: block.streaming,
     };
@@ -320,13 +295,10 @@ export function toMessages(
         typeof content === 'string'
           ? { text: content, images: [] }
           : promptOf(content);
-      const { sender, text: words } = sent
-        ? { sender: sent, text: sent.text }
-        : senderOf(withoutCallWords(text));
       // Whatever you send next answers the questions, card or composer.
       // Other requests take only an answer on their card.
-      const ask = sender ? undefined : asking;
-      if (!sender) asking = undefined;
+      const ask = sent ? undefined : asking;
+      if (!sent) asking = undefined;
       if (
         ask &&
         !images.length &&
@@ -336,8 +308,8 @@ export function toMessages(
       messages.push({
         key,
         kind: 'user',
-        text: words,
-        ...(sender && { from: sender }),
+        text: sent ? sent.text : withoutCallWords(text),
+        ...(sent && { from: sent }),
         images,
         timestamp: message.timestamp,
       });

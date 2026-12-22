@@ -100,17 +100,9 @@ export function contextUsage(
   }
   let stale = 0;
   if (measuredAt >= 0)
-    for (const entry of ctx.entries.slice(measuredAt + 1)) {
-      if (!PruneEntry.is(entry)) continue;
-      const freed = entry.data.freed;
-      // Older prunes didn't store it: estimate all, as before an answer.
-      if (freed === undefined) {
-        used = estimated;
-        measuredAt = -1;
-        break;
-      }
-      stale += freed;
-    }
+    // v0.1.0 stored prunes without `freed`.
+    for (const entry of ctx.entries.slice(measuredAt + 1))
+      if (PruneEntry.is(entry)) stale += entry.data.freed ?? 0;
   used = Math.max(0, used - stale);
   // The estimates miss the provider's own framing and real tokenizer; scaled
   // to the measured size, pruning's saving matches the chip's number.

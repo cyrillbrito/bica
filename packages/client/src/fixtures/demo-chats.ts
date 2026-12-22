@@ -231,7 +231,8 @@ export const voiceHandoff: { turns: Turn[]; live: Block[] } = {
       ],
     },
     {
-      user: '[Note from Bica, not from the user] Brief from the voice call: when a call ends, offer to start a new session in a new worktree with a brief of what was decided. The brief goes first in the new session.',
+      from: { label: 'Bica', session: null },
+      user: 'Brief from the voice call: when a call ends, offer to start a new session in a new worktree with a brief of what was decided. The brief goes first in the new session.',
     },
     {
       agent: [

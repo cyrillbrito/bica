@@ -15,7 +15,7 @@ import {
 } from '@bica/shared/projection';
 import { PruneEntry } from '@bica/shared/prune';
 import type { PostedForm } from '@bica/shared/requests';
-import { VoiceEntry } from '@bica/shared/transcript';
+import { SentEntry, VoiceEntry, type Sender } from '@bica/shared/transcript';
 import type {
   ModelCatalog,
   PromptImage,
@@ -44,7 +44,8 @@ export type Block =
 
 /** One entry, or one answer with its tool results. */
 export type Turn =
-  | { user: string; images?: PromptImage[] }
+  // `from`: sent by Bica or another session.
+  | { user: string; images?: PromptImage[]; from?: Sender }
   | { agent: Block[]; error?: string }
   | { compacted: string; auto?: boolean }
   | { cleaned: number }
@@ -175,18 +176,22 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
     at += 20_000;
     if ('user' in turn) {
       const text = turn.user;
-      entry('pi.user', [
-        {
-          role: 'user',
-          content: turn.images?.length
-            ? [
-                ...turn.images.map((img) => ({ type: 'image', ...img })),
-                { type: 'text', text },
-              ]
-            : text,
-          timestamp: at,
-        } as Message,
-      ]);
+      entry(
+        turn.from ? SentEntry.kind : 'pi.user',
+        [
+          {
+            role: 'user',
+            content: turn.images?.length
+              ? [
+                  ...turn.images.map((img) => ({ type: 'image', ...img })),
+                  { type: 'text', text },
+                ]
+              : text,
+            timestamp: at,
+          } as Message,
+        ],
+        turn.from && { ...turn.from, text },
+      );
       context += Math.round(text.length / 4);
     } else if ('agent' in turn) {
       const ids = callIds(turn.agent);
@@ -229,7 +234,8 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
               toolCallId: ids[i]!,
               toolName: b.tool,
               content: b.output ? [{ type: 'text', text: b.output }] : [],
-              details: { startedAt: at, durationMs: ms, ...b.details },
+              details: { startedAt: at, ...b.details },
+              durationMs: ms,
               isError: !!b.error,
               timestamp: at + ms,
             } as Message,
@@ -298,10 +304,7 @@ export function chat(id: string, turns: Turn[], opts: ChatOptions): Chat {
                 name: b.tool,
                 status: b.done ? ('done' as const) : ('running' as const),
                 output: b.output,
-                details: {
-                  startedAt: Date.now() - (b.ms ?? 4_000),
-                  ...(b.done && { durationMs: b.ms }),
-                },
+                details: { startedAt: Date.now() - (b.ms ?? 4_000) },
               },
             ]
           : [],

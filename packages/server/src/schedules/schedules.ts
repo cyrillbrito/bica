@@ -8,7 +8,6 @@ import type {
 } from '@bica/shared/protocol';
 import { momentWords } from '@bica/shared/schedules';
 import { isBusy } from '@bica/shared/status';
-import { context } from '../harness';
 import { live } from '../live';
 import { jsonFile } from '../storage';
 import { archiveWithWorktree } from '../projects/worktrees';
@@ -17,13 +16,7 @@ import { unarchive } from '../sessions/meta';
 import { send } from '../sessions/prompts';
 import { userWords } from '../sessions/read';
 import type { RunEnd } from '../sessions/runs';
-import {
-  editSession,
-  getConversation,
-  listSessions,
-  sessionMeta,
-  summarize,
-} from '../sessions/store';
+import { listSessions, sessionMeta, summarize } from '../sessions/store';
 import { track } from '../telemetry/telemetry';
 
 // Schedules (docs/schedules.md): prompts that fire later, once or on a
@@ -294,35 +287,7 @@ export async function archiveIfQuiet(end: RunEnd) {
   await archiveWithWorktree(id, true);
 }
 
-/**
- * Night runs became schedules. A session that still runs as the Night agent
- * goes back to Coding, and a prompt held for tonight fires into it at 01:00.
- */
-async function retireNightRuns() {
-  for (const s of await listSessions()) {
-    const id = Number(s.id) as ConversationId;
-    const meta = (await sessionMeta(id)) as { profile?: string } | undefined;
-    if (meta?.profile !== 'night') continue;
-    // The default extensions, which are Coding's.
-    const conversation = await getConversation(s.id);
-    await conversation.configure({ extensions: null }, context);
-    const held = await editSession(id, (m) => {
-      m.profile = 'coding';
-      const old = m as { tonight?: string };
-      const was = old.tonight;
-      delete old.tonight;
-      return was;
-    });
-    if (!held) continue;
-    const at = new Date();
-    at.setHours(1, 0, 0, 0);
-    if (at.getTime() <= Date.now()) at.setDate(at.getDate() + 1);
-    await createSchedule(held, { at: at.getTime() }, s.id, null);
-  }
-}
-
 /** Starts firing schedules, with no browser tab needed. */
 export function startSchedules() {
   arm();
-  void retireNightRuns().catch((error) => console.error('[schedules]', error));
 }

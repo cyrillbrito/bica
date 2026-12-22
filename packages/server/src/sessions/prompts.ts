@@ -192,11 +192,6 @@ async function keepCopies(id: ConversationId) {
     sessionMeta(id),
   ]);
   if (!agent?.cwd) return;
-  // Sessions from before the prompt sections stored their instructions.
-  if (agent.instructions !== undefined)
-    await (
-      await getConversation(String(id))
-    ).configure({ instructions: null }, context);
   if (meta?.copies && !meta.copiesStale) return;
   try {
     const copies = await takeCopies?.(agentIdOf(meta), agent.cwd);

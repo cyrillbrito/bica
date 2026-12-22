@@ -20,7 +20,6 @@ import {
   CopyIcon,
   ForkIcon,
   InfoIcon,
-  ParentIcon,
   SessionIcon,
   DetachIcon,
   VoiceIcon,
@@ -334,27 +333,13 @@ export default function MessageRow(props: {
             <div class="h-px flex-1 bg-line" />
           </div>
         </Match>
-        <Match
-          when={props.message.kind === 'in-charge' ? props.message : undefined}
-        >
-          {(h) => (
-            <div class={RULE}>
-              <div class="h-px flex-1 bg-line" />
-              <Show
-                when={h().to === 'you'}
-                fallback={
-                  <>
-                    <ParentIcon />
-                    Handed back to the parent session
-                  </>
-                }
-              >
-                <DetachIcon />
-                Detached from its parent
-              </Show>
-              <div class="h-px flex-1 bg-line" />
-            </div>
-          )}
+        <Match when={props.message.kind === 'detached'}>
+          <div class={RULE}>
+            <div class="h-px flex-1 bg-line" />
+            <DetachIcon />
+            Detached from its parent
+            <div class="h-px flex-1 bg-line" />
+          </div>
         </Match>
         <Match
           when={props.message.kind === 'compaction' ? props.message : undefined}

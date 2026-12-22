@@ -26,9 +26,7 @@ export function fileNote(file: string) {
   return `\n[The image above as a file, for tools: ${file}]\n`;
 }
 
-// Prompts sent before the wording changed say `[image file: …]`.
-const FILE_NOTE =
-  /^\n\[(?:image file|The image above as a file, for tools): (.+)\]\n$/;
+const FILE_NOTE = /^\n\[The image above as a file, for tools: (.+)\]\n$/;
 
 /**
  * A prompt's content blocks, each image right after its marker, so the model

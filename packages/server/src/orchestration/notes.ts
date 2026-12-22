@@ -6,12 +6,7 @@ import { tell } from '../sessions/prompts';
 import { named, readSession, userWords } from '../sessions/read';
 import type { RunEnd } from '../sessions/runs';
 import { dropWatchers, leaveParent } from '../sessions/session-doc';
-import {
-  editSession,
-  getConversation,
-  parentOf,
-  summarize,
-} from '../sessions/store';
+import { editSession, getConversation, summarize } from '../sessions/store';
 
 /** The session `watcher` starts or stops hearing each run this session ends. */
 export async function watch(id: string, watcher: string, on: boolean) {
@@ -113,7 +108,7 @@ export async function reportRunEnd(end: RunEnd) {
 export async function detach(id: string) {
   const conversation = await getConversation(id);
   const parent = await editSession(conversation.id, (meta) => {
-    const was = parentOf(meta);
+    const was = meta.parent;
     if (!was) return undefined;
     leaveParent(meta);
     return was;

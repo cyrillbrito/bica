@@ -407,10 +407,16 @@ export const restoreExportOfArchivedSessionsWithUnicodeTitles = async (sessions:
   },
   { cleaned: 48_000 },
   {
-    user: '[Note from Bica, not from the user] Context is 92% full. Compact now, or prune old tool output first.\n\nThe last 14 answers rewrote most of their context: the prompt cache keeps expiring.',
+    from: { label: 'Bica', session: null },
+    user: 'Context is 92% full. Compact now, or prune old tool output first.\n\nThe last 14 answers rewrote most of their context: the prompt cache keeps expiring.',
   },
   {
-    user: '[Message from "Benachrichtigungseinstellungenüberarbeitung: alle Zustände prüfen und Übersetzungen nachziehen" (session 51715), which reads your replies] Done with the German strings. I left `Benachrichtigungseinstellungen` untranslated in two places because the design has no room for it.',
+    from: {
+      label:
+        'Benachrichtigungseinstellungenüberarbeitung: alle Zustände prüfen und Übersetzungen nachziehen',
+      session: '51715',
+    },
+    user: 'Done with the German strings. I left `Benachrichtigungseinstellungen` untranslated in two places because the design has no room for it.',
   },
   {
     voice: [

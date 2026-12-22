@@ -42,8 +42,6 @@ export async function fork(id: string, at?: number) {
         for (const field of [
           'archivedAt',
           'startedBy',
-          'quiet',
-          'userPrompted',
           'handoffs',
           'cleanedUp',
           'watchedBy',
