@@ -33,7 +33,6 @@ import {
 } from '@earendil-works/pi-mcp/oauth';
 import { unsafe } from '@earendil-works/pi-schema';
 import { live } from '../live';
-import { track } from '../telemetry/telemetry';
 import { checked, configs, resolved, usesOAuth, writeConfig } from './config';
 import { forgetSignIn, oauthClient } from './oauth';
 
@@ -311,10 +310,7 @@ export function mcpConfig(name: string): Record<string, unknown> {
 /** Saves a server and connects it anew, so an edit also drops its sign-in. */
 export async function saveMcp(name: string, raw: Record<string, unknown>) {
   const config = checked(name, raw);
-  const added = !configs()[name];
   await writeConfig(name, { ...config, enabled: true });
-  if (added)
-    track('mcp_server_add', { transport: 'url' in config ? 'http' : 'local' });
   await stop(name);
   await forgetSignIn(name);
   start(name);

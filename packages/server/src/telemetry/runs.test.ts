@@ -40,13 +40,13 @@ async function run(tab: Tab, projectId: string, status: string) {
     .until((l) => l.some((s) => s.id === id && s.status === status));
 }
 
-test("runs reach PostHog as counts of turns, tools, errors, and repeats, without the session's words, arguments, or paths", async () => {
+test("runs reach PostHog as counts of turns, tools, and errors, without the session's words, arguments, or paths", async () => {
   const tab = await bica.connect();
   const { projectId, cwd } = await bica.project(tab, 'zebra-project');
   const failing = { command: 'echo zebra-argument; exit 3' };
   bica.reply(
     call('bash', failing),
-    call('bash', { ...failing, summary: 'Look around again' }),
+    call('bash', failing),
     // Pi Durable answers a tool that doesn't exist with an error itself.
     call('zebra_tool', {}),
     call('codemode', {
@@ -79,75 +79,20 @@ test("runs reach PostHog as counts of turns, tools, errors, and repeats, without
     // The test's own model isn't one of pi-ai's.
     model_provider: 'custom',
     model_id: 'custom',
-    is_resumed: false,
     turn_count: 5,
-    tool_call_count: 5,
-    nested_tool_call_count: 1,
-    tool_error_count: 3,
-    max_consecutive_tool_errors: 3,
-    max_repeat_call_count: 2,
-    compaction_count: 0,
   });
 
-  const tools = Object.fromEntries(
-    events
-      .filter(
-        (e) =>
-          e.event === 'tool_use' && e.properties.run_hash === done.run_hash,
-      )
-      .map((e) => [e.properties.tool_name, e.properties]),
-  );
-  expect(Object.keys(tools).sort()).toEqual(['bash', 'codemode', 'other']);
-  expect(tools.bash).toMatchObject({
-    call_count: 3,
-    nested_call_count: 1,
-    error_count: 2,
-    max_consecutive_errors: 2,
-    max_repeat_call_count: 2,
-    run_outcome: 'done',
-  });
-  expect(tools.other).toMatchObject({ call_count: 1, error_count: 1 });
-  expect(tools.codemode).toMatchObject({ call_count: 1, error_count: 0 });
-
-  // AI observability: one trace per run, a generation per model call, and a
-  // span per tool call under the call that made it.
-  const ai = events.filter((e) => e.properties.$ai_trace_id === done.run_hash);
-  const of = (name: string) => ai.filter((e) => e.event === name);
-  expect(of('$ai_trace')).toHaveLength(1);
-  expect(of('$ai_trace')[0]!.properties).toMatchObject({
-    $ai_session_id: done.session_hash,
-    $ai_agent_name: 'coding',
-    $ai_is_error: false,
-  });
-  const generations = of('$ai_generation');
-  expect(generations).toHaveLength(5);
-  expect(generations[0]!.properties).toMatchObject({
-    $ai_model: 'custom',
-    $ai_stop_reason: 'tool_calls',
-  });
-  const spans = of('$ai_span');
-  expect(spans.map((e) => String(e.properties.$ai_span_name)).sort()).toEqual([
-    'bash',
-    'bash',
-    'bash',
-    'codemode',
-    'other',
+  // The first run's three tools, then the second's `ask`.
+  const tools = events
+    .filter((e) => e.event === 'tool_use')
+    .map(({ properties: p }) => [p.tool_name, p.call_count, p.error_count])
+    .sort(([a], [b]) => String(a).localeCompare(String(b)));
+  expect(tools).toEqual([
+    ['ask', 1, 0],
+    ['bash', 3, 2],
+    ['codemode', 1, 0],
+    ['other', 1, 1],
   ]);
-  const ids = new Set(generations.map((e) => e.properties.$ai_span_id));
-  const codemode = spans.find(
-    (e) => e.properties.$ai_span_name === 'codemode',
-  )!;
-  const nested = spans.filter(
-    (e) => e.properties.$ai_parent_id === codemode.properties.$ai_span_id,
-  );
-  expect(nested.map((e) => e.properties.$ai_span_name)).toEqual(['bash']);
-  for (const span of spans)
-    if (span !== nested[0])
-      expect(ids.has(span.properties.$ai_parent_id as string)).toBe(true);
-  for (const e of ai) {
-    expect(e.properties).not.toHaveProperty('$ai_input');
-    expect(e.properties).not.toHaveProperty('$ai_output_choices');
-  }
 
   const sent = JSON.stringify(posthog.requests);
   expect(sent).not.toContain('zebra');

@@ -58,10 +58,7 @@ async function open(): Promise<Harness> {
         console.error('[harness]', report.kind, report.error);
         captureError(report.error, {
           source: 'harness',
-          report_type: report.kind,
-          task_kind: 'task' in report ? report.task?.kind : undefined,
-          extension: 'extension' in report ? report.extension : undefined,
-          callback: 'callback' in report ? report.callback : undefined,
+          call: report.kind,
         });
       },
       // Steers are corrections: every one waiting lands at the next step.

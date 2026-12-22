@@ -57,8 +57,6 @@ export async function fork(id: string, at?: number) {
   );
   track('session_create', {
     agent: agentIdOf(await sessionMeta(forked.id)),
-    session: forked.id,
-    is_child: false,
     origin: 'fork',
     is_worktree: false,
   });

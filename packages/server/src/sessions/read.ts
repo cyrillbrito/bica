@@ -120,7 +120,7 @@ function questionLine(q: Question) {
 }
 
 /** A session's entries, newest first, read a page at a time. */
-async function* entriesOf(
+export async function* entriesOf(
   id: string,
   range: { minEntryId?: EntryId; maxEntryId?: EntryId } = {},
 ) {

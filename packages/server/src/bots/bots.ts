@@ -116,7 +116,6 @@ export async function createBot(edit: BotEdit) {
   await writeFiles(bot, home, edit.files);
   await editBots((list) => void list.push(bot));
   await refresh();
-  track('bot_create', {});
   return id;
 }
 
@@ -198,8 +197,6 @@ export async function openBot(id: string) {
   });
   track('session_create', {
     agent: 'bot',
-    session: conversation.id,
-    is_child: false,
     origin: 'user',
     is_worktree: false,
   });
@@ -243,5 +240,4 @@ export async function deleteBot(id: string) {
   });
   await refresh();
   await sessions.refresh();
-  track('bot_delete', {});
 }

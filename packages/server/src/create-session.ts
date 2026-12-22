@@ -20,7 +20,7 @@ import { getBot } from './bots/store';
 import { createWorktree } from './projects/worktrees';
 import { checkChoice } from './models/registry';
 import { fastModelId } from './models/fast-model';
-import { telemetryOn, track } from './telemetry/telemetry';
+import { track } from './telemetry/telemetry';
 import {
   VOICE_TITLE,
   nameSession,
@@ -128,22 +128,9 @@ export async function createSession({
       ...(schedule && { schedule }),
     },
   );
-  // Only telemetry asks who started it.
-  const starter =
-    startedBy &&
-    telemetryOn() &&
-    agentIdOf(await sessionMeta(Number(startedBy) as ConversationId));
   track('session_create', {
     agent: agentId,
-    session: conversation.id,
-    is_child: !detached && !!startedBy,
-    origin: schedule
-      ? 'schedule'
-      : starter === 'bot'
-        ? 'bot'
-        : starter
-          ? 'session'
-          : 'user',
+    origin: schedule ? 'schedule' : startedBy ? 'session' : 'user',
     is_worktree: !!worktree,
   });
   // Nothing to send: started for a voice call, whose first handoff names it.

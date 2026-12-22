@@ -33,13 +33,19 @@ export function scrubError(thrown: unknown): Error {
   return error;
 }
 
-/** Every string in a value scrubbed, such as an event's properties. */
+// The source lines posthog-node reads around each stack frame, which could be
+// any file's.
+const SOURCE_LINES = new Set(['pre_context', 'context_line', 'post_context']);
+
+/** An event's properties with every string scrubbed, and no source lines. */
 export function scrubDeep<T>(value: T): T {
   if (typeof value === 'string') return scrub(value) as T;
   if (Array.isArray(value)) return value.map(scrubDeep) as T;
   if (value && typeof value === 'object')
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, scrubDeep(v)]),
+      Object.entries(value)
+        .filter(([k]) => !SOURCE_LINES.has(k))
+        .map(([k, v]) => [k, scrubDeep(v)]),
     ) as T;
   return value;
 }

@@ -9,42 +9,16 @@ const ORIGIN = `http://${HOST}`;
 
 // The pages named by their first segment (routes/), so anything else is the
 // not-found page and its path stays home. A list, not the router's, on
-// purpose: a new page reports as `not_found` until it's added here. Artifacts
-// have a page per item too, whose name goes.
-const NAMED = {
-  '': 'home',
-  settings: 'settings',
-  schedules: 'schedules',
-  setup: 'setup',
-  artifacts: 'artifacts',
-} as const;
-const ITEMS: Partial<Record<string, PageKind>> = {
-  artifacts: 'artifact',
-};
-const BY_ID = {
-  s: 'session',
-  t: 'terminal',
-  b: 'bot',
-  p: 'workspace',
-} as const;
+// purpose: a new page reports as `/:unknown` until it's added here.
+const NAMED = ['', 'settings', 'schedules', 'setup', 'artifacts'];
 
-export type PageKind =
-  | (typeof BY_ID)[keyof typeof BY_ID]
-  | (typeof NAMED)[keyof typeof NAMED]
-  | 'artifact'
-  | 'not_found';
-
-/** A page's kind and its route pattern, such as `/s/:id`, with no ids or query. */
-export function pageInfo(pathname: string): { kind: PageKind; path: string } {
+/** A page's route pattern, such as `/s/:id`, with no ids or query. */
+export function pagePattern(pathname: string) {
   const page = pageOf({ pathname, search: '' });
-  if (page.kind !== 'other')
-    return { kind: BY_ID[page.kind], path: `/${page.kind}/:id` };
-  const item = ITEMS[page.name];
-  if (item && pathname.split('/')[2])
-    return { kind: item, path: `/${page.name}/:id` };
-  const named = NAMED[page.name as keyof typeof NAMED];
-  if (!named) return { kind: 'not_found', path: '/:unknown' };
-  return { kind: named, path: `/${page.name}` };
+  if (page.kind !== 'other') return `/${page.kind}/:id`;
+  if (!NAMED.includes(page.name)) return '/:unknown';
+  const item = page.name === 'artifacts' && pathname.split('/')[2];
+  return `/${page.name}${item ? '/:id' : ''}`;
 }
 
 /** A URL as PostHog may see it: this Bica's pages as route patterns, others by their origin. */
@@ -57,7 +31,7 @@ export function scrubUrl(url: string) {
   }
   if (parsed.origin !== location.origin && parsed.origin !== ORIGIN)
     return scrubText(parsed.origin);
-  return `${ORIGIN}${pageInfo(parsed.pathname).path}`;
+  return `${ORIGIN}${pagePattern(parsed.pathname)}`;
 }
 
 // A path on this Bica: Bica's own code as it is (stack frames), pages as
@@ -70,7 +44,7 @@ function scrubPath(path: string) {
   // Vite serves code outside the client folder by its full path.
   const fs = /^\/@fs\/.*?\/((?:node_modules|client|shared)\/.*)$/.exec(clean);
   if (fs) return `/@fs/bica/${fs[1]}`;
-  return pageInfo(clean).path;
+  return pagePattern(clean);
 }
 
 function escape(text: string) {
@@ -96,34 +70,14 @@ export function scrubText(text: string, max = 2000) {
   return scrubSecrets(out, max);
 }
 
-// What autocapture may keep of a clicked element: where it sits, never
-// its text or attributes.
-const ELEMENT_KEYS = new Set(['tag_name', 'nth_child', 'nth_of_type']);
-
 function scrubValue(key: string, value: unknown): unknown {
-  if (/(?:^|[$_])title$/.test(key) || key === '$el_text') return undefined;
+  if (/(?:^|[$_])title$/.test(key)) return undefined;
   if (typeof value === 'string') {
     if (/(?:referrer|referring_domain)$/.test(key)) return '$direct';
     if (/(?:url|href)$/i.test(key)) return scrubUrl(value);
-    if (key.endsWith('pathname')) return pageInfo(value).path;
-    if (key === '$elements_chain')
-      return value.replace(
-        /(?:attr__[\w-]+|attr_id|href|text)="(?:[^"\\]|\\.)*"/g,
-        '',
-      );
+    if (key.endsWith('pathname')) return pagePattern(value);
     return scrubText(value);
   }
-  if (key === '$elements' && Array.isArray(value))
-    return value.map((el: Record<string, unknown>) =>
-      Object.fromEntries(
-        Object.entries(el).filter(([k]) => ELEMENT_KEYS.has(k)),
-      ),
-    );
-  // Heatmaps group clicks by the page's full address.
-  if (key === '$heatmap_data' && value && typeof value === 'object')
-    return Object.fromEntries(
-      Object.entries(value).map(([url, points]) => [scrubUrl(url), points]),
-    );
   if (Array.isArray(value)) return value.map((v) => scrubValue('', v));
   if (value && typeof value === 'object') return scrubProperties(value);
   return value;
@@ -136,14 +90,14 @@ function scrubValue(key: string, value: unknown): unknown {
  */
 function scrubReplay(value: unknown): unknown {
   if (typeof value === 'string')
-    return value.includes(location.host) || value.includes('.ts.net')
-      ? value
-          .split(location.origin)
-          .join(ORIGIN)
-          .split(location.host)
-          .join(HOST)
-          .replace(TAILNET_HOST, '<host>')
-      : value;
+    return (
+      value
+        .replaceAll(location.origin, ORIGIN)
+        .replaceAll(location.host, HOST)
+        .replace(TAILNET_HOST, '<host>')
+        // Vite serves fonts outside the client folder by their full path.
+        .replace(/\/@fs\/[^\s"'()]*\//g, '/@fs/')
+    );
   if (Array.isArray(value)) return value.map(scrubReplay);
   if (value && typeof value === 'object')
     return Object.fromEntries(

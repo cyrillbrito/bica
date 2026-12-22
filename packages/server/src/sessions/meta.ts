@@ -1,9 +1,7 @@
 import type { ConversationId } from '@earendil-works/pi-durable';
 
-import { track } from '../telemetry/telemetry';
 import { dropWatchers, leaveParent, type SessionMeta } from './session-doc';
 import {
-  agentIdOf,
   editSession,
   getConversation,
   listSessions,
@@ -51,15 +49,12 @@ export async function archive(
   cleanedUp?: SessionMeta['cleanedUp'],
 ) {
   for (const id of ids) {
-    const newly = await editSession(Number(id) as ConversationId, (meta) => {
-      const was = meta.archivedAt;
+    await editSession(Number(id) as ConversationId, (meta) => {
       meta.archivedAt ||= Date.now();
       if (cleanedUp) meta.cleanedUp = cleanedUp;
       // Done with, so nobody watches it any more.
       delete meta.watchedBy;
-      return !was && agentIdOf(meta);
     });
-    if (newly) track('session_archive', { agent: newly, session: id });
   }
   // They hear nothing now: the open child sessions they led become the
   // user's, and they stop watching. Neither is told, since a note would

@@ -50,12 +50,9 @@ test("an MCP server's tool calls count as mcp, without the server's or its tools
   await bica.stop();
 
   const events = posthog.events();
-  expect(events.find((e) => e.event === 'mcp_server_add')).toMatchObject({
-    properties: { transport: 'local' },
-  });
   const tools = events
     .filter((e) => e.event === 'tool_use')
-    .map((e) => [e.properties.tool_name, e.properties.nested_call_count]);
+    .map((e) => [e.properties.tool_name, e.properties.call_count]);
   expect(tools).toContainEqual(['mcp', 1]);
   expect(JSON.stringify(posthog.requests)).not.toContain('zebra');
 });

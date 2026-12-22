@@ -1,4 +1,5 @@
-import { HOST, RELAY, telemetryOn } from './telemetry';
+import { RELAY } from '@bica/shared/telemetry';
+import { HOST, telemetryOn } from './telemetry';
 
 // Only what PostHog needs to read the body: no cookies, no client address.
 const REQUEST_HEADERS = ['content-type', 'content-encoding'];
@@ -22,11 +23,10 @@ export async function relay(req: Request) {
   if (!telemetryOn()) return new Response(null, { status: 404 });
   const url = new URL(req.url);
   const path = url.pathname.slice(RELAY.length) || '/';
-  // posthog-js is bundled without its loader (posthog.ts), so nothing comes
-  // from PostHog's assets host.
-  const target = `${HOST}${path}${url.search}`;
   try {
-    const res = await fetch(target, {
+    // posthog-js is bundled without its loader (posthog.ts), so nothing comes
+    // from PostHog's assets host.
+    const res = await fetch(`${HOST}${path}${url.search}`, {
       method: req.method,
       headers: pick(req.headers, REQUEST_HEADERS),
       body:

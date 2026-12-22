@@ -195,29 +195,23 @@ export type TelemetryOff =
   | 'setting';
 
 /** What the browser needs to send usage data and replays (docs/telemetry.md). */
-export type TelemetryConfig = {
-  // How the server runs, and the commit it runs as `<hash>` or
-  // `<hash>-dirty`, sent with every event and error.
-  runs: ServerInfo['runs'];
-  release: string | null;
-} & (
+export type TelemetryConfig =
   | {
       off: null;
       // The PostHog project key, public by design.
       key: string;
-      // Where posthog-js sends, on Bica's own origin: the server relays it.
-      relay: string;
-      // PostHog's app, for links such as the toolbar's.
-      uiHost: string;
       // The PostHog person: one per data folder, shared with the server's events.
       installId: string;
       // Replays may record: the replays setting is on too.
       replays: boolean;
       // The app hasn't shown the first-run notice on this data folder yet.
       notice: boolean;
+      // How the server runs, and the commit it runs as `<hash>` or
+      // `<hash>-dirty`, sent with every event and error.
+      runs: ServerInfo['runs'];
+      release: string | null;
     }
-  | { off: TelemetryOff }
-);
+  | { off: TelemetryOff };
 
 /** The config while telemetry is on. */
 export type TelemetryOnConfig = Extract<TelemetryConfig, { off: null }>;

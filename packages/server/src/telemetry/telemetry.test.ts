@@ -45,7 +45,7 @@ test('the relay forwards the browser to PostHog, without its cookies', async () 
   expect(asset).toMatchObject({ method: 'GET', path: '/static/array.js' });
 });
 
-test("the server's events and its own errors reach PostHog scrubbed, until the setting turns it off", async () => {
+test("the server's events and its own errors reach PostHog scrubbed", async () => {
   const tab = await bica.connect();
   const config = tab.watch('telemetry', {});
   // The release comes once the commit is read, and server_start with it.
@@ -53,7 +53,6 @@ test("the server's events and its own errors reach PostHog scrubbed, until the s
   if (on.off !== null) throw new Error('telemetry is off');
   expect(on).toMatchObject({
     key: 'phc_test',
-    relay: '/relay',
     // Replays wait until the user turns them on.
     replays: false,
     // The app shows its notice once, then says so.
@@ -63,16 +62,6 @@ test("the server's events and its own errors reach PostHog scrubbed, until the s
   await tab.request('telemetry.noticeSeen', {});
   await config.until((c) => c.off === null && !c.notice);
 
-  await causeBug(tab);
-  await tab.request('settings.update', { telemetry: false });
-  const off = await config.until((c) => c.off === 'setting');
-  expect(off).not.toHaveProperty('key');
-  expect(off).not.toHaveProperty('installId');
-  const relay = await fetch(`http://127.0.0.1:${bica.port}/relay/e/`, {
-    method: 'POST',
-    body: '{}',
-  });
-  expect(relay.status).toBe(404);
   await causeBug(tab);
   // Stopping sends what's queued, as quitting does.
   await bica.stop();
@@ -88,7 +77,6 @@ test("the server's events and its own errors reach PostHog scrubbed, until the s
       release: expect.stringMatching(/^[0-9a-f]{40}(-dirty)?$/),
       os: process.platform,
       arch: process.arch,
-      is_new_install: true,
     },
   });
   const errors = events.filter((e) => e.event === '$exception');

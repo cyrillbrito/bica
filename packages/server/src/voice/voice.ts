@@ -326,14 +326,12 @@ export async function startCall(sessionId: string, sdp: string) {
         if (lines.length) session.saveLastWords(prompt.lastWords(lines));
       }
       track('voice_call_end', {
-        session: sessionId,
         duration_ms: Date.now() - connected,
         reason: reason ?? 'user',
       });
     },
   };
   calls.set(callId, call);
-  track('voice_call_start', { session: sessionId });
   line.socket.addEventListener('close', () => call.stop('closed'));
   line.socket.addEventListener('error', () => call.stop('closed'));
 

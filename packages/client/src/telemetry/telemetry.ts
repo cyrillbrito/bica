@@ -10,7 +10,7 @@ import { motion } from '../ui/motion';
 import { soundOn } from '../ui/sound';
 import { theme } from '../ui/theme';
 import type { EventName, Events } from './events';
-import { isBug, pageInfo } from './scrub';
+import { isBug } from './scrub';
 
 type PostHog = typeof import('./posthog');
 
@@ -111,67 +111,35 @@ export function Telemetry() {
 
   // One page view per page: a session, a workspace, Settings. A file opened
   // over it isn't another page.
-  const page = createMemo(
-    () => ({
-      pathname: location.pathname,
-      w: new URLSearchParams(location.search).get('w'),
-    }),
-    {
-      name: 'telemetryPage',
-      equals: (a, b) => a.pathname === b.pathname && a.w === b.w,
-    },
+  createEffect(
+    () => location.pathname,
+    (pathname) => client?.pageview(pathname),
+    { defer: true },
   );
-  createEffect(page, ({ pathname }) => client?.pageview(pathname), {
-    defer: true,
-  });
 
   // A diff that moves from Changes to Staged as it's viewed is still one open.
-  const opened = createMemo(
-    () => ({
-      open: openFromSearch(location.search),
-      pathname: location.pathname,
-    }),
-    {
-      name: 'telemetryOpened',
-      equals: (a, b) =>
-        a.open?.path === b.open?.path &&
-        (a.open?.view === 'file') === (b.open?.view === 'file'),
-    },
-  );
+  const opened = createMemo(() => openFromSearch(location.search), {
+    name: 'telemetryOpened',
+    equals: (a, b) =>
+      a?.path === b?.path && (a?.view === 'file') === (b?.view === 'file'),
+  });
   createEffect(
     opened,
-    ({ open, pathname }) => {
-      if (!open) return;
-      const page_kind = pageInfo(pathname).kind;
-      if (open.view === 'file') track('file_open', { page_kind });
-      else track('diff_open', { page_kind, view: open.view });
+    (open) => {
+      if (open) track(open.view === 'file' ? 'file_open' : 'diff_open');
     },
     { defer: true },
   );
 
   // Settings kept on this device change from Settings, the sidebar's menu,
   // and ⌘K; watching them is one place for all.
-  createEffect(
-    theme,
-    (t) => track('setting_change', { setting: 'theme', value: t }),
-    { defer: true },
-  );
-  createEffect(
-    motion,
-    (m) => track('setting_change', { setting: 'motion', value: m }),
-    { defer: true },
-  );
-  createEffect(
-    soundOn,
-    (on) => track('setting_change', { setting: 'sounds', value: String(on) }),
-    { defer: true },
-  );
-  createEffect(
-    hideThinking,
-    (on) =>
-      track('setting_change', { setting: 'hideThinking', value: String(on) }),
-    { defer: true },
-  );
+  const kept = { theme, motion, sounds: soundOn, hideThinking };
+  for (const [setting, value] of Object.entries(kept))
+    createEffect(
+      () => String(value()),
+      (v) => track('setting_change', { setting, value: v }),
+      { defer: true },
+    );
 
   return null;
 }

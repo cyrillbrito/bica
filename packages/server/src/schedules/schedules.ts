@@ -103,7 +103,6 @@ export async function createSchedule(
     // The composer makes them for no session; an agent, for its own.
     by: session ? 'agent' : 'user',
     is_repeat: 'cron' in time,
-    is_new_session: !!start,
   });
   return { ...stored, next: nextOf(stored) };
 }
@@ -207,11 +206,6 @@ async function fire(s: Stored, at: number, now: number) {
       ? ` It was due ${momentWords(at)}, while Bica was off or asleep.`
       : '';
   const requestId = `schedule:${s.id}:${at}`;
-  track('schedule_fire', {
-    is_repeat: 'cron' in s.time,
-    is_new_session: !!s.start,
-    is_late: !!late,
-  });
   if (!s.start) {
     const target = await liveTarget(s.session!);
     await send(target, {

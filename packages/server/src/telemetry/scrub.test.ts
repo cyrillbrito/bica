@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { scrub } from './scrub';
+import { scrub, scrubDeep } from './scrub';
 
 test('errors lose paths, tailnet hosts, emails, and keys before they leave', () => {
   const cases: [string, string][] = [
@@ -49,4 +49,17 @@ test('errors lose paths, tailnet hosts, emails, and keys before they leave', () 
   ];
   for (const [raw, clean] of cases) expect(scrub(raw)).toBe(clean);
   expect(scrub('x'.repeat(5000), 100)).toBe(`${'x'.repeat(100)}…`);
+});
+
+test("stack frames lose their paths, and the source lines around them, which could be any file's", () => {
+  const frame = {
+    filename: '/home/bob/acme/app.ts',
+    lineno: 3,
+    pre_context: ['const a = 1;'],
+    context_line: "const secret = 'zebra';",
+    post_context: ['run(secret);'],
+  };
+  expect(scrubDeep({ frames: [frame] })).toEqual({
+    frames: [{ filename: '<path>', lineno: 3 }],
+  } as never);
 });

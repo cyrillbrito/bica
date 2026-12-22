@@ -44,7 +44,6 @@ function commandName(id: string) {
 
 /** Opens the palette at its root page. */
 export function openPalette() {
-  if (!dialog?.open) track('palette_open');
   setStack([]);
   setQuery('');
   if (input) input.value = '';

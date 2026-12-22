@@ -1,3 +1,4 @@
+import { RELAY } from '@bica/shared/telemetry';
 import { serveArtifact } from './artifacts/artifacts';
 import { serveFont, serveKit } from './artifacts/kit';
 import { installBundledSkills } from './agents/skills';
@@ -17,14 +18,9 @@ import { closeTerminalsLedBy, startTerminals } from './terminals/terminals';
 import { upgrade, websocket } from './socket';
 import { closeMcp } from './mcp/servers';
 import { serveHealth, setServerInfo, type BuildInfo } from './server-info';
-import { startHeartbeat } from './telemetry/heartbeat';
 import { relay } from './telemetry/relay';
-import { watchRunTelemetry } from './telemetry/runs';
-import {
-  RELAY,
-  shutdownTelemetry,
-  startTelemetry,
-} from './telemetry/telemetry';
+import { reportRun } from './telemetry/runs';
+import { shutdownTelemetry, startTelemetry } from './telemetry/telemetry';
 
 // There is no login (docs/running.md), and a page on any website can point its
 // own name at 127.0.0.1 (DNS rebinding): the browser then treats Bica as that
@@ -82,7 +78,6 @@ export function serve(
   });
   setServerInfo(port, build);
   startTelemetry();
-  startHeartbeat();
   // Before the harness opens: it finds the agents' extensions by name.
   installAgents();
   // Telemetry sends what it holds, waiting a second at most.
@@ -107,11 +102,9 @@ export function serve(
     await reportRunEnd(end);
     await archiveIfAsked(end.id);
   });
+  onRunEnd(reportRun);
   onArchive(closeTerminalsLedBy);
   // Opens the harness, which resumes runs a restart left unfinished.
   void listSessions().catch((error) => console.error('[sessions]', error));
-  void watchRunTelemetry().catch((error) =>
-    console.error('[telemetry]', error),
-  );
   return server;
 }

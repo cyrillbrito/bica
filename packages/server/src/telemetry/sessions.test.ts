@@ -67,17 +67,11 @@ test('session_create says who started each session: the user, another session, a
   const created = events.filter((e) => e.event === 'session_create');
   expect(
     created
-      .map(
-        (e) =>
-          `${String(e.properties.origin)} ${String(e.properties.is_child)}`,
-      )
+      .map((e) => String(e.properties.origin))
       .sort((a, b) => a.localeCompare(b)),
-  ).toEqual(['fork false', 'schedule true', 'session true', 'user false']);
+  ).toEqual(['fork', 'schedule', 'session', 'user']);
   expect(events.find((e) => e.event === 'schedule_create')).toMatchObject({
-    properties: { by: 'agent', is_repeat: false, is_new_session: true },
-  });
-  expect(events.find((e) => e.event === 'schedule_fire')).toMatchObject({
-    properties: { is_repeat: false, is_new_session: true, is_late: false },
+    properties: { by: 'agent', is_repeat: false },
   });
   expect(JSON.stringify(posthog.requests)).not.toContain('zebra');
 });

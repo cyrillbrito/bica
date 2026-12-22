@@ -4,11 +4,11 @@
 import posthog from 'posthog-js/no-external';
 import 'posthog-js/dist/exception-autocapture';
 import 'posthog-js/dist/web-vitals';
-import 'posthog-js/dist/dead-clicks-autocapture';
 import type { CaptureResult } from 'posthog-js';
 
 import type { TelemetryOnConfig } from '@bica/shared/protocol';
-import { HOST, isBug, pageInfo, scrubProperties, scrubUrl } from './scrub';
+import { RELAY } from '@bica/shared/telemetry';
+import { HOST, isBug, pagePattern, scrubProperties, scrubUrl } from './scrub';
 
 // Attributes a replay may keep: layout and state, never a value, label,
 // link, or title, which can hold paths and session titles. rrweb's own
@@ -113,8 +113,7 @@ export function turnOn(config: TelemetryOnConfig) {
       if (sending) sendRetriable(options, transport);
     };
     posthog.init(config.key, {
-      api_host: new URL(config.relay, location.origin).href,
-      ui_host: config.uiHost,
+      api_host: new URL(RELAY, location.origin).href,
       defaults: '2026-08-30',
       bootstrap: { distinctID: config.installId, isIdentifiedID: true },
       person_profiles: 'identified_only',
@@ -126,14 +125,14 @@ export function turnOn(config: TelemetryOnConfig) {
       internal_or_test_user_hostname: null,
       // Pages are sent by hand, as route patterns (telemetry.ts).
       capture_pageview: false,
-      capture_pageleave: true,
+      capture_pageleave: false,
       save_referrer: false,
       save_campaign_params: false,
-      autocapture: true,
-      mask_all_text: true,
-      mask_all_element_attributes: true,
-      capture_heatmaps: true,
-      capture_dead_clicks: true,
+      // With their text and attributes hidden, clicks would say nothing.
+      autocapture: false,
+      rageclick: false,
+      capture_heatmaps: false,
+      capture_dead_clicks: false,
       capture_exceptions: {
         capture_unhandled_errors: true,
         capture_unhandled_rejections: true,
@@ -202,11 +201,10 @@ export function capture(event: string, properties?: Record<string, unknown>) {
 
 /** A `$pageview` for a route, with no ids or paths in it. */
 export function pageview(pathname: string) {
-  const { kind, path } = pageInfo(pathname);
+  const path = pagePattern(pathname);
   posthog.capture('$pageview', {
     $current_url: `http://${HOST}${path}`,
     $pathname: path,
-    page_kind: kind,
   });
 }
 

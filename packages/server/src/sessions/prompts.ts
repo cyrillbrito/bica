@@ -5,7 +5,6 @@ import {
   InboxDoc,
   type InboxItem,
   type InputSubmissionDraft,
-  LiveDoc,
 } from '@earendil-works/pi-durable';
 
 import type { AgentId } from '@bica/shared/agents';
@@ -26,8 +25,7 @@ import {
 import { context, getHarness } from '../harness';
 import { defaultChoice, getCatalog } from '../models/models';
 import { checkChoice, models, reachable } from '../models/registry';
-import { lengthBucket } from '../telemetry/events';
-import { telemetryOn, track } from '../telemetry/telemetry';
+import { track } from '../telemetry/telemetry';
 import { unarchive } from './meta';
 import { named, readSession } from './read';
 import { readActive } from './active-view';
@@ -85,11 +83,6 @@ export async function send(id: string, message: Message) {
   const sent = from === 'user' ? undefined : await label(id, text, from);
   await keepCopies(conversation.id);
   await keepModel(conversation.id);
-  // Only telemetry asks whether it queues.
-  const busy =
-    telemetryOn() &&
-    !!(await (await getHarness()).snapshot(LiveDoc, conversation.id, context))
-      ?.run;
   const submission = await place(conversation, {
     content: input(sent?.prompt ?? text, images),
     entry: sent
@@ -100,11 +93,9 @@ export async function send(id: string, message: Message) {
   });
   track('prompt_send', {
     agent: agentIdOf(meta),
-    session: id,
     sender: typeof from === 'string' ? from : 'agent',
-    mode: whenBusy === 'steer' ? 'steer' : busy ? 'queue' : 'prompt',
+    mode: whenBusy === 'steer' ? 'steer' : 'prompt',
     has_images: images.length > 0,
-    length_bucket: lengthBucket(text.length),
   });
   return submission;
 }

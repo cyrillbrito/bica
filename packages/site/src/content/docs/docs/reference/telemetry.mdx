@@ -18,18 +18,19 @@ The Mac app and the `bica` server send anonymous usage data and Bica's own error
 
 ## What is sent
 
-- Counts and timings: sessions started and archived, prompts, runs, and each model and tool call, with its errors, tokens, and cost.
-- Which features you use, such as worktrees, terminals, voice, bots, or MCP servers, by kind and never by name.
-- Which kinds of page you open, and which commands, shortcuts, and settings you use. Clicks are sent without their text.
+- How much Bica is used: server starts, sessions, prompts, and how each run ended, with its model, time, tokens, and cost.
+- Which of Bica's tools ran, how often they failed, and how long they took.
+- Which features you use, such as terminals, voice, or schedules, and which kinds of page, commands, shortcuts, and settings.
+- How fast the app's pages load and respond.
 - Bica's own bugs, with file paths, machine names, emails, and keys removed.
 
-Each install has a random id, kept in `telemetry.json` in [the data folder](/docs/reference/server/#the-data-folder). The app sends everything through your own Bica server, which strips cookies and your browser's address.
+With these go the Bica release, your system and browser, and a random id for the install, kept in `telemetry.json` in [the data folder](/docs/reference/server/#the-data-folder). The app sends everything through your own Bica server, which strips cookies and your browser's address.
 
 ## What is never sent
 
 - What you and the agents write: prompts, replies, notes, tool input and output, and terminal content.
 - Names from your work: files, projects, folders, branches, titles, commit messages, and pull requests.
-- Bica's address, accounts, emails, keys, environment values, skills, MCP servers, and your instructions.
+- Bica's address, accounts, emails, keys, environment values, skills, MCP servers, connected apps, and your instructions.
 - Error messages from tools, git, providers, connected apps, or the shell.
 
 ## Screen recordings

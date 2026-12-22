@@ -309,7 +309,7 @@ export async function commit(
     const dir = await repoDir(cwd, repo);
     if (all) await git.stage(dir);
     await git.commit(dir, { message, amend });
-    track('commit_create', { is_amend: amend });
+    track('commit_create', {});
   } finally {
     await poke(cwd);
   }

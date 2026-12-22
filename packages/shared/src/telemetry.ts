@@ -42,20 +42,8 @@ export function scrubSecrets(text: string, max = 2000) {
   return out.length > max ? `${out.slice(0, max)}…` : out;
 }
 
+/** Where posthog-js sends from the browser, on Bica's own origin: the server relays it. */
+export const RELAY = '/relay';
+
 /** PostHog's EU cloud, where events go unless a host is set. */
 export const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com';
-
-/**
- * The hosts of one PostHog project. PostHog Cloud serves events, its scripts,
- * and its app from three hosts; any other host, such as a self-hosted PostHog
- * or a fake one in a test, serves all three itself.
- */
-export function posthogHosts(host: string) {
-  const origin = new URL(host || DEFAULT_POSTHOG_HOST).origin;
-  const cloud = /^https:\/\/(eu|us)\.i\.posthog\.com$/.exec(origin)?.[1];
-  return {
-    ingest: origin,
-    assets: cloud ? `https://${cloud}-assets.i.posthog.com` : origin,
-    app: cloud ? `https://${cloud}.posthog.com` : origin,
-  };
-}
