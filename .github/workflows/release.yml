@@ -2,7 +2,9 @@
 #
 # Three jobs keep secrets away from the repo's code: `build` runs it with no
 # secrets, `sign` holds the Apple and updater keys but runs only Apple's tools
-# on the built files, and `publish` holds the only write token.
+# on the built files, and `publish` holds the only write token. Without Apple
+# signing, `build` signs ad hoc, which needs no secret, and `sign` runs on
+# Linux to sign only the update, so a release waits for one Mac instead of two.
 name: release
 
 on:
@@ -101,8 +103,31 @@ jobs:
           # stays 0.0.0 and never updates itself. Signing happens in `sign`.
           bunx tauri build --bundles app --config "{\"version\":\"$BICA_VERSION\"}"
 
+      # Without Apple signing, the release files need no secret, so they are
+      # made here. Apple silicon runs nothing unsigned, so an ad-hoc signature
+      # stands in. Bun's JIT needs these entitlements under the hardened runtime.
+      - name: Sign ad hoc and pack the release files
+        if: ${{ !inputs.apple }}
+        run: |
+          app=packages/native/src-tauri/target/release/bundle/macos/Bica.app
+          entitlements=packages/native/src-tauri
+          sign() { codesign --force --options runtime --sign - "$@"; }
+          sign --entitlements "$entitlements/bica.entitlements" dist/bica/darwin-arm64/bica
+          cp dist/bica/darwin-arm64/bica "$app/Contents/Resources/bica"
+          sign --entitlements "$entitlements/app.entitlements" "$app"
+          codesign --verify --strict --deep "$app"
+          mkdir -p out dmg
+          ditto "$app" dmg/Bica.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname Bica -srcfolder dmg -format UDZO out/Bica-arm64.dmg
+          tar -czf out/Bica-arm64.app.tar.gz -C "$(dirname "$app")" Bica.app
+          for target in darwin-arm64 linux-x64 linux-arm64; do
+            tar -czf "out/bica-$target.tar.gz" -C "dist/bica/$target" bica
+          done
+
       # Tar keeps the executable bits and the app's layout, which artifacts drop.
       - name: Pack the build
+        if: inputs.apple
         run: |
           mkdir out
           tar -czf out/app.tar.gz -C packages/native/src-tauri/target/release/bundle/macos Bica.app
@@ -116,9 +141,10 @@ jobs:
           retention-days: 1
 
   sign:
-    name: Sign and notarize
+    name: ${{ inputs.apple && 'Sign and notarize' || 'Sign the update' }}
     needs: build
-    runs-on: macos-latest
+    # Only Apple signing needs a Mac. Signing the update alone runs anywhere.
+    runs-on: ${{ inputs.apple && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 60
     # The environment holds the signing secrets, so only runs it allows see them.
     environment: release
@@ -126,6 +152,7 @@ jobs:
       contents: read # to check out the entitlements
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: inputs.apple
         with:
           persist-credentials: false
           sparse-checkout: packages/native/src-tauri/*.entitlements
@@ -134,9 +161,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: build
-          path: out
+          # Without Apple signing, the build already holds the release files.
+          path: ${{ inputs.apple && 'out' || 'signed' }}
 
       - name: Unpack the build
+        if: inputs.apple
         run: |
           mkdir build
           tar -xzf out/app.tar.gz -C build
@@ -160,17 +189,12 @@ jobs:
           rm "$RUNNER_TEMP/certificate.p12"
 
       - name: Sign bica and the app
+        if: inputs.apple
         env:
-          APPLE: ${{ inputs.apple }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: |
           entitlements=packages/native/src-tauri
-          if [ "$APPLE" = true ]; then
-            sign() { codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$@"; }
-          else
-            # Apple silicon runs nothing unsigned, so an ad-hoc signature stands in.
-            sign() { codesign --force --options runtime --sign - "$@"; }
-          fi
+          sign() { codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$@"; }
           # Bun's JIT needs these entitlements under the hardened runtime, and
           # notarization needs every executable in the app signed.
           sign --entitlements "$entitlements/bica.entitlements" build/darwin-arm64/bica
@@ -179,6 +203,7 @@ jobs:
           codesign --verify --strict --deep build/Bica.app
 
       - name: Make the disk image
+        if: inputs.apple
         run: |
           mkdir -p signed dmg
           ditto build/Bica.app dmg/Bica.app
@@ -209,6 +234,7 @@ jobs:
           xcrun stapler staple build/Bica.app
 
       - name: Pack the release files
+        if: inputs.apple
         run: |
           tar -czf signed/Bica-arm64.app.tar.gz -C build Bica.app
           for target in darwin-arm64 linux-x64 linux-arm64; do

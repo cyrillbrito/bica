@@ -31,6 +31,8 @@ The workflow follows [GitHub's secure use guide](https://docs.github.com/en/acti
 - `sign` has the signing keys, and runs only Apple's tools and the pinned Tauri CLI.
 - `publish` has the one token that can write, and builds nothing.
 
+Without Apple signing, `build` signs the app ad hoc, which needs no secret, and makes the release files. `sign` then runs on Linux and only signs the update, so the release waits for one Mac runner instead of two.
+
 Every action is pinned to a commit. `gh attestation verify <file> --repo cyrillbrito/bica` checks that a download came from this workflow.
 
 Keep three settings on the repo: the `release` environment limited to `main`, immutable releases on, and the workflow token read-only by default.
