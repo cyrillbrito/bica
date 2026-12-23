@@ -27,63 +27,83 @@ function percent(w: PlanWindow) {
   return Math.round(w.utilization * 100);
 }
 
-// The limit closest to running out, on the account the next request takes.
-function tightest(list: ProviderUsage[]) {
-  const p =
+// The account whose limits count: the one the next request takes, if its
+// limits are known.
+function current(list: ProviderUsage[]) {
+  return (
     list.find((u) => u.inUse && u.windows.length) ??
-    list.find((u) => u.windows.length);
-  return p?.windows.toSorted((a, b) => b.utilization - a.utilization)[0];
+    list.find((u) => u.windows.length)
+  );
 }
 
-function Usage(props: { list: ProviderUsage[] }) {
-  const accounts = () => props.list.filter((u) => u.windows.length);
+// An account's limit closest to running out.
+function tightest(u?: ProviderUsage) {
+  return u?.windows.toSorted((a, b) => b.utilization - a.utilization)[0];
+}
+
+function tone(w: PlanWindow) {
+  return w.limited ? 'danger' : w.utilization >= 0.8 ? 'warn' : 'plain';
+}
+
+const RING = { plain: 'text-muted', warn: 'text-warn', danger: 'text-danger' };
+const INK = {
+  plain: 'text-muted',
+  warn: 'text-warn-ink',
+  danger: 'text-danger-ink',
+};
+
+/** The current account's limits as bars, and a line for each other account. */
+function Usage(props: { list: ProviderUsage[]; current: ProviderUsage }) {
+  const others = () =>
+    props.list.filter((u) => u.windows.length && u.id !== props.current.id);
   return (
-    <Show
-      when={accounts().length}
-      fallback={
-        <p class="text-meta text-muted">
-          Sign in to a plan to see its limits here.
-        </p>
-      }
+    <section
+      class="flex flex-col divide-y divide-line border-b border-line"
+      aria-label="Plan usage"
     >
-      <For each={accounts()} keyed={(u) => u.id}>
-        {(u) => (
-          <div class="flex flex-col gap-2.5">
-            <span class="-mb-0.5 flex min-w-0 items-center gap-1.5 text-meta font-medium text-muted">
-              <span class="truncate">{u().name}</span>
-              <Show when={u().inUse && accounts().length > 1}>
-                <span class="shrink-0">· in use</span>
+      <div class="flex flex-col gap-2.5 p-3">
+        <h2 class="truncate text-meta font-medium text-muted">
+          {props.current.name}
+        </h2>
+        <For each={props.current.windows} keyed={(w) => w.key}>
+          {(w) => (
+            <Progress
+              value={percent(w())}
+              tone={tone(w())}
+              label={
+                <>
+                  {w().label}
+                  <span class="truncate text-meta text-muted">
+                    <Show when={w().limited}> · at the limit</Show>
+                    <Show when={w().resetsAt}>
+                      {(at) => <> · resets in {timeUntil(at())}</>}
+                    </Show>
+                  </span>
+                </>
+              }
+            />
+          )}
+        </For>
+      </div>
+      <Show when={others().length}>
+        <ul class="flex flex-col gap-1.5 px-3 py-2.5 text-meta">
+          <For each={others()} keyed={(u) => u.id}>
+            {(u) => (
+              <Show when={tightest(u())}>
+                {(w) => (
+                  <li class="flex items-center gap-3 text-muted">
+                    <span class="min-w-0 flex-1 truncate">{u().name}</span>
+                    <span class={['shrink-0 tabular-nums', INK[tone(w())]]}>
+                      {percent(w())}%
+                    </span>
+                  </li>
+                )}
               </Show>
-            </span>
-            <For each={u().windows} keyed={(w) => w.key}>
-              {(w) => (
-                <Progress
-                  value={percent(w())}
-                  tone={
-                    w().limited
-                      ? 'danger'
-                      : w().utilization >= 0.8
-                        ? 'warn'
-                        : 'plain'
-                  }
-                  label={
-                    <>
-                      {w().label}
-                      <span class="truncate text-meta text-muted">
-                        <Show when={w().limited}> · at the limit</Show>
-                        <Show when={w().resetsAt}>
-                          {(at) => <> · resets in {timeUntil(at())}</>}
-                        </Show>
-                      </span>
-                    </>
-                  }
-                />
-              )}
-            </For>
-          </div>
-        )}
-      </For>
-    </Show>
+            )}
+          </For>
+        </ul>
+      </Show>
+    </section>
   );
 }
 
@@ -91,6 +111,7 @@ function MenuLink(props: {
   href: string;
   icon: Icon;
   label: string;
+  note?: string;
   onClick: () => void;
 }) {
   return (
@@ -101,6 +122,11 @@ function MenuLink(props: {
     >
       {props.icon({})}
       {props.label}
+      <Show when={props.note}>
+        <span class="ml-auto min-w-0 truncate pl-2 text-meta">
+          {props.note}
+        </span>
+      </Show>
     </a>
   );
 }
@@ -110,14 +136,7 @@ function UsageRing(props: { window: PlanWindow }) {
   const C = 2 * Math.PI * 6;
   return (
     <svg
-      class={[
-        'size-4.5 shrink-0 -rotate-90',
-        props.window.limited
-          ? 'text-danger'
-          : props.window.utilization >= 0.8
-            ? 'text-warn'
-            : 'text-muted',
-      ]}
+      class={['size-4 shrink-0 -rotate-90', RING[tone(props.window)]]}
       viewBox="0 0 16 16"
       aria-hidden="true"
     >
@@ -144,53 +163,38 @@ function UsageRing(props: { window: PlanWindow }) {
 }
 
 /**
- * The sidebar's foot, the one place for who and where you are: the server
- * this page talks to and the plan account in use, with a ring for the
- * tightest limit beside it. The server and account sit on a filled card, as
- * BoardUI's sidebar ends in its team card, and the ring stays outside it so
- * the card reads as one button. Each opens its own panel, upward, so checking
- * usage never means going through the menu: the card opens Settings,
- * Providers, and Server; the ring opens every limit of every account with
- * when it resets.
+ * The sidebar's foot, the one place for who and where you are: a card with
+ * the plan account in use and how much of its tightest limit is spent, as
+ * BoardUI's sidebar ends in its team card. It is one button with one menu,
+ * as wide as the card: the limits first, so checking them takes one click,
+ * then Settings, Providers, and Server. Without a plan, the card names the
+ * server.
  */
 export default function ServerMenu() {
   const id = createUniqueId();
-  const usageId = createUniqueId();
   let popover: HTMLDivElement | undefined;
-  const [menuOpen, setMenuOpen] = createSignal(false, {
-    name: 'serverMenuOpen',
-  });
-  const [usageOpen, setUsageOpen] = createSignal(false, {
-    name: 'usagePanelOpen',
-  });
+  const [open, setOpen] = createSignal(false, { name: 'serverMenuOpen' });
   const usage = useTopic('plan.usage', () => ({}));
-  const limit = createMemo(() => tightest(usage() ?? []), {
+  const account = createMemo(() => current(usage() ?? []), {
+    name: 'planAccount',
+  });
+  const limit = createMemo(() => tightest(account()), {
     name: 'planTightest',
   });
-  const account = createMemo(
-    () => {
-      const list = usage() ?? [];
-      return (list.find((u) => u.inUse) ?? list.find((u) => u.windows.length))
-        ?.name;
-    },
-    { name: 'planAccount' },
-  );
   const go = () => {
     popover?.hidePopover();
     closeDrawer();
   };
   return (
-    <div
-      class="flex items-center gap-1"
-      style={{ 'anchor-name': `--${id}, --${usageId}` }}
-    >
+    <>
       <button
         type="button"
         popovertarget={id}
-        aria-expanded={menuOpen() ? 'true' : 'false'}
+        aria-expanded={open() ? 'true' : 'false'}
+        style={{ 'anchor-name': `--${id}` }}
         class={[
-          'flex h-12 min-w-0 flex-1 items-center gap-2 rounded-card border-2 bg-field pl-1.5 text-left transition-colors hover:border-line-strong touch:h-13',
-          menuOpen() ? 'border-line-strong' : 'border-transparent',
+          'flex h-12 w-full items-center gap-2 rounded-card border-2 bg-field pr-2.5 pl-1.5 text-left transition-colors hover:border-line-strong touch:h-13',
+          open() ? 'border-line-strong' : 'border-transparent',
         ]}
       >
         <span class="grid size-8 shrink-0 place-items-center rounded-full border border-line bg-surface shadow-raised">
@@ -199,40 +203,46 @@ export default function ServerMenu() {
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="truncate text-ui font-medium text-fg">Bica</span>
           <span class="truncate text-meta text-muted">
-            {location.hostname}
-            <Loading>
-              <Show when={account()}>{(a) => <> · {a()}</>}</Show>
+            <Loading fallback={location.hostname}>
+              {account()?.name ?? location.hostname}
             </Loading>
           </span>
         </span>
-        <ChevronsUpDownIcon class="mr-1 size-4 shrink-0 text-muted" />
+        <Loading>
+          <Show
+            when={limit()}
+            fallback={<ChevronsUpDownIcon class="size-4 shrink-0 text-muted" />}
+          >
+            {(w) => (
+              <span
+                class={[
+                  'flex shrink-0 items-center gap-1.5 text-meta tabular-nums',
+                  INK[tone(w())],
+                ]}
+              >
+                <span>
+                  {percent(w())}%<span class="sr-only"> of plan used</span>
+                </span>
+                <UsageRing window={w()} />
+              </span>
+            )}
+          </Show>
+        </Loading>
       </button>
-      <Loading>
-        <Show when={limit()}>
-          {(w) => (
-            <button
-              type="button"
-              popovertarget={usageId}
-              aria-expanded={usageOpen() ? 'true' : 'false'}
-              title={`Plan usage ${percent(w())}%`}
-              aria-label={`Plan usage ${percent(w())}%`}
-              class="grid size-8 shrink-0 place-items-center rounded-md transition-colors hover:bg-hover aria-expanded:bg-hover touch:size-11"
-            >
-              <UsageRing window={w()} />
-            </button>
-          )}
-        </Show>
-      </Loading>
       <MenuPopover
         ref={(el) => (popover = el)}
         id={id}
         label={`Bica on ${location.hostname}`}
         place="top-start"
-        width="sm"
-        card="p-1"
-        onToggle={setMenuOpen}
+        width="anchor"
+        onToggle={setOpen}
       >
-        <nav class="flex flex-col" aria-label="Settings">
+        <Loading>
+          <Show when={account()}>
+            {(u) => <Usage list={usage() ?? []} current={u()} />}
+          </Show>
+        </Loading>
+        <nav class="flex flex-col p-1" aria-label="Settings">
           <MenuLink
             href={paths.settings()}
             icon={SettingsIcon}
@@ -249,23 +259,11 @@ export default function ServerMenu() {
             href={paths.settings('server')()}
             icon={ServerIcon}
             label="Server"
+            note={location.hostname}
             onClick={go}
           />
         </nav>
       </MenuPopover>
-      <MenuPopover
-        id={usageId}
-        label="Plan usage"
-        place="top-start"
-        width="sm"
-        card="gap-3 p-3"
-        onToggle={setUsageOpen}
-      >
-        <h2 class="text-ui font-medium text-fg">Plan usage</h2>
-        <Loading>
-          <Usage list={usage() ?? []} />
-        </Loading>
-      </MenuPopover>
-    </div>
+    </>
   );
 }

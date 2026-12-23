@@ -21,7 +21,7 @@ The picker in a session also sets the effort, for models that have it. If a sess
 
 You can sign in to a plan more than once, with different accounts. Each request goes to the first account that isn't near its limits, and moves on when one runs out or loses its sign-in. You set the order. A switch resends the conversation at full price once, since accounts don't share a prompt cache.
 
-The Bica menu at the foot of the sidebar shows how much of each account is spent and when it resets.
+The Bica menu at the foot of the sidebar shows how much of each account is spent, and when the limits of the one in use reset.
 
 ## When a sign-in expires
 

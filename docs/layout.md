@@ -19,7 +19,7 @@ From top to bottom, it holds search and New session, your [bots](./bots.md), and
 - Archived sessions sit folded at the end of their project.
 - ⌘ click and shift click pick several sessions, to archive them together.
 
-At the foot, the Bica menu names the server and the plan account in use, with a ring for how much of the plan is spent.
+At the foot, the Bica menu names the plan account in use, with a ring for how much of its tightest limit is spent. It opens every account's limits, and the links to Settings, Providers, and Server.
 
 ## The side panel
 

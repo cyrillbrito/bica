@@ -13,7 +13,13 @@ const PLACE = {
     'md:mb-1 md:origin-bottom-left md:[position-area:top_span-right]',
   'top-end': 'md:mb-1 md:origin-bottom-right md:[position-area:top_span-left]',
 };
-const WIDTH = { sm: 'md:w-72', md: 'md:w-80', lg: 'md:w-96' };
+// `anchor` is as wide as the element it opens from.
+const WIDTH = {
+  sm: 'md:w-72',
+  md: 'md:w-80',
+  lg: 'md:w-96',
+  anchor: 'md:w-[anchor-size(width)]',
+};
 
 /**
  * A menu panel by the button with `popovertarget={id}` and
