@@ -44,7 +44,7 @@ function parseAt(at: string) {
 
 export const scheduleTool = defineTool({
   name: 'schedule',
-  description: `Save a prompt that fires later, once or on a repeat, when the user asks for a reminder or a routine. It comes back to this session as a note: "remind me Friday to pay X" is the prompt "Remind the user to pay X". For repeated work, such as a morning inbox check, use \`new_session\`: each run is a child session that reports to you, and is archived when it replies "Nothing new". Times are the dev machine's. When the user gives no time of day, pick a sensible one and say it. \`list\` shows the current time and every schedule.`,
+  description: `Save a prompt that fires later, once or on a repeat, when the user asks for a reminder or a routine. It comes back to this session as a note: "remind me Friday to pay X" is the prompt "Remind the user to pay X". For repeated work, such as a morning inbox check, use \`new_session\`: each run is a child session that reports to you, and is archived when it replies "Nothing new". Times are the dev machine's. When the user gives no time of day, pick a sensible one and say it. The \`list\` action shows the current time and every schedule.`,
   parameters: obj(
     {
       action: union([lit('create'), lit('list'), lit('delete')]),
@@ -57,7 +57,7 @@ export const scheduleTool = defineTool({
       at: opt(
         str({
           description:
-            "create, once: like 2026-05-08T09:00. `list` tells today's date",
+            "create, once: like 2026-05-08T09:00. The `list` action tells today's date",
         }),
       ),
       in_minutes: opt(

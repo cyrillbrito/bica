@@ -18,6 +18,16 @@ import {
   slugify,
 } from './projects';
 
+// One at a time: sessions started together often begin with the same words, so
+// they would pick the same branch, and git can fail on a worktree that another
+// command is still writing.
+let last: Promise<unknown> = Promise.resolve();
+function inTurn<T>(work: () => Promise<T>) {
+  const turn = last.then(work);
+  last = turn.catch(() => {});
+  return turn;
+}
+
 /**
  * A new worktree for a session: its own branch from the freshly fetched
  * default branch, or the local one when it is ahead, in a sibling folder
@@ -33,11 +43,6 @@ export async function createWorktree(projectId: string, title: string) {
   let slug = slugify(title, 'session');
   if (slug.startsWith(prefix) && slug.length > prefix.length)
     slug = slug.slice(prefix.length);
-  const taken = async (name: string) =>
-    existsSync(`${project.path}-${name}`) ||
-    (await git.hasBranch(project.path, name));
-  let branch = slug;
-  for (let i = 2; await taken(branch); i++) branch = `${slug}-${i}`;
   // No origin: start from what is checked out locally.
   let base = 'HEAD';
   let warning: string | undefined;
@@ -53,13 +58,21 @@ export async function createWorktree(projectId: string, title: string) {
     // Work merged locally but not pushed yet counts: new sessions start on it.
     if (await git.isAncestor(project.path, base, local)) base = local;
   }
-  const path = `${project.path}-${branch}`;
-  // No tracking: the branch pushes to its own name, not to main.
-  await git.addWorktree(project.path, { path, branch, base });
+  const taken = async (name: string) =>
+    existsSync(`${project.path}-${name}`) ||
+    (await git.hasBranch(project.path, name));
+  const path = await inTurn(async () => {
+    let branch = slug;
+    for (let i = 2; await taken(branch); i++) branch = `${slug}-${i}`;
+    const path = `${project.path}-${branch}`;
+    // No tracking: the branch pushes to its own name, not to main.
+    await git.addWorktree(project.path, { path, branch, base });
+    return path;
+  });
   await copyIgnored(project.path, path).catch((e) =>
     console.warn(`Copying ignored files into ${path} failed:`, e),
   );
-  await refreshProjects();
+  await inTurn(refreshProjects);
   return { path, warning };
 }
 

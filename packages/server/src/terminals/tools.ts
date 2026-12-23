@@ -57,7 +57,7 @@ function report(id: string, lines?: number) {
 const USER_ASKED = opt(
   bool({
     description:
-      'true only when the user told you to, for a terminal that is theirs now',
+      'Only for a terminal you started that the user has taken over. true: they told you to do this',
   }),
 );
 

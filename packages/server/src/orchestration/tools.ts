@@ -54,7 +54,7 @@ function other(id: string, self: ConversationId) {
 const USER_ASKED = opt(
   bool({
     description:
-      'true only when the user told you to, for a session that is theirs now',
+      'Only for a session you started that the user has taken over, or to archive this one. true: they told you to do this',
   }),
 );
 

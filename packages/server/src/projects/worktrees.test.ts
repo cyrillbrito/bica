@@ -96,6 +96,24 @@ test('a worktree unused for a week goes on its own once all its commits are in m
     .until((l) => !!l.find((s) => s.id === idle.id)?.archivedAt);
 }, 20_000);
 
+test('worktrees started at once from prompts that begin the same each get their own branch', async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'orchard');
+  await writeFile(join(ref.cwd, 'README.md'), 'An orchard\n');
+  await tab.request('git.commit', { ...ref, message: 'Start', all: true });
+
+  const started = await Promise.all(
+    ['apples', 'pears', 'plums'].map((fruit) =>
+      newSession(
+        tab,
+        { ...ref, worktree: true },
+        `Fix one bug in this orchard, the one with the ${fruit}`,
+      ),
+    ),
+  );
+  expect(new Set(started.map((s) => s.cwd)).size).toBe(3);
+}, 20_000);
+
 test('a new worktree starts without waiting on an origin that never answers or wants a sign-in, and says why', async () => {
   const tab = await bica.connect();
   // Takes the connection and never replies, like a dead VPN.
