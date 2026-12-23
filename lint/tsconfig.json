@@ -1,0 +1,8 @@
+{
+  // The toolchain test, which runs in Bun.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["bun"]
+  },
+  "include": ["*.ts"]
+}

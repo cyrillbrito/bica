@@ -16,6 +16,14 @@ Few packages, each version written once, and updates that a check can verify.
 
 A package that breaks a check stays on its last good version, with the reason in the commit message.
 
+## Bun
+
+`engines` sets the oldest Bun, and each `setup-bun` step in CI pins the same exact one, which releases build `bica` with. Raise them together.
+
+`bun lint` and `bun fmt` read `oxlint.config.ts` and `.oxfmtrc.json`, and follow oxlint and oxfmt because of those names. `lint/toolchain.test.ts` keeps those tools and Prettier out, and the Bun pins in step.
+
+Vite, Vitest, Astro, Tauri, and Wrangler stay on Node. Under `bun --bun` they were barely faster, or built a different bundle.
+
 ## Skills for agents
 
 `bunx skills add <owner/repo> -a codex -y` adds a skill for agents that work on this repo. `-a codex` keeps it in `.agents/skills` alone, with no `.claude/` link. The CLI records it in `skills-lock.json`, so commit both. `bunx skills update -p` updates them.

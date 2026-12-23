@@ -44,29 +44,22 @@
     "deploy:site": "bun run --cwd packages/site deploy",
     "build:bica": "bun run --cwd packages/server build:bica",
     "start": "bun run --cwd packages/server start",
-    "test": "bun run --cwd packages/server test",
+    "test": "bun run --cwd packages/server test && bun test ./lint",
     "test:ui": "bun run --cwd packages/ui test && bun run --cwd packages/ui-lab test",
-    "typecheck": "bun run --workspaces typecheck",
-    "lint": "oxlint packages",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
-    "checks": "bun run typecheck && bun run lint && bun run fmt:check && bun run test"
+    "checks": "bun run --workspaces typecheck && bun lint --threads=4 && bun fmt --check && bun run test"
   },
   "devDependencies": {
-    "@oxlint/plugins": "^1.98.0",
-    "eslint-plugin-solid": "^0.20.1",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.1.2000"
+    "@types/bun": "catalog:",
+    "eslint-plugin-solid": "^0.20.1"
   },
   "devEngines": {
     "packageManager": {
       "name": "bun",
-      "version": ">=1.4.3",
+      "version": ">=1.5.0",
       "onFail": "error"
     }
   },
   "engines": {
-    "bun": ">=1.4.3"
+    "bun": ">=1.5.0"
   }
 }

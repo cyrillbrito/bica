@@ -14,7 +14,7 @@ Use one picture per spot:
 - A demo for one small piece of UI worth trying: a real component from the client with made-up data, from `packages/site/src/demos/`.
 - A screenshot for a whole screen. `packages/site/scripts/screens.sh` takes them all from the dev app on test data, so run it after a UI change.
 
-Keep MDX comments on one line. Oxfmt skips `.mdx` files, since it breaks JSX inside them.
+Keep MDX comments on one line. The formatter skips `.mdx` files, since it breaks JSX inside them.
 
 ## Commands
 

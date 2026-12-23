@@ -1,7 +1,7 @@
-import { defineConfig } from 'oxlint';
 import solidV2 from 'eslint-plugin-solid/configs/v2';
 
-export default defineConfig({
+// bun lint reads this oxlint-format config (docs/dependencies.md).
+export default {
   // Oxlint's defaults plus import, which no-cycle below needs on at the top.
   plugins: ['unicorn', 'typescript', 'oxc', 'import'],
   jsPlugins: ['eslint-plugin-solid', './lint/bica.js'],
@@ -97,4 +97,4 @@ export default defineConfig({
     typeAware: true,
     typeCheck: true,
   },
-});
+};

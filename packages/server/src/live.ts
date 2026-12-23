@@ -18,19 +18,20 @@ export function live<T>(
   let waiting: Promise<void> | undefined;
 
   const refresh = () =>
-    (waiting ??= reading = reading.then(async () => {
-      waiting = undefined;
-      if (!listeners.size) return;
-      try {
-        const value = await read();
-        const json = JSON.stringify(value);
-        if (json === last) return;
-        last = json;
-        for (const listener of listeners) listener(value);
-      } catch (error) {
-        console.error('[live]', error);
-      }
-    }));
+    (waiting ??= reading =
+      reading.then(async () => {
+        waiting = undefined;
+        if (!listeners.size) return;
+        try {
+          const value = await read();
+          const json = JSON.stringify(value);
+          if (json === last) return;
+          last = json;
+          for (const listener of listeners) listener(value);
+        } catch (error) {
+          console.error('[live]', error);
+        }
+      }));
 
   async function watch(listener: (value: T) => void) {
     // Read first: a failure leaves nothing behind to clean up.

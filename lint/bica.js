@@ -1,6 +1,5 @@
+// Bica's own lint rules, as a plain ESLint plugin that oxlint.config.ts loads.
 import { readFileSync } from 'node:fs';
-
-import { definePlugin, defineRule } from '@oxlint/plugins';
 
 // The type scale lives in packages/client/src/App.css (@theme). Tailwind's own sizes and
 // families are removed there, so they would silently do nothing; raw sizes
@@ -26,7 +25,7 @@ function check(context, node, value) {
   }
 }
 
-const typeTokens = defineRule({
+const typeTokens = {
   meta: {
     messages: {
       removed:
@@ -40,7 +39,7 @@ const typeTokens = defineRule({
       TemplateElement: (node) => check(context, node, node.value.cooked),
     };
   },
-});
+};
 
 // Radii are trimmed the same way (packages/client/src/App.css @theme): Tailwind's other sizes
 // do nothing, and raw ones break the set.
@@ -67,7 +66,7 @@ function checkRadius(context, node, value) {
   }
 }
 
-const radiusTokens = defineRule({
+const radiusTokens = {
   meta: {
     messages: {
       radius:
@@ -80,7 +79,7 @@ const radiusTokens = defineRule({
       TemplateElement: (node) => checkRadius(context, node, node.value.cooked),
     };
   },
-});
+};
 
 // Colors are trimmed too (packages/client/src/App.css @theme): Tailwind's palette does
 // nothing there, and a raw value skips the tokens and their dark mode.
@@ -148,7 +147,7 @@ function checkColor(context, node, value) {
   }
 }
 
-const colorTokens = defineRule({
+const colorTokens = {
   meta: {
     messages: {
       color:
@@ -163,11 +162,11 @@ const colorTokens = defineRule({
       TemplateElement: (node) => checkColor(context, node, node.value.cooked),
     };
   },
-});
+};
 
 // The server runs git only from packages/server/src/git/commands.ts, so every git
 // command reads in one place, typed. Tests set up their repos with raw git.
-const gitCommands = defineRule({
+const gitCommands = {
   meta: {
     messages: {
       raw: 'Run git through a function in server/src/git/commands.ts, not here.',
@@ -190,12 +189,12 @@ const gitCommands = defineRule({
       },
     };
   },
-});
+};
 
 // A named function at the top of a file reads as one: `function x()`, not
 // `const x = () =>`. A type on the constant is the real need for an arrow, as
 // it types the parameters; nested arrows are fine.
-const topLevelFunctions = defineRule({
+const topLevelFunctions = {
   meta: {
     fixable: 'code',
     messages: {
@@ -251,9 +250,9 @@ const topLevelFunctions = defineRule({
       },
     };
   },
-});
+};
 
-export default definePlugin({
+export default {
   meta: { name: 'bica' },
   rules: {
     'type-tokens': typeTokens,
@@ -262,4 +261,4 @@ export default definePlugin({
     'top-level-functions': topLevelFunctions,
     'git-commands': gitCommands,
   },
-});
+};

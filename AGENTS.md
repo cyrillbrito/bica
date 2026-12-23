@@ -17,7 +17,7 @@ Borrow the rest too, from other apps, Pi packages, studies, and posts. Look at s
 
 ## Stack
 
-- Bun runs the server, installs packages, type-checks, and runs the tests. Server code, scripts, and tests use Bun's own APIs before Node's or a package.
+- Bun runs the server, installs packages, type-checks, lints, formats, and runs the tests. Server code, scripts, and tests use Bun's own APIs before Node's or a package.
 - The client is Solid 2, rendered only in the browser, built by Vite and styled with Tailwind v4. Its shared components come from `packages/ui`.
 - Pi Durable runs the agent and stores it in SQLite, with `pi-ai` for models. Bica is its own agent and never runs the Pi coding agent's code.
 - Pierre draws diffs and file trees, through its plain JavaScript entries, not the React ones. [Rex](https://www.superlogical.com/rex) runs the terminals.
@@ -29,8 +29,8 @@ The packages are `client`, `server`, `shared` (the code both run), `ui` (compone
 Run these from the root. A package's own scripts run with `bun run --cwd packages/<name> <script>`.
 
 - `bun run checks` runs types, lint, the format check, and the tests. Run it before every commit, and fix what fails.
-- `bun run fmt` formats, and `bun test <path>` runs one test file.
-- `bun run test:ui` runs the component library's browser tests, which `checks` leaves out. Run it before committing a change to `ui` or `ui-lab`.
+- `bun fmt` formats, and `bun test <path>` runs one test file.
+- `bun run test:ui` runs the browser tests of `ui` and `ui-lab`, which `checks` leaves out. Run it after changing either.
 - `bun run dev` starts Vite on port 3142 and the server on 3143. [running.md](docs/running.md) has the other ways to run Bica, and [native.md](docs/native.md), [website.md](docs/website.md), and [releasing.md](docs/releasing.md) the commands for those parts.
 
 ## Running servers and real data
@@ -110,7 +110,7 @@ Running and building Bica:
 - [telemetry.md](docs/telemetry.md): what is sent to PostHog, and what never is. Read before adding an event.
 - [website.md](docs/website.md): the home page and the user docs.
 - [testing.md](docs/testing.md): what gets a test, and how to write one.
-- [dependencies.md](docs/dependencies.md): adding, pinning, and updating packages and skills.
+- [dependencies.md](docs/dependencies.md): adding, pinning, and updating packages, skills, and Bun.
 - [writing.md](docs/writing.md): docs, comments, and commit messages.
 
 `docs/explorations/` holds research on what isn't built: [bot memory](docs/explorations/agent-memory.md), [a token for the socket](docs/explorations/self-hosted-auth.md), and [the path from idea to merged pull request](docs/explorations/work-lifecycle.md). `docs/inspiration/` holds screenshots of other agent UIs, as ideas and not specs.

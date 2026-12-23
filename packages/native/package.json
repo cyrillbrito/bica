@@ -10,7 +10,6 @@
     "doctor": "bun doctor.ts",
     "test": "PATH=\"$HOME/.cargo/bin:$PATH\" cargo test --manifest-path src-tauri/Cargo.toml --lib",
     "icons": "bun icons.ts",
-    "tauri": "tauri",
     "typecheck": "bun check"
   },
   "devDependencies": {
