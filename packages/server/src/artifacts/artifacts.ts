@@ -133,8 +133,3 @@ export async function serveArtifact(req: BunRequest<'/artifact-page/:name'>) {
     },
   });
 }
-
-/** The system prompt's line on artifacts, for agents that read skills. */
-export function artifactsSection() {
-  return `Artifacts are self-contained HTML pages you build as reports, which the user opens on Bica's Artifacts page. Each is one file in ${ARTIFACTS_DIR}, titled by its <title>, and belongs to no project or session. Read the artifacts skill before building or changing one. To update one, find its file there by name or title and edit it.`;
-}

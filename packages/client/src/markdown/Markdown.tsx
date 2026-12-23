@@ -20,7 +20,7 @@ import {
 
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 
-import { openPath, showPath } from '../files/files';
+import { fileUrl, openPath, showPath } from '../files/files';
 
 import Mermaid from './Mermaid';
 import Properties from './Properties';
@@ -211,10 +211,66 @@ const wikilinks: MarkdownExtension = {
   },
 };
 
-type Node = { type: string; value?: string; children?: Node[] };
-function linkCodePaths(node: Node): void {
+// An image on the dev machine, such as an agent's screenshot, has no URL
+// until the server hands out a link to it. It starts as a link to the file,
+// which stays when the file is gone, and `showImages` puts the picture in it.
+function localImage(src: string, alt: string): InlineNode {
+  return {
+    type: 'inlineComponent',
+    name: 'local-image',
+    attributes: {},
+    tagName: 'a',
+    properties: { href: PATH + src, 'data-image': src },
+    children: [{ type: 'text', value: alt || src }],
+  };
+}
+// Kept, since a growing block draws again on every streamed line. A link
+// lasts an hour, so each is asked for again before that.
+const imageUrls = new Map<string, Promise<string | undefined>>();
+const IMAGE_URL_MS = 50 * 60_000;
+function imageUrl(path: string, cwd?: string) {
+  const key = `${cwd ?? ''}\0${path}`;
+  let url = imageUrls.get(key);
+  if (!url) {
+    url = fileUrl(path, cwd).catch(() => undefined);
+    imageUrls.set(key, url);
+    setTimeout(() => imageUrls.delete(key), IMAGE_URL_MS);
+  }
+  return url;
+}
+function showImages(block: HTMLElement, cwd?: string) {
+  for (const link of block.querySelectorAll<HTMLElement>('a[data-image]'))
+    void imageUrl(link.dataset.image!, cwd).then((url) => {
+      if (!url) return;
+      const img = new Image();
+      img.alt = link.textContent ?? '';
+      img.onload = () => link.replaceChildren(img);
+      img.src = url;
+    });
+}
+
+type Node = {
+  type?: string;
+  value?: string;
+  src?: string;
+  alt?: string;
+  children?: Node[];
+  // A list's items, and a table's cells.
+  items?: Node[];
+  header?: Node[];
+  rows?: Node[][];
+};
+function linkPaths(node: Node): void {
+  const { items = [], header = [], rows = [] } = node;
+  for (const part of [...items, ...header, ...rows.flat()]) linkPaths(part);
   if (node.type === 'link' || !node.children) return;
   node.children = node.children.map((child) => {
+    if (
+      child.type === 'image' &&
+      child.src &&
+      !/^(?:https?:)?\/\//.test(child.src)
+    )
+      return localImage(child.src, child.alt ?? '');
     if (child.type === 'inlineCode' && isPath(child.value!)) {
       const linked: InlineNode = {
         type: 'link',
@@ -223,7 +279,7 @@ function linkCodePaths(node: Node): void {
       };
       return linked;
     }
-    linkCodePaths(child);
+    linkPaths(child);
     return child;
   });
 }
@@ -278,7 +334,7 @@ export default function Markdown(props: {
           i < nodes.length - 1 || /\n(```|~~~)\s*$/.test(source.trimEnd());
         if (node.type === 'code' && node.lang === 'mermaid' && closed)
           return { key: `${i}:mermaid:${node.value}`, mermaid: node.value };
-        linkCodePaths(node);
+        linkPaths(node);
         const html = shiftHeadings(
           renderHtml(
             { type: 'root', children: [node] },
@@ -340,6 +396,15 @@ export default function Markdown(props: {
             );
           return (
             <div
+              ref={(el) => {
+                // Once the block's HTML is in.
+                queueMicrotask(() =>
+                  showImages(
+                    el,
+                    untrack(() => props.cwd),
+                  ),
+                );
+              }}
               class={fresh ? 'stream-in' : 'contents'}
               // Safe: renderHtml escapes raw HTML, and Shiki escapes code.
               // eslint-disable-next-line solid/no-innerhtml

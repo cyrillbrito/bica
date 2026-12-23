@@ -44,17 +44,20 @@ function parseAt(at: string) {
 
 export const scheduleTool = defineTool({
   name: 'schedule',
-  description: `Save a prompt that fires later, once or on a repeat, in the dev machine's local time: a reminder, a check later, or a routine. Only when the user asks for one. By default it comes back to this session as a note, with this conversation's context, which suits reminders: "remind me Friday to pay X" is the prompt "Remind the user to pay X". With \`new_session\`, each run starts a new child session as session_start would: it works alone, reports to you, and is archived when it replies "Nothing new". That suits repeated work like a morning inbox check, and its prompt must stand alone. \`list\` shows the current time and every schedule; \`delete\` removes one by id. When the user gives no time of day, pick a sensible one and say it.`,
+  description: `Save a prompt that fires later, once or on a repeat, when the user asks for a reminder or a routine. It comes back to this session as a note: "remind me Friday to pay X" is the prompt "Remind the user to pay X". For repeated work, such as a morning inbox check, use \`new_session\`: each run is a child session that reports to you, and is archived when it replies "Nothing new". Times are the dev machine's. When the user gives no time of day, pick a sensible one and say it. \`list\` shows the current time and every schedule.`,
   parameters: obj(
     {
       action: union([lit('create'), lit('list'), lit('delete')]),
       prompt: opt(
-        str({ description: 'create: what to do or say when it fires' }),
+        str({
+          description:
+            'create: what to do or say when it fires. It must stand alone with new_session',
+        }),
       ),
       at: opt(
         str({
           description:
-            "create, once: local date and time, like 2026-05-08T09:00. Run `list` first if you don't know today's date",
+            "create, once: like 2026-05-08T09:00. `list` tells today's date",
         }),
       ),
       in_minutes: opt(
@@ -62,26 +65,22 @@ export const scheduleTool = defineTool({
       ),
       cron: opt(
         str({
-          description:
-            'create, repeat: a 5-field cron expression in local time, like `0 8 * * 1-5` for weekdays at 08:00',
+          description: 'create, repeat: 5-field cron, like `0 8 * * 1-5`',
         }),
       ),
       new_session: opt(
         bool({
-          description:
-            'create: true to start a new session each run instead of coming back here',
+          description: 'create: start a new session each run',
         }),
       ),
       folder: opt(
         str({
-          description:
-            'new_session: a project folder or worktree to start in; absent: your folder',
+          description: 'new_session: where to start. Default: your folder',
         }),
       ),
       worktree: opt(
         bool({
-          description:
-            "new_session: true to start each run in a new git worktree of `folder`'s project",
+          description: 'new_session: give each run a new worktree',
         }),
       ),
       effort: opt(

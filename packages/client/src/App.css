@@ -354,7 +354,15 @@
       @apply border-b-0;
     }
     & img {
-      @apply max-w-full rounded-card;
+      @apply max-h-[70dvh] max-w-full rounded-card;
+    }
+    /* Screenshots side by side, such as before and after, share the width
+       evenly, whatever their own sizes. */
+    & table:has([data-image]) {
+      @apply table w-full table-fixed;
+    }
+    & td:has([data-image]) {
+      @apply align-top;
     }
   }
 }

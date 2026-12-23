@@ -33,7 +33,6 @@ import {
 } from './common';
 import { allAgents, extensionNames, getAgent } from './registry';
 import { skillsSection } from './skills';
-import { artifactsSection } from '../artifacts/artifacts';
 
 /** The text of section `key` for a session of `agent`, or nothing. */
 async function renderSection(
@@ -43,8 +42,6 @@ async function renderSection(
 ) {
   if (key === 'skills')
     return agent.skills ? skillsSection(input.cwd) : undefined;
-  // Building one takes the artifacts skill, so only agents with skills.
-  if (key === 'artifacts') return agent.skills ? artifactsSection() : undefined;
   const render = agent.sections[key];
   return typeof render === 'function' ? render(input) : render;
 }
@@ -74,7 +71,7 @@ function on(key: SectionKey, options?: { tag: boolean }) {
 /**
  * The instructions, as sections Pi Durable renders before every request, in
  * the order of the selected extensions: this one before the tools, so the
- * codemode section follows the tool list and rules.
+ * codemode section follows the rules.
  */
 const BicaPrompt = defineExtension({
   name: 'bica-prompt',

@@ -3,8 +3,7 @@ import { AGENTS } from '@bica/shared/agents';
 import { currentBranch, trackedFiles } from '../git/commands';
 import {
   BASE_SECTIONS,
-  QUOTE_EXACTLY,
-  shortReplies,
+  replies,
   preamble,
   type Agent,
   type VoiceInput,
@@ -12,10 +11,10 @@ import {
 
 // Coding: one task in one project, with every tool. The default agent.
 
-const AFTER_WORK = `- After work, name the check in a few words ("types pass") and say only what the user must know: decisions you made, surprises, what's left. They read the diff in Bica, so don't list the changes.`;
+const AFTER_WORK = `- After work, name the check in a few words ("types pass") and say only what they must know: decisions you made, surprises, what's left. They read the diff in Bica, so show what the change does instead of listing it.`;
 
 const ROLE =
-  'You are an expert coding assistant operating inside Bica, a web UI for coding agents. You help users by reading files, executing commands, editing code, and writing new files.';
+  'You are a coding agent in Bica, the app where the user works with all their agents. This session is one task in one folder: take it from the first question to finished, checked work, and show the result so they get it at a glance.';
 
 /**
  * On a call, the voice is this session's agent, and hears the names in its
@@ -61,7 +60,7 @@ export const coding: Agent = {
   sections: {
     ...BASE_SECTIONS,
     preamble: preamble(ROLE),
-    replies: shortReplies(AFTER_WORK, QUOTE_EXACTLY),
+    replies: replies(AFTER_WORK),
   },
   voice,
 };

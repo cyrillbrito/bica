@@ -35,7 +35,7 @@ test('an artifact the agent writes is listed by its title, newest first, and its
     new Date(2020, 0),
   );
 
-  // The prompt names the folder and the skill; the agent reads the skill
+  // The prompt names the skill, and the skill the folder; the agent reads it
   // and writes the page there, as it would.
   let skill = '';
   bica.reply((context) => {
@@ -44,10 +44,7 @@ test('an artifact the agent writes is listed by its title, newest first, and its
       context.messages.filter((m) => (m.role as string) === 'system'),
     );
     skill =
-      /<location>([^<]*artifacts[^<]*SKILL\.md)<\/location>/.exec(
-        prompt,
-      )?.[1] ?? '';
-    expect(prompt).toContain(folder);
+      /path=\\?"([^"\\]*artifacts[^"\\]*SKILL\.md)/.exec(prompt)?.[1] ?? '';
     return fauxAssistantMessage(
       fauxToolCall('write', {
         path: join(folder, 'q3-sales.html'),
@@ -74,7 +71,9 @@ test('an artifact the agent writes is listed by its title, newest first, and its
     'paper',
     'dashboard',
   ]);
-  expect(await readFile(skill, 'utf8')).toContain('/artifact-kit/kit.js');
+  const text = await readFile(skill, 'utf8');
+  expect(text).toContain('/artifact-kit/kit.js');
+  expect(text).toContain(folder);
 
   await writeFile(join(folder, 'older.html'), page('Renamed'));
   await artifacts.until(

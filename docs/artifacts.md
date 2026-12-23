@@ -1,6 +1,6 @@
 # Artifacts
 
-An artifact is an HTML page an agent builds as a report: a dashboard, an explainer, a comparison, anything easier to see than to read. Bica keeps it, lists it, and shows it full page in a theme you pick.
+An artifact is an HTML page an agent builds as a report: a dashboard, an explainer, a comparison, anything a reply can't hold. Bica keeps it, lists it, and shows it full page in a theme you pick.
 
 Each one is a single file in the data folder's `artifacts/`, titled by its `<title>`. Artifacts belong to no project or session, so any session can find one and change it.
 

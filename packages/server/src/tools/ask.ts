@@ -17,12 +17,10 @@ const VARIABLE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const ask = defineTool({
   name: ASK,
   description: `Ask the user questions on a form card.
-Align with them before you build: unless the task is small and clear, or they already settled it, ask about its scope and approach first. Ask also for what only they have, such as an API key. Don't ask what you can find out yourself.
-Make most questions choices. Offer 2 to 4 distinct options, each with a short description of its trade-off, and put your recommendation first with " (Recommended)" at the end of its label. They can always write their own answer instead. Use text only when options can't cover it.
-They may see the card apart from your reply, so each question stands on its own: name what it asks about.
-By default the form is posted: it stays open until they answer it, also through other messages, and you carry on with what doesn't need it; the answers arrive later in a message. Set wait when you can't go on without them: your turn ends, and their next message answers it.
-A secret (an API key, token, or password) never reaches you: Bica saves it, and your bash commands get it as the environment variable you name, such as $STRIPE_API_KEY. Check whether it is set before asking. Put it in a file from bash through the variable, never with its value. Never ask for a secret as text or in your reply.
-A skipped question comes back as "(skipped)": decide it yourself.`,
+Before you build something whose scope or approach is open, settle it here. Otherwise ask only for what you can't find out, such as an API key.
+Prefer choices: distinct options with their trade-offs, your recommendation first with " (Recommended)" at the end of its label. They can always write their own answer. When options differ in looks or structure, also show them in your reply. The card may appear apart from it, so each question names what it is about.
+Carry on with what doesn't need the answers, which arrive in a later message. A skipped question is yours to decide.
+Ask for an API key, token, or password only as a secret: Bica saves it as the environment variable you name, which your bash commands get. Check whether it is set first, and use it only through the variable.`,
   parameters: obj(
     {
       wait: opt(

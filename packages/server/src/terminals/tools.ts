@@ -57,7 +57,7 @@ function report(id: string, lines?: number) {
 const USER_ASKED = opt(
   bool({
     description:
-      'true: the user told you to, for a terminal you started that is theirs now. Only then',
+      'true only when the user told you to, for a terminal that is theirs now',
   }),
 );
 
@@ -93,7 +93,7 @@ async function notifyWhenDone(id: string, session: string) {
 function notify(fallback: string) {
   return opt(
     bool({
-      description: `true: when the command finishes (or someone stops it), you get a note with its last lines, even if you are idle by then. ${fallback}`,
+      description: `true: get a note with the last lines when the command ends, even if you are idle by then. ${fallback}`,
     }),
   );
 }
@@ -101,14 +101,14 @@ function notify(fallback: string) {
 const terminalStart = defineTool({
   name: 'terminal_start',
   description:
-    'Open a shell in a terminal in your folder, optionally running a command first: a dev server, watcher, game server, REPL. The user sees it in the sidebar and the Rex app, and can type into it. Use this instead of `&`, nohup, or a long bash call for anything that keeps running. Starting a name again replaces that terminal: whatever it runs stops, and a fresh one, with a new id, runs the new command. So to restart a dev server, start it again with the same name. Check `list` first: one may already run. Returns once output settles (or after `wait` seconds) with the latest output.',
+    'Run anything that keeps going, such as a dev server, a watcher, or a REPL, in a terminal in your folder, never with `&` or nohup in bash. The user sees it and can type into it. Check `list` first: it may already run. To restart one of yours, start its name again, which replaces it. Returns the output once it settles.',
   parameters: obj(
     {
       command: opt(str({ description: 'A shell command to run first' })),
       name: opt(
         str({
           description:
-            'A short name for the sidebar, e.g. "dev server". Default: the command',
+            'Shown in the sidebar, such as "dev server". Default: the command',
         }),
       ),
       notify: notify('Default: true when you give a command.'),
@@ -147,7 +147,7 @@ const terminalStart = defineTool({
 const terminalRead = defineTool({
   name: 'terminal_read',
   description:
-    "Read a terminal's latest output and state: running a command, at the prompt, or exited. `list` shows all terminals. To wait for a long command, use `wait` here, not sleep in bash. Pick a wait about as long as you expect it to take, and read the output between waits, so a stuck command doesn't hold you for long.",
+    "Read a terminal's state and latest output. To wait for a long command, use `wait` here, not sleep in bash: about as long as you expect it to take, so a stuck one doesn't hold you.",
   parameters: obj(
     {
       id: str({ description: 'The terminal id' }),
@@ -190,7 +190,7 @@ const terminalRead = defineTool({
 const terminalSend = defineTool({
   name: 'terminal_send',
   description:
-    'Type into a terminal: a command, input for a REPL or server console, or keys. Include "\\n" to press Enter. With `interrupt`, Ctrl-C stops what runs first, e.g. to run something else where a dev server ran. Only use terminals you started or the user named. Returns the output once it settles.',
+    'Type into a terminal you started or the user named. End with "\\n" to press Enter. Returns the output once it settles.',
   parameters: obj(
     {
       id: str({ description: 'The terminal id' }),
@@ -199,8 +199,7 @@ const terminalSend = defineTool({
       }),
       interrupt: opt(
         bool({
-          description:
-            'true: press Ctrl-C first and wait for the prompt, with no note about the stopped command',
+          description: 'true: press Ctrl-C first and wait for the prompt',
         }),
       ),
       notify: notify('Default: false.'),
@@ -230,7 +229,7 @@ const terminalSend = defineTool({
 
 const terminalStop = defineTool({
   name: 'terminal_stop',
-  description: `Close a terminal when you are done with it, and it leaves the sidebar. Rex ends its shell and what runs in it, as closing a terminal window does. Returns its last lines. To restart what runs in it, use terminal_start with its name instead; to stop only the command, terminal_send with \`interrupt\`.`,
+  description: `Close a terminal you started, and what runs in it, once you are done with it, unless the user wants it kept. Returns its last lines.`,
   parameters: obj(
     {
       id: str({ description: 'The terminal id' }),

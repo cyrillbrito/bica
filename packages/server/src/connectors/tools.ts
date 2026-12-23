@@ -115,7 +115,7 @@ const schemas = defineTool({
 const execute = defineTool({
   name: 'composio_multi_execute_tool',
   description:
-    "Runs Composio tools in the user's connected apps, up to 50 independent ones at once, with slugs and arguments exactly as composio_search_tools returned them. Returns results[], each with a response or an error. Tools that create, update, or delete wait for the user's approval on a card in the chat, which ends your turn; a denied one is final. Each of those needs a description, the line the card leads with.",
+    "Runs up to 50 independent Composio tools in the user's connected apps, with slugs and arguments as composio_search_tools returned them. Returns results[], each a response or an error. Calls that create, update, or delete end your turn and wait for the user's approval on a card; a denied one is final.",
   parameters: obj(
     {
       tools: arr(
@@ -137,7 +137,7 @@ const execute = defineTool({
           description: opt(
             str({
               description:
-                'What this call does, in plain words with names instead of ids, as the user approves it on the card: "Trash 3 emails from Azure, such as \'Upgrade by Dec 2\'", "Label 5 DEGIRO and Revolut emails Finance/Bank". Required for calls that create, update, or delete.',
+                'Required to create, update, or delete: what the user approves on the card, in plain words with names instead of ids, such as "Trash 3 emails from Azure, such as \'Upgrade by Dec 2\'".',
             }),
           ),
         }),
@@ -187,20 +187,18 @@ const connections = defineTool({
     ),
 });
 
-const GUIDE = `Composio connects you to the user's apps. Find and read with these tools from codemode scripts; codemode doesn't list them, and each resolves to Composio's data as an object:
-- \`tools.composio_search_tools({ queries: [{ use_case, known_fields? }] })\`: tools for a task, with input schemas, a plan, pitfalls, and connection status. Search first for every new task.
-- \`tools.composio_get_tool_schemas({ tool_slugs })\`: the schemas of tools search returned with a \`schemaRef\`.
-- \`tools.composio_manage_connections({ toolkits, action? })\`: \`list\` shows an app's accounts; \`add\` makes a sign-in link for an app that isn't connected or needs signing in again. Put the link in your reply as a Markdown link.
-- \`tools.composio_multi_execute_tool({ tools: [{ tool_slug, arguments, account?, description? }] })\`: runs app tools. Read from a script, so you keep only the fields you need. Call it as a tool, not from a script, for anything that creates, updates, or deletes, so the user sees each one, and give each such call a \`description\`: what it does in plain words, with names instead of ids, since the approval card leads with it.
+const GUIDE = `Reach them through Composio, from codemode scripts. Each call resolves to Composio's data as an object:
+- \`tools.composio_search_tools({ queries: [{ use_case, known_fields? }] })\` first, for every new task: the tools with their schemas, a plan, pitfalls, and each app's connected accounts.
+- \`tools.composio_get_tool_schemas({ tool_slugs })\` when a tool came with a \`schemaRef\` instead of its schema.
+- \`tools.composio_multi_execute_tool({ tools: [{ tool_slug, arguments, account? }] })\` to read. To create, update, or delete, call it as a tool instead, so the user approves each change on a card. Don't ask for that in your text too, and don't retry a denied call another way.
+- \`tools.composio_manage_connections({ toolkits, action? })\` for an app the task needs that isn't connected, or whose sign-in expired (an auth error): \`add\` makes a sign-in link, which goes in your reply as a Markdown link.
+
 Rules:
-- Use only toolkit slugs, tool slugs, and argument names that search returned.
-- Results are large, so return only what you need: from a search, the plan, the connection status, and the schemas of the tools you'll call; from a list, the fields the answer uses (say each email's sender, subject, and date).
-- An app can be connected with several accounts, such as two Gmail addresses. Search lists them under the app's connection status, each with an \`id\` and the email or name it signs in as. Then every call to that app needs \`account\` set to one of those ids: use the one the user named, or ask when it isn't clear. To cover all of them, call once per account.
-- Connect only the apps the task needs. An app can have two toolkits, such as \`notion\` and \`notion_mcp\`, with separate connections: use the connected one and say which.
-- An auth error from a connected app means its sign-in expired: get a new link with composio_manage_connections. A failure names a Composio log id: give it to the user.
-- Reads run at once. Tools that create, update, or delete wait for the user's approval on a card in the chat, which ends your turn; their choice comes in their next message. The card does the asking, so don't ask for confirmation in your text too. A denied call is final: don't retry it another way.
-- Prefer what can be undone: trash over a permanent delete, archive over delete, a draft over a send. Delete for good only when the user asked for exactly that.
-- Send only when the user named what to send and to whom. "Handle my inbox" is not an ask, replying is sending, and anything you weren't asked to send stays a draft.`;
+- Use only slugs and argument names that search returned, and return only the fields you need: results are large.
+- When an app has several accounts, every call needs one's id as \`account\`: the one the user named, or ask. To cover all, call once per account.
+- Some apps have two toolkits, such as \`notion\` and \`notion_mcp\`. Use the connected one.
+- A failure names a Composio log id: give it to the user.
+- Prefer trash, archive, and drafts. Delete for good only when the user asked for that, and send only when they said what and to whom: "handle my inbox" is no permission to reply.`;
 
 /**
  * The section names the apps connected when the session started or last

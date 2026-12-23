@@ -33,7 +33,7 @@ Replies are the loudest thing on the page. The thinking and tool calls between t
 
 - While the agent works, one line at the bottom shows a coffee cup, a phrase, and the time since your prompt.
 - A streaming reply types in smoothly and the page follows it, until you scroll up.
-- Replies render Markdown, with diagrams for `mermaid` blocks. A diagram that fails to parse shows its code and the reason. File paths in replies open in Bica ([files.md](./files.md#links-in-replies)).
+- Replies render Markdown, with diagrams for `mermaid` blocks. A diagram that fails to parse shows its code and the reason. An image can be a file on the dev machine, such as a screenshot the agent took. Once the file is gone, a link with its description stays. File paths in replies open in Bica ([files.md](./files.md#links-in-replies)).
 
 When a provider fails, Pi Durable retries for a few minutes with growing waits, enough to ride out a dropped connection. A run that still fails shows one error with a Retry button, which goes on from where it stopped. An expired sign-in shows Sign in again right there ([models.md](./models.md#when-a-sign-in-expires)).
 

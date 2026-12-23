@@ -1,22 +1,22 @@
 ---
 name: artifacts
-description: Build or update an artifact, a self-contained HTML report page the user opens in Bica, with themes, Tailwind, and ECharts charts. Use when the user asks for a report, dashboard, explainer, comparison, or anything easier to see than to read, or to change an existing artifact.
+description: Build or update an artifact, a self-contained HTML page the user opens in Bica, with themes, charts, diagrams, and screenshots. Use for a report, dashboard, explainer, or comparison, when an answer needs charts, several visuals together, or more than a screen, or to change an existing artifact.
 ---
 
 # Artifacts
 
-An artifact is one HTML file in Bica's artifacts folder (the system prompt names it). Bica lists it on the Artifacts page by its `<title>` and shows it full page in a sandbox, with a theme picker and light and dark. It reloads when the file changes, so write it with `write` and change it with `edit`.
+An artifact is one HTML file in `{{artifacts}}`, and belongs to no project or session. Bica lists it on the Artifacts page by its `<title>` and shows it full page in a sandbox, with a theme picker and light and dark. It reloads when the file changes, so write it with `write` and change it with `edit`.
 
 ## When to make one
 
-- The answer is easier to see than to read: numbers over time, a comparison, a breakdown, a diagram.
+- It needs charts, or several visuals that belong together, such as screens before and after with notes.
 - It's longer than a screen, or meant to be kept and updated later.
-- Otherwise reply in Markdown. Don't make an artifact for a short answer.
+- One diagram, one table, or a pair of screenshots goes in the reply itself, which shows all three.
 
 ## Finding and updating
 
 - Each file is `<name>.html`. Pick a short kebab-case name for what the page is about, such as `q3-sales.html`, and don't reuse one that exists unless you are updating it.
-- To update "the sales report", list the folder and grep the titles (`rg -i '<title>' <folder>`), then `edit` that file. Don't make a second copy.
+- To update "the sales report", list the folder and grep the titles (`rg -i '<title>' {{artifacts}}`), then `edit` that file. Don't make a second copy.
 - After writing, put the file's full path in inline code in your reply. Bica opens it in the artifact viewer; don't construct a Markdown link or viewer URL.
 
 ## The contract
@@ -43,7 +43,7 @@ The kit line loads the theme, Tailwind (the full browser build, arbitrary values
 - Write no colors and no fonts: no hex, `rgb()`, named colors, or `font-family`. The viewer switches themes and light or dark, and anything hard-coded won't follow.
 - Plain HTML is already styled: headings, paragraphs, lists, tables, `code`, `pre`, `blockquote`, `details`, `figure`, and form controls. The body is a centred column with padding. Reach for classes only for layout and emphasis.
 - A page may set `<html data-theme="paper">` to suggest a theme. The user's pick wins.
-- Images inline as SVG; no remote images.
+- Images are inline too: SVG, or a screenshot as below. No remote images.
 
 ## Tokens
 
@@ -86,6 +86,17 @@ ECharts is loaded as `echarts`. Call `echarts.init(el)` with no theme: the kit g
 - Never set `color`, `backgroundColor`, `textStyle` colors, or a theme name: series take `--chart-1` onward in order. To tie a series to meaning, read a token: `kit.token('danger')`.
 - Keep options lean: `tooltip`, a `legend` only with more than one series, `grid: { containLabel: true }` when labels are long.
 - A page that draws its own canvas or SVG with token colors can listen for the `kit:theme` event on `window` to redraw.
+
+## Screenshots
+
+The page can't load files, so a screenshot goes in as data. Write a placeholder, `<img alt="Settings before" src="@@before@@">`, then fill it from bash, so the data never passes through you:
+
+```sh
+IMG=/tmp/before.png perl -i -pe 'BEGIN { $d = `base64 < "$ENV{IMG}"`; $d =~ s/\s//g } s|\@\@before\@\@|data:image/png;base64,$d|' <file>
+```
+
+- After that, change the page with `edit`, and look at it with `cut -c1-200 <file>`, not `read`.
+- Put before and after side by side in a `grid gap-4 sm:grid-cols-2`, each a `figure` with a `figcaption`.
 
 ## Page patterns
 

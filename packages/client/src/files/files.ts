@@ -69,6 +69,19 @@ export async function showPath(
     );
 }
 
+/** A URL that serves the file at a path from a chat message, for an hour. */
+export async function fileUrl(path: string, cwd?: string) {
+  const {
+    workspace,
+    path: file,
+    url,
+  } = await request('path.find', {
+    path,
+    cwd,
+  });
+  return workspace ? request('file.link', { ...workspace, path: file }) : url;
+}
+
 /** Saves a workspace file through the browser, at any size. */
 export async function downloadFile(ref: WorkspaceRef, path: string) {
   try {

@@ -16,8 +16,11 @@ export interface Skill {
 
 // Skills that ship with Bica, by folder name. The agent reads a skill with
 // its own tools, which need a real file, and the `bica` binary holds these
-// only in memory, so each start writes them to the data folder.
-const BUNDLED: Record<string, string> = { artifacts };
+// only in memory, so each start writes them to the data folder, with the
+// folders they name filled in.
+const BUNDLED: Record<string, string> = {
+  artifacts: artifacts.replaceAll('{{artifacts}}', dataPath('artifacts')),
+};
 const BUNDLED_DIR = dataPath('bundled-skills');
 
 export async function installBundledSkills() {
@@ -93,29 +96,24 @@ async function findSkills(cwd: string): Promise<Skill[]> {
 }
 
 function escape(s: string) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
-/**
- * The skills section of the instructions, or null when there are none: the
- * Pi coding agent's text and format, plus a line for the old tool output Bica
- * clears.
- */
+/** The skills section of the instructions, or null when there are none. */
 export async function skillsSection(cwd: string) {
   const skills = await findSkills(cwd);
   if (!skills.length) return null;
   const list = skills
     .map(
       (s) =>
-        `  <skill>\n    <name>${escape(s.name)}</name>\n    <description>${escape(s.description)}</description>\n    <location>${escape(s.path)}</location>\n  </skill>`,
+        `<skill name="${escape(s.name)}" path="${escape(s.path)}">${escape(s.description)}</skill>`,
     )
     .join('\n');
-  return `The following skills provide specialized instructions for specific tasks.
-Use the read tool to load a skill's file when the task matches its description.
-When a skill file references a relative path, resolve it against the skill directory (parent of SKILL.md / dirname of the path) and use that absolute path in tool commands.
-Read a skill's file again once it is gone from your context.
+  return `Instructions for specific tasks. When a task matches a description, read that skill's file first, and again once it is gone from your context. Paths in it are relative to its folder.
 
-<available_skills>
-${list}
-</available_skills>`;
+${list}`;
 }

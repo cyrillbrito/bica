@@ -54,7 +54,7 @@ function other(id: string, self: ConversationId) {
 const USER_ASKED = opt(
   bool({
     description:
-      'true: the user told you to, for a session you started that is theirs now. Only then',
+      'true only when the user told you to, for a session that is theirs now',
   }),
 );
 
@@ -85,35 +85,34 @@ function checkInCharge(
 const sessionStart = defineTool({
   name: 'session_start',
   description:
-    "Start a new, separate session in the user's session list, in your folder unless you pass `folder` or `worktree`. Use it when the user or your instructions ask to split work across sessions, e.g. one session per bug. The user watches and steers it too. It's your child session: you get a note whenever it finishes a turn, until the user detaches it, and can talk to it with session_send. With `detached`, it's the user's from the start and you hear nothing of it. Its prompt must stand alone: it sees nothing of this conversation. Sessions in one folder share its files, so give each its own part of the code, or its own worktree.",
+    "Start a separate session, when the user or your instructions ask to split work up. It's your child session: you get a note each time it ends a turn, and can message it with session_send. The user sees it in their list, and can steer it or take it over. Sessions in one folder share its files, so give each its own part of the code or its own worktree.",
   parameters: obj(
     {
       prompt: str({
         description:
-          'The full task for the new session, with every detail it needs: files, findings, what done looks like',
+          'The full task. It sees nothing of this conversation, so include the files, your findings, what done looks like, and what its last reply should show',
       }),
       folder: opt(
         str({
           description:
-            'Absolute path of an existing project folder or git worktree to start in, e.g. one you just made with `git worktree add`; absent: your folder',
+            'Full path of a project or worktree to start in. Default: your folder',
         }),
       ),
       worktree: opt(
         bool({
           description:
-            "true: start in a new git worktree of `folder`'s project, or of yours without `folder`, on a new branch from the default branch, named after the session",
+            'true: start in a new worktree of that project, on a new branch from the default one',
         }),
       ),
       detached: opt(
         bool({
           description:
-            "true: hand it off instead of leading it: no parent, so it's the user's and you hear nothing of its turns. Default: your child session",
+            "true: it's the user's from the start, and you hear nothing of it",
         }),
       ),
       effort: opt(
         union([lit('low'), lit('medium'), lit('high')], {
-          description:
-            'How hard it thinks, only when the user asked for an effort',
+          description: 'How hard it thinks. Only when the user asked for one',
         }),
       ),
     },
@@ -140,14 +139,14 @@ const sessionStart = defineTool({
 const sessionRead = defineTool({
   name: 'session_read',
   description:
-    "Read another session's title, folder, status (running, idle, waiting for an answer, error), the questions it waits on, and its last messages. `list` shows all sessions.",
+    'Read another session: its title, folder, status, the questions it waits on, and its last messages.',
   parameters: obj(
     {
       id: str({ description: 'The session id' }),
       messages: opt(
         num({
           description:
-            'How many recent messages to read, prompts and its replies, oldest first, without tool calls (default 1: its last reply)',
+            'How many recent prompts and replies, oldest first. Default 1: its last reply',
         }),
       ),
     },
@@ -205,14 +204,14 @@ const sessionRead = defineTool({
 
 const sessionArchive = defineTool({
   name: 'session_archive',
-  description: `Archive a session once its work is done: it leaves the session list (the user can bring it back), and the terminals it started close. With \`remove_worktree\`, its worktree folder and local branch go too, unless another open session works there, or it has uncommitted files or commits no other branch has. Only archive sessions you started or the user named, or this one when the user told you to. A running session, this one included, goes once its turn ends, unless that turn ends with an error or a question. Archive one you started once its result is in your reply and the user wouldn't want to open it themselves: a lookup, a check, one child session of many. Keep it when the user might want to read or continue it: they asked for it, it holds a decision, a long back and forth, unmerged work, or a question for them. Name what you archived in your reply, so they can bring it back. A session you started that has no parent now is theirs: archive it only if they told you to.`,
+  description: `Archive a session you started or the user named: it leaves their list, and its terminals close. They can bring it back. A running one goes once its turn ends well. Do it once the result of a lookup or a check is in your reply, and say so there. Keep a session the user might continue: they asked for it, or it holds a decision, unmerged work, or a question.`,
   parameters: obj(
     {
       id: str({ description: 'The session id' }),
       remove_worktree: opt(
         bool({
           description:
-            "true: also remove the session's worktree, if it is merged and clean",
+            'true: also remove its worktree and local branch, unless that would lose work or another session is in it',
         }),
       ),
       user_asked: USER_ASKED,
@@ -252,7 +251,7 @@ const sessionArchive = defineTool({
 
 const sessionSend = defineTool({
   name: 'session_send',
-  description: `Send a message to another session, signed with your name so it can answer with session_send. It lands at that session's next step, even mid-run; an idle session starts a turn. You hear back only when it answers with session_send, or when it's your child session or you watch it: then you get a note at the end of each turn. Only message your child sessions, your parent, or sessions the user named. To get an answer from another session, ask it to reply with session_send.`,
+  description: `Message your child sessions, your parent, or a session the user named. It arrives at that session's next step, even mid-turn, and starts an idle one. You get a note when a child session or one you watch ends its turn. Ask any other to answer with session_send.`,
   parameters: obj(
     {
       id: str({ description: 'The session id' }),
@@ -284,7 +283,7 @@ const sessionSend = defineTool({
 
 const sessionStop = defineTool({
   name: 'session_stop',
-  description: `Stop the turn another session is running. The session stays, and a later session_send starts it again; messages it hasn't read yet wait until then. Only stop sessions you started or the user named.`,
+  description: `Stop the turn of a session you started or the user named. The session stays, and a later session_send starts it again.`,
   parameters: obj(
     {
       id: str({ description: 'The session id' }),
@@ -306,7 +305,7 @@ const sessionStop = defineTool({
 const sessionWatch = defineTool({
   name: 'session_watch',
   description:
-    'Start or stop watching a session: while you watch it, you get a note at the end of each of its turns, with its reply, as with your child sessions. Watch one when the user wants to hear how its work goes, or you messaged it and need its result; stop once that thread closes, since every note costs you a turn. Archiving ends a watch. Your child sessions report anyway, and pass up what the sessions they lead ask or hit.',
+    "Start or stop watching a session that isn't your child: you get a note with its reply at the end of each turn. Watch one whose result the user wants or you need, and stop once that is settled, since every note costs you a turn.",
   parameters: obj(
     {
       id: str({ description: 'The session id' }),
@@ -330,13 +329,13 @@ const sessionWatch = defineTool({
 
 const list = defineTool({
   name: 'list',
-  description: `List every project, folder or worktree, open session, and terminal in Bica, as a tree, with each one's status, which one is you, and what you started. With \`archived\`, the archived sessions instead, newest first. Leave others' sessions and terminals alone unless the user names them.`,
+  description: `List every project, worktree, open session, and terminal in Bica, with its status and whether it is yours. Leave the others alone unless the user names them, and call a session by its title when you talk to the user, since they don't know its id.`,
   parameters: obj(
     {
       archived: opt(
         bool({
           description:
-            'true: list the last 50 archived sessions, newest first, instead of the tree. session_read reads them too',
+            'true: the last 50 archived sessions instead. session_read reads them too',
         }),
       ),
     },

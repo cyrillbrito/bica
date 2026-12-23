@@ -1,6 +1,6 @@
 # Bica
 
-Bica is a fast web UI for coding agents, built on Pi Durable. It runs on the dev machine as a Mac app, and works from the iPhone app or any browser. The name is a Lisbon espresso, and it is Bica everywhere: the UI, the code, the binary, env vars, and the domain, `bica.sh`.
+Bica is the app where a developer works with all their coding agents, built on Pi Durable. It runs on the dev machine as a Mac app, and works from the iPhone app or any browser. The name is a Lisbon espresso, and it is Bica everywhere: the UI, the code, the binary, env vars, and the domain, `bica.sh`.
 
 ## Mindset
 
@@ -11,7 +11,7 @@ Bica is a complete development tool for one developer, built first for its autho
 - It is fast and polished. Interactions feel instant, output streams, and nothing jumps.
 - It has no plugin system and no native UI. Features are plain code in their own folders, and the Mac and iPhone apps are thin shells around the web app.
 
-[Pi Roam](https://pi.dev/roam) is Bica's biggest inspiration. It is the Pi team's own web UI for Pi Durable agents, so it solves many of the same problems on the same base. Before designing a feature or changing how parts fit together, look at how [its source](https://github.com/earendil-works/pi/tree/main/apps/roam) does it. Take its discipline: features stay apart, and the core never names one. Leave what serves many users or other people's code, such as plugins, roles, and live reload.
+[Pi Roam](https://pi.dev/roam) is Bica's biggest inspiration. It is the Pi team's own app for Pi Durable agents, so it solves many of the same problems on the same base. Before designing a feature or changing how parts fit together, look at how [its source](https://github.com/earendil-works/pi/tree/main/apps/roam) does it. Take its discipline: features stay apart, and the core never names one. Leave what serves many users or other people's code, such as plugins, roles, and live reload.
 
 Borrow the rest too, from other apps, Pi packages, studies, and posts. Look at several, take the part that gives the most for the least complexity, and link them as sources at the end of the feature's doc. Benchmarks often flatter their own tool, so read the numbers as a direction, not proof.
 
