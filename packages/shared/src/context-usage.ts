@@ -1,7 +1,6 @@
 // How full a session's context window is, whether the prompt cache is warm,
-// and the rules for when to speak up (docs/context-usage.md). The chip, the
-// nag above the composer, and housekeeping read this; the details add
-// context-breakdown.ts.
+// and the limits for shrinking it (docs/context-usage.md). The chip, the nag
+// above the composer, and housekeeping read this.
 import type { Message, Usage } from '@earendil-works/pi-ai';
 import {
   calculateContextTokens,
@@ -16,16 +15,8 @@ import type { ModelCatalog } from './protocol';
 export interface ContextUsage {
   /** Tokens in the window: the last request, plus estimates of what came after. */
   used: number;
-  /** False: no answer since the start or the last compaction or prune. */
-  measured: boolean;
   /** Absent: the model isn't in the catalog. */
   window?: number;
-  /** Where Pi Durable compacts before the next request. */
-  compactAt?: number;
-  /** Where it starts compacting in the background. */
-  backgroundAt?: number;
-  /** What a compaction keeps as it is, the newest turns. */
-  keepRecent?: number;
   /** When the last request went out and how long its cache lives (ms). */
   cache?: { at: number; ttl: number };
   compacting: boolean;
@@ -33,9 +24,6 @@ export interface ContextUsage {
   /** Tokens pruning would take off now (packages/shared/src/prune.ts). */
   prunable: number;
 }
-
-/** The part of Pi Durable's ContextView the context is measured from. */
-export type ModelContext = Pick<ContextView, 'entries' | 'contributions'>;
 
 // Pi Durable leaves these answers out of the model context.
 const EXCLUDED = new Set(['aborted', 'error', 'deferred']);
@@ -45,7 +33,9 @@ const EXCLUDED = new Set(['aborted', 'error', 'deferred']);
  * edits: Pi Durable's ContextView, worked out from a watched view, since
  * Durable only gives it through an async read.
  */
-export function contextOf(view: ConversationView): ModelContext {
+function contextOf(
+  view: ConversationView,
+): Pick<ContextView, 'entries' | 'contributions'> {
   const edits = new Map<number, readonly Message[]>();
   for (const entry of view.entries)
     for (const edit of entry.edits ?? [])
@@ -114,9 +104,6 @@ export function contextUsage(
     (m) =>
       m.provider === model?.model?.provider && m.id === model?.model?.modelId,
   );
-  const window = info?.contextWindow;
-  const compactAt =
-    window && catalog ? window - catalog.compaction.reserveTokens : undefined;
 
   // The cache restarts with every request the provider counted, failed ones
   // too, so this reads the raw entries rather than the model context.
@@ -136,14 +123,7 @@ export function contextUsage(
 
   return {
     used,
-    measured: measuredAt >= 0 && stale === 0,
-    window,
-    compactAt,
-    keepRecent: catalog?.compaction.keepRecentTokens,
-    backgroundAt:
-      compactAt && catalog
-        ? compactAt - catalog.compaction.backgroundTokens
-        : undefined,
+    window: info?.contextWindow,
     cache:
       lastRequest !== undefined && lastWrite && ttl
         ? { at: lastRequest, ttl: ttl * 1000 }
@@ -153,10 +133,6 @@ export function contextUsage(
     prunable,
   };
 }
-
-// The rules the chip, the nag, the details, and housekeeping share.
-
-const MINUTE = 60_000;
 
 // Below this pruning isn't worth offering.
 export const MIN_PRUNE = 1000;
@@ -169,31 +145,6 @@ export const BLOATED = 200_000;
 // compaction may cost more than it saves.
 export const LONG_LIVED_COMPACT_AT = 120_000;
 
-// The cache's last minutes: an hour is long, so only these get a countdown,
-// and they are the cheapest moment to compact.
-export const EXPIRING = 10 * MINUTE;
-
-/** 0 below 200k, then one step per 100k, up to 4 at 500k. */
-export function bloat(used: number) {
-  return used < BLOATED ? 0 : Math.min(4, Math.floor(used / 100_000) - 1);
-}
-
-/** The chip's color: how full the window is, or how big the session grew. */
-export function level(u: ContextUsage): 'warn' | 'danger' | undefined {
-  const share = u.window ? u.used / u.window : 0;
-  const steps = bloat(u.used);
-  return share >= 0.9 || steps >= 3
-    ? 'danger'
-    : share >= 0.7 || steps >= 1
-      ? 'warn'
-      : undefined;
-}
-
-/** How long the prompt cache stays warm (ms, 0 or less: cold), if known. */
-export function cacheLeft(u: ContextUsage, now: number) {
-  return u.cache ? u.cache.at + u.cache.ttl - now : undefined;
-}
-
 /**
  * Why Prune can't run now, if it can't. A running agent doesn't block it: the
  * edits land at its next step. A compaction does, since its summary would
@@ -202,9 +153,4 @@ export function cacheLeft(u: ContextUsage, now: number) {
 export function pruneBlocked(u: Pick<ContextUsage, 'compacting' | 'prunable'>) {
   if (u.compacting) return 'Wait for the compaction to finish';
   if (u.prunable < MIN_PRUNE) return 'No long output past the last few steps';
-}
-
-/** Close enough to Pi Durable's auto-compaction to say it is coming. */
-export function nearAutoCompact(u: ContextUsage) {
-  return !!u.compactAt && u.used >= u.compactAt * 0.85;
 }

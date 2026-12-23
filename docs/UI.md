@@ -82,7 +82,7 @@ Pick a size by what the text is, not by how big it should look:
 
 The ready-made animations are utilities in `packages/ui/src/theme.css`, such as `pop` for menus, `sheet` for phone sheets, `appear` for things that turn up on their own, and `expand` for a `<details>`. Text the fast model writes in place, like a title, fades in with `arrive` so the swap isn't missed. For motion work, read Emil Kowalski's [design-engineering skills](https://github.com/emilkowalski/skills), which set the bar.
 
-A short sound plays when a session stops running or its context shrinks. Settings turns sounds off per device.
+A short sound plays when a session stops running. Settings turns sounds off per device.
 
 ## Layout
 
@@ -127,7 +127,7 @@ Reports use the names you give signals, memos, and effects with `{ name: '…' }
 
 ## Where to look for ideas
 
-- [affectUI](https://www.affectui.com) has components for AI products, the closest match to what Bica shows. Its question cards, loading buttons, and context field shaped Bica's. Its docs are at `https://www.affectui.com/llms-full.txt`.
+- [affectUI](https://www.affectui.com) has components for AI products, the closest match to what Bica shows. Its question cards and loading buttons shaped Bica's. Its docs are at `https://www.affectui.com/llms-full.txt`.
 - [Arc](https://uiarc.dev) is a wider kit in the same spirit.
 - Linear's posts on [its redesign](https://linear.app/now/how-we-redesigned-the-linear-ui) say what it chose and why.
 - ChatGPT, Claude, Codex, and Cursor for chat, Zed, Conductor, and GitHub for diffs, and Raycast for motion. [inspiration/](./inspiration/README.md) has screenshots of agent UIs, and [Mobbin](https://mobbin.com) of many other apps.

@@ -13,8 +13,7 @@ import type {
   UsageState,
 } from '@earendil-works/pi-durable';
 
-import { contextBreakdown, type ContextBreakdown } from './context-breakdown';
-import { contextOf, contextUsage, type ContextUsage } from './context-usage';
+import { contextUsage, type ContextUsage } from './context-usage';
 import { piDocs } from './pi-types';
 import type { ModelCatalog, StepDetail } from './protocol';
 import { ASK, type Forms } from './requests';
@@ -41,7 +40,7 @@ export type ProjectedView = Omit<ConversationView, 'docs'> & {
     'pi.agent'?: Omit<AgentState, 'instructions'>;
     'pi.inbox'?: InboxState;
     'pi.usage'?: UsageState;
-    'bica.context'?: ContextUsage & ContextBreakdown;
+    'bica.context'?: ContextUsage;
     'bica.forms'?: Forms;
   };
 };
@@ -67,7 +66,7 @@ export function projector(
   // Context usage reads everything, so it's worked out here; only when the
   // entries or the run change, not on every streamed word.
   let usageKey: unknown[] = [];
-  let usage: (ContextUsage & ContextBreakdown) | undefined;
+  let usage: ContextUsage | undefined;
   return (view: ConversationView): ProjectedView => {
     const docs = piDocs(view);
     const live = docs['pi.live'];
@@ -80,14 +79,8 @@ export function projector(
     ];
     if (key.some((k, i) => k !== usageKey[i])) {
       usageKey = key;
-      const status = contextUsage(view, catalog());
-      const breakdown = contextBreakdown(contextOf(view), status.used);
-      // Rounded to what the client's formatTokens shows, so a new answer,
-      // which rescales every part, changes fewer of them.
-      for (const p of [...breakdown.parts, ...breakdown.biggest])
-        p.tokens = shown(p.tokens);
       // Through JSON to drop the fields it leaves undefined.
-      usage = JSON.parse(JSON.stringify({ ...status, ...breakdown }));
+      usage = JSON.parse(JSON.stringify(contextUsage(view, catalog())));
     }
     const { instructions: _instructions, ...agent } = docs['pi.agent'] ?? {};
     return {
@@ -145,7 +138,7 @@ function slimMessage(
           : b,
       ),
     };
-  // Only the context breakdown reads it, and that's worked out here.
+  // Only the context's size counts it, and that's worked out here.
   if ((m.role as string) === 'system')
     return { role: 'system', content: '' } as never;
   if (m.role === 'toolResult')
@@ -196,12 +189,6 @@ function slimArgs(args: Json) {
     if (typeof v === 'string') slim[k] = firstLine(v, ARG_CHARS);
     else if (typeof v === 'number' || typeof v === 'boolean') slim[k] = v;
   return slim;
-}
-
-function shown(n: number) {
-  return n < 1000
-    ? Math.round(n)
-    : Math.round(n / (n < 10_000 ? 100 : 1000)) * (n < 10_000 ? 100 : 1000);
 }
 
 // Stamped by packages/server/src/tools/tool-time.ts.

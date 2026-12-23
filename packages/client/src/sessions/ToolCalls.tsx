@@ -91,7 +91,6 @@ function ToolRow(props: { call: ToolCall }) {
   return (
     <details
       class="group/step expand rounded-md"
-      data-call={props.call.id}
       onToggle={(e) => e.currentTarget.open && setOpened(true)}
     >
       <summary class={ROW}>

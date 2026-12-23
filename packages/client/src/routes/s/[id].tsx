@@ -71,12 +71,7 @@ import type { ProjectedView } from '@bica/shared/projection';
 import { SessionId } from '../../sessions/step-detail';
 import { hideThinking } from '../../sessions/thinking';
 import { call, startCall, withLiveVoice } from '../../voice/voice';
-import {
-  promptAt,
-  toMessages,
-  viewStatus,
-  type Message,
-} from '@bica/shared/transcript';
+import { promptAt, toMessages, viewStatus } from '@bica/shared/transcript';
 
 export default function Session(props: RouteProps<'/s/:id'>) {
   const view = useConversation(() => props.params.id!);
@@ -237,21 +232,6 @@ export default function Session(props: RouteProps<'/s/:id'>) {
   const usage = createMemo(() => view()?.docs['bica.context'], {
     name: 'contextUsage',
   });
-  const lastCompaction = createMemo(
-    () =>
-      messages().findLast(
-        (m): m is Extract<Message, { kind: 'compaction' }> =>
-          m.kind === 'compaction',
-      ),
-    { name: 'lastCompaction' },
-  );
-  const lastPrune = createMemo(
-    () =>
-      messages().findLast(
-        (m): m is Extract<Message, { kind: 'prune' }> => m.kind === 'prune',
-      ),
-    { name: 'lastPrune' },
-  );
 
   // From the list, not the transcript: the composer is ready before it loads.
   const busy = createMemo(() => isBusy(summary()?.status), {
@@ -516,12 +496,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                             session={props.params.id!}
                             forms={v().docs['bica.forms']?.forms}
                           />
-                          <ContextNag
-                            id={props.params.id!}
-                            usage={usage()!}
-                            compaction={lastCompaction()}
-                            prune={lastPrune()}
-                          />
+                          <ContextNag id={props.params.id!} usage={usage()!} />
                           <Queue
                             id={props.params.id!}
                             view={v()}

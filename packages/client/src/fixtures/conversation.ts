@@ -82,11 +82,6 @@ const CATALOG = {
       cacheTtl: { short: 300, long: 3600 },
     },
   ],
-  compaction: {
-    reserveTokens: 16_384,
-    backgroundTokens: 32_768,
-    keepRecentTokens: 20_000,
-  },
 } as unknown as ModelCatalog;
 
 // Opus list prices, dollars per million tokens.

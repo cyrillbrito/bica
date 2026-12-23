@@ -182,24 +182,6 @@
       box-shadow: 0 0 0 3px transparent;
     }
   }
-
-  /* A shake every few seconds: the context chip of a huge session. */
-  --animate-nudge: nudge 6s ease-in-out infinite;
-
-  @keyframes nudge {
-    0%,
-    8%,
-    100% {
-      rotate: 0deg;
-    }
-    2%,
-    6% {
-      rotate: -6deg;
-    }
-    4% {
-      rotate: 6deg;
-    }
-  }
 }
 
 /* The kit's theme defines `touch` (44px hit areas, 16px inputs so iOS

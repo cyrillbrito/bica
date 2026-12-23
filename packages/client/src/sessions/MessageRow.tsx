@@ -55,7 +55,6 @@ export default function MessageRow(props: {
   return (
     <div
       class="group/row flex flex-col rounded-lg"
-      data-key={props.message.key}
       data-kind={props.message.kind}
     >
       <Switch>

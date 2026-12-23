@@ -5,20 +5,19 @@ sidebar:
   order: 5
 ---
 
-The context is everything the model rereads on each turn: its instructions, the conversation, and tool output. As a session grows, the model gets slower, costlier, and more forgetful. Bica shows how full the context is, what it cost, and when shrinking it is worth it.
+The context is everything the model rereads on each turn: its instructions, the conversation, and tool output. As a session grows, the model gets slower, costlier, and more forgetful. Bica shows how full the context is and what the session cost, and can shrink it.
 
 ## The context chip
 
-A chip under the composer shows how much of the context window is used. It turns yellow, then red, as the window fills or the session grows past the size where models get worse.
+A chip under the composer shows how much of the context window is used. It turns yellow at 70% and red at 90%.
 
-{/* TODO(visual): the context chip in three states: green with a cache countdown, yellow, and red with a snowflake */}
+{/* TODO(visual): the context chip in three states: plain, yellow, and red with a snowflake */}
 
-The provider keeps a copy of the context for a while, the prompt cache, and rereading it costs about a tenth of sending it fresh. While the session is idle, the chip counts down the cache's last minutes, then shows a snowflake once it expired. Your next prompt then pays full price for the whole session.
+Click it for the exact share, what the session has cost, Compact, and Prune. The cost is at API prices even when you pay through a plan, and child sessions are not included.
 
-- The countdown shows only for Anthropic's models, whose cache lifetime is known.
-- Bica asks Anthropic to keep the cache for an hour instead of 5 minutes, which costs more to write. Turn off Keep the prompt cache for an hour in Settings → Models to go back.
+The provider keeps a copy of the context for a while, the prompt cache, and rereading it costs about a tenth of sending it fresh. A snowflake on the chip means it expired, so your next prompt pays full price for the whole session. It shows only for Anthropic's models, whose cache lifetime is known.
 
-Click the chip for Compact, Prune, and the details: what fills the window, the biggest items, and the spend per model. Spend is at API prices, even when you pay through a plan.
+Bica asks Anthropic to keep the cache for an hour instead of 5 minutes, which costs more to write. Turn off Keep the prompt cache for an hour in Settings → Models to go back.
 
 ## Compact and Prune
 
@@ -30,6 +29,6 @@ Both make the next prompt smaller. The transcript still shows everything, with a
 | Keeps | The latest part as it is. | Your prompts, the replies, and the reasoning. |
 | Best when | The cache is still warm, ideally just before it expires. | The cache has expired, since the next prompt pays full price anyway. |
 
-You don't need to watch the chip. A line above the composer says when one of them is worth it, and × hides it. It also warns before Bica compacts on its own because the window is nearly full. Pruning can run while the agent works.
+You don't need to watch the chip. Once the cache has expired, a line above the composer offers Prune if there is enough to clear, and × hides it. Pruning can run while the agent works. Bica also compacts on its own when the window is nearly full.
 
 A [bot](/docs/features/bots/)'s chat gets this on its own while idle.

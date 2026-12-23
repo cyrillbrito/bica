@@ -1,10 +1,10 @@
-// Compacting and pruning a session's context, for every button that offers
-// them: the chip's menu, the nag, the field, and the details (docs/context-usage.md).
+// Compacting and pruning a session's context, for the chip's menu and the nag
+// (docs/context-usage.md).
 import { createSignal } from 'solid-js';
 
 import { pruneBlocked, type ContextUsage } from '@bica/shared/context-usage';
 import { request } from '../socket/socket';
-import { formatTokens } from '../ui/format';
+import { tick } from '@bica/ui/time/time';
 
 // Prunes and compactions asked for in this tab whose request hasn't returned,
 // as `prune:<id>` and `compact:<id>`, so every button shows the same state.
@@ -24,6 +24,11 @@ async function once(key: string, work: () => Promise<unknown>) {
       return next;
     });
   }
+}
+
+/** The next prompt pays full price for everything; false while running. */
+export function cacheExpired({ running, cache }: ContextUsage) {
+  return !running && !!cache && tick() >= cache.at + cache.ttl;
 }
 
 /** Pruning asked for here that hasn't landed yet. */
@@ -48,18 +53,8 @@ export function compactUnavailable(id: string, usage: ContextUsage) {
   if (isPruning(id)) return 'Wait for the prune to finish';
 }
 
-/** What Compact does, in one sentence for its button. */
-export function compactHint(usage: ContextUsage) {
-  const kept = usage.keepRecent
-    ? `, and keeps the last ~${formatTokens(usage.keepRecent)} as they are`
-    : '';
-  return `A model summarizes the older part of the session${kept}, so the next prompt sends far less. The transcript keeps everything.`;
-}
-
-export function compactSession(id: string, instructions?: string) {
-  return once(`compact:${id}`, () =>
-    request('session.compact', { id, instructions }),
-  );
+export function compactSession(id: string) {
+  return once(`compact:${id}`, () => request('session.compact', { id }));
 }
 
 export function pruneSession(id: string) {

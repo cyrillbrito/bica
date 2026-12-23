@@ -222,14 +222,6 @@ export interface ModelCatalog {
     // Prompt cache lifetimes in seconds; absent: unknown or no cache.
     cacheTtl: { short?: number; long?: number };
   }[];
-  // Auto-compaction: blocks at contextWindow - reserveTokens, starts in the
-  // background backgroundTokens before that, and keeps the newest
-  // keepRecentTokens as they are.
-  compaction: {
-    reserveTokens: number;
-    backgroundTokens: number;
-    keepRecentTokens: number;
-  };
 }
 
 /** A model provider or a tool service (Exa) and how it's signed in. */
@@ -757,11 +749,8 @@ export interface Calls {
     result: WorkspaceRef | null;
   };
   'session.rename': { args: { id: string; title: string }; result: null };
-  // Summarizes older context now; instructions: what the summary keeps.
-  'session.compact': {
-    args: { id: string; instructions?: string };
-    result: null;
-  };
+  // Summarizes older context now.
+  'session.compact': { args: { id: string }; result: null };
   // Prunes old tool output from the model context (packages/shared/src/prune.ts).
   'session.prune': { args: { id: string }; result: null };
   // A new bot's id.

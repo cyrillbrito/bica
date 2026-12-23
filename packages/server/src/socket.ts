@@ -190,7 +190,7 @@ const calls: Handlers = {
     return archived ? emptiedWorktree(id) : null;
   },
   'session.rename': async ({ id, title }) => rename(id, title),
-  'session.compact': async ({ id, instructions }) => compact(id, instructions),
+  'session.compact': async ({ id }) => compact(id),
   'bot.create': async (edit) => createBot(edit),
   'bot.update': async ({ id, ...edit }) => updateBot(id, edit),
   'bot.delete': async ({ id }) => deleteBot(id),

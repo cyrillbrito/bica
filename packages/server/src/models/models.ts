@@ -1,5 +1,4 @@
 import { getSupportedThinkingLevels } from '@earendil-works/pi-ai';
-import { DEFAULT_COMPACTION_POLICY } from '@earendil-works/pi-durable';
 
 import type {
   ModelCatalog,
@@ -34,12 +33,6 @@ export async function getCatalog(): Promise<ModelCatalog> {
       cost: { input: m.cost.input, output: m.cost.output },
       cacheTtl: { ...m.promptCache },
     })),
-    // The harness doesn't override the policy (packages/server/src/harness.ts).
-    compaction: {
-      reserveTokens: DEFAULT_COMPACTION_POLICY.reserveTokens,
-      backgroundTokens: DEFAULT_COMPACTION_POLICY.backgroundTokens,
-      keepRecentTokens: DEFAULT_COMPACTION_POLICY.keepRecentTokens,
-    },
   };
 }
 

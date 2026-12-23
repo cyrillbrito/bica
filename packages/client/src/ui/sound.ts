@@ -9,7 +9,7 @@ export function setSoundOn(on: boolean) {
   if (on) play('done');
 }
 
-export type Chime = 'done' | 'waiting' | 'error' | 'cheer';
+export type Chime = 'done' | 'waiting' | 'error';
 
 // [frequency Hz, start s] per note: rising for done, a double tap when it
 // needs you, falling when it failed.
@@ -26,18 +26,7 @@ const NOTES: Record<Chime, [number, number][]> = {
     [392, 0],
     [261.63, 0.12],
   ],
-  // A major arpeggio: a session got compacted.
-  cheer: [
-    [523.25, 0],
-    [659.25, 0.08],
-    [783.99, 0.16],
-    [1046.5, 0.24],
-  ],
 };
-
-export function cheer() {
-  if (soundOn()) play('cheer');
-}
 
 let ctx: AudioContext | undefined;
 
