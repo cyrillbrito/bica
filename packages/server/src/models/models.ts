@@ -6,9 +6,20 @@ import type {
   ThinkingLevel,
 } from '@bica/shared/protocol';
 import { nameOf } from './account-info';
+import { providerRank } from './plans';
 import { models } from './registry';
 import { live } from '../live';
 import { settings } from '../settings';
+
+// The providers put first come first, so the picker lists a model several
+// offer under the first of them (docs/models.md#the-picker).
+export function inProviderOrder<T extends { provider: string }>(
+  list: readonly T[],
+) {
+  return list.toSorted(
+    (a, b) => providerRank(a.provider) - providerRank(b.provider),
+  );
+}
 
 export async function getCatalog(): Promise<ModelCatalog> {
   const providers = (
@@ -20,8 +31,10 @@ export async function getCatalog(): Promise<ModelCatalog> {
         );
       }),
     )
-  ).filter((p) => !!p);
-  const available = await models.getAvailable();
+  )
+    .filter((p) => !!p)
+    .toSorted((a, b) => providerRank(a.id) - providerRank(b.id));
+  const available = inProviderOrder(await models.getAvailable());
   return {
     providers,
     models: available.map((m) => ({

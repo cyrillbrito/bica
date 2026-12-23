@@ -178,6 +178,7 @@ export async function summarize(
     handoffs: meta?.handoffs ?? [],
     watchedBy: meta?.watchedBy ?? [],
     cleanedUp: meta?.cleanedUp ?? null,
+    account: meta?.account ?? null,
     agent: agentIdOf(meta),
     bot: meta?.bot ?? null,
     stuck,

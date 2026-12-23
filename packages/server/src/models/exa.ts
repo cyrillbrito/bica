@@ -13,6 +13,7 @@ export const EXA = 'exa';
 export function exaAccount(status: Account['status']): Account {
   return {
     id: EXA,
+    provider: EXA,
     name: 'Exa',
     email: null,
     plan: null,

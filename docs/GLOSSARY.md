@@ -140,6 +140,8 @@ One name per concept, for docs, code, comments, and the UI. It lists the terms s
 
 **Effort**: How hard a model thinks on a request. _Avoid_: thinking level (pi-ai's name), reasoning
 
+**Via**: Where a session's model comes from, when more than one provider or account offers it, picked in the model picker. A picked account is pinned; Auto is none. _Avoid_: source, route, backend
+
 **Fast model**: The small model that writes titles and commit messages. _Avoid_: small model, title model
 
 **Setup**: The three steps a new user starts in. _Avoid_: onboarding, wizard, welcome (in the UI)

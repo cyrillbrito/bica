@@ -33,11 +33,20 @@ If a sign-in expires or is revoked and no other account can take over, the sessi
 
 Settings → Providers marks the account Expired, with the same Sign in again button. Saved errors show the same explanation, with the technical details folded under Full response.
 
+## The order of providers
+
+The list is in the order Bica uses it. Use first on a row moves that provider or account to the top.
+
+- If more than one provider offers a model, say Claude through Anthropic and through OpenRouter, sessions get it from the first one in the list.
+- One session can use another: pick it under Via in the [model picker](/docs/basics/composer/#the-model-picker).
+- A conversation never moves to another provider on its own. Only the accounts of one plan take over from each other.
+
 ## More than one account on a plan
 
 Once a plan is signed in, Add provider offers it again as Another account, say a personal and a work Claude plan.
 
 - Requests go to the account marked First until it nears a limit or loses its sign-in, then move to the next. Use first on a row changes the order.
+- One session can use another account: pick it under Via. It's tried first while it has room.
 - Accounts don't share a prompt cache, so a switch resends the conversation once.
 - The ring in the Bica menu, at the foot of the sidebar, shows how much of your plan you've used. Click it for each account's usage and when your limits reset.
 

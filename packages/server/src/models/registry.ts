@@ -32,6 +32,15 @@ export function addExtraAccount(id: string) {
     models.setProvider(extraAccount(base, id.slice(id.indexOf(':') + 1)));
 }
 
+/** The choice's account, if it is one of its model's provider; else Auto. */
+export function pinnedAccount({ model, account }: ModelChoice) {
+  return account &&
+    baseOf(account) === model.provider &&
+    models.getProvider(account)
+    ? account
+    : undefined;
+}
+
 // Extra accounts are known by their saved sign-ins.
 export const accountsReady = credentials.list().then((saved) => {
   for (const { providerId } of saved)

@@ -129,6 +129,7 @@ function session(
     handoffs: [],
     watchedBy: [],
     cleanedUp: null,
+    account: null,
     agent: 'coding',
     bot: null,
     stuck: false,

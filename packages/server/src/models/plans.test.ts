@@ -8,6 +8,7 @@ import {
 import {
   extraAccount,
   isExpired,
+  pinAccount,
   routeAccounts,
   setPreferred,
   signedInAgain,
@@ -132,4 +133,35 @@ test('an error the account is not to blame for stays on it', async () => {
       'base first',
     ),
   ).toEqual({ provider: 'busy', text: [], error: '529 overloaded_error' });
+});
+
+test("a session's pinned account takes its requests, while other sessions keep the order", async () => {
+  const faux = fauxProvider({ provider: 'pinned', tokensPerSecond: 0 });
+  const models = createModels();
+  models.setProvider(faux.provider);
+  models.setProvider({
+    ...extraAccount(faux.provider, '2'),
+    auth: {
+      apiKey: {
+        name: 'Faux',
+        resolve: async () => ({ auth: { apiKey: 'second' } }),
+      },
+    },
+  });
+  setPreferred([]);
+  routeAccounts(models);
+  pinAccount('pinned-session', 'pinned:2');
+  const answer = (_: unknown, options?: { apiKey?: string }) =>
+    fauxAssistantMessage(options?.apiKey === 'second' ? 'second' : 'first');
+  faux.setResponses([answer, answer]);
+  const ask = async (sessionId: string) => {
+    const reply = await models.completeSimple(
+      faux.getModel(),
+      { messages: [{ role: 'user', content: 'hi', timestamp: Date.now() }] },
+      { sessionId },
+    );
+    return reply.content.flatMap((b) => (b.type === 'text' ? b.text : []));
+  };
+  expect(await ask('pinned-session')).toEqual(['second']);
+  expect(await ask('other-session')).toEqual(['first']);
 });

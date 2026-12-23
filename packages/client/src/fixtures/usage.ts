@@ -146,6 +146,15 @@ export function fixtureCatalog(worst: boolean): ModelCatalog {
       400_000,
       [0.25, 2],
     ),
+    // Opus again through OpenRouter, so the picker shows Via.
+    model(
+      'openrouter',
+      'anthropic/claude-opus-4.5',
+      'Anthropic: Claude Opus 4.5',
+      CLAUDE,
+      200_000,
+      [5, 25],
+    ),
     model(
       'openrouter',
       'moonshotai/kimi-k2-thinking',
@@ -202,6 +211,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
     accounts: [
       {
         id: 'anthropic',
+        provider: 'anthropic',
         name: 'Anthropic',
         email: 'ana.silva@example.com',
         plan: 'Max',
@@ -217,6 +227,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
       },
       {
         id: 'anthropic:2',
+        provider: 'anthropic',
         name: 'Anthropic',
         email: worst
           ? 'ana.margarida.silva.contractor@northwind-industries-consulting.example'
@@ -234,6 +245,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
       },
       {
         id: 'openai-codex',
+        provider: 'openai-codex',
         name: 'ChatGPT',
         email: 'ana.silva@example.com',
         plan: 'Plus',
@@ -249,6 +261,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
       },
       {
         id: 'openrouter',
+        provider: 'openrouter',
         name: 'OpenRouter',
         email: null,
         plan: null,
@@ -264,6 +277,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
       },
       {
         id: 'openai',
+        provider: 'openai',
         name: 'OpenAI',
         email: null,
         plan: null,
@@ -282,6 +296,7 @@ export function fixtureAccounts(worst: boolean): Accounts {
       },
       {
         id: 'exa',
+        provider: 'exa',
         name: 'Exa',
         email: null,
         plan: null,

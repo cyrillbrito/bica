@@ -8,6 +8,10 @@ Plans are meant for the provider's own apps, so a provider may refuse Bica at an
 
 Keys for tools are in Settings → Tools instead: Exa's for the web, and Composio's for [connected apps](./connectors.md).
 
+## The order
+
+Settings → Providers lists what's connected in the order models come from it, and Use first moves a provider or an account to the top. A model more than one provider offers, such as Claude Opus through Anthropic and OpenRouter, comes from the first of them. Requests never move to another provider on their own, since that would lose the earlier thinking and the prompt cache, and could move from a plan to paying per token.
+
 ## Which model does what
 
 - The default model starts new sessions. If you connect a provider and nothing you had could reach that model, one of the new provider's becomes the default.
@@ -16,6 +20,8 @@ Keys for tools are in Settings → Tools instead: Exa's for the web, and Composi
 Settings → Models sets both, and which models the picker offers. `PI_MODEL` and `PI_FAST_MODEL` in the environment fill in until you pick.
 
 The picker in a session also sets the effort, for models that have it. If a session's model can't be reached any more, the next prompt moves it to the same model through another provider, or else to the default model.
+
+A model several providers offer is listed once, under the first in the order. Picking it adds a Via select: each provider, and for a plan with more than one account, Auto and each account by its email. A picked account is tried first for that session while it has room. The chip names the provider when it isn't the first one. Models match across providers by id, without the vendor prefix, Bedrock's region and version, or the date (`packages/shared/src/models.ts`).
 
 ## More than one account
 

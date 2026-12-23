@@ -18,7 +18,7 @@ import {
 } from './projects/projects';
 import { getBot } from './bots/store';
 import { createWorktree } from './projects/worktrees';
-import { checkChoice } from './models/registry';
+import { checkChoice, pinnedAccount } from './models/registry';
 import { fastModelId } from './models/fast-model';
 import { track } from './telemetry/telemetry';
 import {
@@ -110,6 +110,7 @@ export async function createSession({
     ));
   else if (cwd && !project.workspaces.some((w) => w.path === cwd))
     throw new Error(`${cwd} is not a workspace of ${project.name}`);
+  const account = choice && pinnedAccount(choice);
   const conversation = await startEmpty(
     agentId,
     choice ? await checkChoice(choice) : await agentChoice(agent),
@@ -126,6 +127,7 @@ export async function createSession({
       parent: (!detached && startedBy) || null,
       ...(startedBy && { startedBy }),
       ...(schedule && { schedule }),
+      ...(account && { account }),
     },
   );
   track('session_create', {

@@ -93,7 +93,7 @@ export default function StartComposer(props: {
           hint: 'Start it later, or on a repeat',
           icon: <ClockIcon />,
         }}
-        controls={<ModelPicker value={choice()} onChange={setChoice} />}
+        controls={<ModelPicker account value={choice()} onChange={setChoice} />}
         bottom={props.bottom}
       />
       <ScheduleDialog

@@ -48,6 +48,8 @@ export interface SessionSummary {
   // Its worktree was removed: the branch and PR it had then; null: not. Named
   // when removing was called clean up, and stored so.
   cleanedUp: { branch: string | null; pr: PullRequest | null } | null;
+  // The plan account its requests try first, picked under Via; null: Auto.
+  account: string | null;
   // The agent it runs as: its tools, instructions, and model
   // (docs/agents.md).
   agent: AgentId;
@@ -120,13 +122,17 @@ export interface ModelRef {
 export interface ModelChoice {
   model: ModelRef;
   thinkingLevel: ThinkingLevel;
+  // A session's plan account to try first, such as anthropic:2, while it has
+  // room (docs/models.md#more-than-one-account). Absent: Auto, the first
+  // account with room.
+  account?: string;
 }
 
 /**
  * Bica's settings, the same on every device: the models new sessions and side
  * jobs use, the prompt cache, and voice calls.
  */
-export interface Settings extends ModelChoice {
+export interface Settings extends Omit<ModelChoice, 'account'> {
   // `provider/modelId`s; empty: every available model.
   enabled: string[];
   // The small model for titles and commit messages; null: none.
@@ -227,6 +233,8 @@ export interface ModelCatalog {
 /** A model provider or a tool service (Exa) and how it's signed in. */
 export interface Account {
   id: string;
+  // The provider whose models it serves: anthropic for anthropic:2.
+  provider: string;
   name: string;
   // Who signed in, and their plan (Max, Plus), read once per sign-in.
   email: string | null;

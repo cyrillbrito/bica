@@ -25,6 +25,7 @@ import {
   isExpired,
   isExtra,
   onLimits,
+  providerRank,
   signedInAgain,
 } from './plans';
 import { refreshPlanUsage } from './usage';
@@ -64,6 +65,7 @@ async function accounts(): Promise<Account[]> {
         methods.push({ type: 'api_key', label: 'Add key' });
       return {
         id: p.id,
+        provider: baseOf(p.id),
         name: nameOf(p.id),
         email: emailOf(p.id),
         plan: planOf(p.id),
@@ -86,19 +88,23 @@ async function accounts(): Promise<Account[]> {
     }),
   );
   const featured = Object.keys(GUIDES);
-  // Tools go after the model providers. A plan's accounts stay together,
-  // in the order they're used.
-  const rank = (a: Account): number => {
-    if (a.tool) return Infinity;
+  // In the order models come from them: the providers put first, then the
+  // rest as featured. A plan's accounts stay together, in the order they're
+  // used, and tools go last.
+  const rank = (a: Account) => {
     const base = baseOf(a.id);
-    const within = accountsOf(models, base).indexOf(a.id) / 100;
-    return (
-      (featured.includes(base) ? featured.indexOf(base) : featured.length) +
-      within
-    );
+    return [
+      a.tool ? 1 : 0,
+      providerRank(base),
+      featured.includes(base) ? featured.indexOf(base) : featured.length,
+      accountsOf(models, base).indexOf(a.id),
+    ];
   };
   const exa = exaAccount(await status(EXA));
-  return [...list.filter((a) => !!a), exa].sort((a, b) => rank(a) - rank(b));
+  return [...list.filter((a) => !!a), exa].sort((a, b) => {
+    const [x, y] = [rank(a), rank(b)];
+    return x.reduce((d, v, i) => d || v - y[i]!, 0);
+  });
 }
 
 type Run = {
@@ -141,7 +147,7 @@ export async function addAccount(provider: string) {
   await signIn(id, 'oauth');
 }
 
-/** Makes the account the one its plan's requests try first. */
+/** Puts the provider or account first (account-info.ts). */
 export async function useFirst(id: string) {
   if (!models.getProvider(id)) throw new Error(`Unknown account ${id}`);
   await preferAccount(id);

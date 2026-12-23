@@ -6,12 +6,13 @@ import { models } from './registry';
 /*
  * What Bica knows about each account beyond its sign-in
  * (docs/models.md#more-than-one-account): its email and plan, and which
- * account of a plan goes first. Kept out of auth.json, since
+ * provider and account goes first. Kept out of auth.json, since
  * renewing a sign-in rewrites its entry there.
  */
 const file = jsonFile<{
   accounts: Record<string, Info>;
-  // Account ids, most preferred first; ones missing follow in sign-in order.
+  // Provider and account ids, most preferred first (plans.ts); ones missing
+  // follow, accounts in sign-in order.
   order: string[];
 }>('accounts.json', { initial: () => ({ accounts: {}, order: [] }) });
 
@@ -30,7 +31,10 @@ export function planOf(id: string) {
   return file.read().accounts[id]?.plan ?? null;
 }
 
-/** Puts the account ahead of the others of its plan. */
+/**
+ * Puts the provider or account first: ahead of the other providers, and of
+ * its plan's other accounts.
+ */
 export async function useFirst(id: string) {
   const { order } = await file.update((saved) => {
     saved.order = [id, ...saved.order.filter((o) => o !== id)];

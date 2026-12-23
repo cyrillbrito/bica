@@ -1,7 +1,14 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 
 import { useSettings } from '../settings';
-import { modelKey, pickable, shortName, useModels } from './models';
+import { sameModelKey } from '@bica/shared/models';
+import {
+  modelKey,
+  pickable,
+  shortName,
+  useAccounts,
+  useModels,
+} from './models';
 import type {
   ModelCatalog,
   ModelChoice,
@@ -9,7 +16,7 @@ import type {
 } from '@bica/shared/protocol';
 import { buttonClass } from '@bica/ui/button/Button';
 import Chevron from '@bica/ui/chevron/Chevron';
-import { CheckIcon, ThoughtIcon } from '@bica/ui/icons/icons';
+import { CheckIcon, ProviderIcon, ThoughtIcon } from '@bica/ui/icons/icons';
 import {
   NoMatches,
   OptionGroup,
@@ -24,6 +31,7 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
+import { Select } from '@bica/ui/select/Select';
 import { Switch } from '@bica/ui/switch/Switch';
 import { matches } from '@bica/ui/text/search';
 import { formatTokens } from '../ui/format';
@@ -81,6 +89,8 @@ export default function ModelPicker(props: {
   effort?: boolean;
   // Name the provider on the chip: the same model can come through several.
   provider?: boolean;
+  // Offer the plan accounts under Via too, for a session's pick.
+  account?: boolean;
 }) {
   const id = `model-picker-${++nextId}`;
   let popover: HTMLDivElement | undefined;
@@ -92,11 +102,30 @@ export default function ModelPicker(props: {
       name: 'modelOptions',
     },
   );
+  // Each model and the providers it comes from, one each, in the order
+  // Settings → Providers puts them (the catalog's).
+  const byKey = createMemo(
+    () => {
+      const map = new Map<string, Model[]>();
+      for (const m of options()) {
+        const key = sameModelKey(m.id);
+        const list = map.get(key) ?? [];
+        if (!list.some((o) => o.provider === m.provider)) list.push(m);
+        map.set(key, list);
+      }
+      return map;
+    },
+    { name: 'modelsByKey' },
+  );
+  const sourcesOf = (m: Model) => byKey().get(sameModelKey(m.id)) ?? [m];
   const [query, setQuery] = createSignal('', { name: 'modelQuery' });
   const groups = createMemo(
     () => {
       const byProvider = new Map<string, Model[]>();
-      for (const m of options().filter((m) => matches(query(), m.name, m.id))) {
+      // A model several providers offer is listed once, under the first;
+      // Via picks where it comes from.
+      const once = [...byKey().values()].map((list) => list[0]!);
+      for (const m of once.filter((m) => matches(query(), m.name, m.id))) {
         byProvider.set(m.provider, [...(byProvider.get(m.provider) ?? []), m]);
       }
       return [...byProvider].map(([id, models]) => ({
@@ -119,6 +148,51 @@ export default function ModelPicker(props: {
     { name: 'currentModel' },
   );
   const thinks = () => props.effort !== false && !!current()?.levels.length;
+  const providerName = (id: string) =>
+    catalog().providers.find((p) => p.id === id)?.name ?? id;
+  const sources = () => (current() ? sourcesOf(current()!) : []);
+  // A row's model through the provider in use when it has it too, so
+  // picking another model stays there.
+  const pick = (m: Model) =>
+    sourcesOf(m).find((o) => o.provider === props.value?.model.provider) ?? m;
+  const accounts = useAccounts();
+  // Where the model comes from: the provider, and when it has more than one
+  // signed-in account, Auto and each account by its email.
+  const via = createMemo(
+    () =>
+      sources().flatMap((m) => {
+        const signedIn = props.account
+          ? (accounts()?.accounts ?? []).filter(
+              (a) => a.status && a.provider === m.provider,
+            )
+          : [];
+        const name = providerName(m.provider);
+        const value = (account = '') => `${m.provider}|${account}`;
+        if (signedIn.length < 2) return [{ value: value(), label: name }];
+        return [
+          { value: value(), label: `${name} · Auto` },
+          ...signedIn.map((a) => ({
+            value: value(a.id),
+            label: `${name} · ${a.email ?? a.name}`,
+          })),
+        ];
+      }),
+    { name: 'modelVia' },
+  );
+  // An account signed out since it was picked reads as Auto.
+  const viaValue = () => {
+    const v = props.value!;
+    const value = `${v.model.provider}|${v.account ?? ''}`;
+    return via().some((i) => i.value === value)
+      ? value
+      : `${v.model.provider}|`;
+  };
+  // The chip names the provider when it isn't the first one offering the
+  // model, unless `provider` names it anyway.
+  const elsewhere = () =>
+    !props.provider &&
+    sources().length > 1 &&
+    sources()[0]!.provider !== props.value?.model.provider;
   const [pointed, setPointed] = createSignal<string | null>(null, {
     name: 'modelPointed',
   });
@@ -168,6 +242,11 @@ export default function ModelPicker(props: {
               : props.value.model.modelId
             : props.empty}
         </span>
+        <Show when={elsewhere()}>
+          <span class="shrink-0 text-muted">
+            · {providerName(props.value!.model.provider)}
+          </span>
+        </Show>
         <Show when={thinks()}>
           <span class="shrink-0 text-muted/70 @max-sm/composer:hidden">
             {EFFORT[props.value!.thinkingLevel][0]}
@@ -214,8 +293,9 @@ export default function ModelPicker(props: {
                 </Show>
                 <For each={g().models} keyed={(m) => m.id}>
                   {(m) => {
-                    const on = () => !!props.value && current() === m();
-                    const key = () => modelKey(m().provider, m().id);
+                    const on = () => sources().includes(m());
+                    const to = () => pick(m());
+                    const key = () => modelKey(to().provider, to().id);
                     return (
                       <button
                         type="button"
@@ -229,13 +309,17 @@ export default function ModelPicker(props: {
                           if (on()) return;
                           props.onChange({
                             model: {
-                              provider: m().provider,
-                              modelId: m().id,
+                              provider: to().provider,
+                              modelId: to().id,
                             },
                             thinkingLevel: levelFor(
-                              m(),
+                              to(),
                               props.value?.thinkingLevel ?? 'medium',
                             ),
+                            ...(props.value?.account &&
+                              to().provider === props.value.model.provider && {
+                                account: props.value.account,
+                              }),
                           });
                         }}
                       >
@@ -274,7 +358,7 @@ export default function ModelPicker(props: {
                   aria-label="Thinking"
                   onCheckedChange={(next) =>
                     props.onChange({
-                      model: props.value!.model,
+                      ...props.value!,
                       thinkingLevel: next
                         ? levelFor(current()!, lastEffort)
                         : 'off',
@@ -304,7 +388,7 @@ export default function ModelPicker(props: {
                       if (!level) return;
                       lastEffort = level;
                       props.onChange({
-                        model: props.value!.model,
+                        ...props.value!,
                         thinkingLevel: level,
                       });
                     }}
@@ -322,6 +406,35 @@ export default function ModelPicker(props: {
                   </SegmentedControl>
                 </div>
               </div>
+            </div>
+          </div>
+        </Show>
+        <Show when={props.value && via().length > 1}>
+          <div class="border-t border-line p-1">
+            <div class="flex items-center gap-2.5 py-1 pr-1 pl-2">
+              <span class="grid w-5 place-items-center text-muted">
+                <ProviderIcon />
+              </span>
+              <span class="shrink-0" title="Where the model runs">
+                Via
+              </span>
+              <Select
+                class="ml-auto min-w-0 max-w-60"
+                size="sm"
+                aria-label="Via"
+                items={via()}
+                value={viaValue()}
+                onValueChange={(value) => {
+                  const [provider, account] = value.split('|');
+                  const to = sources().find((m) => m.provider === provider);
+                  if (!to) return;
+                  props.onChange({
+                    model: { provider: to.provider, modelId: to.id },
+                    thinkingLevel: levelFor(to, props.value!.thinkingLevel),
+                    ...(account && { account }),
+                  });
+                }}
+              />
             </div>
           </div>
         </Show>

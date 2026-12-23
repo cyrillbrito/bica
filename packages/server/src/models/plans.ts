@@ -43,10 +43,22 @@ export function extraAccount(base: Provider, n: string): Provider {
   };
 }
 
-// Account ids in the order you prefer them (account-info.ts).
+// Provider and account ids in the order you prefer them, set by Use first
+// (account-info.ts). Read at two levels: providers by their best-placed id,
+// then each plan's accounts.
 let preferred: string[] = [];
 export function setPreferred(ids: string[]) {
   return void (preferred = ids);
+}
+
+/**
+ * Where a provider stands among the others: the place of its first id in
+ * the order; one never put first comes after them all. A model several providers
+ * offer comes from the first; requests never move across providers.
+ */
+export function providerRank(provider: string) {
+  const at = preferred.findIndex((id) => baseOf(id) === provider);
+  return at < 0 ? preferred.length : at;
 }
 
 /**
@@ -138,11 +150,30 @@ function tier(id: string, now: number) {
   return 0;
 }
 
-/** The accounts to try for a model, best first; unknown limits count as room. */
-export function pickOrder(models: MutableModels, provider: string) {
+// The account each session pinned, by the provider session id Pi Durable
+// sends with its requests; kept fresh by the AccountPin hook.
+const pins = new Map<string, string>();
+
+export function pinAccount(sessionId: string, account: string | undefined) {
+  if (account) pins.set(sessionId, account);
+  else pins.delete(sessionId);
+}
+
+/**
+ * The accounts to try for a model, best first; unknown limits count as room.
+ * A pinned account goes first among those with as much room.
+ */
+export function pickOrder(
+  models: MutableModels,
+  provider: string,
+  pin?: string,
+) {
   const now = Date.now();
   return accountsOf(models, provider)
-    .map((id, i) => ({ id, rank: tier(id, now) * 1000 + i }))
+    .map((id, i) => ({
+      id,
+      rank: tier(id, now) * 1000 + (id === pin ? -1 : i),
+    }))
     .sort((a, b) => a.rank - b.rank)
     .map((a) => a.id);
 }
@@ -202,7 +233,8 @@ export function routeAccounts(models: MutableModels) {
   };
 
   models.streamSimple = (model, context, options) => {
-    const picked = pickOrder(models, model.provider);
+    const pin = options?.sessionId ? pins.get(options.sessionId) : undefined;
+    const picked = pickOrder(models, model.provider, pin);
     const order = picked.length ? picked : [model.provider];
     const out = createAssistantMessageEventStream();
     void (async () => {

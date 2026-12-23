@@ -15,6 +15,7 @@ import { ToolSummary } from '../tools/summary';
 import { createWebTools } from '../tools/web';
 import { exaKey } from '../models/exa';
 import { connectedAppsLine } from '../connectors/apps';
+import { AccountPin } from '../models/account-pin';
 import { Connectors } from '../connectors/tools';
 import { install, installExtension } from '../harness';
 import { copiesFrom } from '../sessions/prompts';
@@ -108,6 +109,7 @@ const BY_NAME: Record<string, Extension> = {
   codemode: codemodeWith({}),
   'bica-replies': BicaContext,
   'bica-tool-summary': ToolSummary,
+  'bica-account': AccountPin,
   // Shrinks images any tool returns, such as code mode's image(), as read does.
   'fit-images': createFitImagesExtension(bunImages),
 };

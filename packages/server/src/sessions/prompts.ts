@@ -23,8 +23,15 @@ import {
   type Sent,
 } from '@bica/shared/transcript';
 import { context, getHarness } from '../harness';
-import { defaultChoice, getCatalog } from '../models/models';
-import { checkChoice, models, reachable } from '../models/registry';
+import { defaultChoice, getCatalog, inProviderOrder } from '../models/models';
+import {
+  checkChoice,
+  models,
+  pinnedAccount,
+  reachable,
+} from '../models/registry';
+import { sameModelKey } from '@bica/shared/models';
+import { AccountPin } from '../models/account-pin';
 import { track } from '../telemetry/telemetry';
 import { unarchive } from './meta';
 import { named, readSession } from './read';
@@ -216,16 +223,17 @@ async function keepModel(id: ConversationId) {
   const ref = agent?.model;
   if (ref && (await reachable(ref))) return;
   const twin =
-    ref && (await models.getAvailable()).find((m) => m.id === ref.modelId);
+    ref &&
+    inProviderOrder(await models.getAvailable()).find(
+      (m) => sameModelKey(m.id) === sameModelKey(ref.modelId),
+    );
   const choice = twin
     ? {
         model: { provider: twin.provider, modelId: twin.id },
         thinkingLevel: agent?.thinkingLevel ?? 'medium',
       }
     : await defaultChoice();
-  await (
-    await getConversation(String(id))
-  ).configure(await checkChoice(choice), context);
+  await configure(String(id), choice);
 }
 
 type Queued = Exclude<InboxItem, { mode: 'write' }>;
@@ -320,11 +328,29 @@ export async function retry(id: string) {
   await conversation.submit({ type: 'continue' }, context);
 }
 
-/** Switches the model or effort; the next request uses it. */
+/** Switches the model, effort, or account; the next request uses it. */
 export async function configure(id: string, choice: ModelChoice) {
-  await (
-    await getConversation(id)
-  ).configure(await checkChoice(choice), context);
+  const conversation = await getConversation(id);
+  const account = pinnedAccount(choice);
+  // A bot's session stores its extension list, so one from before the pin
+  // existed gets the extension that applies it.
+  const missing =
+    account &&
+    !(await conversation.agent(context)).extensions.some(
+      (e) => e.name === AccountPin.name,
+    );
+  await conversation.configure(
+    {
+      ...(await checkChoice(choice)),
+      ...(missing && { extensions: { add: [AccountPin] } }),
+    },
+    context,
+  );
+  if ((await sessionMeta(conversation.id))?.account === account) return;
+  await editSession(conversation.id, (meta) => {
+    if (account) meta.account = account;
+    else delete meta.account;
+  });
 }
 
 /** Summarizes older context now; the summary lands at the next boundary. */

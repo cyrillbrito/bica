@@ -51,6 +51,9 @@ export type SessionMeta = {
   // The schedule that started it (docs/schedules.md): a reply of "Nothing
   // new" archives it without a note.
   schedule?: string;
+  // The plan account its requests try first, such as anthropic:2, picked
+  // under Via in the model picker (docs/models.md). Unset: Auto.
+  account?: string;
   // Archived while it ran (session_archive), by itself or another session,
   // which waits for its run to end; `worktree`: remove its worktree too.
   archiveAfterRun?: { worktree: boolean };

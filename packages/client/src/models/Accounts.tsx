@@ -75,9 +75,10 @@ export default function Accounts() {
   const choose = (c: Choice) =>
     flow.start(c.account.id, c.type, !!c.account.status);
 
-  const Row = (a: Account) => (
+  const Row = (a: Account, i: () => number) => (
     <AccountRow
       account={a}
+      first={i() === 0}
       signIn={data().signIn}
       attempt={attempt}
       onStart={(type) => flow.start(a.id, type)}
@@ -86,7 +87,7 @@ export default function Accounts() {
   );
 
   return (
-    <SettingsCard footer="With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
+    <SettingsCard footer="A model more than one provider offers comes from the first one here, unless a session picks another under Via. With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
       <Show
         when={!empty()}
         fallback={
@@ -163,6 +164,9 @@ export function WebAccess() {
 
 function AccountRow(props: {
   account: Account;
+  // First of the Providers list, where Use first would change nothing;
+  // unset where there is no order, as for tools.
+  first?: boolean;
   signIn: SignIn | null | undefined;
   attempt: (action: Promise<unknown>) => void;
   onStart: (type: Method) => void;
@@ -219,7 +223,7 @@ function AccountRow(props: {
                   Sign in again
                 </Button>
               </Show>
-              <Show when={(a().place ?? 0) > 0}>
+              <Show when={props.first === false}>
                 <Button
                   size="xs"
                   variant="secondary"

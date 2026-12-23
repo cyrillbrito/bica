@@ -264,7 +264,8 @@ export default function Session(props: RouteProps<'/s/:id'>) {
     <Ready>
       {(v) => (
         <ModelPicker
-          value={sessionChoice(v())}
+          account
+          value={sessionChoice(v(), summary()?.account)}
           onChange={(choice) => void configureSession(props.params.id!, choice)}
         />
       )}

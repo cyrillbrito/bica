@@ -72,12 +72,22 @@ export function pickable(
   );
 }
 
-/** The model and effort a session runs with, from its `pi.agent` document. */
-export function sessionChoice(view: ProjectedView): ModelChoice | undefined {
+/**
+ * The model and effort a session runs with, from its `pi.agent` document,
+ * and the account it pinned, from its summary.
+ */
+export function sessionChoice(
+  view: ProjectedView,
+  account?: string | null,
+): ModelChoice | undefined {
   const agent = view.docs['pi.agent'];
   if (!agent?.model) return undefined;
-  // Pi Durable's default when a session never set one.
-  return { model: agent.model, thinkingLevel: agent.thinkingLevel ?? 'off' };
+  return {
+    model: agent.model,
+    // Pi Durable's default when a session never set one.
+    thinkingLevel: agent.thinkingLevel ?? 'off',
+    ...(account && { account }),
+  };
 }
 
 export function useAccounts() {

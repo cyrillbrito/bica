@@ -18,7 +18,9 @@ export function allAgents() {
 /**
  * An agent's extensions by name, in a fixed order: the prompt, the agent's
  * tools, then the folder's files and the reply rules. Image fitting comes
- * last, since hooks before it see tools' images unfitted.
+ * last, since hooks before it see tools' images unfitted. Sessions that
+ * stored their list keep it, so a bot's session from before an extension
+ * was added goes without it.
  * agents/extensions.ts holds the extensions behind the names.
  */
 export function extensionNames(a: Agent) {
@@ -27,6 +29,7 @@ export function extensionNames(a: Agent) {
     ...a.extensions,
     'bica-replies',
     'bica-tool-summary',
+    'bica-account',
     'fit-images',
   ];
 }
