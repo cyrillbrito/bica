@@ -59,8 +59,8 @@ export default function Shell(props: { children: JSX.Element }) {
     const page = pageOf(location);
     return page.kind === 'other' && page.name === 'setup';
   };
-  // From xl the side column holds the gap to the page, so its resize line
-  // sits on the card's edge, as the sidebar's does.
+  // From xl the side column starts at the card's edge, where its resize line
+  // sits, as the sidebar's does. Its content's own padding is the gap.
   const sideColumn = () => !noPanels() && inWorkspace() && !sidePanelHidden();
   return (
     <div class="flex h-dvh overflow-hidden bg-bg md:bg-ground">
@@ -128,10 +128,7 @@ export default function Shell(props: { children: JSX.Element }) {
               max={sidePanelMax()}
               onResize={setSidePanelW}
             />
-            <div
-              class="flex shrink-0 pl-2"
-              style={{ width: `${sidePanelW()}px` }}
-            >
+            <div class="flex shrink-0" style={{ width: `${sidePanelW()}px` }}>
               <Errored
                 fallback={(error) => <Failed error={reportError(error())} />}
               >
