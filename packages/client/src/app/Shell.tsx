@@ -82,7 +82,8 @@ export default function Shell(props: { children: JSX.Element }) {
           max={sidebarMax()}
           onResize={setSidebarW}
         />
-        <div class="flex shrink-0" style={{ width: `${sidebarW()}px` }}>
+        {/* Isolated, so its sticky rows can't cover the resize handle. */}
+        <div class="isolate flex shrink-0" style={{ width: `${sidebarW()}px` }}>
           <Errored
             fallback={(error) => <Failed error={reportError(error())} />}
           >
@@ -128,7 +129,11 @@ export default function Shell(props: { children: JSX.Element }) {
               max={sidePanelMax()}
               onResize={setSidePanelW}
             />
-            <div class="flex shrink-0" style={{ width: `${sidePanelW()}px` }}>
+            {/* Isolated, as the sidebar's content is. */}
+            <div
+              class="isolate flex shrink-0"
+              style={{ width: `${sidePanelW()}px` }}
+            >
               <Errored
                 fallback={(error) => <Failed error={reportError(error())} />}
               >
