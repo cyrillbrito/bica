@@ -69,16 +69,17 @@ export default function Accounts() {
     { name: 'listedAccounts' },
   );
   const empty = () => !listed().length;
+  const connected = () => listed().filter((a) => a.status);
 
   const flow = useSignInFlow(data, attempt);
   // A plan already signed in takes another account.
   const choose = (c: Choice) =>
     flow.start(c.account.id, c.type, !!c.account.status);
 
-  const Row = (a: Account, i: () => number) => (
+  const Row = (a: Account) => (
     <AccountRow
       account={a}
-      first={i() === 0}
+      first={a === connected()[0]}
       signIn={data().signIn}
       attempt={attempt}
       onStart={(type) => flow.start(a.id, type)}
@@ -87,7 +88,7 @@ export default function Accounts() {
   );
 
   return (
-    <SettingsCard footer="A model more than one provider offers comes from the first one here, unless a session picks another under Via. With more than one account on a plan, the first is used until it passes 98% of a limit, then the next. Saved on the server, readable only by you.">
+    <SettingsCard footer="Models come from the first provider here that has them, unless a session picks another under Via. A plan's accounts take turns in this order, each until it passes 98% of a limit. Saved on the server, readable only by you.">
       <Show
         when={!empty()}
         fallback={
@@ -181,15 +182,6 @@ function AccountRow(props: {
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="flex min-w-0 items-center gap-2">
             <span class="truncate font-medium">{a().name}</span>
-            <Show when={a().place === 0}>
-              <Badge
-                variant="caption"
-                color="neutral"
-                title="Requests try this account first"
-              >
-                First
-              </Badge>
-            </Show>
             <Show when={a().expired}>
               <Badge variant="caption" color="rose">
                 Expired

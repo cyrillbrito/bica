@@ -52,7 +52,8 @@ export type SessionMeta = {
   // new" archives it without a note.
   schedule?: string;
   // The plan account its requests try first, such as anthropic:2, picked
-  // under Via in the model picker (docs/models.md). Unset: Auto.
+  // under Via in the model picker (docs/models.md). Unset: Auto. An account
+  // removed and added again may get the same id, and with it its pins.
   account?: string;
   // Archived while it ran (session_archive), by itself or another session,
   // which waits for its run to end; `worktree`: remove its worktree too.

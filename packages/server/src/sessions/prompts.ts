@@ -43,6 +43,7 @@ import {
   getConversation,
   newestEntry,
   sessionMeta,
+  sessions,
 } from './store';
 
 const steerWatchers = new Map<string, Set<() => void>>();
@@ -351,6 +352,8 @@ export async function configure(id: string, choice: ModelChoice) {
     if (account) meta.account = account;
     else delete meta.account;
   });
+  // The list goes out before the reply, so Via never shows Auto in between.
+  await sessions.refresh();
 }
 
 /** Summarizes older context now; the summary lands at the next boundary. */

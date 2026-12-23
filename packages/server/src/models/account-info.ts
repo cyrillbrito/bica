@@ -5,7 +5,7 @@ import { models } from './registry';
 
 /*
  * What Bica knows about each account beyond its sign-in
- * (docs/models.md#more-than-one-account): its email and plan, and which
+ * (docs/models.md#the-order): its email and plan, and which
  * provider and account goes first. Kept out of auth.json, since
  * renewing a sign-in rewrites its entry there.
  */

@@ -9,7 +9,7 @@ import {
 
 import type { PlanWindow } from '@bica/shared/protocol';
 import { isExpiredSignIn } from '@bica/shared/model-errors';
-import { limitWindows } from './known-providers';
+import { GUIDES, limitWindows } from './known-providers';
 
 /*
  * More than one account on a plan provider (docs/models.md#more-than-one-account).
@@ -51,14 +51,21 @@ export function setPreferred(ids: string[]) {
   return void (preferred = ids);
 }
 
+// Providers never put first, which follow the rest: those with a guide,
+// then every other in pi-ai's order.
+const FEATURED = Object.keys(GUIDES);
+
 /**
- * Where a provider stands among the others: the place of its first id in
- * the order; one never put first comes after them all. A model several providers
- * offer comes from the first; requests never move across providers.
+ * Where a provider stands among the others, by the place of its first id in
+ * the order. Settings, the picker, and a session that loses its provider all
+ * read it, so they agree. A model several providers offer comes from the
+ * first; requests never move across providers.
  */
 export function providerRank(provider: string) {
   const at = preferred.findIndex((id) => baseOf(id) === provider);
-  return at < 0 ? preferred.length : at;
+  if (at >= 0) return at;
+  const featured = FEATURED.indexOf(provider);
+  return preferred.length + (featured < 0 ? FEATURED.length : featured);
 }
 
 /**
@@ -151,7 +158,8 @@ function tier(id: string, now: number) {
 }
 
 // The account each session pinned, by the provider session id Pi Durable
-// sends with its requests; kept fresh by the AccountPin hook.
+// sends with its requests; kept fresh by the AccountPin hook. It only grows,
+// by one short entry per session that pinned an account.
 const pins = new Map<string, string>();
 
 export function pinAccount(sessionId: string, account: string | undefined) {

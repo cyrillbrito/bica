@@ -17,7 +17,6 @@ export function exaAccount(status: Account['status']): Account {
     name: 'Exa',
     email: null,
     plan: null,
-    place: null,
     about: "The agents' web search and page fetch. The free plan is enough.",
     link: { label: 'API keys', url: 'https://dashboard.exa.ai/api-keys' },
     status,

@@ -123,7 +123,7 @@ export interface ModelChoice {
   model: ModelRef;
   thinkingLevel: ThinkingLevel;
   // A session's plan account to try first, such as anthropic:2, while it has
-  // room (docs/models.md#more-than-one-account). Absent: Auto, the first
+  // room (docs/models.md#the-picker). Absent: Auto, the first
   // account with room.
   account?: string;
 }
@@ -239,8 +239,6 @@ export interface Account {
   // Who signed in, and their plan (Max, Plus), read once per sign-in.
   email: string | null;
   plan: string | null;
-  // Its turn among the plan's signed-in accounts, 0 first; null: the only one.
-  place: number | null;
   // What it's for and where a key comes from; null: no guide written.
   about: string | null;
   link: { label: string; url: string } | null;

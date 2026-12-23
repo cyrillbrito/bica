@@ -43,12 +43,6 @@ async function status(id: string): Promise<Account['status']> {
 }
 
 async function accounts(): Promise<Account[]> {
-  const signedIn = new Set((await credentials.list()).map((c) => c.providerId));
-  // Where an account stands among the signed-in ones of its plan.
-  const placeOf = (id: string) => {
-    const all = accountsOf(models, baseOf(id)).filter((a) => signedIn.has(a));
-    return all.length > 1 ? all.indexOf(id) : null;
-  };
   const list = await Promise.all(
     models.getProviders().map(async (p): Promise<Account | undefined> => {
       const guide = GUIDES[baseOf(p.id)];
@@ -69,7 +63,6 @@ async function accounts(): Promise<Account[]> {
         name: nameOf(p.id),
         email: emailOf(p.id),
         plan: planOf(p.id),
-        place: current ? placeOf(p.id) : null,
         about: guide?.about ?? null,
         link: guide?.link ?? null,
         status: current,
@@ -87,24 +80,15 @@ async function accounts(): Promise<Account[]> {
       };
     }),
   );
-  const featured = Object.keys(GUIDES);
-  // In the order models come from them: the providers put first, then the
-  // rest as featured. A plan's accounts stay together, in the order they're
-  // used, and tools go last.
-  const rank = (a: Account) => {
-    const base = baseOf(a.id);
-    return [
-      a.tool ? 1 : 0,
-      providerRank(base),
-      featured.includes(base) ? featured.indexOf(base) : featured.length,
-      accountsOf(models, base).indexOf(a.id),
-    ];
-  };
+  // In the order models come from them (plans.ts), a plan's accounts
+  // together in the order they're used; tools last.
+  const rank = (a: Account) =>
+    providerRank(a.provider) * 100 +
+    accountsOf(models, a.provider).indexOf(a.id);
   const exa = exaAccount(await status(EXA));
-  return [...list.filter((a) => !!a), exa].sort((a, b) => {
-    const [x, y] = [rank(a), rank(b)];
-    return x.reduce((d, v, i) => d || v - y[i]!, 0);
-  });
+  return [...list.filter((a) => !!a), exa].sort(
+    (a, b) => Number(a.tool) - Number(b.tool) || rank(a) - rank(b),
+  );
 }
 
 type Run = {

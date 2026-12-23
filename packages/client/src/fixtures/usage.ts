@@ -215,7 +215,6 @@ export function fixtureAccounts(worst: boolean): Accounts {
         name: 'Anthropic',
         email: 'ana.silva@example.com',
         plan: 'Max',
-        place: 0,
         about: 'Claude models, with a Pro or Max plan or an API key.',
         link: { label: 'Get a key', url: 'https://console.anthropic.com' },
         status: { type: 'oauth', hint: null },
@@ -233,7 +232,6 @@ export function fixtureAccounts(worst: boolean): Accounts {
           ? 'ana.margarida.silva.contractor@northwind-industries-consulting.example'
           : 'ana@northwind.example',
         plan: 'Enterprise',
-        place: 1,
         about: 'Claude models, with a Pro or Max plan or an API key.',
         link: null,
         status: { type: 'oauth', hint: null },
@@ -249,7 +247,6 @@ export function fixtureAccounts(worst: boolean): Accounts {
         name: 'ChatGPT',
         email: 'ana.silva@example.com',
         plan: 'Plus',
-        place: null,
         about: 'Codex models with a ChatGPT plan.',
         link: null,
         status: { type: 'oauth', hint: null },
@@ -265,7 +262,6 @@ export function fixtureAccounts(worst: boolean): Accounts {
         name: 'OpenRouter',
         email: null,
         plan: null,
-        place: null,
         about: 'Hundreds of models behind one key.',
         link: { label: 'Get a key', url: 'https://openrouter.ai/keys' },
         status: { type: 'api_key', hint: 'f3a9' },
@@ -281,7 +277,6 @@ export function fixtureAccounts(worst: boolean): Accounts {
         name: 'OpenAI',
         email: null,
         plan: null,
-        place: null,
         about: 'GPT models billed per token.',
         link: {
           label: 'Get a key',
@@ -300,7 +295,6 @@ export function fixtureAccounts(worst: boolean): Accounts {
         name: 'Exa',
         email: null,
         plan: null,
-        place: null,
         about: worst
           ? 'Web search and fetch for the agent. Without it, the agent searches with a slower fallback that reads only the first page of results and often misses recent pages, which is why a key is worth setting up even on a free plan.'
           : 'Web search and fetch for the agent.',
