@@ -110,6 +110,8 @@ Use semantic HTML first, and ARIA only to fill gaps. Everything works from the k
 
 Look at every change in a real browser with [`agent-browser`](https://github.com/vercel-labs/agent-browser), in light and dark, and at phone size (`set viewport 390 844`). Check `errors` and `console` for Solid warnings too. For a change to a shared component, check the pages that use it.
 
+To review a whole screen, use the [`unslop-ui`](https://github.com/una/unslop-ui) skill. Where it disagrees with this page, such as on Inter and Lucide, the home greeting, confirmations, or loading placeholders, this page wins.
+
 ### Test data
 
 In development, open any page with `?data=demo` or `?data=worst` to swap real data for test data. Worst holds long names, missing fields, huge counts, and non-Latin text, so check screens against it. `empty`, `one`, and `huge` cover the other extremes. A switch in the corner changes or ends it, and it lasts for the tab.

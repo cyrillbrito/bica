@@ -113,6 +113,13 @@
       "sourceType": "github",
       "skillPath": "pstack/skills/unslop/SKILL.md",
       "computedHash": "204151f4d5cb9adf24f81e4b4f4142b91077d332e71c78511ce7a6a6083660da"
+    },
+    "unslop-ui": {
+      "source": "una/unslop-ui",
+      "commit": "c8b18b584a1af490132067fb710a87f09b183c40",
+      "sourceType": "github",
+      "skillPath": "skills/unslop-ui/SKILL.md",
+      "computedHash": "1d01d70ce6f0c1bad977819271a97f7735768d8b6a8ddaf37fdee4e0dfdfab1f"
     }
   }
 }
