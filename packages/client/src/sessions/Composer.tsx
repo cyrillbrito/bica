@@ -582,7 +582,8 @@ export default function Composer(props: {
             hidden={!touch || !voiceReady()}
             class={micTaken() && !dictating() ? 'opacity-40' : undefined}
             aria-disabled={micTaken() && !dictating() ? 'true' : undefined}
-            variant={dictation.phase() === 'recording' ? 'primary' : undefined}
+            // Quiet beside the send button until it records.
+            variant={dictation.phase() === 'recording' ? 'primary' : 'ghost'}
             title={
               dictation.phase() === 'recording'
                 ? 'Done, write it out'

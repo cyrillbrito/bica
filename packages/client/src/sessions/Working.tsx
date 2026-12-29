@@ -44,7 +44,7 @@ export default function Working(props: {
   return (
     <div
       role="status"
-      class="appear flex h-7 min-w-0 items-center gap-2 px-1.5 text-meta text-muted touch:h-11"
+      class="appear flex h-7 min-w-0 items-center gap-2 text-meta text-muted touch:h-11"
     >
       <Show
         when={props.retry}

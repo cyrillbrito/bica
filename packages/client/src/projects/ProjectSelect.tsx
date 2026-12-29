@@ -13,7 +13,7 @@ import {
   CheckIcon,
   FolderIcon,
   PlusIcon,
-  SparkleIcon,
+  SessionIcon,
 } from '@bica/ui/icons/icons';
 import { NoMatches, optionClass } from '@bica/ui/option/Option';
 import { createActiveOption } from '@bica/ui/option/listKeys';
@@ -85,7 +85,7 @@ export default function ProjectSelect(props: {
                 key: CHATS_ID,
                 target: { projectId: CHATS_ID },
                 label: 'New chat, no project',
-                icon: SparkleIcon,
+                icon: SessionIcon,
               },
             ]
           : []),

@@ -95,8 +95,8 @@ export default function ScheduleDialog(props: {
     mode() === 'once' ? { at: new Date(at()).getTime() } : { cron: cronOf() };
   const words = () => {
     const t = time();
-    if ('cron' in t) return t.cron ? cronWords(t.cron) : '';
-    return Number.isNaN(t.at) ? '' : momentWords(t.at);
+    if ('cron' in t) return t.cron ? cronWords(t.cron, navigator.language) : '';
+    return Number.isNaN(t.at) ? '' : momentWords(t.at, navigator.language);
   };
 
   const picker: SchedulePicker = {
@@ -136,8 +136,8 @@ export default function ScheduleDialog(props: {
           title: 'Scheduled',
           description: made.next
             ? 'cron' in made.time
-              ? `${cronWords(made.time.cron)}, next ${momentWords(made.next)}`
-              : momentWords(made.next)
+              ? `${cronWords(made.time.cron, navigator.language)}, next ${momentWords(made.next, navigator.language)}`
+              : momentWords(made.next, navigator.language)
             : undefined,
         },
         {

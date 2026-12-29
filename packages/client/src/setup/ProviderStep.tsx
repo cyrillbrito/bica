@@ -1,7 +1,12 @@
 import { For, Show, createEffect, createMemo, createSignal } from 'solid-js';
 
 import type { Account } from '@bica/shared/protocol';
-import { ProviderLogo, SignInPanel, useAttempt } from '../models/Accounts';
+import {
+  ProviderLogo,
+  SignInPanel,
+  accountLine,
+  useAttempt,
+} from '../models/Accounts';
 import { answer, cancelSignIn, useAccounts } from '../models/models';
 import { useSignInFlow } from '../models/sign-in-flow';
 import Alert from '../ui/Alert';
@@ -78,12 +83,20 @@ export default function ProviderStep() {
         fallback={
           <div class="flex flex-col gap-2">
             <For each={connected()}>
-              {(a) => <Done>{a.name} is connected</Done>}
+              {(a) => (
+                <Done>
+                  {a.name}
+                  <span class="ml-2 text-meta font-normal text-muted">
+                    {accountLine(a)}
+                  </span>
+                </Done>
+              )}
             </For>
             <div>
               <Button
                 variant="ghost"
                 size="small"
+                class="-ml-2.5"
                 onClick={() => setAdding(true)}
               >
                 Connect another
@@ -132,6 +145,7 @@ export default function ProviderStep() {
                     <Button
                       variant="ghost"
                       size="small"
+                      class="-ml-2.5"
                       onClick={() => setOthers(true)}
                     >
                       Use another provider…

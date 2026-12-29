@@ -217,7 +217,12 @@ export default function ModelPicker(props: {
         // Shrinks, so a long model name truncates instead of pushing the
         // composer's send button out of view.
         class={[
-          buttonClass({ plain: true, size: 'compact', variant: 'ghost' }),
+          buttonClass({
+            plain: true,
+            size: 'compact',
+            // In Settings it's a field among others, so it's framed like them.
+            variant: props.provider ? 'secondary' : 'ghost',
+          }),
           'min-w-0 shrink!',
         ]}
         style={{ 'anchor-name': `--${id}` }}
@@ -252,13 +257,15 @@ export default function ModelPicker(props: {
             {EFFORT[props.value!.thinkingLevel][0]}
           </span>
         </Show>
-        <Chevron class="-rotate-90 text-muted/70" />
+        <Chevron
+          class={[props.provider ? 'rotate-90' : '-rotate-90', 'text-muted/70']}
+        />
       </button>
       <MenuPopover
         ref={(el) => (popover = el)}
         id={id}
         label="Model and effort"
-        place="top-start"
+        place={props.provider ? 'bottom-end' : 'top-start'}
         onToggle={(open) => !open && setPointed(null)}
         tray={
           <Show when={shown()}>

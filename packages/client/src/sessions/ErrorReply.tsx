@@ -1,5 +1,5 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
-import { errorText, readError } from '../ui/errors';
+import { errorText, readError, statusTitle } from '../ui/errors';
 import { toast } from '@bica/ui/toast/Toast';
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 import { CodeBlock } from '@bica/ui/code-block/CodeBlock';
@@ -64,7 +64,7 @@ export default function ErrorReply(props: {
               : error().offline
                 ? 'Connection lost'
                 : error().status
-                  ? `Error ${error().status}`
+                  ? statusTitle(error().status!)
                   : 'Error'}
           </div>
           <p class="mt-0.5 text-ui text-pretty whitespace-pre-wrap wrap-anywhere text-fg">

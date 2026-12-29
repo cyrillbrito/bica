@@ -50,7 +50,7 @@ export default function ParentStrip(props: {
               props.parent?.title ? `Open ${props.parent.title}` : undefined
             }
           >
-            {props.parent?.title || 'Untitled session'}
+            {props.parent?.title || 'Untitled'}
           </a>
         }
       >

@@ -44,7 +44,7 @@ export default function McpServers() {
     const query = new URLSearchParams(location.search);
     if (!query.has('state')) return;
     request('mcp.finishSignIn', { url: window.location.href }).then(
-      () => toast.success('Signed in'),
+      undefined,
       toast.error,
     );
     navigate(location.pathname, { replace: true });
@@ -113,7 +113,7 @@ function Row(props: { server: McpServerInfo; onEdit: () => void }) {
   const remove = async () => {
     const yes = await confirmAction({
       title: 'Remove server?',
-      message: `${name()}’s configuration and sign-in are deleted.`,
+      message: `${name()}'s configuration and sign-in are deleted.`,
       action: 'Remove',
     });
     if (yes) await request('mcp.remove', { name: name() }).catch(toast.error);
@@ -125,10 +125,9 @@ function Row(props: { server: McpServerInfo; onEdit: () => void }) {
         <span class="flex min-w-0 flex-1 flex-col">
           <span class="truncate font-medium">{name()}</span>
           <span class="text-meta text-muted">
-            {STATUS[props.server.status]}
-            <Show when={props.server.status === 'connected'}>
-              {` · ${props.server.tools} ${props.server.tools === 1 ? 'tool' : 'tools'}`}
-            </Show>
+            {props.server.status === 'connected'
+              ? `${props.server.tools} ${props.server.tools === 1 ? 'tool' : 'tools'}`
+              : STATUS[props.server.status]}
           </span>
         </span>
         <Switch

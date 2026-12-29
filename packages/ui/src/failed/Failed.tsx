@@ -8,7 +8,7 @@ export default function Failed(props: { error: unknown }) {
     <Empty
       danger
       icon={<AlertIcon />}
-      title="Something went wrong"
+      title="Couldn't show this"
       action={
         <Button
           size="compact"

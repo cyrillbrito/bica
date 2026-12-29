@@ -71,7 +71,6 @@ export function createSidebarMenus(options: { rename: (id: string) => void }) {
       return;
     try {
       await forget(id);
-      toast.success(`Removed ${name}`);
       const page = pageOf(location);
       if (page.kind === 'p' && page.projectId === id) navigate(paths());
     } catch (e) {

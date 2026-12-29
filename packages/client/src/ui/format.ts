@@ -6,6 +6,12 @@ export function formatTokens(n: number) {
   return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
 }
 
+/** $0.42, $1,284.50 */
 export function formatCost(dollars: number) {
-  return dollars < 0.01 && dollars > 0 ? '<$0.01' : `$${dollars.toFixed(2)}`;
+  if (dollars < 0.01 && dollars > 0) return '<$0.01';
+  const amount = dollars.toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `$${amount}`;
 }

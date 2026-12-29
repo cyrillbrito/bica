@@ -52,8 +52,8 @@ export default function ScheduleList() {
       <List
         footer={
           <>
-            Times are the dev machine’s. A schedule due while it sleeps or Bica
-            is off fires once it’s back.
+            Times are the dev machine's. A schedule due while it sleeps or Bica
+            is off fires once it's back.
           </>
         }
       >
@@ -73,7 +73,7 @@ function Row(props: { s: Schedule }) {
   const remove = async () => {
     const yes = await confirmAction({
       title: 'Delete schedule?',
-      message: `“${props.s.prompt.slice(0, 120)}${props.s.prompt.length > 120 ? '…' : ''}” won’t run again.`,
+      message: `“${props.s.prompt.slice(0, 120)}${props.s.prompt.length > 120 ? '…' : ''}” won't run again.`,
       action: 'Delete',
     });
     if (!yes) return;
@@ -91,11 +91,13 @@ function Row(props: { s: Schedule }) {
         <span class="line-clamp-2 text-ui font-medium [overflow-wrap:anywhere]">
           {props.s.prompt}
         </span>
-        <span class="text-meta text-muted [overflow-wrap:anywhere]">
-          {repeat() ? timeWords(props.s.time) : momentWords(props.s.next ?? 0)}
+        <span class="text-meta text-muted [overflow-wrap:anywhere] first-letter:uppercase">
+          {repeat()
+            ? timeWords(props.s.time, navigator.language)
+            : momentWords(props.s.next ?? 0, navigator.language)}
           <Show when={props.s.next}>
             {(next) => (
-              <span title={momentWords(next())}>
+              <span title={momentWords(next(), navigator.language)}>
                 {' · '}
                 {timeUntil(next()) === 'now'
                   ? 'due now'
@@ -152,7 +154,7 @@ function Where(props: { s: Schedule }) {
             fallback={
               <>
                 New session{start().worktree ? ' in a new worktree' : ''} in{' '}
-                {project() ?? 'a project that’s gone'}
+                {project() ?? "a project that's gone"}
               </>
             }
           >

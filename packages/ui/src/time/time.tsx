@@ -41,19 +41,21 @@ export function age(timestamp: number) {
   );
 }
 
-/** Reactive: "2h 10m", "3d 4h", "<1m" until `timestamp`; "now" once past. */
+/** Reactive: "2h 10m", "3d", "<1m" until `timestamp`; "now" once past. */
 export function timeUntil(timestamp: number) {
   const diff = timestamp - now();
   if (diff <= 0) return 'now';
-  const parts: string[] = [];
+  const first = units.findIndex(([, ms]) => diff >= ms);
+  if (first < 0) return '<1m';
   let rest = diff;
-  for (const [unit, ms] of units) {
-    if (rest < ms && !parts.length) continue;
-    parts.push(`${Math.floor(rest / ms)}${unit}`);
+  const parts: string[] = [];
+  // The largest unit and the next one down, unless that one is zero.
+  for (const [unit, ms] of units.slice(first, first + 2)) {
+    const n = Math.floor(rest / ms);
+    if (n) parts.push(`${n}${unit}`);
     rest %= ms;
-    if (parts.length === 2) break;
   }
-  return parts.join(' ') || '<1m';
+  return parts.join(' ');
 }
 
 /** Time of day; earlier days add the date. */

@@ -53,8 +53,14 @@ export default function ChangeList(props: {
         // Grey per row, like the sidebar's times: the section's totals and
         // the diff carry the color.
         const parts = [
-          c.added && { text: `+${c.added}`, color: 'var(--color-muted)' },
-          c.removed && { text: `−${c.removed}`, color: 'var(--color-muted)' },
+          c.added && {
+            text: `+${c.added.toLocaleString()}`,
+            color: 'var(--color-muted)',
+          },
+          c.removed && {
+            text: `−${c.removed.toLocaleString()}`,
+            color: 'var(--color-muted)',
+          },
         ].filter((p) => !!p);
         return {
           text: parts.map((p) => p.text).join('\u00a0'),

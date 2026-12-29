@@ -86,7 +86,10 @@ export default function Session(props: RouteProps<'/s/:id'>) {
   const bot = createMemo(() => bots().find((b) => b.id === summary()?.bot), {
     name: 'sessionBot',
   });
-  const title = () => bot()?.name ?? (summary()?.title || '…');
+  const title = () => {
+    const s = summary();
+    return bot()?.name ?? (s ? s.title || 'Untitled' : '…');
+  };
   const titleRef = createArrival(
     () => summary()?.title,
     () => props.params.id!,
@@ -322,7 +325,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                 href={paths.s(parent().id)()}
                 title="Open the parent session, which is in charge"
               >
-                {parentBot()?.name ?? (parent().title || 'Parent session')}
+                {parentBot()?.name ?? (parent().title || 'Untitled')}
               </a>
               <span
                 class="shrink-0 text-faint max-sm:hidden"

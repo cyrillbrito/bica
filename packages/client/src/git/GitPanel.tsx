@@ -241,7 +241,10 @@ function Repo(props: {
             }
           >
             <ArrowDownIcon />
-            <RollingNumber value={s().behind} />
+            <RollingNumber
+              value={s().behind}
+              format={(n) => n.toLocaleString()}
+            />
           </Button>
         </Show>
         <Show when={canPush()}>
@@ -258,7 +261,14 @@ function Repo(props: {
             onClick={() => void run('push', push, pushSay())}
           >
             <ArrowUpIcon />
-            {s().upstream ? <RollingNumber value={s().ahead} /> : 'Publish'}
+            {s().upstream ? (
+              <RollingNumber
+                value={s().ahead}
+                format={(n) => n.toLocaleString()}
+              />
+            ) : (
+              'Publish'
+            )}
           </Button>
         </Show>
       </div>

@@ -71,7 +71,7 @@ export default function MessageRow(props: {
             return (
               // Sent by Bica or another session: the agent reads it as a
               // prompt, but it isn't yours, so it stays out of the way.
-              <details class="group/note expand border-l-2 border-line pl-3">
+              <details class="group/note expand">
                 <summary
                   class={[
                     'flex min-w-0 list-none items-center gap-1.5 text-meta text-muted [&::-webkit-details-marker]:hidden',
@@ -247,7 +247,7 @@ export default function MessageRow(props: {
         <Match when={props.message.kind === 'call' ? props.message : undefined}>
           {(c) => (
             // Said in a voice call: a record for you, not the agent's context.
-            <div class="flex flex-col gap-1.5 border-l-2 border-line pl-3">
+            <div class="flex flex-col gap-1.5 rounded-card bg-panel px-3.5 py-3">
               <div class="flex items-center gap-1.5 text-meta text-muted">
                 <VoiceIcon />
                 Voice call

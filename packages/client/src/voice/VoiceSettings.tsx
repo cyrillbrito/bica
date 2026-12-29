@@ -76,7 +76,7 @@ export default function VoiceSettings() {
         aside={toggle()}
         footer="Applies from the next call."
       >
-        <SettingsRow label="Voice" hint="Who speaks in calls.">
+        <SettingsRow label="Voice">
           <Select
             aria-label="Voice"
             size="sm"
@@ -88,12 +88,7 @@ export default function VoiceSettings() {
           />
         </SettingsRow>
         <label class="flex flex-col gap-2 px-3.5 py-2.5">
-          <span class="flex flex-col gap-0.5">
-            <span>Instructions</span>
-            <span class="text-meta text-muted">
-              Added to what the voice is told in every call.
-            </span>
-          </span>
+          <span>Instructions</span>
           <Textarea
             rows="3"
             autoResize

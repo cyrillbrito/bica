@@ -191,8 +191,15 @@ function AccountRow(props: {
           <Status account={a()} signingIn={signingIn()} />
         </span>
         <Show when={!signingIn()}>
-          {/* On a phone the actions get their own line, so the name keeps its room. */}
-          <span class="flex shrink-0 justify-end gap-1.5 max-sm:w-full max-sm:justify-start max-sm:pl-9.5">
+          {/* On a phone a provider's actions get their own line under its name,
+              so the name keeps its room. A tool has one, which fits beside it. */}
+          <span
+            class={[
+              'flex shrink-0 justify-end gap-1.5',
+              props.first !== undefined &&
+                'max-sm:w-full max-sm:justify-start max-sm:pl-11',
+            ]}
+          >
             <Show
               when={a().status}
               fallback={
@@ -290,21 +297,24 @@ export function ProviderLogo(props: {
 }
 
 /**
- * Which account or key a row is. Every row listed is connected, so it never
+ * Which account or key this is. Every one listed is connected, so it never
  * says so; the plan goes before the email, so a long email cuts only itself.
  */
+export function accountLine(account: Account) {
+  const { status } = account;
+  if (!status) return 'Not set up';
+  if (status.type === 'api_key')
+    return status.hint ? `Key ending in ${status.hint}` : 'API key';
+  return (
+    [account.plan, account.email].filter(Boolean).join(' · ') || 'Signed in'
+  );
+}
+
 function Status(props: { account: Account; signingIn: boolean }) {
-  const line = () => {
-    const status = props.account.status;
-    if (props.signingIn && !status) return 'Signing in…';
-    if (!status) return 'Not set up';
-    if (status.type === 'api_key')
-      return status.hint ? `Key ending in ${status.hint}` : 'API key';
-    return (
-      [props.account.plan, props.account.email].filter(Boolean).join(' · ') ||
-      'Signed in'
-    );
-  };
+  const line = () =>
+    props.signingIn && !props.account.status
+      ? 'Signing in…'
+      : accountLine(props.account);
   return (
     <span class="truncate text-meta text-muted" title={line()}>
       {line()}

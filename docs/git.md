@@ -11,7 +11,7 @@ A submodule with changes gets its own section.
 
 ## Commit messages
 
-With a fast model set ([models.md](./models.md#which-model-does-what)), committing with an empty box has the model write the message. Write drafts one into the box first, so you can review it.
+With a fast model set ([models.md](./models.md#which-model-does-what)), committing with an empty box has the model write the message. Write message drafts one into the box first, so you can review it.
 
 The message is one short line that says what the commit does. The model works from the diff, from recent commits, to match their style, and from what you asked your agents in this workspace, which holds the why that a diff can't show.
 

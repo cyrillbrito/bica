@@ -75,7 +75,7 @@ export default function SettingsPage(props: { section?: string }) {
         >
           {(s) => (
             <>
-              <PageHeader title={s().label} description={s().hint} />
+              <PageHeader title={s().label} />
               {s().content()}
             </>
           )}

@@ -449,7 +449,7 @@ function TreeSession(props: {
           dir="auto"
           class={['flex-1 truncate', needsYou(status()) && 'font-medium']}
         >
-          {s().title || 'New session'}
+          {s().title || 'Untitled'}
         </span>
         <StatusTag
           status={status()}
@@ -677,7 +677,7 @@ function ArchivedList(props: { data: Data; projectKey: string }) {
                 {...pickable(props.data, s, menus.sessionMenu)}
               >
                 <span dir="auto" class="flex-1 truncate">
-                  {s().title || 'New session'}
+                  {s().title || 'Untitled'}
                 </span>
                 <Counter class="tabular-nums">{age(s().archivedAt!)}</Counter>
               </a>

@@ -265,32 +265,35 @@ export default function QuestionCard(props: {
             {skipped() && count() > 1 && ready()
               ? `${skipped()} left blank, sent as skipped`
               : props.posted
-                ? 'Stays open until you send it. Skip any you don’t want to answer.'
-                : 'Skip any you don’t want to answer.'}
+                ? "Stays open until you send it. Skip any you don't want to answer."
+                : "Skip any you don't want to answer."}
           </span>
-          <Show when={props.posted && props.onDismiss}>
+          {/* Together, so a narrow card wraps both under the note. */}
+          <span class="flex items-center gap-3">
+            <Show when={props.posted && props.onDismiss}>
+              <Button
+                size="small"
+                variant="ghost"
+                disabled={sending() || dismissing()}
+                loading={dismissing()}
+                onClick={dismiss}
+              >
+                Dismiss
+              </Button>
+            </Show>
             <Button
               size="small"
-              variant="ghost"
-              disabled={sending() || dismissing()}
-              loading={dismissing()}
-              onClick={dismiss}
+              variant="soft"
+              disabled={!ready() && !sending()}
+              loading={sending()}
+              aria-keyshortcuts={MAC ? 'Meta+Enter' : 'Control+Enter'}
+              class="pr-1.5"
+              onClick={send}
             >
-              Dismiss
+              {skipped() && count() > 1 ? `Send, skip ${skipped()}` : 'Send'}
+              <Kbd subtle>{MAC ? '⌘↵' : 'Ctrl↵'}</Kbd>
             </Button>
-          </Show>
-          <Button
-            size="small"
-            variant="soft"
-            disabled={!ready() && !sending()}
-            loading={sending()}
-            aria-keyshortcuts={MAC ? 'Meta+Enter' : 'Control+Enter'}
-            class="pr-1.5"
-            onClick={send}
-          >
-            {skipped() && count() > 1 ? `Send, skip ${skipped()}` : 'Send'}
-            <Kbd subtle>{MAC ? '⌘↵' : 'Ctrl↵'}</Kbd>
-          </Button>
+          </span>
         </RequestFooter>
       </div>
     </RequestTray>

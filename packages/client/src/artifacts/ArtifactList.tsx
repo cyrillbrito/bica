@@ -34,7 +34,7 @@ export default function ArtifactList() {
             </a>
           }
         >
-          Ask any session for a report, like “a dashboard of this week’s
+          Ask any session for a report, like “a dashboard of this week's
           commits”, and the page it builds shows up here.
         </Empty>
       }

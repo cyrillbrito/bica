@@ -126,7 +126,7 @@ export default function ConnectedApps() {
   const Row = (app: ConnectedApp) => {
     const status = () => statusText(app.status);
     return (
-      <li class="flex items-center gap-3 px-3.5 py-3">
+      <li class="flex min-h-15 items-center gap-3 px-3.5 py-3">
         <AppLogo
           tile
           name={app.name}
@@ -134,27 +134,27 @@ export default function ConnectedApps() {
           muted={app.status !== 'ACTIVE'}
         />
         <span class="flex min-w-0 flex-1 flex-col">
-          <span
-            class="truncate"
-            title={app.account ? `${app.name}, ${app.account}` : app.name}
-          >
-            <span class="font-medium">{app.name}</span>
-            <Show when={app.account}>
-              {(account) => <span class="text-muted"> {account()}</span>}
-            </Show>
-          </span>
           <span class="flex min-w-0 items-center gap-2">
-            <Show
-              when={status().warn}
-              fallback={
-                <span class="truncate text-meta text-muted">
-                  {status().text}
-                </span>
-              }
-            >
-              <Badge variant="caption" color="yellow">
+            <span class="truncate font-medium" title={app.name}>
+              {app.name}
+            </span>
+            <Show when={status().warn}>
+              <Badge variant="caption" color="rose">
                 {status().text}
               </Badge>
+            </Show>
+          </span>
+          {/* Every app listed is connected, so only a wait says otherwise. */}
+          <span class="flex min-w-0 items-center gap-2 text-meta text-muted">
+            <Show when={app.account}>
+              {(account) => (
+                <span class="truncate" title={account()}>
+                  {account()}
+                </span>
+              )}
+            </Show>
+            <Show when={app.status === 'INITIATED'}>
+              <span class="shrink-0">{status().text}</span>
             </Show>
             <Show when={signInRow() === app.id && waiting()?.url}>
               {(url) => <SignInLink url={url()} />}

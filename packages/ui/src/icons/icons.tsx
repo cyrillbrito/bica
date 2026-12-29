@@ -81,7 +81,6 @@ import ShieldQuestion from 'lucide/dist/esm/icons/shield-question-mark.mjs';
 import TriangleAlert from 'lucide/dist/esm/icons/triangle-exclamation-point.mjs';
 import SlidersHorizontal from 'lucide/dist/esm/icons/sliders-horizontal.mjs';
 import Snowflake from 'lucide/dist/esm/icons/snowflake.mjs';
-import Sparkles from 'lucide/dist/esm/icons/sparkles.mjs';
 import Square from 'lucide/dist/esm/icons/square.mjs';
 import SunMoon from 'lucide/dist/esm/icons/sun-moon.mjs';
 import Sun from 'lucide/dist/esm/icons/sun.mjs';
@@ -187,7 +186,6 @@ export const UnreadIcon = icon(Mail);
 export const ReadIcon = icon(MailOpen);
 export const MicOffIcon = icon(MicOff);
 /** Written by a model. */
-export const SparkleIcon = icon(Sparkles);
 export const BotIcon = icon(BotShape);
 export const ArtifactIcon = icon(FileChartColumn);
 

@@ -53,6 +53,18 @@ export function readError(raw: string): {
   };
 }
 
+/** A provider's HTTP status in words; the number stays beside it, to search for. */
+export function statusTitle(status: string) {
+  const code = Number(status);
+  if (code === 401 || code === 403)
+    return `Provider refused access (${status})`;
+  if (code === 402) return `Provider wants payment (${status})`;
+  if (code === 429) return `Rate limit reached (${status})`;
+  if (code === 503 || code === 529) return `Provider overloaded (${status})`;
+  if (code >= 500) return `Provider error (${status})`;
+  return `Request failed (${status})`;
+}
+
 /**
  * Node and Bun report a dropped network as their socket error codes, as in
  * `Connection error.: getaddrinfo ENOTFOUND api.anthropic.com`. The codes

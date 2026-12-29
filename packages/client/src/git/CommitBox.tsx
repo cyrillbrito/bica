@@ -9,7 +9,7 @@ import {
   openContextMenu,
   type MenuEntry,
 } from '@bica/ui/context-menu/ContextMenu';
-import { DiscardIcon, DrawnCheckIcon, SparkleIcon } from '@bica/ui/icons/icons';
+import { DiscardIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 
 // The summary line git tools truncate at.
@@ -200,7 +200,7 @@ export default function CommitBox(props: {
             <Button
               variant="ghost"
               size="compact"
-              class={drafted() && 'text-accent!'}
+              class={['-ml-0.5', drafted() && 'text-accent!']}
               title={
                 drafted()
                   ? 'Write another message'
@@ -210,8 +210,11 @@ export default function CommitBox(props: {
               disabled={!drafting() && (!!busy() || !ready())}
               onClick={() => void draft()}
             >
-              <SparkleIcon />
-              {drafting() ? 'Writing…' : drafted() ? 'Rewrite' : 'Write'}
+              {drafting()
+                ? 'Writing…'
+                : drafted()
+                  ? 'Rewrite'
+                  : 'Write message'}
             </Button>
             <Show when={drafted() && before() !== null && !drafting()}>
               <Button
@@ -265,15 +268,6 @@ export default function CommitBox(props: {
                 <span class="swap-in">
                   <DrawnCheckIcon />
                 </span>
-              </Show>
-              <Show
-                when={
-                  autoMessage() &&
-                  !done() &&
-                  (busy() === 'write' || (!busy() && ready()))
-                }
-              >
-                <SparkleIcon />
               </Show>
               <span class="truncate">{label()}</span>
             </Button>

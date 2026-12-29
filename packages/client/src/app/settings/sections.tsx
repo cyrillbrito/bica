@@ -69,7 +69,7 @@ function General() {
   return (
     <>
       <SettingsCard title="Appearance" footer="Saved on this device.">
-        <SettingsRow label="Theme" hint="System follows your device.">
+        <SettingsRow label="Theme">
           <SegmentedControl
             aria-label="Theme"
             value={theme()}
@@ -84,10 +84,7 @@ function General() {
             </For>
           </SegmentedControl>
         </SettingsRow>
-        <SettingsRow
-          label="Motion"
-          hint="System follows your device's Reduce motion setting."
-        >
+        <SettingsRow label="Motion">
           <SegmentedControl
             aria-label="Motion"
             value={motion()}
@@ -193,16 +190,12 @@ function Models() {
         <SettingsRow
           label="Default model"
           hint={
-            <>
-              The model and effort a session starts with.
-              <Show when={settings().fromEnv.model}>
-                {' '}
-                Not picked yet: this is Bica's default, or <code>
-                  PI_MODEL
-                </code>{' '}
+            settings().fromEnv.model ? (
+              <>
+                Not picked yet: this is Bica's default, or <code>PI_MODEL</code>{' '}
                 if that's set.
-              </Show>
-            </>
+              </>
+            ) : undefined
           }
         >
           <ModelPicker
@@ -240,7 +233,7 @@ function Models() {
           />
           <Show when={settings().fastModel}>
             <Button
-              size="xs"
+              size="compact"
               variant="secondary"
               onClick={() => void updateSettings({ fastModel: null })}
             >
@@ -316,7 +309,6 @@ function Server() {
 export interface SettingsSection {
   id: string;
   label: string;
-  hint: string;
   icon: Icon;
   content: () => JSX.Element;
 }
@@ -327,28 +319,24 @@ export const SECTIONS: SettingsSection[] = [
   {
     id: 'general',
     label: 'General',
-    hint: 'Theme, sounds, voice calls, and telemetry.',
     icon: AppearanceIcon,
     content: General,
   },
   {
     id: 'providers',
     label: 'Providers',
-    hint: 'Where models come from: plans you sign in to, and API keys.',
     icon: ProviderIcon,
     content: Accounts,
   },
   {
     id: 'models',
     label: 'Models',
-    hint: 'The model new sessions start with, and the ones the picker offers.',
     icon: ModelIcon,
     content: Models,
   },
   {
     id: 'tools',
     label: 'Tools',
-    hint: 'Web access, apps, and MCP servers the agent can use.',
     icon: ConnectionIcon,
     content: () => (
       <>
@@ -367,7 +355,6 @@ export const SECTIONS: SettingsSection[] = [
   {
     id: 'server',
     label: 'Server',
-    hint: 'Which server this page talks to, and the code it runs.',
     icon: ServerIcon,
     content: Server,
   },
