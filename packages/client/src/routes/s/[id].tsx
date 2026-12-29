@@ -169,7 +169,7 @@ export default function Session(props: RouteProps<'/s/:id'>) {
         const s = sessions().find((s) => s.id === id);
         if (!s) return [];
         const bot = bots().find((b) => b.id === s.bot);
-        return [{ id, name: bot?.name ?? (s.title || 'New session'), bot }];
+        return [{ id, name: bot?.name ?? (s.title || 'Untitled'), bot }];
       }),
     { name: 'watchers' },
   );
@@ -481,7 +481,9 @@ export default function Session(props: RouteProps<'/s/:id'>) {
                       {(v) => (
                         <>
                           <Show when={summary()?.stuck}>
-                            <StuckStrip />
+                            <StuckStrip
+                              onStop={() => stopSession(props.params.id!)}
+                            />
                           </Show>
                           <Show when={summary()?.parent}>
                             <ParentStrip

@@ -36,7 +36,7 @@ export default defineConfig({
       title: 'Bica',
       logo: { src: './public/favicon.svg' },
       favicon: '/favicon.svg',
-      customCss: ['./src/styles/d2.css'],
+      customCss: ['./src/styles/d2.css', './src/styles/docs.css'],
       components: { Head: './src/analytics/Head.astro' },
       social: [
         {

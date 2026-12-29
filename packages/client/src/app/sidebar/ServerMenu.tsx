@@ -73,11 +73,13 @@ function Usage(props: { list: ProviderUsage[]; current: ProviderUsage }) {
               label={
                 <>
                   {w().label}
-                  <span class="truncate text-meta text-muted">
-                    <Show when={w().limited}> · at the limit</Show>
-                    <Show when={w().resetsAt}>
-                      {(at) => <> · resets in {timeUntil(at())}</>}
-                    </Show>
+                  <span class="ml-1 truncate text-meta text-muted">
+                    {[
+                      w().limited && 'at the limit',
+                      w().resetsAt && `resets in ${timeUntil(w().resetsAt!)}`,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')}
                   </span>
                 </>
               }

@@ -37,7 +37,7 @@ export default function CallPill() {
     <Show when={shown()}>
       {(c) => {
         const session = () => sessions()?.find((s) => s.id === c().sessionId);
-        const name = () => session()?.title || 'New session';
+        const name = () => session()?.title || 'Untitled';
         const busy = () => isBusy(session()?.status);
         const state = () => {
           const now = c();

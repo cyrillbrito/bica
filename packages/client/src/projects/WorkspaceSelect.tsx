@@ -177,7 +177,7 @@ export default function WorkspaceSelect(props: {
                     <PlusIcon />
                   </Show>
                 </span>
-                <span class="min-w-0 flex-1 truncate">{item().label}</span>
+                <span class="min-w-0 truncate">{item().label}</span>
                 <Show when={selected() === item().key}>
                   <span class="shrink-0 text-muted">
                     <CheckIcon />

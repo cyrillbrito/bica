@@ -589,9 +589,9 @@ function ProjectTree(props: {
         >
           <Show
             when={open()}
-            fallback={<FolderIcon class="size-4.5 shrink-0 text-muted" />}
+            fallback={<FolderIcon class="mx-px size-4.5 shrink-0 text-muted" />}
           >
-            <FolderOpenIcon class="size-4.5 shrink-0 text-muted" />
+            <FolderOpenIcon class="mx-px size-4.5 shrink-0 text-muted" />
           </Show>
           <span class="truncate">{props.section.name}</span>
           <Show when={!open() && dot()}>
@@ -810,7 +810,9 @@ function BotList(props: { data: Data }) {
                     aria-current={isOpen(b()) ? 'page' : undefined}
                     onClick={closeDrawer}
                   >
-                    <BotMark bot={b()} />
+                    <span class="grid w-5 shrink-0 place-items-center">
+                      <BotMark bot={b()} />
+                    </span>
                     <span class="flex-1 truncate">{b().name}</span>
                     <Show when={statusOf(b()) !== 'idle'}>
                       <StatusDot status={statusOf(b())} />
@@ -843,7 +845,7 @@ function BotList(props: { data: Data }) {
               class={[TREE_ROW, 'text-meta']}
               onClick={() => setAll(true)}
             >
-              <span class="w-4 shrink-0" />
+              <span class="w-5 shrink-0" />
               {hidden()} more
             </button>
           </Show>

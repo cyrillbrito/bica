@@ -165,7 +165,7 @@ export default function ProviderStep() {
         >
           {(a) => (
             <div class="flex flex-col gap-4 appear">
-              <div class="-ml-2">
+              <div class="-ml-4">
                 <Button variant="ghost" size="small" onClick={back}>
                   <ChevronLeftIcon />
                   All providers

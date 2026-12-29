@@ -22,6 +22,7 @@ import {
   DialogFooter,
   DialogHeader,
 } from '@bica/ui/dialog/Dialog';
+import { Field, FieldDescription, FieldLabel } from '@bica/ui/field/Field';
 import { TextField } from '@bica/ui/text-field/TextField';
 import { Textarea } from '@bica/ui/textarea/Textarea';
 import { DrawnCheckIcon } from '@bica/ui/icons/icons';
@@ -218,9 +219,13 @@ export default function BotDialog() {
                 required
                 autofocus={!bot() && !isTouch()}
               />
-              <fieldset class="flex flex-col gap-1.5">
-                <legend class="mb-1.5 text-meta font-medium">Color</legend>
-                <div class="flex flex-wrap gap-2" role="radiogroup">
+              <fieldset>
+                <legend class="mb-2 font-medium">Color</legend>
+                {/* On a phone the colors share one line of 44px targets. */}
+                <div
+                  class="flex flex-wrap gap-2 max-sm:touch:-mx-1 max-sm:touch:grid max-sm:touch:grid-cols-8 max-sm:touch:gap-0"
+                  role="radiogroup"
+                >
                   <For each={BOT_COLORS}>
                     {(c) => (
                       <button
@@ -229,18 +234,22 @@ export default function BotDialog() {
                         aria-checked={color() === c ? 'true' : 'false'}
                         aria-label={c}
                         title={c}
-                        class={[
-                          'grid size-7 place-items-center rounded-full text-paper ring-offset-2 ring-offset-panel transition-shadow touch:size-11 [&_svg]:size-4',
-                          BOT_SWATCH[c],
-                          color() === c
-                            ? 'ring-2 ring-fg'
-                            : 'hover:ring-2 hover:ring-line-strong',
-                        ]}
+                        class="group/swatch grid size-7 place-items-center rounded-full touch:size-11 max-sm:touch:w-full"
                         onClick={() => setColor(c)}
                       >
-                        <Show when={color() === c}>
-                          <DrawnCheckIcon />
-                        </Show>
+                        <span
+                          class={[
+                            'grid size-7 place-items-center rounded-full text-paper ring-offset-2 ring-offset-panel transition-shadow touch:size-9 [&_svg]:size-4',
+                            BOT_SWATCH[c],
+                            color() === c
+                              ? 'ring-2 ring-fg'
+                              : 'group-hover/swatch:ring-2 group-hover/swatch:ring-line-strong',
+                          ]}
+                        >
+                          <Show when={color() === c}>
+                            <DrawnCheckIcon />
+                          </Show>
+                        </span>
                       </button>
                     )}
                   </For>
@@ -264,21 +273,16 @@ export default function BotDialog() {
               <Show when={bot()}>
                 <For each={FILE_KEYS}>
                   {(k) => (
-                    <div class="flex flex-col gap-1.5">
-                      <label
-                        class="text-meta font-medium"
-                        for={`bot-file-${k}`}
-                      >
-                        {FILE_LABELS[k]}{' '}
-                        <span class="font-normal text-muted">
+                    <Field>
+                      <FieldLabel class="gap-1.5">
+                        {FILE_LABELS[k]}
+                        <span class="text-meta font-normal text-muted">
                           {BOT_FILES[k]}
                         </span>
-                      </label>
+                      </FieldLabel>
                       <Textarea
-                        id={`bot-file-${k}`}
-                        aria-describedby={`bot-file-${k}-hint`}
                         autoResize
-                        class="[&_textarea]:max-h-80 [&_textarea]:min-h-20"
+                        class="w-full [&_textarea]:max-h-80 [&_textarea]:min-h-20"
                         value={files()[k]}
                         disabled={!loaded()}
                         placeholder={loaded() ? 'Empty' : 'Reading…'}
@@ -286,10 +290,8 @@ export default function BotDialog() {
                           setFiles({ ...files(), [k]: value })
                         }
                       />
-                      <p id={`bot-file-${k}-hint`} class="text-meta text-muted">
-                        {FILE_HINTS[k]}
-                      </p>
-                    </div>
+                      <FieldDescription>{FILE_HINTS[k]}</FieldDescription>
+                    </Field>
                   )}
                 </For>
               </Show>

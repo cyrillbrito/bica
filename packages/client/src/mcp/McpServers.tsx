@@ -5,6 +5,7 @@ import type { McpServerInfo } from '@bica/shared/protocol';
 import { Button } from '@bica/ui/button/Button';
 import { confirmAction } from '@bica/ui/confirm/Confirm';
 import { ExternalIcon, PlusIcon } from '@bica/ui/icons/icons';
+import { Field, FieldLabel } from '@bica/ui/field/Field';
 import { Input } from '@bica/ui/input/Input';
 import {
   SettingsCard,
@@ -215,19 +216,18 @@ function Editor(props: Editing & { onClose: () => void }) {
       class="flex flex-col gap-3 px-3.5 py-3"
       onSubmit={(event) => void save(event)}
     >
-      <label class="flex flex-col gap-1 text-meta">
-        Name
+      <Field>
+        <FieldLabel>Name</FieldLabel>
         <Input
-          size="small"
           value={name()}
           required
           disabled={start.name !== ''}
           onValueChange={(value: string) => setName(value)}
           autocomplete="off"
         />
-      </label>
-      <label class="flex min-w-0 flex-col gap-1 text-meta">
-        Configuration (JSON)
+      </Field>
+      <Field>
+        <FieldLabel>Configuration (JSON)</FieldLabel>
         <Textarea
           autoResize
           class="w-full [&_textarea]:max-h-96 [&_textarea]:min-h-40 [&_textarea]:font-mono [&_textarea]:text-code"
@@ -236,19 +236,23 @@ function Editor(props: Editing & { onClose: () => void }) {
           spellcheck={false}
           onValueChange={(value: string) => setJson(value)}
         />
-      </label>
+      </Field>
       <p class="text-meta text-muted">
         The entry from the server's README: a command to run, or a url and
         headers. {'${NAME}'} reads a variable from Bica's environment. Add only
         servers you trust: a command runs on your dev machine as you.
       </p>
       <Show when={failed()}>{(message) => <Alert>{message()}</Alert>}</Show>
-      <div class="flex flex-wrap gap-1">
-        <Button size="xs" type="submit" variant="soft">
-          Save and turn on
-        </Button>
-        <Button size="xs" variant="secondary" onClick={() => props.onClose()}>
+      <div class="flex flex-wrap justify-end gap-2">
+        <Button
+          size="small"
+          variant="secondary"
+          onClick={() => props.onClose()}
+        >
           Cancel
+        </Button>
+        <Button size="small" type="submit" variant="soft">
+          Save and turn on
         </Button>
       </div>
     </form>

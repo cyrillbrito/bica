@@ -18,7 +18,7 @@ const AGENT_LOCALE = 'en-GB';
 function clock(hour: string, minute: string, locale: string) {
   return new Date(2000, 0, 1, Number(hour), Number(minute)).toLocaleTimeString(
     locale,
-    { hour: '2-digit', minute: '2-digit' },
+    { timeStyle: 'short' },
   );
 }
 
@@ -40,13 +40,13 @@ export function cronWords(cron: string, locale = AGENT_LOCALE) {
 
 /** A moment as the user reads it, such as "Fri 8 May, 09:00". */
 export function momentWords(at: number, locale = AGENT_LOCALE) {
-  return new Date(at).toLocaleString(locale, {
+  const date = new Date(at);
+  const day = date.toLocaleDateString(locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
   });
+  return `${day}, ${date.toLocaleTimeString(locale, { timeStyle: 'short' })}`;
 }
 
 /** When it fires, such as "once, Fri 8 May, 09:00" or "weekdays at 08:00". */

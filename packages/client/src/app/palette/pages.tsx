@@ -304,7 +304,7 @@ export function useCommands() {
         label: 'New session',
         hint: here,
         words: 'chat start create',
-        icon: PlusIcon,
+        icon: SessionIcon,
         keys: { code: 'KeyO', mod: true, shift: true },
         group,
         run: newSessionHere,

@@ -178,7 +178,7 @@ export default function CommandPalette() {
           </Show>
           <input
             ref={(el) => (input = el)}
-            class="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted touch:text-read"
+            class="h-full min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-muted touch:text-read"
             placeholder={page().placeholder}
             role="combobox"
             aria-expanded="true"
@@ -298,7 +298,7 @@ export default function CommandPalette() {
             Open
           </span>
           <span class="flex items-center gap-1.5">
-            <Kbd subtle>esc</Kbd>
+            <Kbd subtle>Esc</Kbd>
             {stack().length ? 'Back' : 'Close'}
           </span>
         </div>

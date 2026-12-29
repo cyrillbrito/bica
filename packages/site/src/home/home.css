@@ -480,20 +480,12 @@ figure {
   text-decoration-thickness: 2px;
 }
 
-/* Install: the one dark band, on a bed of grounds. */
+/* Install: the one dark band, in the brown of coffee grounds. */
 .grounds {
   margin-top: 144px;
   padding-block: 96px;
   color: var(--grounds-fg);
   background-color: var(--grounds);
-  background-image:
-    radial-gradient(circle at 20% 30%, #ffffff12 1px, transparent 1.6px),
-    radial-gradient(circle at 70% 65%, #00000040 1.2px, transparent 2px),
-    radial-gradient(circle at 45% 85%, #ffffff0c 1px, transparent 1.5px);
-  background-size:
-    23px 19px,
-    31px 27px,
-    17px 29px;
 }
 .install {
   display: grid;

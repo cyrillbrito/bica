@@ -40,6 +40,14 @@ export default function WatchingStrip(props: { sessionId: string }) {
   const spent = () => watching().reduce((n, s) => n + s.cost, 0);
   const waiting = () => watching().filter((s) => needsYou(s.status)).length;
   const running = () => watching().filter((s) => isBusy(s.status)).length;
+  const rest = () =>
+    [
+      running() && `${running()} running`,
+      spent() >= 0.01 && `${formatCost(spent())} spent`,
+    ]
+      .filter(Boolean)
+      .map((part) => ` · ${part}`)
+      .join('');
   return (
     <Show when={watching().length}>
       {/* BoardUI's grey tray: the summary on it, the list in a white card. */}
@@ -52,19 +60,13 @@ export default function WatchingStrip(props: { sessionId: string }) {
           <summary class="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-sheet px-2 text-meta text-muted transition-colors hover:text-fg touch:min-h-11 [&::-webkit-details-marker]:hidden">
             <Chevron class="group-open/watching:rotate-90 [&_svg]:size-3.5" />
             <span class="text-meta font-medium text-fg">Watching</span>
-            <span class="tabular-nums">{watching().length}</span>
-            <span class="min-w-0 flex-1 truncate">
+            <span class="min-w-0 flex-1 truncate tabular-nums">
+              {watching().length}
               <Show when={waiting()}>
                 {' · '}
                 <span class="text-accent-ink">{waiting()} need you</span>
               </Show>
-              {[
-                running() && `${running()} running`,
-                spent() >= 0.01 && `${formatCost(spent())} spent`,
-              ]
-                .filter(Boolean)
-                .map((part) => ` · ${part}`)
-                .join('')}
+              {rest()}
             </span>
           </summary>
           <ul
@@ -115,7 +117,7 @@ function Row(props: { session: SessionSummary }) {
             needsYou(s().status) && 'font-semibold',
           ]}
         >
-          {s().title || 'New session'}
+          {s().title || 'Untitled'}
         </span>
         <Show when={where()}>
           {(w) => (

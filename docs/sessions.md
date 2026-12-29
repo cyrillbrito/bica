@@ -50,7 +50,7 @@ When a provider fails, Pi Durable retries for a few minutes with growing waits, 
 
 "Needs you" means Waiting for you, Unread, or Failed, most urgent first. Read state lives on the server, so a session you open on the phone is read on the laptop too. A chime plays when a session stops, different for done, asking, and failed.
 
-A session can also get stuck, when an update removed the code its work depends on, such as a tool. A strip above the composer says so, and Stop ends that work.
+A session can also get stuck, when an update removed the code its work depends on, such as a tool. A strip above the composer says so, and its Stop button ends that work.
 
 ## Forks
 

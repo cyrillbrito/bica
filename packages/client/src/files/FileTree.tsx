@@ -26,6 +26,9 @@ const TREE_CSS = [
   '[data-type="item"][data-item-git-status]>[data-item-section="content"]{color:var(--trees-fg)}',
   '[data-type="item"][data-item-git-status]>[data-item-section="icon"]>*{color:var(--trees-fg-muted)}',
   '[data-type="item"][data-item-git-status="deleted"]>[data-item-section="content"]{color:var(--trees-fg-muted);text-decoration:line-through}',
+  // Its search looks like the app's other fields: a quiet placeholder, and
+  // 16px on touch, below which iOS zooms in.
+  'input::placeholder{color:var(--trees-fg-muted)}@media (pointer:coarse){input{font-size:16px!important}}',
 ].join('');
 
 // In a list of changes every folder holds one, so its dot says nothing.
@@ -185,7 +188,7 @@ export default function FileTree(props: {
         itemHeight: isTouch() ? 44 : 28,
         // Grey icons like the sidebar's: the status letter carries the color.
         icons: { set: 'standard', colored: false },
-        labels: { searchPlaceholder: 'Search files' },
+        labels: { searchPlaceholder: 'Search files…' },
         unsafeCSS: TREE_CSS + (props.fit ? FIT_CSS : ''),
         onSelectionChange: (ids) => {
           if (ids.length !== 1) return;

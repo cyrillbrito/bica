@@ -9,6 +9,7 @@ import {
 } from 'solid-js';
 
 import { Meter } from '../voice/CallBar';
+import { SEND_KEYS } from '../ui/keys';
 import { createDictation } from '../voice/dictation';
 import { micInCall, micTakenNotice, useVoiceReady } from '../voice/voice';
 import { imageUrl, toPromptImage } from './images';
@@ -745,7 +746,7 @@ export default function Composer(props: {
                     </span>
                   </span>
                   <Kbd subtle class="-mr-1">
-                    ⌘Enter
+                    {SEND_KEYS}
                   </Kbd>
                 </button>
               </Show>

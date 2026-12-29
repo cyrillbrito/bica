@@ -1,0 +1,5 @@
+/* Notes are a tinted box, without Starlight's stripe down the side. */
+.starlight-aside {
+  border: 0;
+  border-radius: 0.5rem;
+}

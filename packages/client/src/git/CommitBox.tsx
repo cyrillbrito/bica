@@ -9,6 +9,7 @@ import {
   openContextMenu,
   type MenuEntry,
 } from '@bica/ui/context-menu/ContextMenu';
+import { SEND_KEYS } from '../ui/keys';
 import { DiscardIcon, DrawnCheckIcon } from '@bica/ui/icons/icons';
 import { errorText } from '../ui/errors';
 
@@ -257,7 +258,7 @@ export default function CommitBox(props: {
                   ? [
                       props.hint,
                       autoMessage() && 'The message is written for you.',
-                      '(⌘↵)',
+                      `(${SEND_KEYS})`,
                     ]
                       .filter(Boolean)
                       .join(' ')

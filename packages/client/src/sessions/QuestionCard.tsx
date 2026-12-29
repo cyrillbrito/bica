@@ -13,14 +13,13 @@ import {
   RequestTray,
   ResolvedRow,
 } from '../requests/RequestCard';
+import { MAC, SEND_KEYS } from '../ui/keys';
 import { Button } from '@bica/ui/button/Button';
 import { CheckMark } from '@bica/ui/check-mark/CheckMark';
 import { Input } from '@bica/ui/input/Input';
 import { Textarea } from '@bica/ui/textarea/Textarea';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import { FormIcon, QuestionIcon, SecretIcon } from '@bica/ui/icons/icons';
-
-const MAC = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 
 /** The options a question offers as buttons: a choice's. */
 function optionsOf(q: Question): Question['options'] {
@@ -291,7 +290,9 @@ export default function QuestionCard(props: {
               onClick={send}
             >
               {skipped() && count() > 1 ? `Send, skip ${skipped()}` : 'Send'}
-              <Kbd subtle>{MAC ? '⌘↵' : 'Ctrl↵'}</Kbd>
+              <Kbd subtle class="ml-1.5">
+                {SEND_KEYS}
+              </Kbd>
             </Button>
           </span>
         </RequestFooter>

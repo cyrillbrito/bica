@@ -196,22 +196,20 @@ const phrases = [
           <div class="copy">
             <h2>Install</h2>
             <p>
-              Bica is a Mac app you build from the repo with Bun and Rust. It runs its own
-              server, and your phone connects to it.
+              <a class="link" href={`${repo}/releases/latest/download/Bica-arm64.dmg`}>Download Bica for Mac</a>,
+              for Apple silicon. It runs its own server, and your phone connects to it.
             </p>
             <p>
-              <a class="link" href="/docs/start/install/">Full install steps</a>, with what to
-              install first and how to run the server alone on Linux.
+              On Linux, install the server alone with this command. The{' '}
+              <a class="link" href="/docs/start/install/">install steps</a> also cover building
+              from the repo.
             </p>
           </div>
           <div class="term">
             <div class="term-bar">
               <button class="copy-btn" type="button">Copy</button>
             </div>
-            <pre><code><span class="cmd">git clone {repo}.git && cd bica</span>
-<span class="cmd">bun install && bun run build:bica && bun run build:native</span>
-<span class="cmd">cp -R packages/native/src-tauri/target/release/bundle/macos/Bica.app /Applications/</span>
-<span class="cmd">open -a Bica</span></code></pre>
+            <pre><code><span class="cmd">curl -fsSL https://bica.sh/install | sh</span></code></pre>
           </div>
         </div>
       </section>

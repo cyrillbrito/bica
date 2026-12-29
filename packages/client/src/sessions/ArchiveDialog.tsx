@@ -154,7 +154,11 @@ export default function ArchiveDialog() {
     >
       <DialogContent size="md">
         <DialogHeader
-          title={parent()?.title || 'Archive session'}
+          title={
+            parent()?.title
+              ? `Archive “${parent()!.title}”?`
+              : 'Archive session?'
+          }
           description="Checked ones are archived or closed with it. The rest are detached and stay open."
         />
         <DialogBody class="px-2! text-fg">

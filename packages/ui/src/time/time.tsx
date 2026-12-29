@@ -61,10 +61,7 @@ export function timeUntil(timestamp: number) {
 /** Time of day; earlier days add the date. */
 export function clockTime(timestamp: number) {
   const date = new Date(timestamp);
-  const time = date.toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const time = date.toLocaleTimeString([], { timeStyle: 'short' });
   if (date.toDateString() === new Date().toDateString()) return time;
   return `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`;
 }

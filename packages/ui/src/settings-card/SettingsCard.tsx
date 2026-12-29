@@ -21,7 +21,10 @@ export const trayClass = 'flex min-w-0 flex-col rounded-tray bg-panel p-1';
 export const trayCardClass =
   'flex flex-col divide-y divide-line overflow-hidden rounded-sheet border border-line bg-surface shadow-raised';
 
-/** A row's padding and layout; add `items-*`. */
+/**
+ * A row's padding and layout; add `items-*`. What sits on the tray itself takes
+ * 15px instead of 14: the card's border is the other one, so their edges meet.
+ */
 const ROW = 'flex min-h-13 min-w-0 gap-3 px-3.5 py-2.5';
 
 /**
@@ -51,7 +54,7 @@ export function SettingsCard(props: {
         <div class={trayCardClass}>{props.children}</div>
       </Show>
       <Show when={props.bare}>
-        <div class="px-3 pb-2">{props.bare}</div>
+        <div class="px-3.75 pb-2">{props.bare}</div>
       </Show>
       <Show when={props.footer}>
         <div class={trayFooterClass}>{props.footer}</div>
@@ -68,7 +71,7 @@ export function TrayHeader(props: {
 }) {
   return (
     <Show when={props.title || props.description || props.aside}>
-      <header class="flex min-h-10 items-center gap-3 px-3 pt-2 pb-2.5">
+      <header class="flex min-h-10 items-center gap-3 px-3.75 pt-2 pb-2.5">
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
           <Show when={props.title}>
             <h2 class="text-body-medium text-fg">{props.title}</h2>
@@ -87,7 +90,7 @@ export function TrayHeader(props: {
 
 /** The grey note under a tray's card. */
 export const trayFooterClass =
-  'px-3 pt-2 pb-1.5 text-caption-1-regular text-pretty text-muted';
+  'px-3.75 pt-2 pb-1.5 text-caption-1-regular text-pretty text-muted';
 
 function Label(props: { label: JSX.Element; hint?: JSX.Element }) {
   return (
