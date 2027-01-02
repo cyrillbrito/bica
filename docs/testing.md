@@ -1,6 +1,53 @@
 # Testing
 
-Bica's tests check the promises the app makes, from the outside, so they keep passing while the code behind them changes. `bun run test` runs them all.
+Bica's tests check the promises the app makes, from the outside, so they keep passing while the code behind them changes.
+
+## The map
+
+Each kind of test covers one layer, and most sit at the server's socket.
+
+```mermaid
+flowchart TD
+  app["The app in packages/client<br/>no tests of its own"]
+  ui["Components in packages/ui<br/>behavior, stories, visual, and parity tests"]
+  socket["The socket<br/>server tests, with a fake model"]
+  parts["Single functions in the server<br/>a few unit tests"]
+  native["The Mac and iPhone shell<br/>Rust unit tests"]
+  native --> app
+  app --> ui
+  app --> socket
+  socket --> parts
+```
+
+| Kind | Question it answers | Where | Run it with |
+| --- | --- | --- | --- |
+| Server | Does Bica keep its promises to a browser on the socket? | `packages/server/src/**/*.test.ts` | `bun run test` |
+| Unit | Is this one function right, where a mistake is easy and hard to see? | beside the server tests, such as `models/same-model.test.ts` | `bun run test` |
+| Toolchain | Is there still one linter, one formatter, and one pinned Bun? | `lint/toolchain.test.ts` | `bun run test` |
+| Component | Does a component work with the keyboard, the mouse, and a screen reader? | `packages/ui/src/<name>/<Name>.test.tsx` | `bun run test:ui` |
+| Stories | Does every story draw without errors and pass the accessibility rules? | `packages/ui-lab/tests/stories.test.tsx` | `bun run test:ui` |
+| Visual | Does a story without a BoardUI twin look like its saved screenshot? | `packages/ui-lab/tests/visual.test.tsx` | `bun run test:ui` |
+| Parity | Does a story with a BoardUI twin match it? | `packages/ui-lab/tests/parity.test.ts` | `bun run test:ui` |
+| Native | Does the shell open the right links and accept the right servers? | `packages/native/src-tauri/src/lib.rs` | `bun run --cwd packages/native test` |
+
+`bun run checks` includes only what `bun run test` runs, and the release workflow runs `checks`. The other kinds run only when someone starts them, so run them after changing what they cover.
+
+Nothing tests the app in `packages/client` as a whole: its pages, its routing, and how it draws what the socket sends. After a change there, [look at it in a browser](UI.md#checking-the-ui).
+
+### Where a new test goes
+
+- A promise the server makes, such as "a resent prompt runs once": a server test, beside the feature's code.
+- One function with many tricky inputs and no need for a server: a unit test, beside it.
+- How a shared component reacts to keys, focus, or a click: a component test. How it looks: a story, which the lab's suites pick up.
+- Which links the native shell opens, or which servers it accepts: a Rust test.
+
+### Before the first run
+
+A new clone needs a few things once:
+
+- The component and lab suites need Playwright's browser, again after each Playwright update: `cd packages/ui && bunx playwright install chromium-headless-shell`.
+- Parity needs BoardUI's sources: `bun run --cwd packages/ui-lab reference`.
+- The native tests need Rust, as [native.md](native.md) describes.
 
 ## What gets a test
 
@@ -10,7 +57,7 @@ Helpers, components, and code that is easy to see working get no test. A few tes
 
 ## Writing one
 
-- Test through the socket, as the browser does. Check what a user would see, such as text in the transcript, not where it sits in the data.
+- Test the server through the socket, as the browser does. Check what a user would see, such as text in the transcript, not where it sits in the data.
 - Fake only the model, and PostHog in the telemetry tests. The server, SQLite, git, and the shells are real, in a scratch folder.
 - Write one test per behavior. A new case is a new input to that test, not a copy.
 - Expected values come from the behavior, never computed the way the code does.
@@ -23,7 +70,7 @@ Telemetry is off in tests, and there is no Rex. The terminal tests start a Rex s
 
 ## The component library
 
-`packages/ui` and `packages/ui-lab` are tested in headless Chromium, since popups, focus, and screenshots need a real browser. `bun run test:ui` runs both, and `bun run checks` leaves them out because they are slow. [The lab's AGENTS.md](../packages/ui-lab/AGENTS.md) explains the suites.
+Component and lab tests run in headless Chromium, since popups, focus, and screenshots need a real browser. They stay out of `bun run checks` because they are slow. [The lab's AGENTS.md](../packages/ui-lab/AGENTS.md) explains its three suites, and [the kit's](../packages/ui/AGENTS.md) how to test a component.
 
 ## Sources
 

@@ -109,7 +109,7 @@ Running and building Bica:
 - [releasing.md](docs/releasing.md): the release workflow, updates, and its secrets.
 - [telemetry.md](docs/telemetry.md): what is sent to PostHog, and what never is. Read before adding an event.
 - [website.md](docs/website.md): the home page and the user docs.
-- [testing.md](docs/testing.md): what gets a test, and how to write one.
+- [testing.md](docs/testing.md): the kinds of tests, where each goes, and how to write one.
 - [dependencies.md](docs/dependencies.md): adding, pinning, and updating packages, skills, and Bun.
 - [writing.md](docs/writing.md): docs, comments, and commit messages.
 
