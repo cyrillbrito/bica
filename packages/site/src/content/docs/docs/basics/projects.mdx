@@ -32,7 +32,8 @@ On the home page, the project menu under the composer picks the project. The wor
 
 New worktree makes a branch named after the session, in a folder next to the project's: `shop` gets `shop-dark-mode`.
 
-- It starts from the latest default branch. If the remote doesn't answer, it uses the last fetched copy, and a toast says so.
+- It starts from the latest default branch. If the remote doesn't answer, it uses the last fetched copy, and a toast says so. Without a remote, it starts from what the main folder has checked out.
+- In a project with no commits, Bica adds an empty first one to start from. Your files stay uncommitted, so they aren't in the worktree.
 - It gets copies of ignored files such as `.env` and `node_modules`, so it runs without a fresh install. That needs a disk that can clone files, such as APFS or btrfs; elsewhere the agent installs what it needs.
 
 To start another session in an existing worktree, pick it in the workspace picker, use the + on its row in the sidebar, or choose New session in… in the [command palette](/docs/basics/command-palette/).

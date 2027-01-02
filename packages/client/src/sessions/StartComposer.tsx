@@ -48,7 +48,7 @@ export default function StartComposer(props: {
 
   const create = async (prompt: string, images: PromptImage[]) => {
     const t = props.target;
-    if (!t) throw new Error('No project');
+    if (!t) throw new Error('Pick a project first.');
     const { id, warning } = await startSession(
       t.projectId,
       t.cwd,
@@ -64,12 +64,10 @@ export default function StartComposer(props: {
   let composer: ComposerApi | undefined;
   let picker: SchedulePicker | undefined;
   // Schedule…: the prompt runs later instead (docs/schedules.md).
-  const schedule = (prompt: string, images: PromptImage[]) => {
-    if (images.length) {
-      composer?.problem('A schedule takes text only, without images.');
-      return Promise.reject(new Error('Images'));
-    }
-    if (!props.target) return Promise.reject(new Error('No project'));
+  const schedule = async (prompt: string, images: PromptImage[]) => {
+    if (images.length)
+      throw new Error('A schedule takes text only, without images.');
+    if (!props.target) throw new Error('Pick a project first.');
     return picker!.pick(prompt);
   };
   // An empty session with a call on it: the first thing said is the prompt.

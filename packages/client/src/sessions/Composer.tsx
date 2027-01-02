@@ -40,7 +40,7 @@ import Chevron from '@bica/ui/chevron/Chevron';
 import { Kbd } from '@bica/ui/kbd/Kbd';
 import { OptionList, optionClass } from '@bica/ui/option/Option';
 import { MenuPopover } from '@bica/ui/menu-popover/MenuPopover';
-import { errorText } from '../ui/errors';
+import { Cancelled, errorText } from '../ui/errors';
 import { isTouch } from '../ui/layout';
 import { trayClass } from '@bica/ui/settings-card/SettingsCard';
 
@@ -75,6 +75,7 @@ export interface ComposerApi {
 export default function Composer(props: {
   // steer: join the current run after its step, instead of queuing.
   // alternate: sent through the `alternate` entry in the send menu.
+  // Rejects when it isn't sent, and the composer says why, unless Cancelled.
   onSend: (
     prompt: string,
     images: PromptImage[],
@@ -102,7 +103,10 @@ export default function Composer(props: {
 }) {
   const draft = createMemo(() => draftOf(props.draft), { name: 'draft' });
   const images = () => draft().images;
-  const [problem, setProblem] = createSignal('');
+  const problem = () => draft().problem;
+  // Kept with the draft: a send can fail after a switch to another session.
+  const setProblem = (problem: string, key = props.draft) =>
+    editDraft(key, () => ({ problem }));
   const [stopping, setStopping] = createSignal(false);
   // Prompts with images still on their way to the server, slow on a phone.
   const [uploading, setUploading] = createSignal(0, { name: 'uploading' });
@@ -163,7 +167,6 @@ export default function Composer(props: {
     () => props.draft,
     () => {
       browsing = null;
-      setProblem('');
     },
   );
   // Not a `value` binding: that also writes when another attribute changes,
@@ -273,7 +276,7 @@ export default function Composer(props: {
         )
         .catch((error) => {
           removeImage(key, image);
-          setProblem(errorText(error));
+          setProblem(errorText(error), key);
         })
         .finally(() => {
           URL.revokeObjectURL(image.preview);
@@ -296,9 +299,8 @@ export default function Composer(props: {
     const sent = images();
     if (!prompt && !sent.length) return;
     // Cleared up front so typing can go on; put back if it fails.
-    editDraft(key, () => ({ text: '', images: [] }));
+    editDraft(key, () => ({ text: '', images: [], problem: '' }));
     browsing = null;
-    setProblem('');
     if (sent.length) setUploading((n) => n + 1);
     try {
       await props.onSend(
@@ -312,10 +314,11 @@ export default function Composer(props: {
         pastes: text.includes('[Pasted text #') ? pastes : [],
       }));
     } catch (error) {
-      console.error(error);
       editDraft(key, ({ text, images }) => ({
-        text: text || typed,
+        // Ahead of anything typed since.
+        text: [typed, text].filter(Boolean).join('\n\n'),
         images: [...sent, ...images],
+        problem: error instanceof Cancelled ? '' : errorText(error),
       }));
     } finally {
       if (sent.length) setUploading((n) => n - 1);

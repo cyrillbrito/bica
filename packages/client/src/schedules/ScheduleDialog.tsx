@@ -19,13 +19,13 @@ import {
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
 import { Select } from '@bica/ui/select/Select';
-import { errorText } from '../ui/errors';
+import { Cancelled, errorText } from '../ui/errors';
 import { toast } from '@bica/ui/toast/Toast';
 import { createSchedule } from './schedules';
 
 export interface SchedulePicker {
-  // Resolves once scheduled; rejects when the dialog closes without it, so
-  // the composer gets its text back.
+  // Resolves once scheduled; rejects with Cancelled when the dialog closes
+  // without it, so the composer gets its text back.
   pick: (prompt: string) => Promise<unknown>;
 }
 
@@ -105,7 +105,7 @@ export default function ScheduleDialog(props: {
         waiting = {
           prompt,
           done: (ok) =>
-            ok ? resolve(undefined) : reject(new Error('Not scheduled')),
+            ok ? resolve(undefined) : reject(new Cancelled('Not scheduled')),
         };
         if (!at()) setAt(tomorrowMorning());
         setError('');

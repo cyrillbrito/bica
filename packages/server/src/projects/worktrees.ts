@@ -33,7 +33,8 @@ function inTurn<T>(work: () => Promise<T>) {
  * A new worktree for a session: its own branch from the freshly fetched
  * default branch, or the local one when it is ahead, in a sibling folder
  * like `../shop-sidebar-resize`, with the main folder's ignored files
- * cloned in. Its path, and a warning when the fetch failed.
+ * cloned in. Its path, and a warning when the fetch failed or the main
+ * folder's files are in no commit yet.
  */
 export async function createWorktree(projectId: string, title: string) {
   const project = await getProject(projectId);
@@ -66,8 +67,19 @@ export async function createWorktree(projectId: string, title: string) {
     let branch = slug;
     for (let i = 2; await taken(branch); i++) branch = `${slug}-${i}`;
     const path = `${project.path}-${branch}`;
-    // No tracking: the branch pushes to its own name, not to main.
-    await git.addWorktree(project.path, { path, branch, base });
+    try {
+      // A new project has no commit to branch from. An empty one gives its
+      // branches a shared start: git refuses to merge those that have none.
+      if (!tracked && !(await git.head(project.path))) {
+        await git.commitEmptyRoot(project.path);
+        if ((await git.changedPaths(project.path)).length)
+          warning = `The worktree starts without ${project.name}'s files, because they aren't committed yet.`;
+      }
+      // No tracking: the branch pushes to its own name, not to main.
+      await git.addWorktree(project.path, { path, branch, base });
+    } catch (e) {
+      throw new Error(`Couldn't make the worktree: ${gitSaid(e)}`);
+    }
     return path;
   });
   await copyIgnored(project.path, path).catch((e) =>
@@ -77,8 +89,12 @@ export async function createWorktree(projectId: string, title: string) {
   return { path, warning };
 }
 
+function gitSaid(e: unknown) {
+  return (e instanceof Error ? e.message : String(e)).replace(/^fatal: /, '');
+}
+
 function fetchProblem(e: unknown) {
-  const said = e instanceof Error ? e.message : String(e);
+  const said = gitSaid(e);
   if (
     /could not read (username|password)|authentication failed|permission denied/i.test(
       said,
@@ -86,7 +102,7 @@ function fetchProblem(e: unknown) {
   )
     return 'origin needs a sign-in';
   if (e instanceof git.NoAnswer) return 'origin is not answering';
-  return said.split('\n')[0].replace(/^fatal: /, '');
+  return said.split('\n')[0];
 }
 
 /** What removing a worktree would lose, in words; null: nothing. */

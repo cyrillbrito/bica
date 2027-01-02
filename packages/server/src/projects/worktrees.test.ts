@@ -114,6 +114,41 @@ test('worktrees started at once from prompts that begin the same each get their 
   expect(new Set(started.map((s) => s.cwd)).size).toBe(3);
 }, 20_000);
 
+test('a project with no commits takes new worktrees, whose branches merge with each other, and its own files stay uncommitted', async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'sprout');
+  await writeFile(join(ref.cwd, 'staged.md'), 'Seeds\n');
+  await $`git add staged.md`.cwd(ref.cwd);
+  await writeFile(join(ref.cwd, 'loose.md'), 'Soil\n');
+  const before = await $`git status --porcelain`.cwd(ref.cwd).text();
+
+  const sessions = await Promise.all(
+    ['Plant', 'Water'].map((prompt) =>
+      newSession(tab, { ...ref, worktree: true }, prompt),
+    ),
+  );
+  expect(await $`git status --porcelain`.cwd(ref.cwd).text()).toBe(before);
+  expect(await $`git ls-tree -r HEAD`.cwd(ref.cwd).text()).toBe('');
+
+  const [plant, water] = sessions.map((s) => ({
+    projectId: ref.projectId,
+    cwd: s.cwd!,
+  }));
+  for (const [i, at] of [plant!, water!].entries()) {
+    await writeFile(join(at.cwd, `${i}.md`), 'Done\n');
+    await tab.request('git.commit', { ...at, message: 'Work', all: true });
+  }
+  await $`git merge -q --no-edit ${water!.cwd.slice(ref.cwd.length + 1)}`.cwd(
+    plant!.cwd,
+  );
+  expect(existsSync(join(plant!.cwd, '1.md'))).toBe(true);
+  // Now that it's merged, nothing would be lost, so it goes without asking.
+  expect(
+    await tab.request('worktree.remove', { ...water!, force: false }),
+  ).toBeNull();
+  expect(existsSync(water!.cwd)).toBe(false);
+}, 20_000);
+
 test('a new worktree starts without waiting on an origin that never answers or wants a sign-in, and says why', async () => {
   const tab = await bica.connect();
   // Takes the connection and never replies, like a dead VPN.

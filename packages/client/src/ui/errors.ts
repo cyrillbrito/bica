@@ -5,6 +5,9 @@ export function errorText(e: unknown) {
   return e instanceof Error ? e.message : String(e);
 }
 
+/** Rejects what the user called off themselves, so there's nothing to report. */
+export class Cancelled extends Error {}
+
 /**
  * Provider errors arrive as one string, often a status and a raw JSON body:
  * `402 {"error":{"message":"…"}}`. This pulls out the line worth reading and

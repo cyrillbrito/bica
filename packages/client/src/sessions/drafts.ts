@@ -16,11 +16,14 @@ interface Draft {
   text: string;
   pastes: [number, string][];
   images: Attached[];
+  // Why it couldn't be sent, or what else went wrong in its composer.
+  problem: string;
 }
 
 // By session or page, so a draft doesn't follow you to the next one. Holds
 // what changed since the page loaded; localStorage has the text from before.
-// Images stay in memory, since they're too big.
+// Images stay in memory, since they're too big, and the problem since a
+// reload starts fresh.
 const [drafts, setDrafts] = createSignal<Record<string, Draft>>(
   {},
   { name: 'drafts' },
@@ -31,7 +34,7 @@ function storageKey(key: string) {
 }
 
 function stored(key: string): Draft {
-  const empty = { text: '', pastes: [], images: [] };
+  const empty = { text: '', pastes: [], images: [], problem: '' };
   try {
     const saved = localStorage.getItem(storageKey(key));
     return { ...empty, ...(saved && JSON.parse(saved)) };

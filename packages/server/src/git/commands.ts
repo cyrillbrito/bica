@@ -491,6 +491,22 @@ export function head(cwd: string) {
   );
 }
 
+/**
+ * Gives a branch with no commits an empty first one. Made without `git
+ * commit`, which would take staged files along; they stay staged.
+ */
+export async function commitEmptyRoot(cwd: string) {
+  const tree = await run(cwd, ['hash-object', '-t', 'tree', '/dev/null']);
+  const made = await run(cwd, [
+    'commit-tree',
+    tree.trim(),
+    '-m',
+    'Initial commit',
+  ]);
+  // '': only while there is still no commit.
+  await run(cwd, ['update-ref', 'HEAD', made.trim(), '']);
+}
+
 /** Null when detached. */
 export async function currentBranch(cwd: string) {
   return (await run(cwd, ['branch', '--show-current'])).trim() || null;

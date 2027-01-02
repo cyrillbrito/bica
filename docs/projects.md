@@ -19,7 +19,8 @@ Below the home page's composer, one menu picks the project and another the works
 
 New worktree takes its branch and folder name from the session. The folder sits next to the project's own, like `shop-search`.
 
-- The branch starts from the freshly fetched default branch, or from your local one when that is ahead. If the fetch fails, it starts from the last copy, and a toast says why.
+- The branch starts from the freshly fetched default branch, or from your local one when that is ahead. If the fetch fails, it starts from the last copy, and a toast says why. Without a remote, it starts from what the main folder has checked out.
+- A project with no commits gets an empty first one, so its branches can merge later. Its files stay uncommitted, so they aren't in the worktree.
 - Gitignored files, such as `.env` and `node_modules`, come along as copy-on-write clones, so the worktree runs without an install and takes no extra disk space. Where the disk can't clone, nothing is copied.
 - There are no setup scripts. The agent runs an install when it needs one.
 
