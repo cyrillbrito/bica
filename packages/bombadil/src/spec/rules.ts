@@ -3,24 +3,38 @@
 // add one.
 import { always, eventually, now } from '@antithesishq/bombadil';
 
-import { promptShows, runSeconds } from './actions.ts';
+import {
+  justSent,
+  leftUnanswered,
+  promptShows,
+  runSeconds,
+} from './actions.ts';
 import { unknown } from './known.ts';
 import {
   blank,
+  composer,
   consoleErrors,
-  justSent,
+  justDid,
+  missingCalls,
+  outcome,
+  path,
   prompts,
   sideways,
+  squeezed,
   uncaughtErrors,
   working,
 } from './page.ts';
 
-export const sentPromptShows = always(() => {
-  const text = justSent.current;
-  return now(() => text !== null).implies(
-    eventually(() => promptShows(text!)).within(8, 'seconds'),
-  );
-});
+/** An action of ours led to what it should, in the time it may take. */
+function wentWell(action: string) {
+  const last = outcome.current;
+  return last?.action !== action || last.wrong === '';
+}
+
+export const fileLinkOpens = always(() => wentWell('openFileLink'));
+
+/** Within a second, whether it starts a run, joins one, or waits for one. */
+export const sentPromptShows = always(() => wentWell('send'));
 
 export const sentPromptShowsOnce = always(() => {
   const tokens = prompts.current.flatMap(
@@ -30,7 +44,7 @@ export const sentPromptShowsOnce = always(() => {
 });
 
 export const workEnds = always(() => {
-  const text = justSent.current;
+  const text = justSent();
   return now(() => text !== null).implies(
     eventually(() => promptShows(text!) && !working.current).within(
       runSeconds(),
@@ -38,6 +52,43 @@ export const workEnds = always(() => {
     ),
   );
 });
+
+// Also for queued prompts, and when you left and came back.
+export const promptGetsReply = always(
+  now(() => leftUnanswered() !== null).implies(
+    eventually(() => leftUnanswered() === null).within(5, 'seconds'),
+  ),
+);
+
+export const composerTakesTyping = always(
+  () => !composer.current?.locked && wentWell('typeDraft'),
+);
+
+export const sendWakesWithText = always(
+  () =>
+    !composer.current || composer.current.canSend === composer.current.filled,
+);
+
+export const scheduleWaitsForText = always(
+  () => !composer.current?.canSchedule || composer.current.filled,
+);
+
+export const toolCallsShow = always(() => missingCalls.current.length === 0);
+
+export const changesShowEveryFile = always(() => wentWell('compareChanges'));
+
+// Columns take a moment to slide in and out.
+export const resizingKeepsPageWhole = always(
+  now(() => squeezed.current.length > 0).implies(
+    eventually(() => squeezed.current.length === 0).within(2, 'seconds'),
+  ),
+);
+
+export const noProviderOpensSetup = always(
+  now(() => justDid.current?.name === 'startFresh').implies(
+    eventually(() => path.current === '/setup').within(5, 'seconds'),
+  ),
+);
 
 export const neverScrollsSideways = always(() => sideways.current <= 0);
 

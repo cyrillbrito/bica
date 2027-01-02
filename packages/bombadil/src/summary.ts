@@ -14,6 +14,16 @@ export interface Job {
   maxCalls: number;
 }
 
+/** What a custom action led to, which it waited for itself (actions.ts). */
+export type Outcome = {
+  action: string;
+  /** What it acted on, such as the prompt it sent. */
+  on: string;
+  /** What went wrong; empty when nothing did. */
+  wrong: string;
+  ms: number;
+};
+
 export interface Summary {
   /** Why the run can't be trusted, if it can't. */
   failed?: string;
@@ -33,6 +43,8 @@ export interface Summary {
       screen: string;
       saw: Record<string, string>;
       screenshot?: string;
+      /** Each thing a custom action did that went wrong, where it first did. */
+      cases: Record<string, { seconds: number; screenshot?: string }>;
     }
   >;
   /** How often each finding of known.ts turned up. */

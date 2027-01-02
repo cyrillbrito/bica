@@ -10,9 +10,21 @@ export interface Bug {
   /** Must be in the file exactly once. */
   find: string;
   replace: string;
+  /**
+   * What the rule must have seen, when Bica has a bug of its own that breaks
+   * the same rule. The run then goes on until it sees this one.
+   */
+  says?: string;
 }
 
 export const bugs = {
+  fileLinkOpens: {
+    does: 'A click on a path does nothing',
+    file: 'packages/client/src/files/files.ts',
+    find: '  if (!found) return;',
+    replace: '  if (found) return;',
+    says: 'path',
+  },
   sentPromptShows: {
     does: 'A prompt with a 3 in it shows as an empty box',
     file: 'packages/client/src/sessions/MessageRow.tsx',
@@ -32,6 +44,57 @@ export const bugs = {
     file: 'packages/client/src/routes/s/[id].tsx',
     find: '<Show when={waiting()}>\n                      {(w) => <Working since={w().since} retry={w().retry} />}',
     replace: '<Show when={true}>\n                      <Working />',
+  },
+  promptGetsReply: {
+    does: 'A reply that starts with "Answer" never shows',
+    file: 'packages/shared/src/transcript.ts',
+    find: "if (block.type === 'text' && block.text.trim())",
+    replace:
+      "if (block.type === 'text' && block.text.trim() && !block.text.startsWith('Answer'))",
+  },
+  composerTakesTyping: {
+    does: 'The composer is locked while the agent works',
+    file: 'packages/client/src/sessions/Composer.tsx',
+    find: 'readonly={dictating()}',
+    replace: 'readonly={dictating() || props.busy}',
+  },
+  sendWakesWithText: {
+    does: 'The send button sleeps until the twelfth letter',
+    file: 'packages/client/src/sessions/Composer.tsx',
+    find: 'const empty = () => !draft().text.trim() &&',
+    replace: 'const empty = () => draft().text.trim().length < 12 &&',
+  },
+  scheduleWaitsForText: {
+    does: 'Schedule can be picked with nothing typed',
+    file: 'packages/client/src/sessions/Composer.tsx',
+    find: '              title="More ways to send"\n              aria-haspopup="menu"',
+    replace:
+      '              title="More ways to send"\n              aria-haspopup="menu"\n              disabled={false}',
+  },
+  toolCallsShow: {
+    does: 'Of several tool calls made at once, only the first shows',
+    file: 'packages/shared/src/transcript.ts',
+    find: 'last.calls.push(toolCall(block));',
+    replace: 'void last.calls;',
+  },
+  changesShowEveryFile: {
+    does: 'A new file with a space in its path is missing from Changes',
+    file: 'packages/server/src/git/commands.ts',
+    find: "result.entries.push({ kind: 'untracked', path: r.slice(2) });",
+    replace:
+      "void (r.slice(2).includes(' ') || result.entries.push({ kind: 'untracked', path: r.slice(2) }));",
+  },
+  resizingKeepsPageWhole: {
+    does: 'The sidebar can be dragged over nearly the whole page',
+    file: 'packages/client/src/ui/layout.ts',
+    find: 'return Math.max(col.min, Math.min(col.max, viewport() - MIN_MAIN - other));',
+    replace: 'return viewport() - 40;',
+  },
+  noProviderOpensSetup: {
+    does: 'Without a provider, the home page just opens',
+    file: 'packages/client/src/routes/index.tsx',
+    find: 'if (fresh) navigate(',
+    replace: 'if (fresh && false) navigate(',
   },
   neverScrollsSideways: {
     does: 'The page is never narrower than 1000 pixels',

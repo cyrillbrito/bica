@@ -4,15 +4,17 @@ import type { SessionStatus } from '@bica/shared/protocol';
 import type { Bica } from '@bica/server/src/testing/bica';
 
 import { INSTANT, PROMPTS } from './model';
+import { FILES } from './spec/links';
 
 const LONG_TURNS = 30;
 
 export async function seed(bica: Bica) {
   const tab = await bica.connect();
   const sessions = tab.watch('sessions', {});
-  // An empty project, and a git repo with a commit and changes of each kind.
-  await bica.project(tab, 'notes');
+  // A git repo with a commit and changes of each kind, and an empty project.
+  // The home page starts in the first.
   const { projectId, cwd } = await bica.project(tab, 'demo');
+  await bica.project(tab, 'notes');
   await repo(cwd);
 
   const start = async (prompt: string, ends: SessionStatus) => {
@@ -45,6 +47,7 @@ export async function seed(bica: Bica) {
     );
     await reaches(long, 'done');
   }
+  await start(PROMPTS.links, 'done');
   await start(PROMPTS.leads, 'done');
   await start(PROMPTS.done, 'done');
   await start(PROMPTS.fails, 'error');
@@ -56,16 +59,14 @@ export async function seed(bica: Bica) {
 async function repo(cwd: string) {
   await Bun.write(join(cwd, 'readme.md'), '# Demo\n');
   await Bun.write(join(cwd, 'old.txt'), 'Goes away\n');
-  await Bun.write(
-    join(cwd, 'src/math.ts'),
-    Array.from({ length: 80 }, (_, i) => `export const n${i} = ${i};\n`).join(
-      '',
-    ),
-  );
+  await Bun.write(join(cwd, 'old name.txt'), 'Moves\n');
+  for (const [path, text] of Object.entries(FILES)) await Bun.write(path, text);
   await Bun.$`git init -q && git add . && git commit -qm "feat: first version"`.cwd(
     cwd,
   );
   await Bun.write(join(cwd, 'readme.md'), '# Demo\n\nNow with more words.\n');
   await Bun.write(join(cwd, 'src/new file.ts'), 'export const added = true;\n');
-  await Bun.$`rm old.txt`.cwd(cwd);
+  await Bun.$`rm old.txt && git mv ${'old name.txt'} ${'new name.txt'}`.cwd(
+    cwd,
+  );
 }

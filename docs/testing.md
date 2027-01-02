@@ -79,6 +79,8 @@ Component and lab tests run in headless Chromium, since popups, focus, and scree
 
 `packages/bombadil` uses [Bombadil](https://antithesishq.github.io/bombadil/) to click and type at random in the real client, and checks rules after every action. It runs in a container on made-up sessions, never on yours. A fake model answers by default, and Claude can answer instead, for replies and tool calls no one thought to write.
 
+The rules follow what a user counts on: a prompt shows within a second and gets a reply, the composer takes typing, a file link opens its file, every tool call and every changed file shows, and no column squeezes the page. `rules.ts` has them all.
+
 Runs differ, so a clean one proves little, and a broken rule comes with a screenshot and a trace. Each rule has a planted bug, and `bun run test:bombadil:bugs` checks that the rule catches it. [Its AGENTS.md](../packages/bombadil/AGENTS.md) explains how to add a rule and how to use Claude.
 
 ## Sources

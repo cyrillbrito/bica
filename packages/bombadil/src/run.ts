@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { bugs } from './spec/bugs';
+import { bugs, type Bug } from './spec/bugs';
 import { FAKE, type Job, type Summary } from './summary';
 
 // Where the Claude sign-in for these runs stays, apart from your own Bica's.
@@ -205,7 +205,13 @@ async function plantBugs() {
     for (let rule = queue.shift(); rule; rule = queue.shift()) {
       const dir = join(out, rule);
       const summary = await contain({ ...job, rule, bug: true }, dir);
-      const caught = summary.broken?.[rule];
+      const { says } = bugs[rule as keyof typeof bugs] as Bug;
+      const found = summary.broken?.[rule];
+      const caught = says
+        ? Object.entries(found?.cases ?? {}).find(([text]) =>
+            text.includes(says),
+          )?.[1]
+        : found;
       if (caught && !summary.failed)
         console.log(
           `✓ ${rule} caught it after ${caught.seconds}s: ${bugs[rule as keyof typeof bugs].does}\n    ${shot(dir, caught.screenshot)}`,
@@ -258,6 +264,9 @@ function report(s: Summary, dir: string) {
         ),
         ...(Object.keys(b.saw).length ? [] : ['    Its deadline passed']),
         `    ${shot(dir, b.screenshot)}`,
+        ...Object.entries(b.cases).map(
+          ([text, c]) => `  - ${text}\n      ${shot(dir, c.screenshot)}`,
+        ),
       );
     }
     for (const [finding, n] of Object.entries(s.findings))

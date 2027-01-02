@@ -2,9 +2,9 @@
 // loose on it, and writes what happened to /out. run.ts starts it.
 import { join } from 'node:path';
 
-import { bugs } from './spec/bugs';
+import { bugs, type Bug } from './spec/bugs';
 import { known } from './spec/known';
-import { FAKE, type Job, type Summary } from './summary';
+import { FAKE, type Job, type Outcome, type Summary } from './summary';
 
 const OUT = '/out';
 const PORT = 3199;
@@ -79,6 +79,9 @@ async function start() {
 
 /** Runs Bombadil, and returns why it broke, if it did. */
 async function explore() {
+  const bug: Bug | undefined = job.bug
+    ? bugs[job.rule as keyof typeof bugs]
+    : undefined;
   let entry = join(spec, 'spec.ts');
   if (job.rule) {
     entry = '/tmp/one-rule.ts';
@@ -98,7 +101,8 @@ async function explore() {
       `--time-limit=${job.seconds}s`,
       `--output-path=${OUT}/trace.bin`,
       ...(job.model === FAKE ? [] : ['--cookie=real-model=1']),
-      ...(job.bug ? ['--exit-on-violation'] : []),
+      // Bica's own bug would end a run that looks for the planted one.
+      ...(bug && !bug.says ? ['--exit-on-violation'] : []),
       `http://127.0.0.1:${PORT}/`,
       entry,
     ],
@@ -118,6 +122,7 @@ async function explore() {
 
 interface State {
   error?: undefined;
+  action?: undefined;
   index: number;
   metadata: {
     timestamp: number;
@@ -131,6 +136,8 @@ interface State {
 interface End {
   index?: undefined;
   metadata?: undefined;
+  /** What it was doing when it stopped. */
+  action?: unknown;
   error: { kind: string };
 }
 
@@ -141,6 +148,8 @@ async function read(): Promise<Summary> {
   const custom = [...source.matchAll(/registerCustomAction\(\s*'(\w+)'/g)].map(
     (m) => m[1]!,
   );
+  // Our own drags use Bombadil's action, for the real mouse.
+  custom.push('MouseDrag');
   for (const name of custom) actions[name] = 0;
   const screens: Record<string, number> = {};
   const broken: Summary['broken'] = {};
@@ -157,10 +166,17 @@ async function read(): Promise<Summary> {
     },
   );
   for await (const line of lines(trace.stdout)) {
-    const { index, metadata, error } = JSON.parse(line) as State | End;
+    const {
+      index,
+      metadata,
+      error,
+      action: last,
+    } = JSON.parse(line) as State | End;
     // The last line says why it stopped.
     if (!metadata) {
-      if (error.kind !== 'time_limit') stopped = JSON.stringify(error);
+      if (error.kind === 'stalled')
+        stopped = `the page froze for a minute after ${JSON.stringify(last)}`;
+      else if (error.kind !== 'time_limit') stopped = JSON.stringify(error);
       continue;
     }
     const { action, state, snapshots, violations } = metadata;
@@ -188,15 +204,27 @@ async function read(): Promise<Summary> {
         screen,
         saw: seen(violation),
         screenshot: await screenshot(index),
+        cases: {},
       };
       broken[name].states++;
+      const wrong = outcome(snapshots);
+      if (wrong)
+        broken[name].cases[wrong] ??= {
+          seconds: Math.round((metadata.timestamp - first) / 1e6),
+          screenshot: await screenshot(index),
+        };
     }
   }
   const calls = Bun.file(CALLS);
   return {
     failed: stopped && `Bombadil stopped early: ${stopped}`,
     actions,
-    missing: custom.filter((name) => !actions[name]),
+    missing: custom.filter(
+      (name) =>
+        !actions[name] &&
+        // It needs a Bica with no provider, and Claude is one.
+        !(name === 'startFresh' && job.model !== FAKE),
+    ),
     screens,
     broken,
     findings,
@@ -229,6 +257,13 @@ async function screenshot(state: number) {
     .nothrow();
   const [file] = new Bun.Glob(`${state}.*`).scanSync(dir);
   return file && `screenshots/${file}`;
+}
+
+/** What the last custom action did, and what went wrong, if anything did. */
+function outcome(snapshots: State['metadata']['snapshots']) {
+  const last = snapshots.find((s) => s.name === 'outcome')
+    ?.value as Outcome | null;
+  return last?.wrong ? `${last.on}: ${last.wrong}` : undefined;
 }
 
 /** The cells a broken rule read. None when a deadline passed. */

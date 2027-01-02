@@ -19,11 +19,12 @@ A run prints the rules that broke, how often each action ran, and the pages it s
   - `actions.ts`: what it does, and when it holds still to watch.
   - `rules.ts`: the promises. Each export is a rule.
   - `bugs.ts`: one planted bug per rule, with the same name.
+  - `links.ts`: the file links in the fake replies, and what each has to open.
   - `known.ts`: errors we know and haven't fixed.
 - `src/fixtures.ts`: the projects and sessions a run starts with.
 - `src/model.ts`: the fake model, and the cap on model calls.
 - `src/gateway.ts`: the only way to Claude, and where its sign-in stays.
-- `src/server.ts`: the Bica under test.
+- `src/server.ts`: the Bica under test. Two routes of its own tell an action what git says, and sign out of the provider for ten seconds.
 - `src/run.ts` starts containers and prints, and `src/inside.ts` is what runs in one.
 
 `src/` is mounted into the container, so a changed rule needs no new image. The image holds your working copy of the client and server, and is rebuilt when they change.
@@ -33,9 +34,9 @@ A run prints the rules that broke, how often each action ran, and the pages it s
 1. Say the promise in one sentence, and what on the page would show it broken.
 2. If no cell in `page.ts` shows that, add one. It runs inside the browser, so it can't use anything from outside its own function, and returns plain data.
 3. Add the rule to `rules.ts`. `always` is for what must hold in every state, and `eventually(…).within(8, 'seconds')` for what must follow.
-4. If random clicks would rarely get there, add a custom action to `actions.ts` and give it a weight in `roam`.
+4. If random clicks would rarely get there, add a custom action to `actions.ts` and give it a weight in `roam`. When the action itself must lead to something, such as a clicked link that opens a file, let it wait with `expectSoon`, at most four seconds, and let the rule ask `wentWell('<action>')`.
 5. Add a bug with the rule's name to `bugs.ts`: a small edit to Bica's source that breaks the promise. The type check fails without one.
-6. Run `bun run test:bombadil:bugs --rule <name>`, and look at the screenshot it prints. It must show the bug, not something else.
+6. Run `bun run test:bombadil:bugs --rule <name>`, and look at the screenshot it prints. It must show the bug, not something else. If Bica has a bug of its own that breaks the rule too, give the planted one a `says`, so only it counts.
 7. Run `bun run test:bombadil --rule <name> --time 5m`. If it breaks, look at the trace before you touch the rule: it may have found a real bug.
 
 ### An example
@@ -72,10 +73,13 @@ neverShowsMistakes: {
 ## What to watch out for
 
 - A rule that can't fail looks like a pass. In the first trial `sendPrompt` never ran, because its check for an open dialog matched a closed menu, and every rule about prompts passed. So a run fails if a custom action never ran, and every rule has a bug.
-- Random clicks leave the page before a deadline, and the broken promise goes unseen. So after `sendPrompt` the spec only waits and watches, until the prompt shows and its run ends. Keep a deadline within `runSeconds()`. A rule that starts from another action needs `watching` in `actions.ts` to cover it.
-- Watching alone would never stop, leave, or interrupt a working agent. So about half the prompts go out with `sendAndRoam`, which goes on clicking, and queues a prompt while a run is going. Rules with a deadline leave those out.
+- A rule can only see the page. To compare it with the truth, have the fake model say it, as its "Ran: …" line names the tool calls it made, or have a route in `server.ts` tell an action, as `compareChanges` asks git. Never ask Bica's own code.
+- Random clicks leave the page before a deadline, and the broken promise goes unseen. An action with `expectSoon` can't be left, and it measures the time in the page. A deadline in a rule is coarser: it only sees the moments between actions. So after `sendPrompt` the spec only waits and watches, until the prompt shows and its run ends. Keep a deadline within `runSeconds()`. A rule that starts from another action, or gives the page a few seconds to mend, needs `watching` in `actions.ts` to cover it.
+- Watching alone would never stop, leave, or interrupt a working agent. So about half the prompts go out with `sendAndRoam`, which goes on clicking, and queues a prompt while a run is going. Rules about how a run ends leave those out.
 - A cell that reads a hidden element lies. Menus and dialogs stay in the page while closed, so use `checkVisibility()`.
+- A panel that slides away is still visible for a moment, and a frame has its own `Document`, so `instanceof Document` is false for it. Both made rules cry wolf.
 - A page that is still loading lies too. Before the transcript is there, a working session looks idle, so check `loaded` first.
+- When a run says the page froze, the last action it prints is what did it. The clicks may have added `/` as a project, and Changes then lists every file in the container.
 - Put a known error in `known.ts` with a pattern that fits only it. Each run still counts it, and any other error breaks the rule.
 - A run is different each time, so one clean minute proves little. Bombadil can replay a trace with `--reproduce` and shorten one with `shrink`, but neither worked when tried on Bica. Work from the trace instead.
 
