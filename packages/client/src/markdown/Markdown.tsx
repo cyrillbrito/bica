@@ -20,9 +20,10 @@ import {
 
 import { CopyButton } from '@bica/ui/copy-button/CopyButton';
 
-import { fileUrl, openPath, showPath } from '../files/files';
+import { fileUrl, openPath, pathExists, showPath } from '../files/files';
 
 import Mermaid from './Mermaid';
+import { isPath, linkedFile, mayBePath } from './paths';
 import Properties from './Properties';
 import { createSmoothText } from './smooth-text';
 import { CODE_THEME } from '../files/pierre';
@@ -149,24 +150,6 @@ const autolinks: MarkdownExtension = {
 
 // Paths open in Bica, or with a modifier on the dev machine (files.ts).
 const PATH = 'bica-path:';
-const LINE = /(?::\d+){0,2}$/;
-const EXTENSIONS = new Set(
-  'md mdx txt json jsonl ts tsx js jsx mjs cjs css html py go rs sh sql yaml yml toml lock env log csv xml svg png jpg jpeg gif pdf'.split(
-    ' ',
-  ),
-);
-// Code spans: `~/x`, `./x`, `/a/b`, `src/x.ts`, `src/`, or `REPORT.md`, with
-// an optional `:line:column`. Not `solid-js/web` or `args.path`.
-function isPath(code: string): boolean {
-  const name = code.replace(LINE, '');
-  if (!/^[\w.~@+/-]+$/.test(name) || /^[-@]/.test(name)) return false;
-  if (/^(?:~|\.\.?)\//.test(name) || /^\w[\w.-]*\/$/.test(name)) return true;
-  const parts = name.split('/').filter(Boolean);
-  if (name.startsWith('/')) return parts.length >= 2;
-  if (parts.length > 1)
-    return name.endsWith('/') || /\.\w+$/.test(parts.at(-1)!);
-  return EXTENSIONS.has(name.split('.').at(-1)!) && name.includes('.');
-}
 // Bare text only links unmistakable paths: `~/…`, `./…`, and `/a/b/c`.
 const BARE_PATH = /^(?:~|\.\.?)?\/[\w.@+-]+(?:\/[\w.@+-]+)*\/?(?::\d+){0,2}/;
 const pathlinks: MarkdownExtension = {
@@ -238,6 +221,28 @@ function imageUrl(path: string, cwd?: string) {
   }
   return url;
 }
+// Kept a moment, since a growing block draws again on every streamed line.
+const found = new Map<string, Promise<boolean>>();
+const FOUND_MS = 10_000;
+function linkFoundPaths(block: HTMLElement, cwd?: string) {
+  for (const code of block.querySelectorAll('code')) {
+    const path = code.textContent;
+    if (code.closest('a, pre') || !mayBePath(path)) continue;
+    const key = `${cwd ?? ''}\0${path}`;
+    let exists = found.get(key);
+    if (!exists) {
+      found.set(key, (exists = pathExists(path, cwd)));
+      setTimeout(() => found.delete(key), FOUND_MS);
+    }
+    void exists.then((yes) => {
+      if (!yes) return;
+      const link = document.createElement('a');
+      link.setAttribute('href', PATH + path);
+      code.replaceWith(link);
+      link.append(code);
+    });
+  }
+}
 function showImages(block: HTMLElement, cwd?: string) {
   for (const link of block.querySelectorAll<HTMLElement>('a[data-image]'))
     void imageUrl(link.dataset.image!, cwd).then((url) => {
@@ -265,12 +270,8 @@ function linkPaths(node: Node): void {
   for (const part of [...items, ...header, ...rows.flat()]) linkPaths(part);
   if (node.type === 'link' || !node.children) return;
   node.children = node.children.map((child) => {
-    if (
-      child.type === 'image' &&
-      child.src &&
-      !/^(?:https?:)?\/\//.test(child.src)
-    )
-      return localImage(child.src, child.alt ?? '');
+    if (child.type === 'image' && child.src?.startsWith(PATH))
+      return localImage(child.src.slice(PATH.length), child.alt ?? '');
     if (child.type === 'inlineCode' && isPath(child.value!)) {
       const linked: InlineNode = {
         type: 'link',
@@ -298,6 +299,11 @@ const options = {
   extensions: [streamingMarkdownExtension(), autolinks, pathlinks, wikilinks],
   frontmatter: false,
   headingIds: false,
+  // The library's own cleaning drops `plan.md:12` and the spaces in a name.
+  urlTransform: (href: string, _kind: unknown, cleaned: string) => {
+    const file = linkedFile(href);
+    return file ? PATH + file : cleaned;
+  },
 };
 // Files only: in a reply, a leading `---` is a rule more often than metadata.
 const fileOptions = { ...options, frontmatter: true };
@@ -398,12 +404,11 @@ export default function Markdown(props: {
             <div
               ref={(el) => {
                 // Once the block's HTML is in.
-                queueMicrotask(() =>
-                  showImages(
-                    el,
-                    untrack(() => props.cwd),
-                  ),
-                );
+                queueMicrotask(() => {
+                  const cwd = untrack(() => props.cwd);
+                  showImages(el, cwd);
+                  linkFoundPaths(el, cwd);
+                });
               }}
               class={fresh ? 'stream-in' : 'contents'}
               // Safe: renderHtml escapes raw HTML, and Shiki escapes code.

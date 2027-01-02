@@ -28,9 +28,9 @@ export async function openPath(path: string, cwd?: string, reveal = false) {
   const { file, line, column, info } = await locate(path, cwd);
   if (reveal || info.isDirectory()) {
     const mac = process.platform === 'darwin';
-    Bun.spawn(
-      mac ? ['open', ...(reveal ? ['-R'] : []), file] : ['xdg-open', file],
-    );
+    // -R only ever shows it: a folder may be an app, which `open` would start,
+    // and a link's text needn't say so.
+    Bun.spawn(mac ? ['open', '-R', file] : ['xdg-open', file]);
     return;
   }
   Bun.openInEditor(file, {
@@ -80,9 +80,8 @@ export async function findPath(path: string, cwd?: string): Promise<FoundPath> {
 
 /** A chat message's path, which may end in `:line:column`, on disk. */
 async function locate(path: string, cwd?: string) {
-  const [, name = path, line, column] = /^(.*?)(?::(\d+))?(?::(\d+))?$/.exec(
-    path,
-  )!;
+  const [, name = path, line, column] =
+    /^(.*?)(?::(\d+)(?:-\d+)?)?(?::(\d+)(?:-\d+)?)?$/s.exec(path)!;
   let file = name;
   if (file === '~' || file.startsWith('~/')) file = homedir() + file.slice(1);
   else if (!isAbsolute(file)) {

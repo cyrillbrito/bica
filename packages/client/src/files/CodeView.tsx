@@ -337,7 +337,11 @@ export default function CodeView(props: {
             ref={observe}
             class={r().kind === 'html' ? 'absolute inset-0' : undefined}
           >
-            <FilePreview kind={r().kind} text={r().text} path={props.path} />
+            <FilePreview
+              kind={r().kind}
+              text={r().text}
+              path={`${props.workspace.cwd}/${props.path}`}
+            />
           </div>
         )}
       </Show>

@@ -15,7 +15,9 @@ The lists in Files and Changes work the same way: ⌘ click and shift click pick
 
 ## Links in replies
 
-A path in a reply is a link. A file opens on its workspace page, and one outside every workspace, such as a report in a temp folder, opens over the chat, or on a page of its own when there is no chat open. ⌘ click opens it in your editor, and Alt click shows it in Finder.
+A path in a reply is a link, whether it stands in backticks, in a Markdown link such as `[the plan](docs/plan.md)`, or, in full, on its own. It can be absolute or relative to the session's folder, and may end in a line number. In a Markdown file you have open, paths start from that file's folder. A file opens on its workspace page, and one outside every workspace, such as a report in a temp folder, opens over the chat, or on a page of its own when there is no chat open. ⌘ click opens it in your editor, and Alt click shows it in Finder.
+
+In backticks, a path and a command can look alike. `docs/plan.md` can only be a path, so it is always a link. A name with a space, a bracket, or an accent, such as `docs/meeting notes.md`, looks like `cat docs/plan.md`, so it becomes a link only once the server finds that file.
 
 ## Staying live
 

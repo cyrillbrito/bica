@@ -22,7 +22,11 @@ test('a path from a reply opens in its workspace, or by link outside every works
   const outside = join(bica.root, 'elsewhere.txt');
   await writeFile(outside, 'not in a workspace\n');
 
-  for (const path of [join(ref.cwd, 'docs/report.md:3'), 'docs/report.md'])
+  for (const path of [
+    join(ref.cwd, 'docs/report.md:3'),
+    'docs/report.md',
+    'docs/report.md:3-9',
+  ])
     expect(await tab.request('path.find', { path, cwd: ref.cwd })).toEqual({
       workspace: ref,
       path: 'docs/report.md',

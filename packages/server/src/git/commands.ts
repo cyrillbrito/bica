@@ -11,8 +11,10 @@ import { $ } from 'bun';
  * words, such as "nothing to commit", which it sometimes prints to stdout.
  */
 // --no-optional-locks: our polling must never block the agent's git.
+// --literal-pathspecs: `app/[id].ts` is that file, not a pattern that also
+// stages, or deletes, `app/i.ts`.
 async function run(cwd: string, args: string[]) {
-  const result = await $`git --no-optional-locks ${args}`
+  const result = await $`git --no-optional-locks --literal-pathspecs ${args}`
     .cwd(cwd)
     .quiet()
     .nothrow();

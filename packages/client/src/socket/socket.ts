@@ -28,6 +28,10 @@ interface Entry {
   refs: number;
   sub: number;
   n: number;
+  // The newest value. This module reads only this one: while a page waits for
+  // something async, Solid holds back writes, and the signal reads as before.
+  current: unknown;
+  // The same value as a signal, for the views.
   value: Accessor<unknown>;
   set: (value: unknown) => void;
   // Settles with the first snapshot, or fails if the server refuses the topic.
@@ -131,7 +135,7 @@ function receive(message: ServerMessage) {
   if (!entry) return;
   if (message.type === 'snapshot') {
     const value = message.kept
-      ? withKept(entry.value(), message.value, message.kept)
+      ? withKept(entry.current, message.value, message.kept)
       : message.value;
     entry.n = message.n;
     entry.live = true;
@@ -143,12 +147,12 @@ function receive(message: ServerMessage) {
     // A gap means our copy is wrong: drop it and start over.
     if (message.n !== entry.n + 1) return reopen(entry);
     entry.n = message.n;
-    entry.set(applyImmutable(entry.value(), message.ops));
+    entry.set(applyImmutable(entry.current, message.ops));
     saveSoon(entry);
   } else {
     console.error(`[socket] ${entry.key}:`, message.error);
     // Before any data, the view can't render: let its error boundary show it.
-    if (entry.value() === UNSET)
+    if (entry.current === UNSET)
       entry.first.reject(new ServerError(message.error));
     entry.ready.reject(new ServerError(message.error));
   }
@@ -188,7 +192,7 @@ function close(entry: Entry) {
 type View = { entries: readonly { id: number }[] };
 
 function held(entry: Entry): EntriesHeld | undefined {
-  const value = entry.value();
+  const value = entry.current;
   if (entry.topic !== 'conversation' || !value || value === UNSET) return;
   const list = (value as View).entries;
   if (!list.length) return;
@@ -204,7 +208,7 @@ function withKept(old: unknown, value: unknown, kept: number) {
 function save(entry: Entry) {
   clearTimeout(saving.get(entry));
   saving.delete(entry);
-  const value = entry.value();
+  const value = entry.current;
   if (value !== UNSET && !UNSAVED.has(entry.topic))
     void saveTopic(entry.key, value);
 }
@@ -247,9 +251,13 @@ function acquire(topic: Topic, params: unknown) {
       refs: 0,
       sub: 0,
       n: -1,
+      current: UNSET,
       value,
-      // Wrapped so a value is never mistaken for an updater.
-      set: (v) => set(() => v),
+      set: (v) => {
+        e.current = v;
+        // Wrapped so a value is never mistaken for an updater.
+        set(() => v);
+      },
       first,
       loaded: Promise.resolve(),
       live: false,
@@ -260,7 +268,7 @@ function acquire(topic: Topic, params: unknown) {
       ? Promise.resolve()
       : readTopic(key).then((saved) => {
           // The live value may have landed first; it wins.
-          if (saved !== undefined && e.value() === UNSET) e.set(saved);
+          if (saved !== undefined && e.current === UNSET) e.set(saved);
         });
     entries.set(key, entry);
   }
@@ -276,7 +284,7 @@ function release(entry: Entry) {
   close(entry);
   entries.delete(entry.key);
   // Never loaded, or refused: nothing worth keeping.
-  if (entry.value() === UNSET) return;
+  if (entry.current === UNSET) return;
   save(entry);
   // Last in the map is the most recently left.
   entries.set(entry.key, entry);
@@ -338,8 +346,9 @@ export function useLiveTopic<T extends Topic>(
   return createMemo(
     () => {
       const e = entry();
-      const value = e.value();
-      return e.live ? value : e.ready.promise;
+      e.value();
+      // Past a write Solid holds back, the signal still reads the saved copy.
+      return e.live ? e.current : e.ready.promise;
     },
     { name: `topic:${topic}:live` },
   ) as Accessor<Topics[T]['value']>;
@@ -347,14 +356,20 @@ export function useLiveTopic<T extends Topic>(
 
 function useEntry(topic: Topic, params: () => unknown) {
   return createMemo(
-    (): Pick<Entry, 'value' | 'first' | 'live' | 'ready'> => {
+    (): Pick<Entry, 'current' | 'value' | 'first' | 'live' | 'ready'> => {
       const p = params();
       // Dev only: test data stands in without subscribing (fixtures/).
       const test = fixture(topic, p);
       if (test) {
         const first = Promise.withResolvers<unknown>();
         first.resolve(test.value);
-        return { value: () => test.value, first, live: true, ready: first };
+        return {
+          current: test.value,
+          value: () => test.value,
+          first,
+          live: true,
+          ready: first,
+        };
       }
       const e = acquire(topic, p);
       onCleanup(() => release(e));

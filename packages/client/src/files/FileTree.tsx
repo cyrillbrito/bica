@@ -50,6 +50,9 @@ function folders(path: string) {
  */
 export default function FileTree(props: {
   paths: string[];
+  // When `paths` is only part of a longer list: all of it, so that a folder
+  // still stands for every file under it.
+  all?: string[];
   status?: { path: string; status: TreeStatus }[];
   // The open file; the tree selects it.
   selected?: string;
@@ -145,13 +148,14 @@ export default function FileTree(props: {
 
   // Files, with folders swapped for the files under them.
   const files = (ids: readonly string[]) => {
-    const set = new Set(props.paths);
+    const all = props.all ?? props.paths;
+    const set = new Set(all);
     return [
       ...new Set(
         ids.map(back).flatMap((id) => {
           if (set.has(id)) return [id];
           const dir = id.endsWith('/') ? id : `${id}/`;
-          return props.paths.filter((p) => p.startsWith(dir));
+          return all.filter((p) => p.startsWith(dir));
         }),
       ),
     ];

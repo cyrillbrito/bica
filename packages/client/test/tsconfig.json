@@ -1,0 +1,6 @@
+{
+  // Tests of the app's code, which run in Bun: its types beside the app's.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["vite/client", "bun"] },
+  "include": ["."]
+}

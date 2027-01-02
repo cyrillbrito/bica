@@ -44,7 +44,7 @@
     "deploy:site": "bun run --cwd packages/site deploy",
     "build:bica": "bun run --cwd packages/server build:bica",
     "start": "bun run --cwd packages/server start",
-    "test": "bun run --cwd packages/server test && bun test ./lint",
+    "test": "bun run --cwd packages/server test && bun run --cwd packages/client test && bun test ./lint",
     "test:ui": "bun run --cwd packages/ui test && bun run --cwd packages/ui-lab test",
     "test:bombadil": "bun run --cwd packages/bombadil test",
     "test:bombadil:bugs": "bun run --cwd packages/bombadil test:bugs",

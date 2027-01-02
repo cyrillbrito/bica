@@ -22,7 +22,7 @@ flowchart TD
 | Kind | Question it answers | Where | Run it with |
 | --- | --- | --- | --- |
 | Server | Does Bica keep its promises to a browser on the socket? | `packages/server/src/**/*.test.ts` | `bun run test` |
-| Unit | Is this one function right, where a mistake is easy and hard to see? | beside the server tests, such as `models/same-model.test.ts` | `bun run test` |
+| Unit | Is this one function or module right, where a mistake is easy and hard to see? | beside the server tests, such as `models/same-model.test.ts`, and in `packages/client/test` | `bun run test` |
 | Toolchain | Is there still one linter, one formatter, and one pinned Bun? | `lint/toolchain.test.ts` | `bun run test` |
 | Component | Does a component work with the keyboard, the mouse, and a screen reader? | `packages/ui/src/<name>/<Name>.test.tsx` | `bun run test:ui` |
 | Stories | Does every story draw without errors and pass the accessibility rules? | `packages/ui-lab/tests/stories.test.tsx` | `bun run test:ui` |
@@ -38,7 +38,7 @@ Only random testing covers the app in `packages/client` as a whole, and it knows
 ### Where a new test goes
 
 - A promise the server makes, such as "a resent prompt runs once": a server test, beside the feature's code.
-- One function with many tricky inputs and no need for a server: a unit test, beside it.
+- One function with many tricky inputs and no need for a server: a unit test, beside it. The client's sit in `packages/client/test`, since they run in Bun and the app doesn't.
 - How a shared component reacts to keys, focus, or a click: a component test. How it looks: a story, which the lab's suites pick up.
 - Something that must hold on every page, whatever you did before, such as "a sent prompt shows once": a rule in `packages/bombadil`.
 - Which links the native shell opens, or which servers it accepts: a Rust test.

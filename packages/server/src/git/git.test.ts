@@ -5,7 +5,7 @@ import {
   fauxToolCall,
 } from '@earendil-works/pi-ai/providers/faux';
 
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { shows, startBica, type Bica } from '../testing/bica';
@@ -92,6 +92,30 @@ test("a diff's sides load by hash, and a file changed since is never kept under 
   expect(other.status).toBe(404);
 });
 
+test('more files than one command line holds can be staged and discarded by name', async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'many');
+  await writeFile(join(ref.cwd, 'first.txt'), '');
+  await tab.request('git.commit', { ...ref, message: 'First', all: true });
+  // Over 2 MB of paths, past the limit on macOS and on Linux.
+  const folder = `${'a'.repeat(200)}/${'b'.repeat(200)}`;
+  const paths = Array.from(
+    { length: 3600 },
+    (_, i) => `${folder}/${String(i).padStart(200, '0')}`,
+  );
+  await mkdir(join(ref.cwd, folder), { recursive: true });
+  await Promise.all(paths.map((p) => writeFile(join(ref.cwd, p), '')));
+  const status = tab.watch('git.status', ref);
+  const all = paths.length;
+
+  await tab.request('git.stage', { ...ref, paths });
+  await status.until((s) => s?.staged.length === all);
+  await tab.request('git.unstage', { ...ref, paths });
+  await status.until((s) => s?.unstaged.length === all);
+  await tab.request('git.discard', { ...ref, paths });
+  await status.until((s) => s && !s.staged.length && !s.unstaged.length);
+});
+
 test("a suggested commit message is drawn from what sessions were asked, not from Bica's notes", async () => {
   const tab = await bica.connect();
   const ref = await bica.project(tab, 'suggest');
@@ -151,4 +175,21 @@ test('a staged file can be unstaged, before the first commit too', async () => {
     expect(after!.staged).toEqual([]);
     await tab.request('git.commit', { ...ref, message: name, all: true });
   }
+});
+
+test('a name with brackets stages and discards only that file', async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'brackets');
+  const status = tab.watch('git.status', ref);
+  for (const name of ['page [1].ts', 'page 1.ts'])
+    await writeFile(join(ref.cwd, name), 'words\n');
+  const paths = ['page [1].ts'];
+  await tab.request('git.stage', { ...ref, paths });
+  const staged = await status.until((s) => s?.staged.length);
+  expect(staged!.staged.map((c) => c.path)).toEqual(paths);
+  await tab.request('git.unstage', { ...ref, paths });
+  await status.until((s) => s?.unstaged.length === 2);
+  await tab.request('git.discard', { ...ref, paths });
+  const left = await status.until((s) => s?.unstaged.length === 1);
+  expect(left!.unstaged[0]!.path).toBe('page 1.ts');
 });

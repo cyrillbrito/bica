@@ -362,7 +362,7 @@ export default function MessageRow(props: {
                 </summary>
                 <CodeBlock class="mt-3" label="Summary">
                   <div class="px-4 py-3">
-                    <Markdown text={c().summary} />
+                    <Markdown text={c().summary} cwd={props.cwd} />
                   </div>
                 </CodeBlock>
               </details>

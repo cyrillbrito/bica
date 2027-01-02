@@ -36,6 +36,20 @@ function within(cwd: string, dir: string, paths: string[]) {
   });
 }
 
+// A command line has a size limit, 1 MB on a Mac, which tens of thousands of
+// paths go over. So git gets them this many at a time.
+const PATHS_AT_ONCE = 1000;
+
+/** Runs `work` on `paths` in parts, or once without any when it's for all. */
+async function inParts(
+  paths: string[] | undefined,
+  work: (part?: string[]) => Promise<void>,
+) {
+  if (!paths) return work();
+  for (let i = 0; i < paths.length; i += PATHS_AT_ONCE)
+    await work(paths.slice(i, i + PATHS_AT_ONCE));
+}
+
 /** Submodules that are checked out. */
 async function submodulePaths(cwd: string) {
   const paths = await git.submodulePaths(cwd);
@@ -275,7 +289,9 @@ export async function stage(
   const { cwd } = await open(ref);
   const dir = await repoDir(cwd, repo);
   try {
-    await git.stage(dir, paths && within(cwd, dir, paths));
+    await inParts(paths && within(cwd, dir, paths), (part) =>
+      git.stage(dir, part),
+    );
   } finally {
     await poke(cwd);
   }
@@ -289,7 +305,9 @@ export async function unstage(
   const { cwd } = await open(ref);
   const dir = await repoDir(cwd, repo);
   try {
-    await git.unstage(dir, paths && within(cwd, dir, paths));
+    await inParts(paths && within(cwd, dir, paths), (part) =>
+      git.unstage(dir, part),
+    );
   } finally {
     await poke(cwd);
   }
@@ -325,7 +343,7 @@ export async function discard(
   const dir = await repoDir(cwd, repo);
   const rels = within(cwd, dir, paths);
   try {
-    if (rels.length) await discardIn(dir, rels);
+    await inParts(rels, (part = []) => discardIn(dir, part));
   } finally {
     await poke(cwd);
   }

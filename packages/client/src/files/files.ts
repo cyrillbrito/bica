@@ -59,6 +59,14 @@ export async function showPath(
     );
 }
 
+/** Whether a path from a chat message is on the dev machine. */
+export function pathExists(path: string, cwd?: string) {
+  return request('path.find', { path, cwd }).then(
+    () => true,
+    () => false,
+  );
+}
+
 /** A URL that serves the file at a path from a chat message, for an hour. */
 export async function fileUrl(path: string, cwd?: string) {
   const {

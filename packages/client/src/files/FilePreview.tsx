@@ -18,13 +18,18 @@ export function previewKind(path: string): PreviewKind | undefined {
 export default function FilePreview(props: {
   kind: PreviewKind;
   text: string;
+  // In full, since links in Markdown start from the file's folder.
   path: string;
 }) {
   return (
     <Switch>
       <Match when={props.kind === 'markdown'}>
         <div class="mx-auto max-w-3xl px-4 py-6">
-          <Markdown text={props.text} frontmatter />
+          <Markdown
+            text={props.text}
+            cwd={props.path.slice(0, props.path.lastIndexOf('/'))}
+            frontmatter
+          />
         </div>
       </Match>
       <Match when={props.kind === 'html'}>
