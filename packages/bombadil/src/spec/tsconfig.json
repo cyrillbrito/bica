@@ -1,0 +1,6 @@
+{
+  // What Bombadil runs: its extractors read the page, so DOM types, no Bun.
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": { "lib": ["ESNext", "DOM", "DOM.Iterable"] },
+  "include": ["."]
+}

@@ -22,7 +22,7 @@ Borrow the rest too, from other apps, Pi packages, studies, and posts. Look at s
 - Pi Durable runs the agent and stores it in SQLite, with `pi-ai` for models. Bica is its own agent and never runs the Pi coding agent's code.
 - Pierre draws diffs and file trees, through its plain JavaScript entries, not the React ones. [Rex](https://www.superlogical.com/rex) runs the terminals.
 
-The packages are `client`, `server`, `shared` (the code both run), `ui` (components), `ui-lab` (their stories and visual tests), `native` (the Mac and iPhone apps), and `site` (bica.sh). [architecture.md](docs/architecture.md) explains how they fit together. `ui` and `ui-lab` have their own `AGENTS.md`: read it before working there.
+The packages are `client`, `server`, `shared` (the code both run), `ui` (components), `ui-lab` (their stories and visual tests), `bombadil` (random testing of the whole app), `native` (the Mac and iPhone apps), and `site` (bica.sh). [architecture.md](docs/architecture.md) explains how they fit together. `ui`, `ui-lab`, and `bombadil` have their own `AGENTS.md`: read it before working there.
 
 ## Commands
 
@@ -31,6 +31,7 @@ Run these from the root. A package's own scripts run with `bun run --cwd package
 - `bun run checks` runs types, lint, the format check, and the tests. Run it before every commit, and fix what fails.
 - `bun fmt` formats, and `bun test <path>` runs one test file.
 - `bun run test:ui` runs the browser tests of `ui` and `ui-lab`, which `checks` leaves out. Run it after changing either.
+- `bun run test:bombadil` clicks at random through the whole app, in a container, and checks its promises. Run it after a large change to the client.
 - `bun run dev` starts Vite on port 3142 and the server on 3143. [running.md](docs/running.md) has the other ways to run Bica, and [native.md](docs/native.md), [website.md](docs/website.md), and [releasing.md](docs/releasing.md) the commands for those parts.
 
 ## Running servers and real data

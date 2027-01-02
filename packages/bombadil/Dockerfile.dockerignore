@@ -1,0 +1,15 @@
+# Only what Bica needs to run, so no key, data, or git history gets in.
+*
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!packages/*/package.json
+!packages/client
+!packages/server
+!packages/shared
+!packages/ui
+**/node_modules
+**/dist
+**/.data
+**/.env*

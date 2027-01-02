@@ -9,7 +9,7 @@ import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { applyImmutable } from '@earendil-works/chord/delta';
-import type { AssistantMessage } from '@earendil-works/pi-ai';
+import type { AssistantMessage, Context } from '@earendil-works/pi-ai';
 import {
   fauxAssistantMessage,
   fauxProvider,
@@ -29,17 +29,28 @@ export type Bica = Awaited<ReturnType<typeof startBica>>;
 export type Tab = Awaited<ReturnType<typeof connect>>;
 
 /**
- * Starts Bica on a free port. `root` holds its data and home folders; pass
- * the same one again to restart it on the same data. `rex` is the address of
- * a Rex server for terminals; without, it finds no Rex, never the user's.
- * Telemetry is off unless `env` turns it on, against a fake PostHog
- * (`testing/posthog.ts`).
+ * Starts Bica on `port`, or a free one. `root` holds its data and home
+ * folders; pass the same one again to restart it on the same data. `rex` is
+ * the address of a Rex server for terminals; without, it finds no Rex, never
+ * the user's. Telemetry is off unless `env` turns it on, against a fake
+ * PostHog (`testing/posthog.ts`). `client` serves the built app, for tests in
+ * a browser. The fake model answers at once, unless `tokensPerSecond` slows it.
  */
 export async function startBica({
   root,
   rex,
   env = {},
-}: { root?: string; rex?: string; env?: Record<string, string> } = {}) {
+  port: wanted = 0,
+  client,
+  tokensPerSecond = 0,
+}: {
+  root?: string;
+  rex?: string;
+  env?: Record<string, string>;
+  port?: number;
+  client?: (req: Request) => Response | Promise<Response>;
+  tokensPerSecond?: number;
+} = {}) {
   const owned = !root;
   root ??= await realpath(await mkdtemp(join(tmpdir(), 'bica-test-')));
   await mkdir(join(root, 'home'), { recursive: true });
@@ -67,7 +78,7 @@ export async function startBica({
     delete process.env[name];
   Object.assign(process.env, env);
 
-  const faux = fauxProvider({ tokensPerSecond: 0 });
+  const faux = fauxProvider({ tokensPerSecond });
   const { models } = await import('../models/registry');
   models.setProvider(faux.provider);
   // Retries wait milliseconds, so a test that runs them out stays quick.
@@ -75,7 +86,7 @@ export async function startBica({
   const { serve } = await import('../serve');
   const { shutdownTelemetry } = await import('../telemetry/telemetry');
 
-  const server = serve(0);
+  const server = serve(wanted, client);
   const port = server.port!;
   const sockets: WebSocket[] = [];
 
@@ -260,6 +271,20 @@ function tab(ws: WebSocket) {
         },
       };
     },
+  };
+}
+
+/** The newest prompt or tool result the model answers. */
+export function lastAsked(context: Context) {
+  const last = context.messages.findLast((m) => m.role !== 'system');
+  if (!last || last.role === 'assistant') return { role: 'none', text: '' };
+  const content = last.content;
+  return {
+    role: last.role,
+    text:
+      typeof content === 'string'
+        ? content
+        : content.map((c) => (c.type === 'text' ? c.text : '')).join(''),
   };
 }
 

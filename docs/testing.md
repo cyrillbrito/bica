@@ -8,7 +8,7 @@ Each kind of test covers one layer, and most sit at the server's socket.
 
 ```mermaid
 flowchart TD
-  app["The app in packages/client<br/>no tests of its own"]
+  app["The app in packages/client<br/>random clicks, checked against rules"]
   ui["Components in packages/ui<br/>behavior, stories, visual, and parity tests"]
   socket["The socket<br/>server tests, with a fake model"]
   parts["Single functions in the server<br/>a few unit tests"]
@@ -28,17 +28,19 @@ flowchart TD
 | Stories | Does every story draw without errors and pass the accessibility rules? | `packages/ui-lab/tests/stories.test.tsx` | `bun run test:ui` |
 | Visual | Does a story without a BoardUI twin look like its saved screenshot? | `packages/ui-lab/tests/visual.test.tsx` | `bun run test:ui` |
 | Parity | Does a story with a BoardUI twin match it? | `packages/ui-lab/tests/parity.test.ts` | `bun run test:ui` |
+| Random | Do the app's promises hold whatever you click? | `packages/bombadil/src/spec/rules.ts` | `bun run test:bombadil` |
 | Native | Does the shell open the right links and accept the right servers? | `packages/native/src-tauri/src/lib.rs` | `bun run --cwd packages/native test` |
 
 `bun run checks` includes only what `bun run test` runs, and the release workflow runs `checks`. The other kinds run only when someone starts them, so run them after changing what they cover.
 
-Nothing tests the app in `packages/client` as a whole: its pages, its routing, and how it draws what the socket sends. After a change there, [look at it in a browser](UI.md#checking-the-ui).
+Only random testing covers the app in `packages/client` as a whole, and it knows only the promises it has rules for. After a change there, still [look at it in a browser](UI.md#checking-the-ui).
 
 ### Where a new test goes
 
 - A promise the server makes, such as "a resent prompt runs once": a server test, beside the feature's code.
 - One function with many tricky inputs and no need for a server: a unit test, beside it.
 - How a shared component reacts to keys, focus, or a click: a component test. How it looks: a story, which the lab's suites pick up.
+- Something that must hold on every page, whatever you did before, such as "a sent prompt shows once": a rule in `packages/bombadil`.
 - Which links the native shell opens, or which servers it accepts: a Rust test.
 
 ### Before the first run
@@ -47,6 +49,7 @@ A new clone needs a few things once:
 
 - The component and lab suites need Playwright's browser, again after each Playwright update: `cd packages/ui && bunx playwright install chromium-headless-shell`.
 - Parity needs BoardUI's sources: `bun run --cwd packages/ui-lab reference`.
+- Random testing needs Docker.
 - The native tests need Rust, as [native.md](native.md) describes.
 
 ## What gets a test
@@ -71,6 +74,12 @@ Telemetry is off in tests, and there is no Rex. The terminal tests start a Rex s
 ## The component library
 
 Component and lab tests run in headless Chromium, since popups, focus, and screenshots need a real browser. They stay out of `bun run checks` because they are slow. [The lab's AGENTS.md](../packages/ui-lab/AGENTS.md) explains its three suites, and [the kit's](../packages/ui/AGENTS.md) how to test a component.
+
+## Random testing
+
+`packages/bombadil` uses [Bombadil](https://antithesishq.github.io/bombadil/) to click and type at random in the real client, and checks rules after every action. It runs in a container on made-up sessions, never on yours. A fake model answers by default, and Claude can answer instead, for replies and tool calls no one thought to write.
+
+Runs differ, so a clean one proves little, and a broken rule comes with a screenshot and a trace. Each rule has a planted bug, and `bun run test:bombadil:bugs` checks that the rule catches it. [Its AGENTS.md](../packages/bombadil/AGENTS.md) explains how to add a rule and how to use Claude.
 
 ## Sources
 

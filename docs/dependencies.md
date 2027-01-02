@@ -4,7 +4,7 @@ Few packages, each version written once, and updates that a check can verify.
 
 - Add a package only when Bun or the browser can't do the job in a few lines, and no package here already does it. Remove one that nothing imports.
 - A package that two or more workspace packages use, or whose family releases together, goes in the root `package.json`'s catalog, and each package asks for `"catalog:"`.
-- Use carets. Pin an exact version only where an update changes what a check compares or what Bica restyles: UI SDK (a beta), Playwright and Vitest (screenshots), the BoardUI twins and checkers in `ui-lab`, and Pierre (restyled through CSS variables). Add the reason here for any new pin.
+- Use carets. Pin an exact version only where an update changes what a check compares or what Bica restyles: UI SDK (a beta), Playwright and Vitest (screenshots), the BoardUI twins and checkers in `ui-lab`, Pierre (restyled through CSS variables), and Bombadil (a new release may explore or judge differently). Add the reason here for any new pin.
 
 ## Updating
 
@@ -18,7 +18,7 @@ A package that breaks a check stays on its last good version, with the reason in
 
 ## Bun
 
-`engines` sets the oldest Bun, and each `setup-bun` step in CI pins the same exact one, which releases build `bica` with. Raise them together.
+`engines` sets the oldest Bun, and each `setup-bun` step in CI pins the same exact one, which releases build `bica` with. So does `packages/bombadil/Dockerfile`. Raise them together.
 
 `bun lint` and `bun fmt` read `oxlint.config.ts` and `.oxfmtrc.json`, and follow oxlint and oxfmt because of those names. `lint/toolchain.test.ts` keeps those tools and Prettier out, and the Bun pins in step.
 

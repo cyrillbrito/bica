@@ -1,0 +1,20 @@
+{
+  "name": "@bica/bombadil",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "bun check && bun check -p src/spec",
+    "test": "bun src/run.ts",
+    "test:bugs": "bun src/run.ts --bugs",
+    "inspect": "bombadil browser inspect"
+  },
+  "dependencies": {
+    "@antithesishq/bombadil": "0.9.0",
+    "@bica/server": "workspace:*",
+    "@bica/shared": "workspace:*",
+    "@earendil-works/pi-ai": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

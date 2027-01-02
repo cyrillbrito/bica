@@ -65,10 +65,15 @@ test('lint and format have one config each, at the root', () => {
   expect(configs.sort()).toEqual(['.oxfmtrc.json', 'oxlint.config.ts']);
 });
 
-test('CI pins one exact Bun that engines allows', async () => {
+test('CI and the Bombadil image pin one exact Bun that engines allows', async () => {
   const pins = steps
     .filter((step) => step.uses?.startsWith('oven-sh/setup-bun@'))
     .map((step) => step.with?.['bun-version'] ?? '');
+  const [, image = ''] =
+    /^FROM oven\/bun:([\d.]+)/m.exec(
+      await read('packages/bombadil/Dockerfile'),
+    ) ?? [];
+  pins.push(image);
   const [pin = ''] = pins;
   expect(new Set(pins)).toEqual(new Set([pin]));
   expect(pin).toMatch(/^\d+\.\d+\.\d+$/);

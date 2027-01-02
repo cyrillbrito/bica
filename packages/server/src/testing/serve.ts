@@ -8,27 +8,13 @@ import {
   fauxToolCall,
 } from '@earendil-works/pi-ai/providers/faux';
 
-import { startBica } from './bica';
+import { lastAsked, startBica } from './bica';
 
 const [root, mode, text = ''] = process.argv.slice(2);
 const bica = await startBica({
   root,
   rex: mode === 'start-terminal' ? text : undefined,
 });
-
-/** The newest prompt or tool result the model answers. */
-function lastAsked(context: Context) {
-  const last = context.messages.findLast((m) => m.role !== 'system');
-  if (!last || last.role === 'assistant') return { role: 'none', text: '' };
-  const content = last.content;
-  return {
-    role: last.role,
-    text:
-      typeof content === 'string'
-        ? content
-        : content.map((c) => (c.type === 'text' ? c.text : '')).join(''),
-  };
-}
 
 if (mode === 'hang')
   void bica.hold().started.then(() => console.log('working'));

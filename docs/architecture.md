@@ -32,7 +32,7 @@ Three packages in `packages/` make up Bica:
 - `server` is plain Bun, with the socket, the agents, git, and the connection to Rex.
 - `shared` is the code both run, imported as `@bica/shared/...`: the message types, what a status means, and how a conversation is slimmed down for the browser.
 
-A package sees only the dependencies it lists, so the client can't import the server. Four more stand around them: `ui` is the component library and knows nothing of Bica, `ui-lab` tests it against the design it follows, `native` is the Mac and iPhone apps ([native.md](./native.md)), and `site` is the website ([website.md](./website.md)).
+A package sees only the dependencies it lists, so the client can't import the server. Five more stand around them: `ui` is the component library and knows nothing of Bica, `ui-lab` tests it against the design it follows, `bombadil` clicks at random through the whole app to find bugs, `native` is the Mac and iPhone apps ([native.md](./native.md)), and `site` is the website ([website.md](./website.md)).
 
 ## Where code goes
 

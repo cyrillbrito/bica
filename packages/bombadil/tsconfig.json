@@ -1,0 +1,7 @@
+{
+  // What runs in Bun, here and in the container: no DOM types.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["bun"] },
+  "include": ["src", "../server/src/assets.d.ts"],
+  "exclude": ["src/spec"]
+}

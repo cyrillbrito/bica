@@ -46,6 +46,8 @@
     "start": "bun run --cwd packages/server start",
     "test": "bun run --cwd packages/server test && bun test ./lint",
     "test:ui": "bun run --cwd packages/ui test && bun run --cwd packages/ui-lab test",
+    "test:bombadil": "bun run --cwd packages/bombadil test",
+    "test:bombadil:bugs": "bun run --cwd packages/bombadil test:bugs",
     "checks": "bun run --workspaces typecheck && bun lint --threads=4 && bun fmt --check && bun run test"
   },
   "devDependencies": {
