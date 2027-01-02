@@ -41,7 +41,7 @@ A pinned file that was renamed or deleted stays, crossed out, and works again wh
 
 ## The side panel
 
-It shows the open workspace in two tabs, Changes ([git.md](./git.md)) and Files, and keeps the tab you picked last. Pages that belong to no workspace have no side panel: a bot's session, artifacts, schedules, and Settings.
+It shows the open workspace in two tabs, Files and Changes ([git.md](./git.md)). It opens on Changes, and then keeps the tab you picked last. Pages that belong to no workspace have no side panel: a bot's session, artifacts, schedules, and Settings.
 
 ## Settings
 

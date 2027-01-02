@@ -17,7 +17,7 @@ import {
   listProjects,
 } from './projects/projects';
 import { getBot } from './bots/store';
-import { createWorktree } from './projects/worktrees';
+import { archiveWithWorktree, createWorktree } from './projects/worktrees';
 import { checkChoice, pinnedAccount } from './models/registry';
 import { fastModelId } from './models/fast-model';
 import { track } from './telemetry/telemetry';
@@ -27,7 +27,7 @@ import {
   promptTitle,
   retitle,
 } from './sessions/names';
-import { send } from './sessions/prompts';
+import { send, usableChoice } from './sessions/prompts';
 import type { SessionMeta } from './sessions/session-doc';
 import { SessionDoc, agentIdOf, sessionMeta } from './sessions/store';
 
@@ -90,6 +90,9 @@ export async function createSession({
   schedule,
 }: NewSession) {
   const agent = getAgent(agentId);
+  // Settled first: a prompt no model can take leaves no session or folder.
+  const picked = choice ? await checkChoice(choice) : await agentChoice(agent);
+  const model = prompt || images.length ? await usableChoice(picked) : picked;
   // A chat gets a fresh folder; its name needn't wait for the fast model.
   if (worktree && projectId === CHATS_ID) {
     cwd = await createChatFolder(promptTitle(prompt) || 'chat');
@@ -111,11 +114,9 @@ export async function createSession({
   else if (cwd && !project.workspaces.some((w) => w.path === cwd))
     throw new Error(`${cwd} is not a workspace of ${project.name}`);
   const account = choice && pinnedAccount(choice);
-  const conversation = await startEmpty(
-    agentId,
-    choice ? await checkChoice(choice) : await agentChoice(agent),
-    cwd ?? project.path,
-    {
+  let conversation: Awaited<ReturnType<typeof startEmpty>> | undefined;
+  try {
+    conversation = await startEmpty(agentId, model, cwd ?? project.path, {
       // With a fast model the title stays empty until its name arrives, so
       // the row never shows a stand-in that then switches.
       title:
@@ -128,21 +129,30 @@ export async function createSession({
       ...(startedBy && { startedBy }),
       ...(schedule && { schedule }),
       ...(account && { account }),
-    },
-  );
-  track('session_create', {
-    agent: agentId,
-    origin: schedule ? 'schedule' : startedBy ? 'session' : 'user',
-    is_worktree: !!worktree,
-  });
-  // Nothing to send: started for a voice call, whose first handoff names it.
-  if (prompt || images.length)
-    await send(String(conversation.id), {
-      from: startedBy ? { session: startedBy } : 'user',
-      text: prompt,
-      images,
-      requestId,
     });
+    track('session_create', {
+      agent: agentId,
+      origin: schedule ? 'schedule' : startedBy ? 'session' : 'user',
+      is_worktree: !!worktree,
+    });
+    // Nothing to send: started for a voice call, whose first handoff names it.
+    if (prompt || images.length)
+      await send(String(conversation.id), {
+        from: startedBy ? { session: startedBy } : 'user',
+        text: prompt,
+        images,
+        requestId,
+      });
+  } catch (e) {
+    // Retrying would leave one more each time. The worktree stays if it has
+    // work in it or another session has opened there.
+    if (conversation)
+      await archiveWithWorktree(String(conversation.id), !!worktree).then(
+        (done) => done && console.warn('A session failed to start.', done),
+        (e) => console.warn('Cleaning up a failed start failed:', e),
+      );
+    throw e;
+  }
   // Not awaited: the session opens now and the title swaps in when ready.
   if (prompt && !worktree) void retitle(conversation.id, prompt);
   return { id: String(conversation.id), warning };

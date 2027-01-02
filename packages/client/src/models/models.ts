@@ -1,5 +1,6 @@
 import { createSignal } from 'solid-js';
 
+import { isOn, type ModelSwitches } from '@bica/shared/models';
 import type { ProjectedView } from '@bica/shared/projection';
 import type { ModelCatalog, ModelChoice } from '@bica/shared/protocol';
 import { request, useTopic } from '../socket/socket';
@@ -56,17 +57,15 @@ export function shortName(model: Named, models: Named[]) {
   return beaten ? model.name : own.short;
 }
 
-/** The models a picker offers: the enabled ones (all if none), plus `current`. */
+/** The models a picker offers: the ones that are on, plus `current`. */
 export function pickable(
   models: ModelCatalog['models'],
-  enabledKeys: string[],
+  switches: ModelSwitches,
   current?: ModelChoice,
 ) {
-  const enabled = new Set(enabledKeys);
   return models.filter(
     (m) =>
-      !enabled.size ||
-      enabled.has(modelKey(m.provider, m.id)) ||
+      isOn(modelKey(m.provider, m.id), switches) ||
       (m.provider === current?.model.provider &&
         m.id === current.model.modelId),
   );

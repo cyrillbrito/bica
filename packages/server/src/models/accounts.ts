@@ -2,9 +2,10 @@ import type { AuthInteraction, AuthType } from '@earendil-works/pi-ai';
 
 import type { Account, Accounts, SignIn } from '@bica/shared/protocol';
 import { credentials, deviceId } from './credentials';
+import { DEFAULT_MODELS } from '@bica/shared/default-models';
 import { addExtraAccount, models, reachable } from './registry';
 import { live } from '../live';
-import { settings, updateSettings } from '../settings';
+import { settings, startWith, updateSettings } from '../settings';
 import { refreshModels } from './models';
 import {
   emailOf,
@@ -17,7 +18,7 @@ import {
 } from './account-info';
 import { EXA, exaAccount, exaSignIn } from './exa';
 import { refusesKey } from './key-check';
-import { FIRST_MODEL, GUIDES } from './known-providers';
+import { GUIDES } from './known-providers';
 import {
   accountsOf,
   baseOf,
@@ -162,8 +163,10 @@ async function pickFirstModel(provider: string) {
   const own = (await models.getAvailable()).filter(
     (m) => m.provider === provider,
   );
-  const first = own.find((m) => m.id === FIRST_MODEL[provider]) ?? own[0];
-  if (first) await updateSettings({ model: { provider, modelId: first.id } });
+  const start = DEFAULT_MODELS[provider]?.start;
+  if (own.some((m) => m.id === start)) await startWith(provider);
+  else if (own[0])
+    await updateSettings({ model: { provider, modelId: own[0].id } });
 }
 
 /** Runs a provider's sign-in; its steps show on `accounts`. */

@@ -16,6 +16,10 @@ export default function ComposerStatus(props: { context?: JSX.Element }) {
         <Show when={current()}>
           {(c) => (
             <>
+              <span class="flex min-w-0 items-center gap-1">
+                <FolderIcon class="size-3.5 shrink-0" />
+                <span class="truncate">{c().project.name}</span>
+              </span>
               <Show when={c().workspace.branch}>
                 {(b) => (
                   <span class="flex min-w-0 items-center gap-1">
@@ -24,10 +28,6 @@ export default function ComposerStatus(props: { context?: JSX.Element }) {
                   </span>
                 )}
               </Show>
-              <span class="flex min-w-0 items-center gap-1">
-                <FolderIcon class="size-3.5 shrink-0" />
-                <span class="truncate">{c().project.name}</span>
-              </span>
             </>
           )}
         </Show>

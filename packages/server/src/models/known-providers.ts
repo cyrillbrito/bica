@@ -38,21 +38,6 @@ export const GUIDES: Record<string, Pick<Account, 'about' | 'link'>> = {
   },
 };
 
-// What new sessions start with when the first provider connected can't run
-// the usual default, as in Pi's own defaults. Others get their first model.
-// https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/model-resolver.ts
-export const FIRST_MODEL: Record<string, string> = {
-  openai: 'gpt-6.2-sol',
-  'openai-codex': 'gpt-6.2-sol',
-  google: 'gemini-4-argon',
-  'github-copilot': 'gpt-6.1-sol',
-  openrouter: 'moonshotai/kimi-k2.7-code',
-  xai: 'grok-4.7',
-  'kimi-coding': 'kimi-for-coding',
-  mistral: 'mistral-medium-latest',
-  deepseek: 'deepseek-v4-pro',
-};
-
 export interface Identity {
   email?: string;
   plan?: string;

@@ -5,6 +5,8 @@ import {
   type Settings,
   type SettingsChange,
 } from '@bica/shared/protocol';
+import { DEFAULT_MODEL, DEFAULT_MODELS } from '@bica/shared/default-models';
+import { onByDefault, type ModelSwitches } from '@bica/shared/models';
 import { env } from './env';
 import { live } from './live';
 import { checkChoice, checkRef, knownChoice } from './models/registry';
@@ -12,7 +14,12 @@ import { jsonFile } from './storage';
 
 // Bica's settings, the same on every device (docs/models.md for the model
 // ones). Preferences of one device, like the theme, stay in its browser.
-const file = jsonFile<SettingsChange>('settings.json', { initial: () => ({}) });
+type Saved = SettingsChange & {
+  enabled?: string[];
+  // Connected first, without the default model: its own default fills in.
+  firstProvider?: string;
+};
+const file = jsonFile<Saved>('settings.json', { initial: () => ({}) });
 
 function parseRef(id: string): ModelRef | null {
   if (!id) return null;
@@ -20,11 +27,32 @@ function parseRef(id: string): ModelRef | null {
   return { provider: provider!, modelId: rest.join('/') };
 }
 
+/**
+ * What the user turned on or off. Until they change one, a list saved before
+ * there were defaults counts as turned on, so no pick is lost.
+ */
+function ownModels({ models, enabled = [] }: Saved): ModelSwitches {
+  return models ?? Object.fromEntries(enabled.map((key) => [key, true]));
+}
+
+/** What new sessions start with until the user picks a model. */
+function defaultModel({ firstProvider: provider }: Saved): ModelRef {
+  const start = provider && DEFAULT_MODELS[provider]?.start;
+  if (start) return { provider, modelId: start };
+  return parseRef(env.PI_MODEL ?? '') ?? DEFAULT_MODEL;
+}
+
+/** New sessions start with this provider's default, until the user picks. */
+export async function startWith(provider: string) {
+  await file.update(async (next) => void (next.firstProvider = provider));
+  await feed.refresh();
+}
+
 /** The saved settings, with the defaults filled in. */
 export function settings(): Settings {
   const saved = file.read();
   const choice: ModelChoice = {
-    model: saved.model ?? parseRef(env.PI_MODEL)!,
+    model: saved.model ?? defaultModel(saved),
     thinkingLevel: saved.thinkingLevel ?? 'medium',
   };
   let checked = choice;
@@ -35,7 +63,7 @@ export function settings(): Settings {
   }
   return {
     ...checked,
-    enabled: saved.enabled ?? [],
+    models: ownModels(saved),
     fastModel:
       saved.fastModel === undefined
         ? parseRef(env.PI_FAST_MODEL ?? '')
@@ -75,7 +103,13 @@ export async function updateSettings(change: SettingsChange) {
         }),
       );
     }
-    if (change.enabled) next.enabled = [...new Set(change.enabled)];
+    if (change.models) {
+      next.models = { ...ownModels(next), ...change.models };
+      delete next.enabled;
+      // Back as the defaults have it: an update may change it again.
+      for (const [key, on] of Object.entries(change.models))
+        if (on === onByDefault(key)) delete next.models[key];
+    }
     if (change.fastModel !== undefined)
       next.fastModel = change.fastModel && (await checkRef(change.fastModel));
     if (change.longCache !== undefined) next.longCache = !!change.longCache;

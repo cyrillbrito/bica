@@ -14,7 +14,7 @@ A provider is where models come from, such as Anthropic or OpenAI. Bica needs at
 
 Press Add provider and pick one of two ways:
 
-- Sign in with a plan uses a subscription such as Claude Max or ChatGPT Plus. A sign-in page opens. On the Mac that runs Bica it comes back by itself; from another device, the provider gives you a code to paste instead.
+- Sign in with a plan uses a subscription such as Claude Max or ChatGPT Plus. A sign-in page opens. On the Mac that runs Bica, at `localhost`, it comes back by itself. From another device it can't, so you copy a code, or the address of the last page, from one to the other.
 - Add an API key takes a key you paste, and you pay per request. Bica checks it with most providers before saving it.
 
 <Image src={providers} style={{ maxWidth: '16rem' }} alt="Settings → Providers on a phone, with the Add provider menu open: Sign in with a plan, and Add an API key" />
@@ -58,12 +58,12 @@ The agent's web search and fetch [tools](/docs/features/tools/) go through Exa. 
 
 Settings → Models picks two models:
 
-- Default model is the model and effort new sessions start with. It starts as one your first provider offers. Change it for one session in its [model picker](/docs/basics/composer/#the-model-picker).
+- Default model is the model and effort new sessions start with. Until you pick, Bica uses one it suggests from your first provider. Change it for one session in its [model picker](/docs/basics/composer/#the-model-picker).
 - Fast model is a small, cheap model that titles sessions and writes [commit messages](/docs/basics/git/). Without one, a title is the prompt's first words and you write commit messages yourself.
 
 When you run `bica` yourself, `PI_MODEL` and `PI_FAST_MODEL` fill in until you pick in Settings ([The server](/docs/reference/server/#environment-variables)).
 
-The Model picker card narrows which models each session's picker offers. With none chosen, it offers them all.
+The Model list card lists every model your providers have. The pickers offer the ones that are on, a short list to begin with. Turn any on or off. The ones you haven't changed follow Bica's defaults, which an update can change.
 
 ## Next
 

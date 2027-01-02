@@ -137,3 +137,18 @@ test("a suggested commit message is drawn from what sessions were asked, not fro
   expect(asked).toContain('Paint the fence');
   expect(asked).not.toContain('zebra report');
 });
+
+test('a staged file can be unstaged, before the first commit too', async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'unstage');
+  const status = tab.watch('git.status', ref);
+  for (const name of ['first.txt', 'second.txt']) {
+    await writeFile(join(ref.cwd, name), 'words\n');
+    await tab.request('git.stage', { ...ref, paths: [name] });
+    await status.until((s) => shows(s?.staged, name));
+    await tab.request('git.unstage', { ...ref, paths: [name] });
+    const after = await status.until((s) => shows(s?.unstaged, name));
+    expect(after!.staged).toEqual([]);
+    await tab.request('git.commit', { ...ref, message: name, all: true });
+  }
+});

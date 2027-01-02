@@ -13,7 +13,7 @@ import {
 import Alert from '../../ui/Alert';
 import { Button, buttonClass } from '@bica/ui/button/Button';
 import { Input } from '@bica/ui/input/Input';
-import ModelFavorites from '../../models/ModelFavorites';
+import ModelSwitches from '../../models/ModelSwitches';
 import ModelPicker from '../../models/ModelPicker';
 import ServerCard from '../ServerCard';
 import { paths } from '../../router';
@@ -248,7 +248,7 @@ function Models() {
           onChange={(on) => void updateSettings({ longCache: on })}
         />
       </SettingsCard>
-      <ModelFavorites />
+      <ModelSwitches />
     </>
   );
 }

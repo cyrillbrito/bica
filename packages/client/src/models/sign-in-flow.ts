@@ -4,6 +4,15 @@ import type { Accounts } from '@bica/shared/protocol';
 import { addAccount, answer, signIn } from './models';
 
 /**
+ * Whether this browser is on the dev machine, as far as its address tells. A
+ * sign-in page sends you back to localhost, the only address providers
+ * accept, so elsewhere it gives a code to bring over instead.
+ */
+export function onDevMachine() {
+  return ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+}
+
+/**
  * Starts sign-ins and walks the first steps for you: the sign-in page opens
  * in the click that asked for it, so it takes one click instead of two. The
  * page arrives a moment later, still inside the browser's allowance for a
@@ -15,6 +24,7 @@ export function useSignInFlow(
 ) {
   let clicked = 0;
   let picked: string | undefined;
+  let seen: string | undefined;
 
   // Plan sign-ins first ask how: a browser login calls back to localhost,
   // which only loads on the dev machine, so elsewhere take the other way
@@ -27,23 +37,25 @@ export function useSignInFlow(
       const ids = prompt.options.map((o) => o.id);
       if (!ids.includes('browser') || ids.length !== 2) return;
       picked = prompt.id;
-      const local = ['localhost', '127.0.0.1', '[::1]'].includes(
-        location.hostname,
-      );
       attempt(
         answer(
           prompt.id,
-          local ? 'browser' : ids.find((id) => id !== 'browser')!,
+          onDevMachine() ? 'browser' : ids.find((id) => id !== 'browser')!,
         ),
       );
     },
   );
   createEffect(
-    () => data()?.signIn?.url,
-    (url) => {
-      if (url && Date.now() - clicked < 5000) {
+    () => data()?.signIn,
+    (run) => {
+      // Once per page: this runs on every update, and the answer that ends
+      // a sign-in counts as a click too.
+      const page = run?.url && `${run.id} ${run.url}`;
+      if (!page || page === seen) return;
+      seen = page;
+      if (Date.now() - clicked < 5000) {
         clicked = 0;
-        window.open(url, '_blank', 'noopener');
+        window.open(run.url!, '_blank', 'noopener');
       }
     },
   );

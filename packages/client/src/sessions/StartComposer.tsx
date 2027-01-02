@@ -89,6 +89,7 @@ export default function StartComposer(props: {
         alternate={{
           label: 'Schedule…',
           hint: 'Start it later, or on a repeat',
+          textOnly: 'Takes text only, without images',
           icon: <ClockIcon />,
         }}
         controls={<ModelPicker account value={choice()} onChange={setChoice} />}

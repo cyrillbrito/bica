@@ -2,7 +2,7 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { fauxAssistantMessage } from '@earendil-works/pi-ai/providers/faux';
 
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { $ } from 'bun';
 
@@ -215,3 +215,63 @@ test('removing a project archives its sessions and leaves its folder on disk', a
   expect(sessions.find((s) => s.id === session.id)?.archivedAt).toBeTruthy();
   expect(existsSync(ref.cwd)).toBe(true);
 }, 20_000);
+
+test('a session that fails to start leaves nothing behind, and never takes a worktree with work in it or one it did not make', async () => {
+  const tab = await bica.connect();
+  const ref = await bica.project(tab, 'attic');
+  await writeFile(join(ref.cwd, 'README.md'), 'An attic\n');
+  await tab.request('git.commit', { ...ref, message: 'Start', all: true });
+  const branches = () =>
+    $`git branch ${'--format=%(refname:short)'}`.cwd(ref.cwd).text();
+  const before = await branches();
+  const worktree = `${ref.cwd}-sweep-the-floor`;
+  const start = (body: object = {}) =>
+    newSession(tab, { ...ref, worktree: true, ...body }, 'Sweep the floor');
+  const nothingLeft = async () => {
+    expect(await branches()).toBe(before);
+    expect(existsSync(worktree)).toBe(false);
+    const sessions = await tab.watch('sessions', {}).until(() => true);
+    expect(
+      sessions.filter((s) => s.projectId === ref.projectId && !s.archivedAt),
+    ).toEqual([]);
+  };
+
+  // No sign-in reaches the model.
+  const model = { provider: 'anthropic', modelId: 'claude-opus-4-7' };
+  const choice = { model, thinkingLevel: 'medium' };
+  await expect(start({ choice })).rejects.toThrow('No sign-in reaches');
+  await nothingLeft();
+
+  // Git fails once the worktree and its branch are made.
+  const hook = join(ref.cwd, '.git/hooks/post-checkout');
+  const onCheckout = (script: string) =>
+    writeFile(hook, `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  await mkdir(join(ref.cwd, '.git/hooks'), { recursive: true });
+  await onCheckout('echo "no checkouts today" >&2; exit 1');
+  await expect(start()).rejects.toThrow('no checkouts today');
+  await nothingLeft();
+  await rm(hook);
+
+  // The prompt can't be saved once the session is made: no folder for its image.
+  const attachments = join(bica.root, 'data/attachments');
+  await writeFile(attachments, '');
+  const images = [{ mimeType: 'image/png', data: 'aGk=', ref: 1 }];
+  await expect(start({ images })).rejects.toThrow();
+  await nothingLeft();
+
+  // The same, with a file in the worktree by then.
+  await onCheckout('echo broom > tools.txt');
+  await expect(start({ images })).rejects.toThrow();
+  expect(existsSync(join(worktree, 'tools.txt'))).toBe(true);
+  await rm(hook);
+  await rm(attachments);
+
+  // The user moved and renamed it, so git still knows one at the old path.
+  const moved = `${ref.cwd}-moved`;
+  await $`git branch -m sweep-the-floor tidy`.cwd(worktree);
+  await rename(worktree, moved);
+  await expect(start()).rejects.toThrow('already registered');
+  expect(await $`git status --porcelain`.cwd(moved).text()).toBe(
+    '?? tools.txt\n',
+  );
+}, 30_000);

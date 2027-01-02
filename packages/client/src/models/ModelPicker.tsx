@@ -97,7 +97,7 @@ export default function ModelPicker(props: {
   const catalog = useModels();
   const settings = useSettings();
   const options = createMemo<Model[]>(
-    () => pickable(catalog().models, settings().enabled, props.value),
+    () => pickable(catalog().models, settings().models, props.value),
     {
       name: 'modelOptions',
     },

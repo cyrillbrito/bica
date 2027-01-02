@@ -35,7 +35,7 @@ A Bica already runs on `~/.bica/data`, and the message gives its process id. Use
 
 ### Bica stops at start with Invalid format
 
-`PI_MODEL` or `PI_FAST_MODEL` is set without a provider, such as `sonnet`. Use `provider/model`, such as `anthropic/claude-sonnet-5`, or unset it and pick the model in Settings → Models.
+`PI_MODEL` or `PI_FAST_MODEL` is set without a provider, such as `sonnet`. Use `provider/model`, such as `anthropic/claude-sonnet-5-6`, or unset it and pick the model in Settings → Models.
 
 ### Bica stops with can't be read, fix or remove it
 
@@ -63,7 +63,7 @@ It needs a secure address: `localhost` on the dev machine, or the Tailscale HTTP
 
 ### A plan sign-in fails or never finishes
 
-From a phone or another computer, the provider gives you a code to copy back. If it doesn't, sign in on the Mac that runs Bica. A provider may also refuse plan sign-ins from Bica; an API key always works. See [Providers and models](/docs/setup/providers/).
+From a phone or another computer, you copy a code or a page's address back, since the sign-in page can only return to `localhost` by itself. With ChatGPT the last page doesn't load: copy its address and paste it into Bica. If that doesn't work, sign in at `localhost` on the Mac that runs Bica. A provider may also refuse plan sign-ins from Bica; an API key always works. See [Providers and models](/docs/setup/providers/).
 
 ### Settings says the default model's provider isn't connected
 

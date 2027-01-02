@@ -91,7 +91,13 @@ export default function Composer(props: {
   // empty, since a call and a typed prompt rarely go together.
   onCall?: () => void;
   // Another way to send, under the send button's chevron, e.g. Schedule.
-  alternate?: { label: string; hint: string; icon: JSX.Element };
+  // `textOnly` says why it's off while an image is attached.
+  alternate?: {
+    label: string;
+    hint: string;
+    textOnly: string;
+    icon: JSX.Element;
+  };
   // On the tray above the box, e.g. the queued prompts.
   top?: JSX.Element;
   // On the tray under the box, e.g. where the session runs.
@@ -127,9 +133,13 @@ export default function Composer(props: {
   const call = () => (micTaken() ? micTakenNotice() : props.onCall?.());
   // More than one way to send: send grows a menu. With an alternate it
   // stays split while empty, unless a call holds the spot, so typing only
-  // wakes it instead of changing its shape.
+  // wakes it instead of changing its shape. Both halves sleep until then.
   const split = () =>
     props.busy ? !empty() : !!props.alternate && !callHere();
+  // Nothing to send, and neither stop nor a call in its place.
+  const asleep = () => empty() && !stopHere() && !callHere();
+  const emptyInk = () =>
+    asleep() ? 'text-faint! hover:bg-transparent!' : empty() && 'text-fg!';
   // Working with nothing typed, where stop holds the send spot.
   const callAside = () => canCall() && !!props.busy && empty();
   let picker!: HTMLInputElement;
@@ -626,15 +636,15 @@ export default function Composer(props: {
             from a circle into a pill instead of popping in beside it. */}
           <div
             hidden={dictating()}
-            // Faded while there's nothing to send, solid once there is. Only
-            // this shape is round: a round button inside would leave a notch
-            // while the chevron shrinks.
+            // Only this shape is round and, while the box is empty, draws the
+            // border and fill: a button inside with its own would show an
+            // edge where the two meet, and a sliver once the chevron shrinks.
             class={[
-              'ml-1 flex overflow-hidden rounded-full transition-[opacity,scale] duration-150 ease-out',
+              'relative ml-1 flex overflow-hidden rounded-full',
               empty() &&
-                !stopHere() &&
-                (!callHere() || micTaken()) &&
-                'opacity-50',
+                'after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:border after:border-line',
+              asleep() ? 'bg-disabled' : empty() && 'bg-surface',
+              callHere() && micTaken() && 'opacity-50',
             ]}
             style={{ 'anchor-name': `--${sendMenuId}` }}
           >
@@ -642,9 +652,8 @@ export default function Composer(props: {
               hold the spot while it's empty are plain actions. */}
             <Button
               square
-              // Round while it stands alone, raised like BoardUI's mic button.
-              class={empty() ? 'rounded-full!' : 'rounded-none!'}
-              variant={empty() ? 'secondary' : 'primary'}
+              class={['rounded-none!', emptyInk()]}
+              variant={empty() ? 'ghost' : 'primary'}
               size="compact"
               type={stopHere() || callHere() ? 'button' : 'submit'}
               title={
@@ -658,9 +667,7 @@ export default function Composer(props: {
               }
               loading={stopHere() ? stopping() : uploading() > 0}
               aria-disabled={
-                empty() && !stopHere() && (!callHere() || micTaken())
-                  ? 'true'
-                  : undefined
+                asleep() || (callHere() && micTaken()) ? 'true' : undefined
               }
               onClick={() => {
                 if (stopHere()) void stop();
@@ -707,8 +714,10 @@ export default function Composer(props: {
                 'relative overflow-hidden rounded-none! transition-[width] duration-200 ease-out',
                 'before:absolute before:inset-y-1.5 before:left-0 before:w-px before:bg-bg/25',
                 split() ? 'w-6! touch:w-8!' : 'w-0!',
+                emptyInk(),
               ]}
-              variant={empty() ? 'secondary' : 'primary'}
+              variant={empty() ? 'ghost' : 'primary'}
+              disabled={asleep()}
               size="compact"
               title="More ways to send"
               aria-haspopup="menu"
@@ -757,7 +766,11 @@ export default function Composer(props: {
                 {(a) => (
                   <button
                     type="button"
-                    class={optionClass}
+                    class={[
+                      optionClass,
+                      'disabled:text-muted disabled:opacity-100!',
+                    ]}
+                    disabled={!!images().length}
                     onClick={() => {
                       sendMenu?.hidePopover();
                       void send(false, true);
@@ -766,7 +779,9 @@ export default function Composer(props: {
                     {a().icon}
                     <span class="flex-1">
                       {a().label}
-                      <span class="block text-meta text-muted">{a().hint}</span>
+                      <span class="block text-meta text-muted">
+                        {images().length ? a().textOnly : a().hint}
+                      </span>
                     </span>
                   </button>
                 )}

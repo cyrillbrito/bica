@@ -4,11 +4,6 @@
 export const known: { finding: string; pattern: RegExp }[] = [
   {
     finding:
-      'Closing the Schedule dialog without saving logs "Not scheduled" as an error',
-    pattern: /^Error: Not scheduled/,
-  },
-  {
-    finding:
       'NotReadyError from useGitStatus when the Files tab opens, cause unknown',
     pattern: /NotReadyError[^]*at useGitStatus[^\n]*\n\s*at FilesTab\b/,
   },

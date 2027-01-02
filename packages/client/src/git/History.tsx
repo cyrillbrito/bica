@@ -8,11 +8,12 @@ import {
   onSettled,
 } from 'solid-js';
 
-import type {
-  GitCommit,
-  GitLog,
-  GitStatus,
-  WorkspaceRef,
+import {
+  MAX_COMMITS,
+  type GitCommit,
+  type GitLog,
+  type GitStatus,
+  type WorkspaceRef,
 } from '@bica/shared/protocol';
 import { copyText } from '@bica/ui/clipboard/clipboard';
 import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
@@ -95,7 +96,7 @@ export default function History(props: {
         l?.more &&
         l.commits.length >= count()
       )
-        setCount((n) => n + PAGE);
+        setCount((n) => Math.min(n + PAGE, MAX_COMMITS));
     });
     seen.observe(end);
     return () => seen?.disconnect();
@@ -186,6 +187,11 @@ export default function History(props: {
           )}
         </For>
       </ul>
+      <Show when={log()?.more && commits().length >= MAX_COMMITS}>
+        <p class="px-3.5 py-2 text-meta text-muted">
+          These are the latest {MAX_COMMITS}. Older ones are in git.
+        </p>
+      </Show>
       <div ref={(el) => (end = el)} class="h-px" />
     </>
   );

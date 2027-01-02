@@ -214,27 +214,39 @@ async function keepCopies(id: ConversationId) {
 }
 
 /**
- * Moves a session off a model no sign-in reaches any more, such as one from
- * a provider signed out of, so the prompt doesn't fail on it. The same model
- * through another provider comes first, then the default; with neither, the
- * prompt is refused with what to sign in to.
+ * What a prompt runs on when no sign-in reaches the model any more, such as
+ * one from a provider signed out of. The same model through another provider
+ * comes first, then the default; with neither, it throws what to sign in to.
  */
+export async function usableChoice(
+  choice: ModelChoice | undefined,
+): Promise<ModelChoice> {
+  if (choice && (await reachable(choice.model))) return choice;
+  const twin =
+    choice &&
+    inProviderOrder(await models.getAvailable()).find(
+      (m) => sameModelKey(m.id) === sameModelKey(choice.model.modelId),
+    );
+  return checkChoice(
+    twin
+      ? {
+          model: { provider: twin.provider, modelId: twin.id },
+          thinkingLevel: choice.thinkingLevel,
+        }
+      : await defaultChoice(),
+  );
+}
+
+/** Moves a session off a model that's gone, so the prompt doesn't fail on it. */
 async function keepModel(id: ConversationId) {
   const agent = await (await getHarness()).snapshot(AgentDoc, id, context);
   const ref = agent?.model;
   if (ref && (await reachable(ref))) return;
-  const twin =
-    ref &&
-    inProviderOrder(await models.getAvailable()).find(
-      (m) => sameModelKey(m.id) === sameModelKey(ref.modelId),
-    );
-  const choice = twin
-    ? {
-        model: { provider: twin.provider, modelId: twin.id },
-        thinkingLevel: agent?.thinkingLevel ?? 'medium',
-      }
-    : await defaultChoice();
-  await configure(String(id), choice);
+  const thinkingLevel = agent?.thinkingLevel ?? 'medium';
+  await configure(
+    String(id),
+    await usableChoice(ref && { model: ref, thinkingLevel }),
+  );
 }
 
 type Queued = Exclude<InboxItem, { mode: 'write' }>;

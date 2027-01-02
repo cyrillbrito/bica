@@ -1,5 +1,6 @@
 // The wire format of the one WebSocket (docs/realtime-communication.md).
 // Shared by packages/server/src/socket.ts and packages/client/src/socket/socket.ts; types only.
+import type { ModelSwitches } from './models';
 import type { Op } from '@earendil-works/chord/delta';
 import type { AgentId } from './agents';
 import type { BotColor } from './bots';
@@ -133,8 +134,9 @@ export interface ModelChoice {
  * jobs use, the prompt cache, and voice calls.
  */
 export interface Settings extends Omit<ModelChoice, 'account'> {
-  // `provider/modelId`s; empty: every available model.
-  enabled: string[];
+  // Models the user turned on or off; the rest follow default-models.ts. As a
+  // change, only the ones it touches.
+  models: ModelSwitches;
   // The small model for titles and commit messages; null: none.
   fastModel: ModelRef | null;
   // Ask for the long prompt cache: 1 hour on Claude, 24 hours on some OpenAI
@@ -478,6 +480,9 @@ export interface GitCommit {
   // On no remote branch yet. Set by `git.log`; status leaves it out.
   unpushed?: boolean;
 }
+
+/** How far back the commits list goes; older ones are for git itself. */
+export const MAX_COMMITS = 500;
 
 /** A page of the current branch's history, newest first. */
 export interface GitLog {

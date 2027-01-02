@@ -9,7 +9,7 @@ How Bica looks, and the rules that keep it that way. Read it before touching UI.
 - Interactions respond on the same frame. Animations are short and never block.
 - The components are [BoardUI](https://www.boardui.com)'s: neutral greys, one blue accent, Inter. The layout and the restraint are [Linear](https://linear.app/now/behind-the-latest-design-refresh)'s.
 
-Bica is a professional tool with a little warmth, never a cartoon. The warmth is coffee, and it shows only while you wait: the working line has a steaming cup and phrases like "Pulling a shot". Everything else uses plain icons and plain words. A failure says "Failed", and a button says "Commit". What a model does is named in words, never marked with a sparkle. There is no mascot, no filled illustration, and no confetti.
+Bica is a professional tool with a little warmth, never a cartoon. The warmth is coffee, and it shows in two places. While you wait, the working line has a steaming cup and phrases like "Pulling a shot". On the home page, the greeting changes each time, and may joke. Everything else uses plain icons and plain words. A failure says "Failed", and a button says "Commit". What a model does is named in words, never marked with a sparkle. There is no mascot, no filled illustration, and no confetti.
 
 ## Components
 

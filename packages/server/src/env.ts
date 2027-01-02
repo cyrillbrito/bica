@@ -6,7 +6,7 @@ const schema = compile(
   obj(
     {
       // `provider/modelId` new sessions start with until a default is picked
-      // in the app. Its key or sign-in comes from Settings → Providers.
+      // in the app. Unset: the one in default-models.ts. Its key or sign-in comes from Settings → Providers.
       PI_MODEL: opt(modelId),
       // `provider/modelId` of a small, cheap model for quick side jobs: it
       // titles new sessions and drafts commit messages. Unset: titles are the
@@ -24,7 +24,7 @@ function parse(input: unknown) {
     throw new Error(`Invalid environment: ${why.join('; ')}`);
   }
   return {
-    PI_MODEL: result.value.PI_MODEL ?? 'anthropic/claude-sonnet-5',
+    PI_MODEL: result.value.PI_MODEL,
     PI_FAST_MODEL: result.value.PI_FAST_MODEL,
   };
 }

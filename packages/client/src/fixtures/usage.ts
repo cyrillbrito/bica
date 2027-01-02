@@ -407,7 +407,10 @@ export function fixtureSettings(): Settings {
   return {
     model: { provider: 'anthropic', modelId: 'claude-opus-4-5' },
     thinkingLevel: 'medium',
-    enabled: [],
+    // The test models are made up or old, so the defaults would hide them.
+    models: Object.fromEntries(
+      fixtureCatalog(true).models.map((m) => [`${m.provider}/${m.id}`, true]),
+    ),
     fastModel: { provider: 'anthropic', modelId: 'claude-haiku-4-5' },
     longCache: true,
     telemetry: true,

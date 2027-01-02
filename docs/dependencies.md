@@ -12,7 +12,8 @@ Few packages, each version written once, and updates that a check can verify.
 
 1. Run `bun outdated --recursive`, raise the ranges, and `bun install`.
 2. Read the changelogs of Pi, Solid, Pierre, and any major jump.
-3. Run `bun run checks`, `bun run test:ui`, `bun run build`, and `bun run build:site`. The builds catch breaks that the types miss, such as a renamed icon.
+3. After a Pi update, bring [the default models](./models.md#the-default-models) up to date. A test fails when one of them is gone.
+4. Run `bun run checks`, `bun run test:ui`, `bun run build`, and `bun run build:site`. The builds catch breaks that the types miss, such as a renamed icon.
 
 A package that breaks a check stays on its last good version, with the reason in the commit message.
 

@@ -85,7 +85,7 @@ export default function SidePanel(props: {
           {/* Grey, not BoardUI's blue: the accent is kept for what needs
               you, and a panel stays quiet next to the page. */}
           <TabsList aria-label="Side panel" variant="gray">
-            <For each={[gitTab, filesTab]}>
+            <For each={[filesTab, gitTab]}>
               {(t) => (
                 <TabsTab value={t.id as PanelTab} icon={t.icon}>
                   {t.label}

@@ -456,7 +456,8 @@ export async function stage(cwd: string, paths?: string[]) {
 }
 
 export async function unstage(cwd: string, paths?: string[]) {
-  await run(cwd, ['restore', '--staged', '--', ...(paths ?? ['.'])]);
+  // Not `git restore --staged`: that fails before the first commit.
+  await run(cwd, ['reset', '--quiet', '--', ...(paths ?? ['.'])]);
 }
 
 /** Commits the index; no message with `amend` keeps the old one. */
@@ -598,21 +599,27 @@ export async function worktrees(cwd: string): Promise<Worktree[]> {
   });
 }
 
-/** A new worktree on a new branch from `base`, tracking nothing. */
+/**
+ * A new worktree on a new branch from `base`, tracking nothing. When git
+ * fails, neither stays: a checkout hook, for one, fails after both are made.
+ */
 export async function addWorktree(
   cwd: string,
   { path, branch, base }: { path: string; branch: string; base: string },
 ) {
-  await run(cwd, [
-    'worktree',
-    'add',
-    '-q',
-    '--no-track',
-    '-b',
-    branch,
-    path,
-    base,
-  ]);
+  // On its own first, so the cleanup never deletes a branch that was there.
+  await run(cwd, ['branch', '--no-track', branch, base]);
+  try {
+    await run(cwd, ['worktree', 'add', '-q', path, branch]);
+  } catch (e) {
+    // Only the one just made: another may be registered at this path.
+    const made = (await worktrees(cwd)).some(
+      (w) => w.path === path && w.branch === branch,
+    );
+    if (made) await removeWorktree(cwd, path).catch(() => {});
+    await deleteBranch(cwd, branch).catch(() => {});
+    throw e;
+  }
 }
 
 /** Removes a worktree whatever is in it; git refuses submodules without force. */

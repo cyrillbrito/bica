@@ -29,6 +29,6 @@ Both make the next prompt smaller. The transcript still shows everything, with a
 | Keeps | The latest part as it is. | Your prompts, the replies, and the reasoning. |
 | Best when | The cache is still warm, ideally just before it expires. | The cache has expired, since the next prompt pays full price anyway. |
 
-You don't need to watch the chip. Once the cache has expired, a line above the composer offers Prune if there is enough to clear, and × hides it. Pruning can run while the agent works. Bica also compacts on its own when the window is nearly full.
+You don't need to watch the chip. Once the cache has expired, a line above the composer offers Prune if there is enough to clear, and × hides it. Prune is off while there isn't enough old tool output to clear; the latest steps always stay. Pruning can run while the agent works. Bica also compacts on its own when the window is nearly full.
 
 A [bot](/docs/features/bots/)'s chat gets this on its own while idle.

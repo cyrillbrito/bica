@@ -46,7 +46,7 @@ export async function startBica({
 }: {
   root?: string;
   rex?: string;
-  env?: Record<string, string>;
+  env?: Record<string, string | undefined>;
   port?: number;
   client?: (req: Request) => Response | Promise<Response>;
   tokensPerSecond?: number;
@@ -76,7 +76,9 @@ export async function startBica({
     'BICA_TELEMETRY',
   ])
     delete process.env[name];
-  Object.assign(process.env, env);
+  for (const [name, value] of Object.entries(env))
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
 
   const faux = fauxProvider({ tokensPerSecond });
   const { models } = await import('../models/registry');

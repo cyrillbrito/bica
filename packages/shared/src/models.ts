@@ -1,3 +1,5 @@
+import { DEFAULT_MODELS } from './default-models';
+
 /**
  * One key for a model wherever it comes from: `claude-opus-4-7` for
  * Anthropic's `claude-opus-4-7`, OpenRouter's `anthropic/claude-opus-4.7`,
@@ -15,4 +17,19 @@ export function sameModelKey(id: string) {
     .replace(/-\d{8}$/, '')
     .replaceAll('.', '-')
     .toLowerCase();
+}
+
+/** The user's own changes to which models are on, by `provider/modelId`. */
+export type ModelSwitches = Record<string, boolean>;
+
+/** Whether the pickers offer a model, a `provider/modelId`, before any change. */
+export function onByDefault(key: string) {
+  const slash = key.indexOf('/');
+  const on = DEFAULT_MODELS[key.slice(0, slash)]?.on;
+  return !on || on.includes(key.slice(slash + 1));
+}
+
+/** Whether the pickers offer it now. */
+export function isOn(key: string, switches: ModelSwitches) {
+  return switches[key] ?? onByDefault(key);
 }

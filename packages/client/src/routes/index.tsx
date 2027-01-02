@@ -21,7 +21,7 @@ export default function Home() {
   return (
     <>
       <TopBar bare />
-      <NewSession starters />
+      <NewSession />
     </>
   );
 }

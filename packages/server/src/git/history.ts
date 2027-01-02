@@ -1,8 +1,9 @@
-import type {
-  GitChange,
-  GitCommitDetail,
-  GitLog,
-  WorkspaceRef,
+import {
+  MAX_COMMITS,
+  type GitChange,
+  type GitCommitDetail,
+  type GitLog,
+  type WorkspaceRef,
 } from '@bica/shared/protocol';
 import { open } from '../projects/workspace';
 import * as git from './commands';
@@ -18,7 +19,7 @@ export async function log(
   { skip = 0, count, repo }: { skip?: number; count: number; repo?: string },
 ): Promise<GitLog> {
   skip = Math.max(0, Math.floor(Number(skip)) || 0);
-  count = Math.min(500, Math.max(1, Math.floor(Number(count)) || 1));
+  count = Math.min(MAX_COMMITS, Math.max(1, Math.floor(Number(count)) || 1));
   const { cwd } = await open(ref);
   const dir = await repoDir(cwd, repo);
   // One more than asked says whether older ones follow.

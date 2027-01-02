@@ -3,12 +3,13 @@ import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { DEFAULT_MODEL, DEFAULT_MODELS } from '@bica/shared/default-models';
 import { startBica, type Bica } from '../testing/bica';
 
 let bica: Bica;
 beforeAll(async () => {
-  // As on a new install, the default model is Claude and nothing is connected.
-  bica = await startBica({ env: { PI_MODEL: 'anthropic/claude-sonnet-5' } });
+  // As on a new install, no model is set and nothing is connected.
+  bica = await startBica({ env: { PI_MODEL: undefined } });
 });
 afterAll(() => bica?.stop());
 
@@ -52,7 +53,8 @@ test('connecting a provider without the default model makes one of its models th
   using _ = spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Offline'));
   const tab = await bica.connect();
   const settings = tab.watch('settings', {});
-  await settings.until((s) => s.model.provider === 'anthropic');
+  const before = await settings.until(() => true);
+  expect(before.model).toEqual(DEFAULT_MODEL);
 
   const accounts = tab.watch('accounts', {});
   await tab.request('account.signIn', { id: 'google', type: 'api_key' });
@@ -63,5 +65,7 @@ test('connecting a provider without the default model makes one of its models th
   });
 
   const after = await settings.until((s) => s.model.provider === 'google');
-  expect(after.fromEnv.model).toBe(false);
+  expect(after.model.modelId).toBe(DEFAULT_MODELS.google!.start!);
+  // Not a pick of theirs, so an update can change it.
+  expect(after.fromEnv.model).toBe(true);
 });

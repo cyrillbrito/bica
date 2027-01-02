@@ -1,3 +1,4 @@
+import { BOT_MODEL } from '@bica/shared/default-models';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AGENTS } from '@bica/shared/agents';
@@ -129,8 +130,7 @@ async function voice({ bot }: VoiceInput) {
 export const bot: Agent = {
   id: 'bot',
   ...AGENTS.bot,
-  // Smart enough to turn dictation into good briefs at low effort.
-  model: { provider: 'anthropic', modelId: 'claude-sonnet-5-5' },
+  model: BOT_MODEL,
   effort: 'low',
   extensions: [
     'coding-tools',

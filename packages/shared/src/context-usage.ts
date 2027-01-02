@@ -152,5 +152,6 @@ export const LONG_LIVED_COMPACT_AT = 120_000;
  */
 export function pruneBlocked(u: Pick<ContextUsage, 'compacting' | 'prunable'>) {
   if (u.compacting) return 'Wait for the compaction to finish';
-  if (u.prunable < MIN_PRUNE) return 'No long output past the last few steps';
+  if (u.prunable < MIN_PRUNE)
+    return 'Not enough old tool output yet. Recent steps always stay.';
 }

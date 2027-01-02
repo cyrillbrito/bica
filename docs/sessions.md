@@ -6,7 +6,7 @@ Pi Durable saves every step before anyone sees it. A crash or restart loses noth
 
 ## Starting one
 
-The home page is a composer, with the project and workspace below it. Your first prompt starts the session, and the fast model names it. Schedule…, under the send button's chevron, starts it later or on a repeat ([schedules.md](./schedules.md)). Until you have a session, a few prompts to try sit under the composer.
+The home page is a composer, with the project and workspace below it. Your first prompt starts the session, and the fast model names it. Schedule…, under the send button's chevron, starts it later or on a repeat ([schedules.md](./schedules.md)). It needs text, and takes no images.
 
 You can rename a session, or change its model and effort, at any time. A model picked in a session applies to that session only.
 

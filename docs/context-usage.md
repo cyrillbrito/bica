@@ -21,6 +21,8 @@ Anthropic keeps a cache for 5 minutes, or for an hour if you pay more to write i
 
 The transcript keeps everything either way, and marks the spot with a line. Its fork button starts a new session from the context as it is after that.
 
+Prune is off while there isn't enough old tool output to be worth it, and its menu item says so. The latest steps never count, since a follow-up is usually about them.
+
 The cache decides which one fits. Pruning breaks the cache, so it is best once the cache has expired anyway. Compacting has to reread the whole session first, so it is best while the cache is warm. [Housekeeping](./bots.md#housekeeping) does both on its own for bots. The rules they all share are in `packages/shared/src/context-usage.ts`.
 
 ## Sources

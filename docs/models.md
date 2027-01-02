@@ -14,14 +14,22 @@ Settings → Providers lists what's connected in the order models come from it, 
 
 ## Which model does what
 
-- The default model starts new sessions. If you connect a provider and nothing you had could reach that model, one of the new provider's becomes the default.
+- The default model starts new sessions. Until you pick one, it comes from [the default models](#the-default-models): Claude's, or your first provider's when that isn't Claude.
 - The fast model writes session titles and [commit messages](./git.md#commit-messages). Without one, titles are the prompt's first words, and you write the messages.
 
-Settings → Models sets both, and which models the picker offers. `PI_MODEL` and `PI_FAST_MODEL` in the environment fill in until you pick.
+Settings → Models sets both. `PI_MODEL` and `PI_FAST_MODEL` in the environment fill in until you pick.
+
+Settings → Models lists every model of your providers, and the pickers offer the ones that are on. A session on a model that is off keeps running on it.
 
 The picker in a session also sets the effort, for models that have it. If a session's model can't be reached any more, the next prompt moves it to the same model through another provider, or else to the default model.
 
 A model several providers offer is listed once, under the first in the order. Picking it adds a Via select: each provider, and for a plan with more than one account, Auto and each account by its email. A picked account is tried first for that session while it has room. The chip names the provider when it isn't the first one. Models match across providers by id, without the vendor prefix, Bedrock's region and version, or the date (`packages/shared/src/models.ts`).
+
+## The default models
+
+Which models are on at first, and which one new sessions start with, is a plain list per provider in `packages/shared/src/default-models.ts`. To change what Bica offers, edit that file. A provider it doesn't name has every model on.
+
+New models come only with a release, through Pi. A new one of a provider in the file is off until someone adds it there or turns it on in Settings. Bica saves only the models a user turned on or off, so an update's new defaults reach everyone and their own choices stay.
 
 ## More than one account
 

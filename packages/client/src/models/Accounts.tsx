@@ -9,7 +9,7 @@ import {
   useAccounts,
   useFirst,
 } from './models';
-import { useSignInFlow } from './sign-in-flow';
+import { onDevMachine, useSignInFlow } from './sign-in-flow';
 import type { Account, SignIn } from '@bica/shared/protocol';
 import Alert from '../ui/Alert';
 import { Button, buttonClass } from '@bica/ui/button/Button';
@@ -455,6 +455,19 @@ export function SignInPanel(props: {
 }) {
   const [value, setValue] = createSignal('', { name: 'signInAnswer' });
   const [tried, setTried] = createSignal(false, { name: 'signInTried' });
+  const asksCode = () => props.signIn.prompt?.type === 'manual_code';
+  // Away from the dev machine, a code step says what to bring back. Some
+  // providers, such as ChatGPT, show no code: they send the browser to
+  // localhost, which fails here, and the code is in that address.
+  const away = () =>
+    !asksCode() || onDevMachine()
+      ? undefined
+      : props.signIn.prompt?.placeholder?.startsWith('http')
+        ? "After you sign in, the page won't load on this device. That's expected: copy its whole address and paste it here."
+        : 'No code is needed if you sign in at localhost, on the computer that runs Bica.';
+  // Once the code is in, there's nothing left to do on the page.
+  const url = () =>
+    !props.signIn.prompt && props.signIn.progress ? null : props.signIn.url;
   const check = () =>
     props.signIn.prompt?.type === 'secret'
       ? checkKey(props.signIn.account, props.account.name)
@@ -495,13 +508,13 @@ export function SignInPanel(props: {
           </p>
         )}
       </For>
-      <Show when={props.signIn.url}>
+      <Show when={url()}>
         {(url) => (
           <div class="flex flex-col items-start gap-1.5">
             <a
               class={buttonClass({
                 plain: true,
-                variant: 'primary',
+                variant: asksCode() ? 'secondary' : 'primary',
                 size: 'small',
               })}
               href={url()}
@@ -573,9 +586,13 @@ export function SignInPanel(props: {
               }}
             >
               <TextField
-                label={prompt().message}
+                label={prompt().message.replace(/:$/, '')}
                 type={prompt().type === 'secret' ? 'password' : 'text'}
-                placeholder={prompt().placeholder ?? undefined}
+                // A code's is its format, such as "code#state", which reads
+                // like something already filled in.
+                placeholder={
+                  asksCode() ? undefined : (prompt().placeholder ?? undefined)
+                }
                 value={value()}
                 onInput={setValue}
                 check={check()}
@@ -591,14 +608,16 @@ export function SignInPanel(props: {
                     >
                       Get one: {props.account.link.label}
                     </a>
-                  ) : undefined
+                  ) : (
+                    away()
+                  )
                 }
               />
               <div class="flex justify-end">
                 <Button
                   size="small"
                   type="submit"
-                  variant="soft"
+                  variant={asksCode() ? 'primary' : 'soft'}
                   disabled={!value().trim()}
                 >
                   {prompt().type === 'secret' ? 'Save' : 'Continue'}
