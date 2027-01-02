@@ -1,16 +1,17 @@
 import type { JSX } from '@solidjs/web';
 import { Errored, Loading, Show, createMemo } from 'solid-js';
 
-import { request } from '../socket/socket';
-import Failed from '@bica/ui/failed/Failed';
+import { errorText } from '../ui/errors';
 import { Button } from '@bica/ui/button/Button';
 import { DownloadIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import FilePreview, { previewKind } from './FilePreview';
+import { fileUrl } from './files';
+import PinButton from '../pins/PinButton';
 
 /**
  * A file outside every workspace, such as an agent's report in a temp
- * folder, read in place over the chat. It has no workspace to read through,
- * so it loads over the file's download link.
+ * folder, over the chat or on its own page. It has no workspace to read
+ * through, so it loads over the file's download link.
  */
 export default function OutsideFile(props: {
   path: string;
@@ -19,9 +20,11 @@ export default function OutsideFile(props: {
   // Links last an hour, so each opening asks for a fresh one.
   const url = createMemo(
     async () => {
-      const found = await request('path.find', { path: props.path });
-      if (!found.url) throw new Error(`${props.path} is not a file`);
-      return found.url;
+      const path = props.path;
+      // A pinned one may sit in a workspace by now.
+      const url = await fileUrl(path);
+      if (!url) throw new Error(`${path} is not a file`);
+      return url;
     },
     { name: 'outsideFileUrl' },
   );
@@ -55,10 +58,17 @@ export default function OutsideFile(props: {
         >
           <DownloadIcon />
         </Button>
+        <PinButton page={{ kind: 'outside', path: props.path }} />
         {props.actions}
       </header>
       <div class="min-h-0 flex-1 overflow-auto">
-        <Errored fallback={(error) => <Failed error={error()} />}>
+        <Errored
+          fallback={(error) => (
+            <p class="p-6 text-center break-words text-muted">
+              {errorText(error())}
+            </p>
+          )}
+        >
           <Loading>
             <Show
               when={kind() === 'markdown' || kind() === 'mermaid'}

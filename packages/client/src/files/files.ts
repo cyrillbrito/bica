@@ -27,7 +27,7 @@ export function openPath(path: string, cwd?: string, reveal?: boolean) {
 /**
  * Shows a path from a chat message in Bica, so it works away from the dev
  * machine too: a file on its workspace page. Files outside every workspace
- * open over the chat on a session page, and in a new tab elsewhere.
+ * open over the chat on a session page, and on their own page elsewhere.
  */
 export async function showPath(
   path: string,
@@ -46,18 +46,8 @@ export async function showPath(
     navigate(workspaceHref(workspace, found.folder ? undefined : open));
   } else if (found.url && page.kind === 's') {
     navigate(outsideFileHref(page.id, found.path));
-  } else if (found.url) {
-    // Safari blocks a tab opened this long after the click; a tap on the
-    // toast is a fresh one.
-    const url = found.url;
-    if (!window.open(url, '_blank'))
-      toast(
-        { title: 'Outside every workspace', description: found.path },
-        {
-          action: { label: 'Open', onClick: () => window.open(url, '_blank') },
-        },
-      );
-  } else
+  } else if (found.url) navigate(fileHref(found.path));
+  else
     toast(
       { title: 'A folder outside every workspace', description: found.path },
       {
@@ -118,6 +108,15 @@ function setOpen(q: URLSearchParams, open: Open) {
 /** A session page with a file outside every workspace open over its chat. */
 export function outsideFileHref(id: string, path: string) {
   return `${String(paths.s(id))}?${new URLSearchParams({ x: path })}`;
+}
+
+/** A file outside every workspace on its own page (routes/file.tsx). */
+export function fileHref(path: string) {
+  return `${paths.file()}?${new URLSearchParams({ path })}`;
+}
+
+export function pathFromSearch(search: string) {
+  return new URLSearchParams(search).get('path') ?? '';
 }
 
 export function outsideFromSearch(search: string) {

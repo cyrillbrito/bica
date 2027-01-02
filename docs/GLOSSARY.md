@@ -18,6 +18,10 @@ One name per concept, for docs, code, comments, and the UI. It lists the terms s
 
 **Side panel**: The column on the right, with Changes and Files. _Avoid_: right panel, inspector
 
+**Pin**: A file, diff, commit, artifact, or file outside every workspace kept in the sidebar, on every device. _Avoid_: bookmark, favorite, tab
+
+**Preview**: The last such page you opened and didn't pin, in italics in the sidebar until the next one replaces it. Not the rendered view of a Markdown file. _Avoid_: temporary tab, recent file
+
 **Not pushed**: A commit no remote branch has yet. _Avoid_: local commit, unpublished
 
 ## Sessions

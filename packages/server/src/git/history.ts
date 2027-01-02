@@ -50,7 +50,10 @@ export async function show(
   const { cwd } = await open(ref);
   const dir = await repoDir(cwd, repo);
   const info = await git.commitInfo(dir, hash);
-  if (!info) throw new Error(`No commit ${hash}`);
+  if (!info)
+    throw new Error(
+      `Commit ${hash.slice(0, 7)} not found. It was rewritten or deleted.`,
+    );
   const [files, unpushed, remotes, commitUrl] = await Promise.all([
     git.commitFiles(dir, info.hash, info.parents[0] ?? null),
     git.unpushedCommits(dir, 1, info.hash),

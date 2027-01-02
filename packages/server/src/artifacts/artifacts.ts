@@ -51,7 +51,7 @@ async function titleOf(file: string) {
     .trim();
 }
 
-async function listArtifacts(): Promise<ArtifactInfo[]> {
+export async function listArtifacts(): Promise<ArtifactInfo[]> {
   await mkdir(ARTIFACTS_DIR, { recursive: true });
   const names = (await readdir(ARTIFACTS_DIR)).filter(
     (f) => f.endsWith(EXT) && !f.startsWith('.'),

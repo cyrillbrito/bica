@@ -13,6 +13,7 @@ import {
   SegmentedControlItem,
 } from '@bica/ui/segmented-control/SegmentedControl';
 import { stored } from '../ui/stored';
+import PinButton from '../pins/PinButton';
 
 // Side by side by default; remembered for the tab's lifetime, and shared
 // with commit diffs (git/CommitView).
@@ -65,14 +66,17 @@ export default function OpenFile(props: {
   return (
     <div class="flex min-h-0 flex-1 flex-col">
       <header class="flex h-10 shrink-0 items-center gap-2 border-b border-line px-3">
-        <span class="min-w-0 flex-1 truncate font-mono text-meta">
-          <Show when={change()?.oldPath}>
-            {(old) => <span class="text-muted">{old()} → </span>}
-          </Show>
-          <span class="text-muted">
+        {/* Short of room, the folder gives way before the name. */}
+        <span class="flex min-w-0 flex-1 font-mono text-meta" title={o().path}>
+          <span class="min-w-0 shrink-9999 truncate text-muted">
+            <Show when={change()?.oldPath}>
+              {(old) => <>{old()} →&nbsp;</>}
+            </Show>
             {o().path.slice(0, o().path.lastIndexOf('/') + 1)}
           </span>
-          {o().path.slice(o().path.lastIndexOf('/') + 1)}
+          <span class="min-w-0 truncate">
+            {o().path.slice(o().path.lastIndexOf('/') + 1)}
+          </span>
         </span>
         {/* Changes is the usual diff; only the staged one says so. */}
         <Show when={o().view === 'staged'}>
@@ -127,6 +131,7 @@ export default function OpenFile(props: {
         >
           <DownloadIcon />
         </Button>
+        <PinButton page={{ ...ref(), kind: 'file', ...o() }} />
       </header>
       <CodeView
         workspace={ref()}

@@ -112,6 +112,7 @@ import {
 } from './git/workspace';
 import { readText, watchFiles } from './files/files';
 import { watchArtifacts } from './artifacts/artifacts';
+import { addPin, removePin, watchPins } from './pins/pins';
 import {
   enableMcp,
   finishMcpSignIn,
@@ -167,6 +168,8 @@ const calls: Handlers = {
   // Here because schedules import projects, so projects can't call them.
   'project.remove': async ({ id }) =>
     deleteSchedulesIn(await removeProject(id)),
+  'pin.add': async (page) => addPin(page).then(() => null),
+  'pin.remove': async (page) => removePin(page).then(() => null),
   'worktree.remove': async (args) =>
     removeWorktree(args.projectId, args.cwd, args.force === true),
   'fs.dirs': async ({ path }) => listDirs(path),
@@ -324,6 +327,7 @@ const topics: {
   terminal: ({ id }, sink) => watchTerminal(id, sink),
   artifacts: (_params, sink) => watchArtifacts(sink.snapshot),
   schedules: (_params, sink) => watchSchedules(sink.snapshot),
+  pins: (_params, sink) => watchPins(sink.snapshot),
 };
 
 // Just the workspace: a call's other args stay out of caches keyed on it.

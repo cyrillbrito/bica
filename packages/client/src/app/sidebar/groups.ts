@@ -1,4 +1,5 @@
 import type {
+  Pin,
   Project,
   PullRequest,
   SessionSummary,
@@ -25,7 +26,15 @@ export interface Group {
   target?: Target;
   // Listed above the sessions: they belong to the workspace, not to a session.
   terminals: TerminalInfo[];
+  // Its pinned pages, then the preview: also the workspace's.
+  pages: PageItem[];
   sessions: SessionSummary[];
+}
+
+/** A pinned page, or the preview. */
+export interface PageItem {
+  page: Pin;
+  pinned: boolean;
 }
 
 // Worktrees are sibling folders named `<project>-<branch>`; the project is
@@ -70,6 +79,7 @@ export function workspaceGroups(
   projects: Project[],
   terminals: TerminalInfo[],
   list: SessionSummary[],
+  pages: PageItem[],
 ) {
   const groups = new Map<string, Group>();
   // Chats share one flat group: a header per chat folder would be noise.
@@ -104,11 +114,15 @@ export function workspaceGroups(
           worktree: p.id === CHATS_ID || undefined,
         },
         terminals: [],
+        pages: [],
         sessions: [],
       });
     }
   for (const t of terminals)
     groups.get(keyOf(t.projectId, t.cwd))?.terminals.push(t);
+  for (const item of pages)
+    if ('cwd' in item.page)
+      groups.get(keyOf(item.page.projectId, item.page.cwd))?.pages.push(item);
   for (const s of list) {
     const project = projects.find((p) => p.id === s.projectId);
     // Sessions without a known project share one group, whatever folder they ran in.
@@ -126,6 +140,7 @@ export function workspaceGroups(
         path: project ? (s.cwd ?? undefined) : undefined,
         bot: project?.bot,
         terminals: [],
+        pages: [],
         sessions: [],
       };
       groups.set(key, group);

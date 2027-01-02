@@ -15,6 +15,8 @@ import {
   type ArtifactMode,
 } from '../../artifacts/artifacts';
 import TopBar from '../../app/TopBar';
+import PinButton from '../../pins/PinButton';
+import { usePins } from '../../pins/pins';
 import { paths } from '../../router';
 import { MenuButton } from '@bica/ui/context-menu/ContextMenu';
 import Empty from '@bica/ui/empty/Empty';
@@ -47,6 +49,12 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
     () => artifacts().list.find((a) => a.name === props.params.name),
     { name: 'artifactInfo' },
   );
+  const pins = usePins();
+  const page = () => ({
+    kind: 'artifact' as const,
+    name: props.params.name,
+    title: info()?.title,
+  });
   const mode = () => (artifactMode() === 'bica' ? appTheme() : artifactMode());
   const query = () => ({ theme: artifactTheme(), mode: mode() });
 
@@ -56,7 +64,13 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
       fallback={
         <>
           <Title>Artifact not found</Title>
-          <TopBar />
+          <TopBar
+            actions={
+              <Show when={pins.isPinned(page())}>
+                <PinButton size="small" page={page()} />
+              </Show>
+            }
+          />
           <Empty
             icon={<ArtifactIcon />}
             title="Artifact not found"
@@ -143,6 +157,7 @@ export default function ArtifactPage(props: RouteProps<'/artifacts/:name'>) {
                 >
                   <DownloadIcon />
                 </Button>
+                <PinButton size="small" page={page()} />
                 <MenuButton
                   size="small"
                   class="md:hidden"

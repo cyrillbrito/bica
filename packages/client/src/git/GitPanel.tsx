@@ -15,6 +15,7 @@ import {
   unstage,
 } from './git';
 import { workspaceHref, type View } from '../files/files';
+import { usePins } from '../pins/pins';
 import ChangeList from '../files/ChangeList';
 import CommitBox, { type CommitAction } from './CommitBox';
 import History from './History';
@@ -107,6 +108,7 @@ function Repo(props: {
   open?: { path: string; view: View };
 }) {
   const navigate = useNavigate();
+  const pins = usePins();
   const [folded, setFolded] = createSignal(false);
   const [error, setError] = createSignal('');
   const [busy, setBusy] = createSignal<string | false>(false);
@@ -393,6 +395,12 @@ function Repo(props: {
                   );
                 },
               },
+              pins.menuItem({
+                ...props.workspace,
+                kind: 'file',
+                path: one.path,
+                view: p.view,
+              }),
             ]
           : []),
         {

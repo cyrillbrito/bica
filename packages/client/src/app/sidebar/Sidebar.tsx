@@ -19,6 +19,16 @@ import { openProjectPicker } from '../../projects/ProjectPicker';
 import { isRemoving } from '../../projects/remove';
 import { useProjects, whereOf, type Target } from '../../projects/projects';
 import { isWorkspacePage, paths } from '../../router';
+import { pageKey } from '@bica/shared/pins';
+import {
+  closePreview,
+  faceOf,
+  isOpenPage,
+  openPage,
+  pin,
+  usePins,
+} from '../../pins/pins';
+import { copyText } from '@bica/ui/clipboard/clipboard';
 import { closeDrawer, inMacApp, toggleSidebar } from '../../ui/layout';
 import { useChimes } from '../../sessions/alerts';
 import { useSessions } from '../../sessions/sessions';
@@ -31,7 +41,12 @@ import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { HistoryButtons, dragRegion } from '../WindowBar';
 import { stored } from '../../ui/stored';
 import { openPalette } from '../palette/CommandPalette';
-import { bySection, workspaceGroups, type Group } from './groups';
+import {
+  bySection,
+  workspaceGroups,
+  type Group,
+  type PageItem,
+} from './groups';
 import { createSidebarMenus } from './menus';
 import { createSelection } from './selection';
 import ServerMenu from './ServerMenu';
@@ -52,6 +67,9 @@ import {
   DeleteIcon,
   ArchiveIcon,
   CloseIcon,
+  CopyIcon,
+  PinIcon,
+  UnpinIcon,
   RestoreIcon,
   type Icon,
 } from '@bica/ui/icons/icons';
@@ -89,8 +107,19 @@ function createSidebarData() {
         ),
     { name: 'sidebarAttention' },
   );
+  const pins = usePins();
+  const pages = createMemo(
+    (): PageItem[] => {
+      const preview = pins.preview();
+      return [
+        ...pins.list().map((page) => ({ page, pinned: true })),
+        ...(preview ? [{ page: preview, pinned: false }] : []),
+      ];
+    },
+    { name: 'sidebarPages' },
+  );
   const groups = createMemo(
-    () => workspaceGroups(projects(), terminals(), live()),
+    () => workspaceGroups(projects(), terminals(), live(), pages()),
     { name: 'sidebarGroups' },
   );
   const sections = createMemo(() => bySection(groups().filter((g) => !g.bot)), {
@@ -123,7 +152,7 @@ function createSidebarData() {
       (g) =>
         g.bot &&
         g.projectKey === b.id &&
-        (g.sessions.length || g.terminals.length),
+        (g.sessions.length || g.terminals.length || g.pages.length),
     );
   return {
     sessions,
@@ -133,7 +162,11 @@ function createSidebarData() {
     sections,
     statusOf,
     isOpen,
-    // On its workspace page, whatever file, diff, or commit is open there.
+    // Its row is the one to highlight: no file is open over it.
+    isCurrent: (s: SessionSummary) => isOpen(s) && !openPage(),
+    // Pages in no workspace, such as artifacts.
+    loosePages: () => pages().filter((p) => !('cwd' in p.page)),
+    // On its workspace page, whatever is open there.
     isOpenWorkspace: (g: Group) =>
       !!g.path && isWorkspacePage(location, g.projectKey, g.path),
     botSession,
@@ -287,7 +320,7 @@ function MainNav() {
             href={paths.artifacts()}
             icon={ArtifactIcon}
             label="Artifacts"
-            current={on('/artifacts')}
+            current={on('/artifacts') && !openPage()}
           />
         </Show>
       </Loading>
@@ -357,7 +390,7 @@ const TREE_ROW =
 // and Conductor: a guide line and 26px a level cut session titles short.
 // Project 0, branch 12px, session 20px; 12px when there's no branch line.
 const INDENT = ['pl-2', 'pl-5', 'pl-7'] as const;
-type Depth = 1 | 2;
+type Depth = 0 | 1 | 2;
 
 const ROW =
   'flex h-8 w-full min-w-0 items-center rounded-lg pr-2 text-left transition-colors hover:bg-hover aria-[current=page]:bg-active touch:h-11';
@@ -432,7 +465,7 @@ function TreeSession(props: {
     >
       <a
         href={paths.s(s().id)()}
-        aria-current={props.data.isOpen(s()) ? 'page' : undefined}
+        aria-current={props.data.isCurrent(s()) ? 'page' : undefined}
         class={[
           LEAF_ROW,
           INDENT[props.depth],
@@ -457,6 +490,159 @@ function TreeSession(props: {
           updatedAt={s().updatedAt}
         />
       </a>
+    </Show>
+  );
+}
+
+// More pins than this and "N more" above them lists the older ones, so they
+// never push the sessions off screen, and a new pin stays where it was made.
+const PINS_SHOWN = 5;
+
+/** A workspace's pins and the preview, or the ones in no workspace. */
+function PageList(props: { pages: PageItem[]; depth: Depth }) {
+  const [all, setAll] = createSignal(false, { name: 'allPins' });
+  // The open one and the preview, which comes last, always show.
+  const shown = () => {
+    const older = props.pages.filter((p) => p.pinned).length - PINS_SHOWN;
+    return all()
+      ? props.pages
+      : props.pages.filter(
+          (p, i) => i >= older || !p.pinned || isOpenPage(p.page),
+        );
+  };
+  const hidden = () => props.pages.length - shown().length;
+  return (
+    <>
+      <Show when={hidden() > 0}>
+        <button
+          class={[BRANCH_ROW, INDENT[props.depth]]}
+          onClick={() => setAll(true)}
+        >
+          <span class="w-4.5 shrink-0" />
+          {hidden()} more pinned
+        </button>
+      </Show>
+      <For each={shown()} keyed={(p) => pageKey(p.page)}>
+        {(p) => (
+          <PageRow page={p().page} pinned={p().pinned} depth={props.depth} />
+        )}
+      </For>
+    </>
+  );
+}
+
+/**
+ * A pinned page, or the preview in italics: the last page opened and not
+ * pinned, which the next one replaces. A double-click or its pin keeps it.
+ */
+function PageRow(props: {
+  page: PageItem['page'];
+  pinned: boolean;
+  depth: Depth;
+}) {
+  const face = () => faceOf(props.page);
+  const current = () => isOpenPage(props.page);
+  // What you're looking at stays listed, so only one you left can close.
+  const closable = () => !props.pinned && !current();
+  const detail = () =>
+    [
+      face().detail,
+      props.page.missing && 'Renamed or deleted',
+      !props.pinned && 'Preview, double-click to pin',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  const pins = usePins();
+  const menu = (): MenuEntry[] => [
+    pins.menuItem(props.page),
+    ...(closable()
+      ? [
+          {
+            label: 'Close preview',
+            icon: <CloseIcon />,
+            onSelect: closePreview,
+          },
+        ]
+      : []),
+    {
+      label: face().copy.label,
+      icon: <CopyIcon />,
+      onSelect: () => void copyText(face().copy.text),
+    },
+  ];
+  return (
+    <div
+      class={[
+        'group context-target relative flex items-center rounded-lg pr-1 transition-colors hover:bg-hover',
+        current() && 'bg-active',
+      ]}
+      {...contextMenu(menu)}
+    >
+      <a
+        href={face().href}
+        aria-current={current() ? 'page' : undefined}
+        class={[
+          LEAF_ROW,
+          INDENT[props.depth],
+          'min-w-0 flex-1 pr-1! hover:bg-transparent aria-[current=page]:bg-transparent',
+        ]}
+        title={detail()}
+        onClick={closeDrawer}
+        onDblClick={() => !props.pinned && void pin(props.page)}
+      >
+        <Slot>{face().icon({ class: 'text-muted' })}</Slot>
+        <span
+          dir="auto"
+          class={[
+            'flex-1 truncate',
+            !props.pinned && 'italic',
+            props.page.missing && 'text-muted line-through',
+          ]}
+        >
+          {face().label}
+        </span>
+        <Show when={props.page.missing}>
+          <span class="sr-only">, renamed or deleted</span>
+        </Show>
+        <Show when={!props.pinned}>
+          <span class="sr-only">, preview</span>
+        </Show>
+      </a>
+      {/* Off screen, not hidden, until hover or focus: Tab still reaches them. */}
+      <div
+        class={[
+          'sr-only flex group-hover:not-sr-only group-has-focus-visible:not-sr-only',
+          props.pinned ? 'touch:hidden' : 'touch:not-sr-only',
+        ]}
+      >
+        <Show when={closable()}>
+          <ToolButton
+            icon={CloseIcon}
+            label="Close preview"
+            class="size-6! touch:size-11!"
+            onClick={closePreview}
+          />
+        </Show>
+        <ToolButton
+          icon={props.pinned ? UnpinIcon : PinIcon}
+          label={props.pinned ? 'Unpin from the sidebar' : 'Pin to the sidebar'}
+          class="size-6! touch:size-11!"
+          onClick={() => void pins.toggle(props.page)}
+        />
+      </div>
+    </div>
+  );
+}
+
+// Pages in no workspace: artifacts, and files outside every workspace. Gone
+// while there are none.
+function LoosePages(props: { data: Data }) {
+  return (
+    <Show when={props.data.loosePages().length}>
+      <div class="flex flex-col gap-px">
+        <Heading label="Pages" />
+        <PageList pages={props.data.loosePages()} depth={0} />
+      </div>
     </Show>
   );
 }
@@ -488,6 +674,7 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
           </a>
         )}
       </For>
+      <PageList pages={g().pages} depth={depth} />
       <For each={g().sessions} keyed={(s) => s.id}>
         {(s) => <TreeSession data={props.data} session={s()} depth={depth} />}
       </For>
@@ -504,7 +691,9 @@ function WorkspaceTree(props: { data: Data; group: Group; named: boolean }) {
         <a
           href={href()}
           class={[BRANCH_ROW, INDENT[1], 'context-target']}
-          aria-current={props.data.isOpenWorkspace(g()) ? 'page' : undefined}
+          aria-current={
+            props.data.isOpenWorkspace(g()) && !openPage() ? 'page' : undefined
+          }
           title={[g().path, g().note].filter(Boolean).join('\n') || undefined}
           onClick={closeDrawer}
           {...contextMenu(() => menus.workspaceMenu(g()))}
@@ -666,7 +855,7 @@ function ArchivedList(props: { data: Data; projectKey: string }) {
             >
               <a
                 href={paths.s(s().id)()}
-                aria-current={props.data.isOpen(s()) ? 'page' : undefined}
+                aria-current={props.data.isCurrent(s()) ? 'page' : undefined}
                 class={[
                   LEAF_ROW,
                   INDENT[2],
@@ -753,6 +942,7 @@ function BotList(props: { data: Data }) {
     const s = sessionOf(b);
     return !!s && location.pathname === paths.s(s.id)();
   };
+  const isCurrent = (b: Bot) => isOpen(b) && !openPage();
   const ranked = createMemo(
     () => {
       const rows = [];
@@ -800,14 +990,14 @@ function BotList(props: { data: Data }) {
                 <div
                   class={[
                     'group context-target flex items-center rounded-lg pr-1 transition-colors hover:bg-hover',
-                    isOpen(b()) && 'bg-active',
+                    isCurrent(b()) && 'bg-active',
                   ]}
                   {...contextMenu(() => menu(b()))}
                 >
                   <a
                     href={paths.b(b().id)()}
                     class="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left text-ui text-fg touch:h-11"
-                    aria-current={isOpen(b()) ? 'page' : undefined}
+                    aria-current={isCurrent(b()) ? 'page' : undefined}
                     onClick={closeDrawer}
                   >
                     <span class="grid w-5 shrink-0 place-items-center">
@@ -960,6 +1150,7 @@ export default function Sidebar() {
       <Show when={!inSettings()} fallback={<SettingsNav data={data} />}>
         <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-3 pb-4">
           <MainNav />
+          <LoosePages data={data} />
           <BotList data={data} />
           <div class="flex flex-col gap-px">
             <Heading

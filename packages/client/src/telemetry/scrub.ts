@@ -10,7 +10,7 @@ const ORIGIN = `http://${HOST}`;
 // The pages named by their first segment (routes/), so anything else is the
 // not-found page and its path stays home. A list, not the router's, on
 // purpose: a new page reports as `/:unknown` until it's added here.
-const NAMED = ['', 'settings', 'schedules', 'setup', 'artifacts'];
+const NAMED = ['', 'settings', 'schedules', 'setup', 'artifacts', 'file'];
 
 /** A page's route pattern, such as `/s/:id`, with no ids or query. */
 export function pagePattern(pathname: string) {

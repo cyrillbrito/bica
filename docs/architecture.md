@@ -67,7 +67,7 @@ Bica's data sits in one data folder: `~/.bica/data`, or the repo's `.data/` for 
 | What | Where |
 | --- | --- |
 | Sessions, transcripts, queues | `harness.sqlite` |
-| Projects, bots, schedules, settings | a JSON file each, such as `projects.json` |
+| Projects, pins, bots, schedules, settings | a JSON file each, such as `projects.json` |
 | Provider keys and sign-ins, MCP servers, secrets from forms | `auth.json`, `mcp.json`, `mcp-auth.json`, `secrets.json`, readable only by you |
 | Bots' homes, unless one picked another folder | `bots/<id>/` |
 | Images sent with prompts | `attachments/` |

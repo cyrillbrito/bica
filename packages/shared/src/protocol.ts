@@ -418,6 +418,37 @@ export interface WorkspaceRef {
 }
 
 /**
+ * A page the sidebar can keep, pinned or as the preview
+ * (docs/layout.md#pins-and-the-preview). One with a workspace is listed
+ * under it. A file and its diff are one page.
+ */
+export type PinnablePage =
+  | (WorkspaceRef & {
+      kind: 'file';
+      path: string;
+      view: 'file' | 'staged' | 'changes';
+    })
+  | (WorkspaceRef & {
+      kind: 'commit';
+      hash: string;
+      // The submodule it is in, if any.
+      repo?: string;
+      // A file of the commit open in it.
+      path?: string;
+      // Its subject, once known.
+      title?: string;
+    })
+  | { kind: 'artifact'; name: string; title?: string }
+  // A file outside every workspace, by its full path.
+  | { kind: 'outside'; path: string };
+
+/** A pinned page. */
+export type Pin = PinnablePage & {
+  // Its file was deleted or renamed. Never set on a commit.
+  missing?: true;
+};
+
+/**
  * One changed file. M modified, A added, D deleted, R renamed,
  * U untracked, ! conflicted.
  */
@@ -712,6 +743,9 @@ export interface Calls {
   // Archives its open sessions, closes its terminals, and deletes the
   // schedules that start sessions in it; the folder stays.
   'project.remove': { args: { id: string }; result: null };
+  // Pinning a pinned page replaces its pin in place, so it keeps the new view.
+  'pin.add': { args: PinnablePage; result: null };
+  'pin.remove': { args: PinnablePage; result: null };
   // Removes a worktree and its local branch, archives its sessions, closes its
   // terminals. Returns what would be lost and removes nothing, unless force.
   'worktree.remove': {
@@ -944,6 +978,8 @@ export interface Topics {
   artifacts: { params: Record<string, never>; value: Artifacts };
   // Soonest first.
   schedules: { params: Record<string, never>; value: Schedule[] };
+  // In the order they were pinned.
+  pins: { params: Record<string, never>; value: Pin[] };
   // null: no such terminal (closed, or Rex isn't running).
   terminal: { params: { id: string }; value: TerminalOutput | null };
 }

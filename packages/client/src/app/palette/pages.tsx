@@ -20,6 +20,8 @@ import { useRex, useTerminals } from '../../terminals/terminals';
 import { setTheme, theme, type Theme } from '../../ui/theme';
 import { age } from '@bica/ui/time/time';
 import { useCurrentWorkspace } from '../../projects/projects';
+import { pageKey } from '@bica/shared/pins';
+import { faceOf, isOpenPage, openPage, usePins } from '../../pins/pins';
 import { workspaceHref } from '../../files/files';
 import { pageOf, paths } from '../../router';
 import { openProjectPicker } from '../../projects/ProjectPicker';
@@ -35,6 +37,8 @@ import {
   SidePanelIcon,
   KeyboardIcon,
   PencilIcon,
+  PinIcon,
+  UnpinIcon,
   PlusIcon,
   SearchIcon,
   SessionIcon,
@@ -59,6 +63,7 @@ export function useCommands() {
   const rex = useRex();
   const workspace = useCurrentWorkspace();
   const bots = useBots();
+  const pins = usePins();
 
   const sessionId = () => {
     const page = pageOf(location);
@@ -242,6 +247,53 @@ export function useCommands() {
         run: () => navigate(paths.b(b.id)()),
       }));
 
+  // Pins, then the preview; the one on screen and those of a removed
+  // project are left out, as in the sidebar.
+  const pageItems = (): Command[] => {
+    const preview = pins.preview();
+    return [...(preview ? [preview] : []), ...pins.list()].flatMap((p) => {
+      const project =
+        'cwd' in p
+          ? projects().find(
+              (x) =>
+                x.id === p.projectId &&
+                x.workspaces.some((w) => w.path === p.cwd),
+            )
+          : undefined;
+      if (isOpenPage(p) || ('cwd' in p && !project)) return [];
+      const face = faceOf(p);
+      return [
+        {
+          id: `pin:${pageKey(p)}`,
+          label: face.label,
+          hint:
+            'cwd' in p && project ? workspaceName(project, p.cwd) : undefined,
+          words: `${face.detail} pin pinned preview`,
+          icon: () => face.icon({}),
+          group: 'Pages',
+          run: () => navigate(face.href),
+        },
+      ];
+    });
+  };
+
+  const pinAction = (group: string): Command[] => {
+    const page = openPage();
+    if (!page) return [];
+    const pinned = pins.isPinned(page);
+    return [
+      {
+        id: 'a:pin',
+        label: pinned ? 'Unpin this page' : 'Pin this page',
+        hint: faceOf(page).label,
+        words: 'sidebar keep tab file diff commit artifact',
+        icon: pinned ? UnpinIcon : PinIcon,
+        group,
+        run: () => void pins.toggle(page),
+      },
+    ];
+  };
+
   // The open session's own actions, as in its menus. Ones that can't run now
   // are left out, since ⌘K has no disabled rows.
   const sessionActions = (): Command[] => {
@@ -325,6 +377,7 @@ export function useCommands() {
         group,
         run: () => openBotDialog(),
       },
+      ...pinAction(group),
       {
         id: 'a:next',
         label: 'Next session that needs you',
@@ -416,6 +469,7 @@ export function useCommands() {
                 b.updatedAt - a.updatedAt,
             )
             .map((s) => sessionItem(s)),
+          ...pageItems(),
           ...botItems(),
           ...workspaceItems(),
           ...terminals().map((t) => ({
@@ -439,6 +493,7 @@ export function useCommands() {
       return [
         ...waiting.slice(0, 9).map((s) => sessionItem(s, 'Needs you')),
         ...recent.map((s) => sessionItem(s, 'Recent')),
+        ...pageItems().slice(0, 5),
         ...botItems(),
         ...botActions(),
         ...sessionActions(),

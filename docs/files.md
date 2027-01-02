@@ -2,7 +2,7 @@
 
 Every workspace ([projects.md](./projects.md)) has a page for reviewing the agent's work: one file, diff, or commit at full size, with the side panel's Changes ([git.md](./git.md)) and Files tabs beside it. With nothing open, it is the new session page for that workspace.
 
-What you open belongs to the workspace and not to a session, since several sessions can share a folder. It lives in the URL, so reload, back, and links all work.
+What you open belongs to the workspace and not to a session, since several sessions can share a folder. It lives in the URL, so reload, back, and links all work. It also gets a row in the sidebar, which you can [pin](./layout.md#pins-and-the-preview).
 
 ## Opening a file
 
@@ -15,7 +15,7 @@ The lists in Files and Changes work the same way: ⌘ click and shift click pick
 
 ## Links in replies
 
-A path in a reply is a link. A file opens on its workspace page, and one outside every workspace, such as a report in a temp folder, opens over the chat. ⌘ click opens it in your editor, and Alt click shows it in Finder.
+A path in a reply is a link. A file opens on its workspace page, and one outside every workspace, such as a report in a temp folder, opens over the chat, or on a page of its own when there is no chat open. ⌘ click opens it in your editor, and Alt click shows it in Finder.
 
 ## Staying live
 

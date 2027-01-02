@@ -4,6 +4,7 @@ import type { GitStatus, WorkspaceRef } from '@bica/shared/protocol';
 import { repos, useGitStatus } from '../git/git';
 import { copyText } from '@bica/ui/clipboard/clipboard';
 import { CodeIcon, CopyIcon, FilesIcon } from '@bica/ui/icons/icons';
+import { usePins } from '../pins/pins';
 import { closeDrawer } from '../ui/layout';
 import { TREE_STATUS } from './ChangeList';
 import FileTree from './FileTree';
@@ -21,6 +22,7 @@ function FilesTab(props: { workspace: WorkspaceRef; open: Open | undefined }) {
   const navigate = useNavigate();
   const status = useGitStatus(() => props.workspace);
   const files = useFiles(() => props.workspace);
+  const pins = usePins();
   return (
     <FileTree
       paths={files()}
@@ -39,6 +41,12 @@ function FilesTab(props: { workspace: WorkspaceRef; open: Open | undefined }) {
                 icon: <CodeIcon />,
                 onSelect: () => void openInEditor(props.workspace, paths[0]),
               },
+              pins.menuItem({
+                ...props.workspace,
+                kind: 'file',
+                path: paths[0]!,
+                view: 'file',
+              }),
             ]
           : []),
         {

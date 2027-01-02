@@ -17,6 +17,7 @@ import {
 } from '@bica/ui/icons/icons';
 import { Badge } from '@bica/ui/badge/Badge';
 import { commitHref, showCommit, type OpenCommit } from './git';
+import PinButton from '../pins/PinButton';
 
 function shortHash(hash: string) {
   return hash.slice(0, 7);
@@ -80,6 +81,18 @@ export default function CommitView(props: {
     },
     { name: 'openCommitFile' },
   );
+  const pinButton = () => (
+    <PinButton
+      page={{
+        ...props.workspace,
+        kind: 'commit',
+        ...props.open,
+        // A link may have a short one.
+        hash: detail()?.hash ?? props.open.hash,
+        title: detail()?.subject,
+      }}
+    />
+  );
   const short = () => shortHash(props.open.hash);
   const page = () => {
     const d = detail();
@@ -116,6 +129,7 @@ export default function CommitView(props: {
               title="Copy hash"
               text={() => detail()?.hash ?? props.open.hash}
             />
+            {pinButton()}
           </header>
         }
       >
@@ -148,6 +162,7 @@ export default function CommitView(props: {
             </span>
             <SplitSwitch />
             <WrapButton />
+            {pinButton()}
           </header>
         )}
       </Show>

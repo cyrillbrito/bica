@@ -274,7 +274,9 @@ export default function CodeView(props: {
           if (data.text === null) {
             drop();
             setNote(
-              data.reason === 'missing' ? 'File not found' : problem(data),
+              data.reason === 'missing'
+                ? 'File not found. It was renamed or deleted.'
+                : problem(data),
             );
             return;
           }

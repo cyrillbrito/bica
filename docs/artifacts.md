@@ -6,7 +6,7 @@ Each one is a single file in the data folder's `artifacts/`, titled by its `<tit
 
 ## Looking at one
 
-Artifacts, in the sidebar once you have one and always in ⌘K, lists them newest first. An open one reloads when its file changes and keeps its scroll. A path to one in a reply opens it too.
+Artifacts, in the sidebar once you have one and always in ⌘K, lists them newest first. An open one reloads when its file changes and keeps its scroll. A path to one in a reply opens it too, and you can [pin](./layout.md#pins-and-the-preview) the ones you come back to.
 
 There are three themes, each light and dark: Bica in warm greys and copper, Paper for calm reading, and Dashboard with vivid charts. Your pick is kept per device.
 

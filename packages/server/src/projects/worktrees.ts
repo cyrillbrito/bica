@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 
 import type { PullRequest, WorkspaceRef } from '@bica/shared/protocol';
 import * as git from '../git/commands';
+import { removePinsIn } from '../pins/pins';
 import { archive } from '../sessions/meta';
 import { named } from '../sessions/read';
 import { listSessions } from '../sessions/store';
@@ -136,13 +137,14 @@ export async function removeWorktree(
   if (await moveToTrash(cwd)) await git.pruneWorktrees(project.path);
   else await git.removeWorktree(project.path, cwd);
   if (w.branch) await git.deleteBranch(project.path, w.branch).catch(() => {});
+  await removePinsIn(projectId, cwd);
   await refreshProjects();
   return null;
 }
 
 /**
- * Takes a project out of Bica: archives its open sessions and closes its
- * terminals. Its folder and worktrees stay on disk, so adding the folder
+ * Takes a project out of Bica: archives its open sessions, closes its
+ * terminals, and drops its pins. Its folder and worktrees stay on disk, so adding the folder
  * again brings it back. Returns what it was.
  */
 export async function removeProject(id: string) {
@@ -156,6 +158,7 @@ export async function removeProject(id: string) {
     throw new Error(`A session in ${project.name} is still running`);
   await archive(open.map((s) => s.id));
   for (const w of project.workspaces) await closeRexSessions(w.path);
+  await removePinsIn(id);
   await forgetProject(id);
   return project;
 }

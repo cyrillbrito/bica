@@ -18,6 +18,7 @@ import { copyText } from '@bica/ui/clipboard/clipboard';
 import { contextMenu, type MenuEntry } from '@bica/ui/context-menu/ContextMenu';
 import { ArrowUpIcon, CopyIcon, ExternalIcon } from '@bica/ui/icons/icons';
 import { closeDrawer } from '../ui/layout';
+import { usePins } from '../pins/pins';
 import { timeAgo } from '@bica/ui/time/time';
 import { openRemote, remotePage } from './CommitView';
 import { commitFromSearch, commitHref, readLog } from './git';
@@ -36,6 +37,7 @@ export default function History(props: {
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const pins = usePins();
   const [count, setCount] = createSignal(PAGE);
   const [loaded, setLoaded] = createSignal<{ at: string; log: GitLog }>();
   const at = () => `${props.workspace.cwd}\0${props.repo}`;
@@ -110,6 +112,13 @@ export default function History(props: {
   const menu = (c: GitCommit, commitUrl: string | null): MenuEntry[] => {
     const page = remotePage({ ...c, commitUrl });
     return [
+      pins.menuItem({
+        ...props.workspace,
+        kind: 'commit',
+        hash: c.hash,
+        repo: props.repo || undefined,
+        title: c.subject,
+      }),
       ...(page
         ? [
             {
